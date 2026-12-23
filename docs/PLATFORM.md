@@ -35,6 +35,6 @@ Barkour's dogs, trails, art and sound are original. The unused Mario-style sprit
 
 ## 6. How work flows
 
-- Work on branches and pull requests. A merge to `main` runs the tests and deploys to GitHub Pages.
+- Work on branches and pull requests. CI runs the tests on each pull request. A merge to `main` deploys to GitHub Pages.
 - Review screenshots and recordings go in `evidence/`, which Git ignores for media. Older media is in `../barkour-archive/` next to the repo.
 - Real playtesting comes before the next large gameplay change. The game passes its automated checks; nobody has yet confirmed that people enjoy it on the device it targets.

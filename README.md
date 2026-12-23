@@ -56,7 +56,7 @@ Changed-trail photos use the separate `barkour_finish_photos_v4_recovery_3` buck
 
 The game is published through GitHub Pages at [codesagar.github.io/barkour](https://codesagar.github.io/barkour/).
 
-`python3 scripts/package-pages.py` produces the game-only `build/pages/` artifact from the HTML dependencies and character sheets (about 2.29 MiB). It excludes review videos, source art, experiments and unused account scripts. The deployment workflow runs the test suite before packaging and deploying on pushes to `main`, or manual dispatch. Relative asset URLs support the `/barkour/` project path. Records and photos stay local to each browser origin; localhost progress does not automatically transfer to the hosted site.
+`python3 scripts/package-pages.py` produces the game-only `build/pages/` artifact from the HTML dependencies and character sheets (about 2.29 MiB). It excludes review videos, source art, experiments and unused account scripts. The workflow runs the tests and packaging on every pull request. Pushes to `main` (or a manual run) also deploy. Relative asset URLs support the `/barkour/` project path. Records and photos stay local to each browser origin; localhost progress does not automatically transfer to the hosted site.
 
 ### Checks
 

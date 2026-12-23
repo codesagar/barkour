@@ -23,7 +23,7 @@ python3 scripts/package-pages.py      # builds the deployable game into build/pa
 git diff --check
 ```
 
-Merging to `main` runs the tests, packages the game and deploys it to GitHub Pages.
+CI runs the tests on every pull request. Merging to `main` tests, packages and deploys to GitHub Pages.
 
 ## Working rules
 
