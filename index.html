@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Barkour — Small paws. Big adventures.</title>
-    <link rel="stylesheet" href="css/style.css?v=160b839f3e7c">
+    <link rel="stylesheet" href="css/style.css?v=9c4d564a34e9">
 
     <!-- Adventure is entirely local; legacy account code is preserved but not loaded. -->
 </head>
@@ -55,66 +55,6 @@
         </section>
         <footer class="app-footer"><span><b>MADE FOR THE JOY OF THE RUN.</b> A little courage. A lot of treats.</span><span>Jump <kbd>Space</kbd> / <kbd>↑</kbd> &nbsp; Pause <kbd>Esc</kbd></span></footer>
     </main>
-
-    <!-- Auth Modal -->
-    <div id="authModal" class="auth-modal hidden">
-        <div class="auth-modal-content">
-            <span class="auth-close">&times;</span>
-            <h2 id="authTitle">Login</h2>
-            <div id="authMessage" class="auth-message hidden"></div>
-
-            <div id="loginForm" class="auth-form">
-                <input type="email" id="loginEmail" placeholder="Email" required>
-                <input type="password" id="loginPassword" placeholder="Password" required>
-                <button id="loginBtn" class="auth-btn">Login</button>
-                <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign up</a></p>
-            </div>
-
-            <div id="signupForm" class="auth-form hidden">
-                <input type="text" id="signupUsername" placeholder="Username" required>
-                <input type="email" id="signupEmail" placeholder="Email" required>
-                <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" required>
-                <button id="signupBtn" class="auth-btn">Sign Up</button>
-                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Login</a></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- User Info Panel -->
-    <div id="userPanel" class="user-panel hidden">
-        <span id="username" class="username"></span>
-        <button id="logoutBtn" class="logout-btn">Logout</button>
-    </div>
-
-    <!-- Login Button (shown when not logged in) -->
-    <button id="loginPrompt" class="login-prompt hidden">Login</button>
-
-    <!-- Leaderboard Button (always visible) -->
-    <button id="leaderboardBtn" class="leaderboard-btn hidden">Classic leaderboard</button>
-
-    <!-- Leaderboard Modal -->
-    <div id="leaderboardModal" class="leaderboard-modal hidden">
-        <div class="leaderboard-content">
-            <span class="leaderboard-close">&times;</span>
-            <h2>Leaderboard</h2>
-
-            <div class="leaderboard-tabs">
-                <button class="tab-btn active" data-difficulty="ALL">All</button>
-                <button class="tab-btn" data-difficulty="EASY">Easy</button>
-                <button class="tab-btn" data-difficulty="MEDIUM">Medium</button>
-                <button class="tab-btn" data-difficulty="HARD">Hard</button>
-            </div>
-
-            <div id="personalBest" class="personal-best hidden">
-                <h3>Your Best</h3>
-                <p id="personalBestScore">-</p>
-            </div>
-
-            <div id="leaderboardTable" class="leaderboard-table">
-                <div class="loading">Loading...</div>
-            </div>
-        </div>
-    </div>
 
     <!-- JavaScript Modules -->
     <script src="js/config.js?v=ea707db388a5"></script>

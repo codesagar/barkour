@@ -34,4 +34,4 @@ CI runs the tests on every pull request. Merging to `main` tests, packages and d
 - Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.
 - Screenshots, recordings and other review media go under `evidence/`, which Git ignores for media. Commit only text notes. Older media lives outside the repo in `../barkour-archive/`.
 - Original character art lives in `new-assets/` (source) and `assets/characters/` (runtime). Keep frame order, pivots and the 512 px sources.
-- `js/auth.js` and `js/ui-controller.js` are leftover account code. `index.html` doesn't load them; don't wire them back in.
+- The 2025 Supabase accounts and leaderboard were removed (setup notes in `docs/history/`). Don't add accounts, a backend or network requests back; that is an owner decision (see `docs/PLATFORM.md`).
