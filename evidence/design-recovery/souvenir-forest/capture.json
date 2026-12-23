@@ -1,0 +1,30 @@
+{
+  "method": "Production canvas. Matched stills use controlled 86% distance. Icon captures place each authored recovery souvenir at x≈430 without changing its 28-world-unit draw size.",
+  "positions": [
+    {
+      "track": "texas",
+      "worldX": 4680,
+      "y": 300
+    },
+    {
+      "track": "alpine",
+      "worldX": 1879.1999999999998,
+      "y": 345
+    },
+    {
+      "track": "coast",
+      "worldX": 8640,
+      "y": 300
+    },
+    {
+      "track": "forest",
+      "worldX": 2239.2,
+      "y": 345
+    },
+    {
+      "track": "ember",
+      "worldX": 11880,
+      "y": 300
+    }
+  ]
+}

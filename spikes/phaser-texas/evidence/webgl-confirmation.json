@@ -1,0 +1,384 @@
+[
+  {
+    "name": "desktop",
+    "softwareRenderer": "SwiftShader (not hardware/device performance)",
+    "renderer": 2,
+    "gl": true,
+    "snapshot": {
+      "engine": "phaser-arcade",
+      "integration": "compensated",
+      "arcadeWorld": {
+        "fixedStep": true,
+        "fps": 120,
+        "customUpdate": true,
+        "gravity": {
+          "x": 0,
+          "y": 1650
+        },
+        "manualStep": true,
+        "phaserVersion": "4.2.1"
+      },
+      "state": "COMPLETE",
+      "tick": 2756,
+      "distance": 22320,
+      "x": 22320,
+      "pawY": 448.22916666666663,
+      "height": 151.77083333333337,
+      "velocityY": 452.5,
+      "grounded": false,
+      "support": null,
+      "supportSegment": null,
+      "animationState": "fall",
+      "animationTime": 191.6666666666667,
+      "animationFrame": 4,
+      "starRemaining": 0,
+      "baseSpeed": 6.551200000001163,
+      "gameSpeed": 6.546600000001163,
+      "playTime": 22.966666666666004,
+      "wallTime": 22.966666666666004,
+      "score": 1363,
+      "treats": 10,
+      "souvenirs": 0,
+      "smashes": 2,
+      "hearts": 3,
+      "damage": 0,
+      "surfaces": [
+        {
+          "kind": "pipeline",
+          "used": true,
+          "worldX": 13680,
+          "velocity": -840
+        },
+        {
+          "kind": "photo",
+          "used": true,
+          "worldX": 22032,
+          "velocity": -840
+        }
+      ],
+      "flags": {
+        "pipelineLaunched": true,
+        "firstPipeLanded": true,
+        "gapEntered": true,
+        "secondPipeLanded": false,
+        "recoveredToGround": true,
+        "starCollected": true,
+        "finishSpringLaunched": true,
+        "finished": true
+      },
+      "finish": {
+        "assetId": "buddy",
+        "petLabel": "Buddy",
+        "state": "fall",
+        "clip": "jump",
+        "frame": 4,
+        "pawY": 448.22916666666663,
+        "height": 151.77083333333337,
+        "distance": 22320,
+        "time": 22.966666666666004,
+        "seconds": 22.966666666666004,
+        "integration": "compensated",
+        "engine": "phaser-arcade"
+      },
+      "result": {
+        "version": 3,
+        "control": "variable",
+        "souvenirs": 0,
+        "sections": [
+          215,
+          120,
+          348,
+          678
+        ],
+        "stars": 2,
+        "score": 1363,
+        "time": 22.966666666666004,
+        "wallTime": 22.966666666666004,
+        "proudMoment": "You led the Super Paws stampede through the fence line."
+      },
+      "events": [
+        {
+          "type": "surface-launch",
+          "tick": 143,
+          "time": 1.1916666666666649,
+          "distance": 13659.75347968253,
+          "velocityY": -840
+        },
+        {
+          "type": "land",
+          "tick": 232,
+          "time": 1.933333333333329,
+          "distance": 13928.22209727538,
+          "pawY": 430,
+          "support": "pipe-0"
+        },
+        {
+          "type": "first-pipe-land",
+          "tick": 232,
+          "time": 1.933333333333329,
+          "distance": 13928.22209727538
+        },
+        {
+          "type": "pipe-takeoff",
+          "tick": 418,
+          "time": 3.4833333333333236,
+          "distance": 14491.848599999004
+        },
+        {
+          "type": "gap-enter",
+          "tick": 422,
+          "time": 3.516666666666657,
+          "distance": 14504.00759999916
+        },
+        {
+          "type": "land",
+          "tick": 472,
+          "time": 3.933333333333322,
+          "distance": 14656.13009999991,
+          "pawY": 600,
+          "support": "ground"
+        },
+        {
+          "type": "ground-recovery",
+          "tick": 472,
+          "time": 3.933333333333322,
+          "distance": 14656.13009999991
+        },
+        {
+          "type": "star",
+          "tick": 833,
+          "time": 6.941666666666801,
+          "distance": 15761.873100000059
+        },
+        {
+          "type": "smash",
+          "tick": 1038,
+          "time": 8.65000000000015,
+          "distance": 16508.162603304645,
+          "obstacle": "fence"
+        },
+        {
+          "type": "smash",
+          "tick": 1260,
+          "time": 10.500000000000044,
+          "distance": 17337.370260181742,
+          "obstacle": "fence"
+        },
+        {
+          "type": "surface-launch",
+          "tick": 2662,
+          "time": 22.183333333332715,
+          "distance": 22012.93094000079,
+          "velocityY": -840
+        },
+        {
+          "type": "finish",
+          "tick": 2756,
+          "time": 22.966666666666004,
+          "distance": 22320,
+          "pawY": 448.22916666666663,
+          "frame": 4
+        }
+      ]
+    },
+    "frame": 4,
+    "texture": "buddy-jump",
+    "origin": {
+      "x": 0.5,
+      "y": 0.890625
+    },
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "softwareRenderer": "SwiftShader (not hardware/device performance)",
+    "renderer": 2,
+    "gl": true,
+    "snapshot": {
+      "engine": "phaser-arcade",
+      "integration": "compensated",
+      "arcadeWorld": {
+        "fixedStep": true,
+        "fps": 120,
+        "customUpdate": true,
+        "gravity": {
+          "x": 0,
+          "y": 1650
+        },
+        "manualStep": true,
+        "phaserVersion": "4.2.1"
+      },
+      "state": "COMPLETE",
+      "tick": 2756,
+      "distance": 22320,
+      "x": 22320,
+      "pawY": 448.22916666666663,
+      "height": 151.77083333333337,
+      "velocityY": 452.5,
+      "grounded": false,
+      "support": null,
+      "supportSegment": null,
+      "animationState": "fall",
+      "animationTime": 191.6666666666667,
+      "animationFrame": 4,
+      "starRemaining": 0,
+      "baseSpeed": 6.551200000001163,
+      "gameSpeed": 6.546600000001163,
+      "playTime": 22.966666666666004,
+      "wallTime": 22.966666666666004,
+      "score": 1363,
+      "treats": 10,
+      "souvenirs": 0,
+      "smashes": 2,
+      "hearts": 3,
+      "damage": 0,
+      "surfaces": [
+        {
+          "kind": "pipeline",
+          "used": true,
+          "worldX": 13680,
+          "velocity": -840
+        },
+        {
+          "kind": "photo",
+          "used": true,
+          "worldX": 22032,
+          "velocity": -840
+        }
+      ],
+      "flags": {
+        "pipelineLaunched": true,
+        "firstPipeLanded": true,
+        "gapEntered": true,
+        "secondPipeLanded": false,
+        "recoveredToGround": true,
+        "starCollected": true,
+        "finishSpringLaunched": true,
+        "finished": true
+      },
+      "finish": {
+        "assetId": "neet",
+        "petLabel": "Neet",
+        "state": "fall",
+        "clip": "jump",
+        "frame": 4,
+        "pawY": 448.22916666666663,
+        "height": 151.77083333333337,
+        "distance": 22320,
+        "time": 22.966666666666004,
+        "seconds": 22.966666666666004,
+        "integration": "compensated",
+        "engine": "phaser-arcade"
+      },
+      "result": {
+        "version": 3,
+        "control": "variable",
+        "souvenirs": 0,
+        "sections": [
+          215,
+          120,
+          348,
+          678
+        ],
+        "stars": 2,
+        "score": 1363,
+        "time": 22.966666666666004,
+        "wallTime": 22.966666666666004,
+        "proudMoment": "You led the Super Paws stampede through the fence line."
+      },
+      "events": [
+        {
+          "type": "surface-launch",
+          "tick": 143,
+          "time": 1.1916666666666649,
+          "distance": 13659.75347968253,
+          "velocityY": -840
+        },
+        {
+          "type": "land",
+          "tick": 232,
+          "time": 1.933333333333329,
+          "distance": 13928.22209727538,
+          "pawY": 430,
+          "support": "pipe-0"
+        },
+        {
+          "type": "first-pipe-land",
+          "tick": 232,
+          "time": 1.933333333333329,
+          "distance": 13928.22209727538
+        },
+        {
+          "type": "pipe-takeoff",
+          "tick": 418,
+          "time": 3.4833333333333236,
+          "distance": 14491.848599999004
+        },
+        {
+          "type": "gap-enter",
+          "tick": 422,
+          "time": 3.516666666666657,
+          "distance": 14504.00759999916
+        },
+        {
+          "type": "land",
+          "tick": 472,
+          "time": 3.933333333333322,
+          "distance": 14656.13009999991,
+          "pawY": 600,
+          "support": "ground"
+        },
+        {
+          "type": "ground-recovery",
+          "tick": 472,
+          "time": 3.933333333333322,
+          "distance": 14656.13009999991
+        },
+        {
+          "type": "star",
+          "tick": 833,
+          "time": 6.941666666666801,
+          "distance": 15761.873100000059
+        },
+        {
+          "type": "smash",
+          "tick": 1038,
+          "time": 8.65000000000015,
+          "distance": 16508.162603304645,
+          "obstacle": "fence"
+        },
+        {
+          "type": "smash",
+          "tick": 1260,
+          "time": 10.500000000000044,
+          "distance": 17337.370260181742,
+          "obstacle": "fence"
+        },
+        {
+          "type": "surface-launch",
+          "tick": 2662,
+          "time": 22.183333333332715,
+          "distance": 22012.93094000079,
+          "velocityY": -840
+        },
+        {
+          "type": "finish",
+          "tick": 2756,
+          "time": 22.966666666666004,
+          "distance": 22320,
+          "pawY": 448.22916666666663,
+          "frame": 4
+        }
+      ]
+    },
+    "frame": 4,
+    "texture": "neet-jump",
+    "origin": {
+      "x": 0.5,
+      "y": 0.890625
+    },
+    "overflow": false,
+    "errors": []
+  }
+]

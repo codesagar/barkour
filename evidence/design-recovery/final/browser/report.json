@@ -1,0 +1,1036 @@
+{
+  "method": "Local Chrome viewport emulation, actual UI/keyboard actions for menu/options/hold/pause/photo/album; finish advanced through real production fixed steps in an isolated context. Not physical iPad.",
+  "browser": "153.0.8010.52",
+  "report": [
+    {
+      "width": 1024,
+      "height": 768,
+      "menu": {
+        "overflow": false,
+        "controls": [
+          {
+            "text": "Full screen",
+            "rect": {
+              "x": 715.09375,
+              "y": 18,
+              "width": 86.890625,
+              "height": 44,
+              "top": 18,
+              "right": 801.984375,
+              "bottom": 62,
+              "left": 715.09375
+            }
+          },
+          {
+            "text": "Options",
+            "rect": {
+              "x": 810.984375,
+              "y": 18,
+              "width": 72.71875,
+              "height": 44,
+              "top": 18,
+              "right": 883.703125,
+              "bottom": 62,
+              "left": 810.984375
+            }
+          },
+          {
+            "text": "Trail records",
+            "rect": {
+              "x": 892.703125,
+              "y": 18,
+              "width": 95.296875,
+              "height": 44,
+              "top": 18,
+              "right": 988,
+              "bottom": 62,
+              "left": 892.703125
+            }
+          },
+          {
+            "text": "Run with Buddy",
+            "rect": {
+              "x": 78.828125,
+              "y": 282.3125,
+              "width": 133,
+              "height": 54,
+              "top": 282.3125,
+              "right": 211.828125,
+              "bottom": 336.3125,
+              "left": 78.828125
+            }
+          },
+          {
+            "text": "Run with Neet",
+            "rect": {
+              "x": 220.828125,
+              "y": 282.3125,
+              "width": 133,
+              "height": 54,
+              "top": 282.3125,
+              "right": 353.828125,
+              "bottom": 336.3125,
+              "left": 220.828125
+            }
+          },
+          {
+            "text": "Go →",
+            "rect": {
+              "x": 78.828125,
+              "y": 348.3125,
+              "width": 240,
+              "height": 49,
+              "top": 348.3125,
+              "right": 318.828125,
+              "bottom": 397.3125,
+              "left": 78.828125
+            }
+          },
+          {
+            "text": "Texas Suntrail: Cacti & canyon curves",
+            "rect": {
+              "x": 64.546875,
+              "y": 624,
+              "width": 170.96875,
+              "height": 105,
+              "top": 624,
+              "right": 235.515625,
+              "bottom": 729,
+              "left": 64.546875
+            }
+          },
+          {
+            "text": "Alpine Dash: Snow pines & powder",
+            "rect": {
+              "x": 245.515625,
+              "y": 624,
+              "width": 170.984375,
+              "height": 105,
+              "top": 624,
+              "right": 416.5,
+              "bottom": 729,
+              "left": 245.515625
+            }
+          },
+          {
+            "text": "Pacific Coast: Driftwood & tide rocks",
+            "rect": {
+              "x": 426.5,
+              "y": 624,
+              "width": 170.984375,
+              "height": 105,
+              "top": 624,
+              "right": 597.484375,
+              "bottom": 729,
+              "left": 426.5
+            }
+          },
+          {
+            "text": "Mosswood Trail: Fallen logs & mushrooms",
+            "rect": {
+              "x": 607.484375,
+              "y": 624,
+              "width": 170.984375,
+              "height": 105,
+              "top": 624,
+              "right": 778.46875,
+              "bottom": 729,
+              "left": 607.484375
+            }
+          },
+          {
+            "text": "Ember Ridge: Obsidian & glowing crystals",
+            "rect": {
+              "x": 788.46875,
+              "y": 624,
+              "width": 170.96875,
+              "height": 105,
+              "top": 624,
+              "right": 959.4375,
+              "bottom": 729,
+              "left": 788.46875
+            }
+          }
+        ]
+      },
+      "hold": {
+        "jumps": 1,
+        "held": 0
+      },
+      "pause": {
+        "before": 520.1600664396519,
+        "after": 520.1600664396519
+      },
+      "modal": {
+        "state": "PAUSED",
+        "headerInert": true,
+        "focus": "resumeButton"
+      },
+      "result": {
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-2",
+        "photo": {
+          "version": 4,
+          "track": "texas",
+          "courseVersion": 3,
+          "assetId": "neet",
+          "petLabel": "Neet",
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "seconds": 51.53326666666438,
+          "created": 1789791612567,
+          "distance": 20880,
+          "difficulty": "EASY",
+          "control": "fixed",
+          "rulesId": "explorer-recovery-v1",
+          "courseLayoutId": "texas-v3-recovery-2",
+          "capabilityProfile": "equal-pet-v1"
+        },
+        "persistence": {
+          "recordSaved": true,
+          "photoSaved": true
+        },
+        "camera": {
+          "viewWidth": 1200,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 629.76,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667
+        },
+        "overflow": false,
+        "focus": "downloadFinishPhoto"
+      },
+      "errors": [],
+      "failed": []
+    },
+    {
+      "width": 1366,
+      "height": 1024,
+      "menu": {
+        "overflow": false,
+        "controls": [
+          {
+            "text": "Full screen",
+            "rect": {
+              "x": 1057.09375,
+              "y": 18,
+              "width": 86.890625,
+              "height": 44,
+              "top": 18,
+              "right": 1143.984375,
+              "bottom": 62,
+              "left": 1057.09375
+            }
+          },
+          {
+            "text": "Options",
+            "rect": {
+              "x": 1152.984375,
+              "y": 18,
+              "width": 72.71875,
+              "height": 44,
+              "top": 18,
+              "right": 1225.703125,
+              "bottom": 62,
+              "left": 1152.984375
+            }
+          },
+          {
+            "text": "Trail records",
+            "rect": {
+              "x": 1234.703125,
+              "y": 18,
+              "width": 95.296875,
+              "height": 44,
+              "top": 18,
+              "right": 1330,
+              "bottom": 62,
+              "left": 1234.703125
+            }
+          },
+          {
+            "text": "Run with Buddy",
+            "rect": {
+              "x": 94.21875,
+              "y": 315.875,
+              "width": 133,
+              "height": 54,
+              "top": 315.875,
+              "right": 227.21875,
+              "bottom": 369.875,
+              "left": 94.21875
+            }
+          },
+          {
+            "text": "Run with Neet",
+            "rect": {
+              "x": 236.21875,
+              "y": 315.875,
+              "width": 133,
+              "height": 54,
+              "top": 315.875,
+              "right": 369.21875,
+              "bottom": 369.875,
+              "left": 236.21875
+            }
+          },
+          {
+            "text": "Go →",
+            "rect": {
+              "x": 94.21875,
+              "y": 381.875,
+              "width": 240,
+              "height": 49,
+              "top": 381.875,
+              "right": 334.21875,
+              "bottom": 430.875,
+              "left": 94.21875
+            }
+          },
+          {
+            "text": "Texas Suntrail: Cacti & canyon curves",
+            "rect": {
+              "x": 74.8125,
+              "y": 672,
+              "width": 235.265625,
+              "height": 105,
+              "top": 672,
+              "right": 310.078125,
+              "bottom": 777,
+              "left": 74.8125
+            }
+          },
+          {
+            "text": "Alpine Dash: Snow pines & powder",
+            "rect": {
+              "x": 320.078125,
+              "y": 672,
+              "width": 235.28125,
+              "height": 105,
+              "top": 672,
+              "right": 555.359375,
+              "bottom": 777,
+              "left": 320.078125
+            }
+          },
+          {
+            "text": "Pacific Coast: Driftwood & tide rocks",
+            "rect": {
+              "x": 565.359375,
+              "y": 672,
+              "width": 235.265625,
+              "height": 105,
+              "top": 672,
+              "right": 800.625,
+              "bottom": 777,
+              "left": 565.359375
+            }
+          },
+          {
+            "text": "Mosswood Trail: Fallen logs & mushrooms",
+            "rect": {
+              "x": 810.625,
+              "y": 672,
+              "width": 235.28125,
+              "height": 105,
+              "top": 672,
+              "right": 1045.90625,
+              "bottom": 777,
+              "left": 810.625
+            }
+          },
+          {
+            "text": "Ember Ridge: Obsidian & glowing crystals",
+            "rect": {
+              "x": 1055.90625,
+              "y": 672,
+              "width": 235.265625,
+              "height": 105,
+              "top": 672,
+              "right": 1291.171875,
+              "bottom": 777,
+              "left": 1055.90625
+            }
+          }
+        ]
+      },
+      "hold": {
+        "jumps": 1,
+        "held": 0
+      },
+      "pause": {
+        "before": 514.1301634579195,
+        "after": 514.1301634579195
+      },
+      "modal": {
+        "state": "PAUSED",
+        "headerInert": true,
+        "focus": "resumeButton"
+      },
+      "result": {
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-2",
+        "photo": {
+          "version": 4,
+          "track": "texas",
+          "courseVersion": 3,
+          "assetId": "neet",
+          "petLabel": "Neet",
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "seconds": 51.541466666664384,
+          "created": 1789791618353,
+          "distance": 20880,
+          "difficulty": "EASY",
+          "control": "fixed",
+          "rulesId": "explorer-recovery-v1",
+          "courseLayoutId": "texas-v3-recovery-2",
+          "capabilityProfile": "equal-pet-v1"
+        },
+        "persistence": {
+          "recordSaved": true,
+          "photoSaved": true
+        },
+        "camera": {
+          "viewWidth": 1200,
+          "viewHeight": 899.5607613469986,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 1.1383333333333334,
+          "dogScreenX": 295.96666666666664
+        },
+        "overflow": false,
+        "focus": "downloadFinishPhoto"
+      },
+      "errors": [],
+      "failed": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "menu": {
+        "overflow": false,
+        "controls": [
+          {
+            "text": "Full screen",
+            "rect": {
+              "x": 971.09375,
+              "y": 18,
+              "width": 86.890625,
+              "height": 44,
+              "top": 18,
+              "right": 1057.984375,
+              "bottom": 62,
+              "left": 971.09375
+            }
+          },
+          {
+            "text": "Options",
+            "rect": {
+              "x": 1066.984375,
+              "y": 18,
+              "width": 72.71875,
+              "height": 44,
+              "top": 18,
+              "right": 1139.703125,
+              "bottom": 62,
+              "left": 1066.984375
+            }
+          },
+          {
+            "text": "Trail records",
+            "rect": {
+              "x": 1148.703125,
+              "y": 18,
+              "width": 95.296875,
+              "height": 44,
+              "top": 18,
+              "right": 1244,
+              "bottom": 62,
+              "left": 1148.703125
+            }
+          },
+          {
+            "text": "Run with Buddy",
+            "rect": {
+              "x": 90.359375,
+              "y": 302.40625,
+              "width": 133,
+              "height": 54,
+              "top": 302.40625,
+              "right": 223.359375,
+              "bottom": 356.40625,
+              "left": 90.359375
+            }
+          },
+          {
+            "text": "Run with Neet",
+            "rect": {
+              "x": 232.359375,
+              "y": 302.40625,
+              "width": 133,
+              "height": 54,
+              "top": 302.40625,
+              "right": 365.359375,
+              "bottom": 356.40625,
+              "left": 232.359375
+            }
+          },
+          {
+            "text": "Go →",
+            "rect": {
+              "x": 90.359375,
+              "y": 368.40625,
+              "width": 240,
+              "height": 49,
+              "top": 368.40625,
+              "right": 330.359375,
+              "bottom": 417.40625,
+              "left": 90.359375
+            }
+          },
+          {
+            "text": "Texas Suntrail: Cacti & canyon curves",
+            "rect": {
+              "x": 72.234375,
+              "y": 576,
+              "width": 219.09375,
+              "height": 105,
+              "top": 576,
+              "right": 291.328125,
+              "bottom": 681,
+              "left": 72.234375
+            }
+          },
+          {
+            "text": "Alpine Dash: Snow pines & powder",
+            "rect": {
+              "x": 301.328125,
+              "y": 576,
+              "width": 219.109375,
+              "height": 105,
+              "top": 576,
+              "right": 520.4375,
+              "bottom": 681,
+              "left": 301.328125
+            }
+          },
+          {
+            "text": "Pacific Coast: Driftwood & tide rocks",
+            "rect": {
+              "x": 530.4375,
+              "y": 576,
+              "width": 219.109375,
+              "height": 105,
+              "top": 576,
+              "right": 749.546875,
+              "bottom": 681,
+              "left": 530.4375
+            }
+          },
+          {
+            "text": "Mosswood Trail: Fallen logs & mushrooms",
+            "rect": {
+              "x": 759.546875,
+              "y": 576,
+              "width": 219.109375,
+              "height": 105,
+              "top": 576,
+              "right": 978.65625,
+              "bottom": 681,
+              "left": 759.546875
+            }
+          },
+          {
+            "text": "Ember Ridge: Obsidian & glowing crystals",
+            "rect": {
+              "x": 988.65625,
+              "y": 576,
+              "width": 219.09375,
+              "height": 105,
+              "top": 576,
+              "right": 1207.75,
+              "bottom": 681,
+              "left": 988.65625
+            }
+          }
+        ]
+      },
+      "hold": {
+        "jumps": 1,
+        "held": 0
+      },
+      "pause": {
+        "before": 526.1903691780833,
+        "after": 526.1903691780833
+      },
+      "modal": {
+        "state": "PAUSED",
+        "headerInert": true,
+        "focus": "resumeButton"
+      },
+      "result": {
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-2",
+        "photo": {
+          "version": 4,
+          "track": "texas",
+          "courseVersion": 3,
+          "assetId": "neet",
+          "petLabel": "Neet",
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "seconds": 51.54153333333105,
+          "created": 1789791624122,
+          "distance": 20880,
+          "difficulty": "EASY",
+          "control": "fixed",
+          "rulesId": "explorer-recovery-v1",
+          "courseLayoutId": "texas-v3-recovery-2",
+          "capabilityProfile": "equal-pet-v1"
+        },
+        "persistence": {
+          "recordSaved": true,
+          "photoSaved": true
+        },
+        "camera": {
+          "viewWidth": 1457.7777777777776,
+          "viewHeight": 820,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.878048780487805,
+          "dogScreenX": 228.2926829268293
+        },
+        "overflow": false,
+        "focus": "downloadFinishPhoto"
+      },
+      "errors": [],
+      "failed": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "menu": {
+        "overflow": false,
+        "controls": [
+          {
+            "text": "Full screen",
+            "rect": {
+              "x": 1407.09375,
+              "y": 18,
+              "width": 86.890625,
+              "height": 44,
+              "top": 18,
+              "right": 1493.984375,
+              "bottom": 62,
+              "left": 1407.09375
+            }
+          },
+          {
+            "text": "Options",
+            "rect": {
+              "x": 1502.984375,
+              "y": 18,
+              "width": 72.71875,
+              "height": 44,
+              "top": 18,
+              "right": 1575.703125,
+              "bottom": 62,
+              "left": 1502.984375
+            }
+          },
+          {
+            "text": "Trail records",
+            "rect": {
+              "x": 1584.703125,
+              "y": 18,
+              "width": 95.296875,
+              "height": 44,
+              "top": 18,
+              "right": 1680,
+              "bottom": 62,
+              "left": 1584.703125
+            }
+          },
+          {
+            "text": "Run with Buddy",
+            "rect": {
+              "x": 304.796875,
+              "y": 339.3125,
+              "width": 150,
+              "height": 63,
+              "top": 339.3125,
+              "right": 454.796875,
+              "bottom": 402.3125,
+              "left": 304.796875
+            }
+          },
+          {
+            "text": "Run with Neet",
+            "rect": {
+              "x": 463.796875,
+              "y": 339.3125,
+              "width": 150,
+              "height": 63,
+              "top": 339.3125,
+              "right": 613.796875,
+              "bottom": 402.3125,
+              "left": 463.796875
+            }
+          },
+          {
+            "text": "Go →",
+            "rect": {
+              "x": 304.796875,
+              "y": 414.3125,
+              "width": 240,
+              "height": 49,
+              "top": 414.3125,
+              "right": 544.796875,
+              "bottom": 463.3125,
+              "left": 304.796875
+            }
+          },
+          {
+            "text": "Texas Suntrail: Cacti & canyon curves",
+            "rect": {
+              "x": 283.1875,
+              "y": 657,
+              "width": 262.71875,
+              "height": 117,
+              "top": 657,
+              "right": 545.90625,
+              "bottom": 774,
+              "left": 283.1875
+            }
+          },
+          {
+            "text": "Alpine Dash: Snow pines & powder",
+            "rect": {
+              "x": 555.90625,
+              "y": 657,
+              "width": 262.71875,
+              "height": 117,
+              "top": 657,
+              "right": 818.625,
+              "bottom": 774,
+              "left": 555.90625
+            }
+          },
+          {
+            "text": "Pacific Coast: Driftwood & tide rocks",
+            "rect": {
+              "x": 828.625,
+              "y": 657,
+              "width": 262.734375,
+              "height": 117,
+              "top": 657,
+              "right": 1091.359375,
+              "bottom": 774,
+              "left": 828.625
+            }
+          },
+          {
+            "text": "Mosswood Trail: Fallen logs & mushrooms",
+            "rect": {
+              "x": 1101.359375,
+              "y": 657,
+              "width": 262.71875,
+              "height": 117,
+              "top": 657,
+              "right": 1364.078125,
+              "bottom": 774,
+              "left": 1101.359375
+            }
+          },
+          {
+            "text": "Ember Ridge: Obsidian & glowing crystals",
+            "rect": {
+              "x": 1374.078125,
+              "y": 657,
+              "width": 262.734375,
+              "height": 117,
+              "top": 657,
+              "right": 1636.8125,
+              "bottom": 774,
+              "left": 1374.078125
+            }
+          }
+        ]
+      },
+      "hold": {
+        "jumps": 1,
+        "held": 0
+      },
+      "pause": {
+        "before": 514.1301634579195,
+        "after": 514.1301634579195
+      },
+      "modal": {
+        "state": "PAUSED",
+        "headerInert": true,
+        "focus": "resumeButton"
+      },
+      "result": {
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-2",
+        "photo": {
+          "version": 4,
+          "track": "texas",
+          "courseVersion": 3,
+          "assetId": "neet",
+          "petLabel": "Neet",
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "seconds": 51.54156666666439,
+          "created": 1789791629695,
+          "distance": 20880,
+          "difficulty": "EASY",
+          "control": "fixed",
+          "rulesId": "explorer-recovery-v1",
+          "courseLayoutId": "texas-v3-recovery-2",
+          "capabilityProfile": "equal-pet-v1"
+        },
+        "persistence": {
+          "recordSaved": true,
+          "photoSaved": true
+        },
+        "camera": {
+          "viewWidth": 1457.7777777777776,
+          "viewHeight": 820,
+          "groundFraction": 0.82,
+          "groundScreenY": 885.5999999999999,
+          "scale": 1.3170731707317074,
+          "dogScreenX": 342.43902439024396
+        },
+        "overflow": false,
+        "focus": "downloadFinishPhoto"
+      },
+      "errors": [],
+      "failed": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "menu": {
+        "overflow": false,
+        "controls": [
+          {
+            "text": "Full screen",
+            "rect": {
+              "x": 475.09375,
+              "y": 17,
+              "width": 86.890625,
+              "height": 44,
+              "top": 17,
+              "right": 561.984375,
+              "bottom": 61,
+              "left": 475.09375
+            }
+          },
+          {
+            "text": "Options",
+            "rect": {
+              "x": 570.984375,
+              "y": 17,
+              "width": 72.71875,
+              "height": 44,
+              "top": 17,
+              "right": 643.703125,
+              "bottom": 61,
+              "left": 570.984375
+            }
+          },
+          {
+            "text": "Trail records",
+            "rect": {
+              "x": 652.703125,
+              "y": 17,
+              "width": 95.296875,
+              "height": 44,
+              "top": 17,
+              "right": 748,
+              "bottom": 61,
+              "left": 652.703125
+            }
+          },
+          {
+            "text": "Run with Buddy",
+            "rect": {
+              "x": 52.75,
+              "y": 275.59375,
+              "width": 133,
+              "height": 54,
+              "top": 275.59375,
+              "right": 185.75,
+              "bottom": 329.59375,
+              "left": 52.75
+            }
+          },
+          {
+            "text": "Run with Neet",
+            "rect": {
+              "x": 194.75,
+              "y": 275.59375,
+              "width": 133,
+              "height": 54,
+              "top": 275.59375,
+              "right": 327.75,
+              "bottom": 329.59375,
+              "left": 194.75
+            }
+          },
+          {
+            "text": "Go →",
+            "rect": {
+              "x": 52.75,
+              "y": 341.59375,
+              "width": 240,
+              "height": 49,
+              "top": 341.59375,
+              "right": 292.75,
+              "bottom": 390.59375,
+              "left": 52.75
+            }
+          },
+          {
+            "text": "Texas Suntrail: Cacti & canyon curves",
+            "rect": {
+              "x": 41.828125,
+              "y": 674,
+              "width": 132.0625,
+              "height": 104,
+              "top": 674,
+              "right": 173.890625,
+              "bottom": 778,
+              "left": 41.828125
+            }
+          },
+          {
+            "text": "Alpine Dash: Snow pines & powder",
+            "rect": {
+              "x": 179.890625,
+              "y": 674,
+              "width": 132.0625,
+              "height": 104,
+              "top": 674,
+              "right": 311.953125,
+              "bottom": 778,
+              "left": 179.890625
+            }
+          },
+          {
+            "text": "Pacific Coast: Driftwood & tide rocks",
+            "rect": {
+              "x": 317.953125,
+              "y": 674,
+              "width": 132.078125,
+              "height": 104,
+              "top": 674,
+              "right": 450.03125,
+              "bottom": 778,
+              "left": 317.953125
+            }
+          },
+          {
+            "text": "Mosswood Trail: Fallen logs & mushrooms",
+            "rect": {
+              "x": 456.03125,
+              "y": 674,
+              "width": 132.0625,
+              "height": 104,
+              "top": 674,
+              "right": 588.09375,
+              "bottom": 778,
+              "left": 456.03125
+            }
+          },
+          {
+            "text": "Ember Ridge: Obsidian & glowing crystals",
+            "rect": {
+              "x": 594.09375,
+              "y": 674,
+              "width": 132.078125,
+              "height": 104,
+              "top": 674,
+              "right": 726.171875,
+              "bottom": 778,
+              "left": 594.09375
+            }
+          }
+        ]
+      },
+      "hold": {
+        "jumps": 1,
+        "held": 0
+      },
+      "pause": {
+        "before": 468.9186308098341,
+        "after": 468.9186308098341
+      },
+      "modal": {
+        "state": "PAUSED",
+        "headerInert": true,
+        "focus": "resumeButton"
+      },
+      "result": {
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-2",
+        "photo": {
+          "version": 4,
+          "track": "texas",
+          "courseVersion": 3,
+          "assetId": "neet",
+          "petLabel": "Neet",
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "seconds": 57.26289629629777,
+          "created": 1789791635031,
+          "distance": 20880,
+          "difficulty": "EASY",
+          "control": "fixed",
+          "rulesId": "explorer-recovery-v1",
+          "courseLayoutId": "texas-v3-recovery-2",
+          "capabilityProfile": "equal-pet-v1"
+        },
+        "persistence": {
+          "recordSaved": true,
+          "photoSaved": true
+        },
+        "camera": {
+          "viewWidth": 900,
+          "viewHeight": 1200,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667
+        },
+        "overflow": false,
+        "focus": "downloadFinishPhoto"
+      },
+      "errors": [],
+      "failed": []
+    }
+  ]
+}

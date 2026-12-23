@@ -1,0 +1,38 @@
+{
+  "reviewer": "independent final visual QA agent",
+  "scope": "Barkour endless-runner sprite assets: run, jump, idle",
+  "verdict": "pass_with_minor_warnings",
+  "methods": [
+    "Visually inspected qa/contact-sheet.png with alternating light and dark backgrounds.",
+    "Decoded all frames of export/previews/run.gif, jump.gif, idle.gif using Pillow and visually inspected ordered contact sequences; reviewed frame durations. This was sequence inspection, not real-time browser playback.",
+    "Compared identity against hatch-neet/character-model/neet-standing.png.",
+    "Independently checked alpha bounds and all outer edge pixels for all 26 exported 512px PNG frames; results in independent-boundary-check.json."
+  ],
+  "checks": {
+    "identity": "Tan short coat, cream chest/muzzle, large ears, dark eyes, compact Chihuahua shape and short tail retained.",
+    "anatomy": "Poses read as quadruped extension, collection, takeoff, tuck and landing; no obvious detached parts or extra limbs.",
+    "runOrder": "Extension transitions to foreleg support, collection, hind-leg support and extension. Run11-to-run00 preserves head/body placement and extended silhouette without a large seam discontinuity.",
+    "jumpOrder": "Readable preparation, takeoff, ascent, apex tuck, descent, landing compression and recovery. Vertical travel remains an integration concern owned by the game.",
+    "idleOrder": "Blink closes and reopens with minor body shifts.",
+    "registration": "Head/nose stays generally registered within each clip; run ear-top range 133–152px reflects modest bob. Idle baseline remains 459px. Jump07 retains 11px of transparent left margin after fix.",
+    "alphaAndClipping": "No obvious keyed holes or colored background remnants at reviewed contact-sheet scale. None of the 26 full-resolution exported PNGs touches a canvas edge."
+  },
+  "acceptedWarnings": [
+    "Small head/ear contour changes and modest shape variation remain between generated poses.",
+    "Run05–07 paw progression has a slight cadence irregularity; the ordered cycle is usable but is not biomechanically exact.",
+    "Jump05 has a narrow 5px left margin at 512px; it is not clipped.",
+    "Review used all-frame sequence inspection rather than real-time playback; final perceived speed and jump-state transitions should be assessed during game integration."
+  ],
+  "blockers": [],
+  "qaArtifacts": [
+    "gif-decoded-run.png",
+    "gif-decoded-jump.png",
+    "gif-decoded-idle.png",
+    "independent-boundary-check.json"
+  ],
+  "excludedFromScope": [
+    "Desktop pet states",
+    "16 look directions",
+    "Game engine integration"
+  ]
+}

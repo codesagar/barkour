@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barkour · Texas Phaser experiment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="../../">BARKOUR</a><span>Texas Suntrail · isolated experiment</span></header>
+<main>
+<section id="playfield" aria-label="Texas Suntrail game" aria-describedby="instructions" tabindex="0">
+<div id="game"></div>
+<div class="hud"><span id="progress" role="progressbar" aria-label="Texas excerpt progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">Loading the trail…</span><button id="pause" type="button" disabled>Pause</button></div>
+<div id="message" role="status" aria-live="polite">The pipeline, a leap, and a photo finish.</div>
+<div id="ready" class="panel">
+<h1>Texas Suntrail</h1>
+<p>Ride the spring. Run the pipe.<br>Hold to leap the gap.</p>
+<div class="options"><label>Your companion<select id="dog"><option value="0">Buddy</option><option value="1">Neet</option></select></label><label>Challenge<select id="difficulty"><option value="EASY">Explorer</option><option value="MEDIUM">Adventurer</option><option value="HARD">Trailblazer</option></select></label></div>
+<label class="check"><input id="assisted" type="checkbox">Fixed leap · no holding</label>
+<label class="check"><input id="reduced" type="checkbox">Fewer effects</label>
+<button id="start" type="button" disabled>Loading…</button>
+<p class="small">A short excerpt of the existing course.<br>Progress stays in this experiment.</p>
+</div>
+<div id="result" class="panel" hidden><h1>Good dog!</h1><p id="finish-description"></p><button id="again" type="button">Run again</button><button id="choose" class="secondary" type="button">Choose companion</button></div>
+</section>
+<footer><p id="instructions"><strong>Tap for a low hop · Hold for a full leap</strong><span>Space / ↑, pointer or touch · P / Esc to pause</span></p><div class="footer-actions"><button id="sound" type="button" aria-pressed="false">Sound off</button><button id="restart" type="button">Restart</button></div></footer>
+</main>
+<script src="node_modules/phaser/dist/phaser.min.js"></script>
+<script src="runtime-adapter.js"></script>
+<script src="simulation.js"></script>
+<script src="arcade-adapter.js"></script>
+<script src="platform.js"></script>
+<script src="rendering.js"></script>
+<script src="app.js"></script>
+</body></html>

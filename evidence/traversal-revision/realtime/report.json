@@ -1,0 +1,192 @@
+{
+  "method": "Real rAF from actual start, Chrome, 1280x720, sound off, keyboard leap at supported edge or obstacle; no time stepping/teleport.",
+  "report": [
+    {
+      "track": 0,
+      "elapsedMs": 52418,
+      "inputs": [
+        {
+          "time": 3.408333333333324,
+          "reason": "obstacle"
+        },
+        {
+          "time": 7.325000000000154,
+          "reason": "obstacle"
+        },
+        {
+          "time": 18.224999999999607,
+          "reason": "obstacle"
+        },
+        {
+          "time": 20.97499999999945,
+          "reason": "obstacle"
+        },
+        {
+          "time": 23.691666666665963,
+          "reason": "obstacle"
+        },
+        {
+          "time": 34.874999999998664,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 36.37499999999858,
+          "reason": "platform-gap"
+        }
+      ],
+      "errors": [],
+      "video": "evidence/traversal-revision/realtime/track-0.webm",
+      "state": "COMPLETE",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "texas-v3-recovery-3",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          185,
+          178,
+          173,
+          122,
+          122,
+          138,
+          140,
+          428,
+          328,
+          798
+        ],
+        "stars": 3,
+        "score": 2615,
+        "time": 51.52499999999772,
+        "wallTime": 51.53130000000069,
+        "proudMoment": "You sent the tumbleweeds tumbling."
+      },
+      "layout": "texas-v3-recovery-3",
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.88,
+        "groundScreenY": 633.6,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "held": 0,
+      "smashes": 2
+    },
+    {
+      "track": 1,
+      "elapsedMs": 50150,
+      "inputs": [
+        {
+          "time": 18.624999999999584,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 20.191666666666162,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 28.624999999999016,
+          "reason": "obstacle"
+        }
+      ],
+      "errors": [],
+      "video": "evidence/traversal-revision/realtime/track-1.webm",
+      "state": "COMPLETE",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "alpine-v3-recovery-3",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          453,
+          120,
+          178,
+          188,
+          130,
+          263,
+          675
+        ],
+        "stars": 3,
+        "score": 2010,
+        "time": 49.81666666666448,
+        "wallTime": 49.83130000000064,
+        "proudMoment": "You burst through the powder."
+      },
+      "layout": "alpine-v3-recovery-3",
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.88,
+        "groundScreenY": 633.6,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "held": 0,
+      "smashes": 2
+    },
+    {
+      "track": 3,
+      "elapsedMs": 50757,
+      "inputs": [
+        {
+          "time": 25.058333333332552,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 26.591666666665798,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 34.291666666665364,
+          "reason": "obstacle"
+        }
+      ],
+      "errors": [],
+      "video": "evidence/traversal-revision/realtime/track-3.webm",
+      "state": "COMPLETE",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "forest-v3-recovery-3",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          478,
+          155,
+          163,
+          183,
+          128,
+          163,
+          693
+        ],
+        "stars": 3,
+        "score": 1965,
+        "time": 49.80833333333115,
+        "wallTime": 49.81480000000075,
+        "proudMoment": "You bounded through the fallen branches."
+      },
+      "layout": "forest-v3-recovery-3",
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.88,
+        "groundScreenY": 633.6,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "held": 0,
+      "smashes": 1
+    }
+  ]
+}

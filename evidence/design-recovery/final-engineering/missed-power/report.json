@@ -1,0 +1,230 @@
+{
+  "browser": "153.0.8010.52",
+  "url": "http://127.0.0.1:8013/",
+  "runs": [
+    {
+      "track": 0,
+      "dog": 0,
+      "method": "Normal real requestAnimationFrame; actual alternating Playwright Space/pointer; live state only cues input; no stepping, teleport, or runtime injection; sound disabled and fewer effects on.",
+      "elapsedMs": 52877,
+      "maxPower": 0,
+      "inputs": [
+        {
+          "kind": "keyboard",
+          "reason": "ordinary-obstacle",
+          "time": 3.408333333333324,
+          "dx": 205.503300001443,
+          "obstacle": "texas:first-hop:0"
+        },
+        {
+          "kind": "pointer",
+          "reason": "ordinary-obstacle",
+          "time": 7.341666666666821,
+          "dx": 200.12129999992112,
+          "obstacle": "texas:first-leap:1"
+        },
+        {
+          "kind": "keyboard",
+          "reason": "ordinary-obstacle",
+          "time": 18.241666666666273,
+          "dx": 200.69969875329662,
+          "obstacle": "texas:tumble-one:2"
+        },
+        {
+          "kind": "pointer",
+          "reason": "ordinary-obstacle",
+          "time": 20.97499999999945,
+          "dx": 212.84589999933542,
+          "obstacle": "texas:tumble-two:3"
+        },
+        {
+          "kind": "keyboard",
+          "reason": "ordinary-obstacle",
+          "time": 23.674999999999297,
+          "dx": 223.2311941599164,
+          "obstacle": "texas:tumble-three:4"
+        },
+        {
+          "kind": "pointer",
+          "reason": "miss-star",
+          "time": 40.02499999999837,
+          "dx": 288.3133999975689,
+          "obstacle": null
+        },
+        {
+          "kind": "keyboard",
+          "reason": "ordinary-breakable",
+          "time": 41.94166666666493,
+          "dx": 223.73701316349798,
+          "obstacle": "texas:stampede:5"
+        }
+      ],
+      "events": [
+        {
+          "kind": "jump",
+          "time": 3.4583333333333237,
+          "value": 1
+        },
+        {
+          "kind": "jump",
+          "time": 7.391666666666824,
+          "value": 2
+        },
+        {
+          "kind": "jump",
+          "time": 18.274999999999604,
+          "value": 3
+        },
+        {
+          "kind": "jump",
+          "time": 21.024999999999448,
+          "value": 4
+        },
+        {
+          "kind": "jump",
+          "time": 23.724999999999294,
+          "value": 5
+        },
+        {
+          "kind": "jump",
+          "time": 40.07499999999837,
+          "value": 6
+        },
+        {
+          "kind": "star-missed",
+          "time": 40.92499999999832,
+          "distance": 15927.899200002543
+        },
+        {
+          "kind": "jump",
+          "time": 41.991666666664926,
+          "value": 7
+        }
+      ],
+      "state": "COMPLETE",
+      "layout": "texas-v3-recovery-2",
+      "time": 52.72499999999765,
+      "wallTime": 52.73120000000078,
+      "damage": 0,
+      "smashes": 0,
+      "power": 0,
+      "star": {
+        "collected": false,
+        "missed": true
+      },
+      "breakables": [
+        {
+          "id": "texas:stampede:5",
+          "hit": false,
+          "passed": true,
+          "active": true
+        },
+        {
+          "id": "texas:stampede:6",
+          "hit": false,
+          "passed": true,
+          "active": true
+        }
+      ],
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "held": 0,
+      "video": "evidence/design-recovery/final-engineering/missed-power/video/track-0-dog-0.webm",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "track": 4,
+      "dog": 1,
+      "method": "Normal real requestAnimationFrame; actual alternating Playwright Space/pointer; live state only cues input; no stepping, teleport, or runtime injection; sound disabled and fewer effects on.",
+      "elapsedMs": 51169,
+      "maxPower": 0,
+      "inputs": [
+        {
+          "kind": "keyboard",
+          "reason": "ordinary-obstacle",
+          "time": 11.191666666666672,
+          "dx": 203.78639999981624,
+          "obstacle": "ember:solid-prism:1"
+        },
+        {
+          "kind": "pointer",
+          "reason": "ordinary-obstacle",
+          "time": 18.9083333333329,
+          "dx": 212.63429999945583,
+          "obstacle": "ember:returning-prism:2"
+        },
+        {
+          "kind": "keyboard",
+          "reason": "miss-star",
+          "time": 37.40833333333185,
+          "dx": 295.4912999978824,
+          "obstacle": null
+        },
+        {
+          "kind": "pointer",
+          "reason": "ordinary-breakable",
+          "time": 39.624999999998394,
+          "dx": 221.14459999761857,
+          "obstacle": "ember:prism-break:3"
+        }
+      ],
+      "events": [
+        {
+          "kind": "jump",
+          "time": 11.241666666666669,
+          "value": 1
+        },
+        {
+          "kind": "jump",
+          "time": 18.941666666666233,
+          "value": 2
+        },
+        {
+          "kind": "jump",
+          "time": 37.45833333333185,
+          "value": 3
+        },
+        {
+          "kind": "star-missed",
+          "time": 38.3083333333318,
+          "distance": 14837.330100002224
+        },
+        {
+          "kind": "jump",
+          "time": 39.658333333331726,
+          "value": 4
+        }
+      ],
+      "state": "COMPLETE",
+      "layout": "ember-v3-recovery-2",
+      "time": 51.00833333333108,
+      "wallTime": 51.01460000000079,
+      "damage": 0,
+      "smashes": 0,
+      "power": 0,
+      "star": {
+        "collected": false,
+        "missed": true
+      },
+      "breakables": [
+        {
+          "id": "ember:prism-break:3",
+          "hit": false,
+          "passed": true,
+          "active": true
+        }
+      ],
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "held": 0,
+      "video": "evidence/design-recovery/final-engineering/missed-power/video/track-4-dog-1.webm",
+      "errors": [],
+      "failed": []
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "method": "Production courses advanced from start at120Hz; 12fps screenshots over9s around natural Super Paws pickup/contact/expiry; encoded timed sequences, not real-time recordings.",
+  "meta": [
+    {
+      "era": "after",
+      "track": 0,
+      "output": "evidence/dynamic-uplift/impact/after-0.mp4",
+      "contacts": [
+        {
+          "time": 42.03333333333159,
+          "distance": 16503.18067149432,
+          "smashes": 1,
+          "fractures": [
+            {
+              "type": "piston",
+              "x": 301.47650964103383,
+              "y": 577.6509159243284,
+              "groundY": 600,
+              "age": 0.016666666666666666,
+              "duration": 1.05,
+              "seed": 16596,
+              "width": 122,
+              "height": 32.34908407567165,
+              "centerOffset": 51.34281886464669,
+              "speed": 503.90347235128695
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        },
+        {
+          "time": 43.69999999999816,
+          "distance": 17343.16368341895,
+          "smashes": 2,
+          "fractures": [
+            {
+              "type": "piston",
+              "x": 288.87500081011314,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.041666666666666664,
+              "duration": 1.05,
+              "seed": 17424,
+              "width": 122,
+              "height": 60.40772759974512,
+              "centerOffset": 51.96131577093547,
+              "speed": 503.99997794938014
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "era": "after",
+      "track": 1,
+      "output": "evidence/dynamic-uplift/impact/after-1.mp4",
+      "contacts": [
+        {
+          "time": 37.50833333333185,
+          "distance": 14598.809883873964,
+          "smashes": 1,
+          "fractures": [
+            {
+              "type": "snowpile",
+              "x": 285.0581570318635,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.049999999999999996,
+              "duration": 1.05,
+              "seed": 14778,
+              "width": 156,
+              "height": 104,
+              "centerOffset": 65.74326581746573,
+              "speed": 496.26907354609574
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        },
+        {
+          "time": 39.17499999999842,
+          "distance": 15428.674923815188,
+          "smashes": 2,
+          "fractures": [
+            {
+              "type": "snowpile",
+              "x": 293.2302807076064,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.03333333333333333,
+              "duration": 1.05,
+              "seed": 15606,
+              "width": 156,
+              "height": 104,
+              "centerOffset": 64.61854753699845,
+              "speed": 499.30557641530345
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "era": "after",
+      "track": 2,
+      "output": "evidence/dynamic-uplift/impact/after-2.mp4",
+      "contacts": [
+        {
+          "time": 39.424999999998406,
+          "distance": 15409.586685708804,
+          "smashes": 1,
+          "fractures": [
+            {
+              "type": "wave",
+              "x": 293.217328641771,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.03333333333333333,
+              "duration": 1.05,
+              "seed": 15516,
+              "width": 166,
+              "height": 88,
+              "centerOffset": 73.19598564942498,
+              "speed": 499.6893164443121
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        },
+        {
+          "time": 41.174999999998306,
+          "distance": 16286.879081028042,
+          "smashes": 2,
+          "fractures": [
+            {
+              "type": "driftwood",
+              "x": 309.875,
+              "y": 552.75,
+              "groundY": 588.9737680182493,
+              "age": 0,
+              "duration": 1.05,
+              "seed": 16344,
+              "width": 122,
+              "height": 72,
+              "centerOffset": 48.73940254734953,
+              "speed": 502.81919465019075
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "era": "after",
+      "track": 3,
+      "output": "evidence/dynamic-uplift/impact/after-3.mp4",
+      "contacts": [
+        {
+          "time": 40.383333333331684,
+          "distance": 15817.377222313553,
+          "smashes": 1,
+          "fractures": [
+            {
+              "type": "log",
+              "x": 272.27276806350557,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.075,
+              "duration": 1.05,
+              "seed": 15876,
+              "width": 118,
+              "height": 72,
+              "centerOffset": 46.35000962293998,
+              "speed": 501.28408500246144
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        },
+        {
+          "time": 41.96666666666493,
+          "distance": 16613.483797727167,
+          "smashes": 2,
+          "fractures": [
+            {
+              "type": "log",
+              "x": 301.4762187770298,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.016666666666666666,
+              "duration": 1.05,
+              "seed": 16704,
+              "width": 118,
+              "height": 72,
+              "centerOffset": 49.0399834958007,
+              "speed": 503.92207042710265
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "era": "after",
+      "track": 4,
+      "output": "evidence/dynamic-uplift/impact/after-4.mp4",
+      "contacts": [
+        {
+          "time": 39.424999999998406,
+          "distance": 15409.586685708804,
+          "smashes": 1,
+          "fractures": [
+            {
+              "type": "crystal",
+              "x": 301.54589351266674,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.016666666666666666,
+              "duration": 1.05,
+              "seed": 15498,
+              "width": 112,
+              "height": 118,
+              "centerOffset": 46.86742077852796,
+              "speed": 499.722056248347
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        },
+        {
+          "time": 41.09166666666498,
+          "distance": 16244.982881572014,
+          "smashes": 2,
+          "fractures": [
+            {
+              "type": "crystal",
+              "x": 297.3084802137285,
+              "y": 552.75,
+              "groundY": 600,
+              "age": 0.025,
+              "duration": 1.05,
+              "seed": 16326,
+              "width": 112,
+              "height": 118,
+              "centerOffset": 43.708638214258826,
+              "speed": 502.6319906968988
+            }
+          ],
+          "camera": {
+            "viewWidth": 1600,
+            "viewHeight": 900,
+            "groundFraction": 0.82,
+            "groundScreenY": 590.4,
+            "scale": 0.8,
+            "dogScreenX": 208
+          },
+          "damage": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "measuredWith": "Playwright Chromium desktop, actual Phaser Arcade browser runtime",
+  "phaserVersion": "4.2.1",
+  "fixedStepSeconds": 0.008333333333333333,
+  "production": {
+    "fullLeap": { "apexPx": 279.270833333, "airtimeTicks": 140, "airtimeSeconds": 1.166666667 },
+    "tapHop": { "apexPx": 132.052083333, "airtimeTicks": 96, "airtimeSeconds": 0.8 },
+    "pipelineMiss": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 90, "gapRecoveryTick": 331, "controlledGapLandingTick": null },
+    "pipelineControlled": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 90, "gapRecoveryTick": null, "controlledGapLandingTick": 390 },
+    "defaultExcerptFinish": { "heightPx": 151.770833333, "timeSeconds": 22.966666667, "distancePx": 22320, "score": 1363, "treats": 10, "smashes": 2, "damage": 0 }
+  },
+  "compensated": {
+    "engine": "phaser-arcade",
+    "integration": "compensated",
+    "phaserVersion": "4.2.1",
+    "fixedStep": true,
+    "fps": 120,
+    "gravityY": 1650,
+    "fullLeap": { "apexPx": 279.270833333, "airtimeTicks": 140, "airtimeSeconds": 1.166666667 },
+    "tapHop": { "apexPx": 132.052083333, "airtimeTicks": 96, "airtimeSeconds": 0.8 },
+    "pipelineMiss": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 90, "gapRecoveryTick": 331, "controlledGapLandingTick": null },
+    "pipelineControlled": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 90, "gapRecoveryTick": null, "controlledGapLandingTick": 390 },
+    "defaultExcerptFinish": { "heightPx": 151.770833333, "timeSeconds": 22.966666667, "distancePx": 22320, "score": 1363, "treats": 10, "smashes": 2, "damage": 0 }
+  },
+  "native": {
+    "engine": "phaser-arcade",
+    "integration": "native",
+    "phaserVersion": "4.2.1",
+    "fixedStep": true,
+    "fps": 120,
+    "gravityY": 1650,
+    "fullLeap": { "apexPx": 275.28125, "airtimeTicks": 139, "airtimeSeconds": 1.158333333 },
+    "tapHop": { "apexPx": 129.354166667, "airtimeTicks": 95, "airtimeSeconds": 0.791666667 },
+    "pipelineMiss": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 89, "gapRecoveryTick": 330, "controlledGapLandingTick": null },
+    "pipelineControlled": { "pipelineLaunchTick": 1, "firstPipeLandingTick": 89, "gapRecoveryTick": null, "controlledGapLandingTick": 389 },
+    "defaultExcerptFinish": { "heightPx": 146.385416667, "timeSeconds": 22.966666667, "distancePx": 22320, "score": 1363, "treats": 10, "smashes": 2, "damage": 0 }
+  },
+  "deviations": {
+    "compensatedMinusProduction": {
+      "fullLeap": { "apexPx": 0, "airtimeTicks": 0, "airtimeSeconds": 0 },
+      "tapHop": { "apexPx": 0, "airtimeTicks": 0, "airtimeSeconds": 0 },
+      "pipelineMiss": { "pipelineLaunchTick": 0, "firstPipeLandingTick": 0, "gapRecoveryTick": 0, "controlledGapLandingTick": null },
+      "pipelineControlled": { "pipelineLaunchTick": 0, "firstPipeLandingTick": 0, "gapRecoveryTick": null, "controlledGapLandingTick": 0 },
+      "defaultExcerptFinish": { "heightPx": 0, "timeSeconds": 0, "distancePx": 0, "score": 0, "treats": 0, "smashes": 0, "damage": 0 }
+    },
+    "nativeMinusProduction": {
+      "fullLeap": { "apexPx": -3.989583333, "airtimeTicks": -1, "airtimeSeconds": -0.008333334 },
+      "tapHop": { "apexPx": -2.697916666, "airtimeTicks": -1, "airtimeSeconds": -0.008333333 },
+      "pipelineMiss": { "pipelineLaunchTick": 0, "firstPipeLandingTick": -1, "gapRecoveryTick": -1, "controlledGapLandingTick": null },
+      "pipelineControlled": { "pipelineLaunchTick": 0, "firstPipeLandingTick": -1, "gapRecoveryTick": null, "controlledGapLandingTick": -1 },
+      "defaultExcerptFinish": { "heightPx": -5.385416666, "timeSeconds": 0, "distancePx": 0, "score": 0, "treats": 0, "smashes": 0, "damage": 0 }
+    }
+  },
+  "interpretation": "Compensated mode retains Arcade bodies and support collision while supplying the production trapezoidal vertical displacement. Native mode uses Arcade semi-implicit gravity integration and records its deviations without broad tolerances."
+}

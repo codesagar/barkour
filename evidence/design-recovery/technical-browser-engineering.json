@@ -1,0 +1,761 @@
+{
+  "browser": "153.0.8010.52",
+  "method": {
+    "accelerated": "Chrome isolated context, 1280x720, development RC harness stepping production Game at fixed 120Hz; real storage writes replaced with failure only inside page; literal browser downloads saved to disk.",
+    "realtime": "Chrome isolated context on local Mac, 1280x720, real requestAnimationFrame wall time, sound disabled, alternating Playwright Space/pointer software controller polled every 40ms; no time acceleration."
+  },
+  "accelerated": {
+    "lifecycle": [
+      {
+        "index": 0,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4397676
+      },
+      {
+        "index": 1,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4397676
+      },
+      {
+        "index": 2,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 5556619
+      },
+      {
+        "index": 3,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 5556619
+      },
+      {
+        "index": 4,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 5556619,
+        "heapAfterGC": 5556619
+      },
+      {
+        "index": 5,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3675939
+      },
+      {
+        "index": 6,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3675939
+      },
+      {
+        "index": 7,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3675939
+      },
+      {
+        "index": 8,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3675939
+      },
+      {
+        "index": 9,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3902548,
+        "heapAfterGC": 3902548
+      },
+      {
+        "index": 10,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3902548
+      },
+      {
+        "index": 11,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3902548
+      },
+      {
+        "index": 12,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4083868
+      },
+      {
+        "index": 13,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4083868
+      },
+      {
+        "index": 14,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 239,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4083868,
+        "heapAfterGC": 4083868
+      },
+      {
+        "index": 15,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3363559
+      },
+      {
+        "index": 16,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3363559
+      },
+      {
+        "index": 17,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3363559
+      },
+      {
+        "index": 18,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3363559
+      },
+      {
+        "index": 19,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3905195,
+        "heapAfterGC": 3905195
+      },
+      {
+        "index": 20,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3905195
+      },
+      {
+        "index": 21,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3905195
+      },
+      {
+        "index": 22,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4686630
+      },
+      {
+        "index": 23,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4686630
+      },
+      {
+        "index": 24,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 4686630,
+        "heapAfterGC": 4686630
+      },
+      {
+        "index": 25,
+        "state": "COMPLETE",
+        "layout": "texas-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3954235
+      },
+      {
+        "index": 26,
+        "state": "COMPLETE",
+        "layout": "alpine-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3954235
+      },
+      {
+        "index": 27,
+        "state": "COMPLETE",
+        "layout": "coast-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3954235
+      },
+      {
+        "index": 28,
+        "state": "COMPLETE",
+        "layout": "forest-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3954235
+      },
+      {
+        "index": 29,
+        "state": "COMPLETE",
+        "layout": "ember-v3-recovery-1",
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 240,
+        "listeners": {
+          "added": 52,
+          "removed": 0
+        },
+        "heap": 3645101,
+        "heapAfterGC": 3645101
+      }
+    ],
+    "controls": {
+      "initialSound": true,
+      "initialState": "PLAYING",
+      "afterM": false,
+      "afterPause": {
+        "state": "PAUSED",
+        "held": 0
+      },
+      "afterResume": {
+        "state": "PLAYING",
+        "held": 0
+      },
+      "afterBlur": {
+        "state": "PAUSED",
+        "held": 0,
+        "buffer": 0
+      },
+      "afterRestart": {
+        "state": "PLAYING",
+        "held": 0,
+        "effects": 0,
+        "fractures": 0
+      }
+    },
+    "downloads": [
+      {
+        "track": 0,
+        "dog": 0,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "texas-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-0-0.png",
+        "size": 364526,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "371350575a8ad7636a28c0e269c38c6774da46c5ef2c3a6a2668f3f6c0c95bde",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 0,
+        "dog": 1,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "texas-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-0-1.png",
+        "size": 367792,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "41fcf283d312fc5ba179eec2bc2f6c294f59ce782e4e0821e456a4ebeb143951",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 1,
+        "dog": 0,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "alpine-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-1-0.png",
+        "size": 422369,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "7dd566ee74bd2c267a262cb004c5b701292b71e1d652739f037e36819d346e8e",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 1,
+        "dog": 1,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "alpine-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-1-1.png",
+        "size": 426490,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "43433e042262d70dfefbaa77e8b0dae06b62e1a6ed7ea0bf9aad1bef45970397",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 2,
+        "dog": 0,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "coast-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-2-0.png",
+        "size": 396799,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "75935e6b704942998dff8a9bcab89b513fafb522a87efb5a35e877d9ccd28dc3",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 2,
+        "dog": 1,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "coast-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-2-1.png",
+        "size": 400970,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "a428356378337aedb816506e5fae75b3916dcb5caa75df9200fce757eb2ab0f2",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 3,
+        "dog": 0,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "forest-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-3-0.png",
+        "size": 401300,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "08a41dce16f01f1519918d69dc083650fb98e81af227b552ad1849bc0df1d93f",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 3,
+        "dog": 1,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "forest-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-3-1.png",
+        "size": 401631,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "ee2b0a4ff8e000f62556d6921c7510ca694f0031e3db3a218d95901d5548e5c2",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 4,
+        "dog": 0,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "ember-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-4-0.png",
+        "size": 379837,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "25a5d4a00d665f8af819d928dcf22e9e37966f9115a9077d41f0146136b44fbd",
+        "status": "Photo download requested. Check your browser’s downloads."
+      },
+      {
+        "track": 4,
+        "dog": 1,
+        "state": {
+          "state": "COMPLETE",
+          "persistence": {
+            "recordSaved": false,
+            "photoSaved": false
+          },
+          "hasPhoto": true,
+          "layout": "ember-v3-recovery-1"
+        },
+        "file": "evidence/design-recovery/browser-engineering/blocked-4-1.png",
+        "size": 386874,
+        "pngSignature": "89504e470d0a1a0a",
+        "sha256": "d2322efd29081405aacd691b3e6c3b84a458b90066af956fd1ab9a613ae77425",
+        "status": "Photo download requested. Check your browser’s downloads."
+      }
+    ],
+    "errors": [],
+    "failed": []
+  },
+  "realtime": {
+    "elapsedMs": 55183,
+    "inputs": [
+      {
+        "kind": "keyboard",
+        "time": 3.024999999999992,
+        "dx": 345.175400010316
+      },
+      {
+        "kind": "pointer",
+        "time": 6.941666666666801,
+        "dx": 348.1268999999302
+      },
+      {
+        "kind": "keyboard",
+        "time": 17.958333333332956,
+        "dx": 351.7293873899416
+      },
+      {
+        "kind": "pointer",
+        "time": 20.74166666666613,
+        "dx": 339.33298111721797
+      },
+      {
+        "kind": "keyboard",
+        "time": 23.458333333332643,
+        "dx": 344.53085612908035
+      }
+    ],
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.94999999999752,
+    "wallTime": 54.96440000000095,
+    "distance": 22320,
+    "damage": 0,
+    "result": {
+      "version": 4,
+      "rulesId": "explorer-recovery-v1",
+      "courseVersion": 3,
+      "damage": 0,
+      "courseLayoutId": "texas-v3-recovery-1",
+      "capabilityProfile": "equal-pet-v1",
+      "control": "fixed",
+      "souvenirs": 0,
+      "sections": [
+        145,
+        123,
+        158,
+        107,
+        107,
+        138,
+        148,
+        165,
+        378,
+        708
+      ],
+      "stars": 2,
+      "score": 2181,
+      "time": 54.94999999999752,
+      "wallTime": 54.96440000000095,
+      "proudMoment": "You sent the tumbleweeds tumbling."
+    },
+    "persistence": {
+      "recordSaved": true,
+      "photoSaved": true
+    },
+    "effects": 60,
+    "fractures": 0,
+    "voices": 0,
+    "held": 0,
+    "heap": 4395561,
+    "frame": {
+      "n": 1800,
+      "p50": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "max": 283.40000000000146
+    },
+    "render": {
+      "n": 1800,
+      "p50": 0.5,
+      "p95": 0.800000011920929,
+      "max": 3.399999976158142
+    },
+    "errors": [],
+    "failed": []
+  }
+}

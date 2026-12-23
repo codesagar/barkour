@@ -1,0 +1,200 @@
+[
+  {
+    "track": 0,
+    "dog": 0,
+    "snapshots": [
+      {
+        "d": 14623.160400002162,
+        "y": 135.765625,
+        "vy": -11.25,
+        "ground": 600,
+        "platform": {
+          "beatId": "bridge-run",
+          "worldStart": 13914,
+          "worldEnd": 14454,
+          "y": 415,
+          "style": "pipeline",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 183.875,
+          "y": -32.234375,
+          "width": 159.6875,
+          "height": 169.3125
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      }
+    ]
+  },
+  {
+    "track": 0,
+    "dog": 1,
+    "snapshots": [
+      {
+        "d": 14623.160400002162,
+        "y": 135.765625,
+        "vy": -11.25,
+        "ground": 600,
+        "platform": {
+          "beatId": "bridge-run",
+          "worldStart": 13914,
+          "worldEnd": 14454,
+          "y": 415,
+          "style": "pipeline",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 189.5625,
+          "y": -35.296875,
+          "width": 147.875,
+          "height": 172.375
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      }
+    ]
+  },
+  {
+    "track": 3,
+    "dog": 0,
+    "snapshots": [
+      {
+        "d": 9939.090400001043,
+        "y": 302.99999999999994,
+        "vy": 0,
+        "ground": 420,
+        "platform": {
+          "beatId": "second-rebound",
+          "worldStart": 9936,
+          "worldEnd": 10368,
+          "y": 420,
+          "style": "canopy",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 183.875,
+          "y": 134.99999999999994,
+          "width": 159.6875,
+          "height": 169.3125
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      },
+      {
+        "d": 10530.344100001163,
+        "y": 140.765625,
+        "vy": -11.25,
+        "ground": 600,
+        "platform": {
+          "beatId": "second-rebound",
+          "worldStart": 9936,
+          "worldEnd": 10368,
+          "y": 420,
+          "style": "canopy",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 183.875,
+          "y": -27.234375,
+          "width": 159.6875,
+          "height": 169.3125
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      }
+    ]
+  },
+  {
+    "track": 3,
+    "dog": 1,
+    "snapshots": [
+      {
+        "d": 9939.090400001043,
+        "y": 302.99999999999994,
+        "vy": 0,
+        "ground": 420,
+        "platform": {
+          "beatId": "second-rebound",
+          "worldStart": 9936,
+          "worldEnd": 10368,
+          "y": 420,
+          "style": "canopy",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 189.5625,
+          "y": 131.93749999999994,
+          "width": 147.875,
+          "height": 172.375
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      },
+      {
+        "d": 10530.344100001163,
+        "y": 140.765625,
+        "vy": -11.25,
+        "ground": 600,
+        "platform": {
+          "beatId": "second-rebound",
+          "worldStart": 9936,
+          "worldEnd": 10368,
+          "y": 420,
+          "style": "canopy",
+          "segmentIndex": 0
+        },
+        "visual": {
+          "x": 189.5625,
+          "y": -30.296875,
+          "width": 147.875,
+          "height": 172.375
+        },
+        "camera": {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208
+        },
+        "state": "PLAYING"
+      }
+    ]
+  }
+]

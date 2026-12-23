@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "fix": "Resize the stage drawing buffer to its CSS content dimensions at device pixel ratio; use one uniform scene transform for both axes.",
+  "visualChecks": {
+    "540x900": "pass: natural proportions in narrow layout",
+    "1280x900": "pass: natural proportions in wide layout"
+  },
+  "scope": "Preview renderer only; sprite files and lower animation cards preserved."
+}

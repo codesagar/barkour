@@ -1,0 +1,46 @@
+✔ audio creates no context before a gesture, including mute and saved-off starts (5.473416ms)
+✔ mute/pause stop pending notes, suppress updates, and safely resume from a gesture (11.828209ms)
+✔ 450 seconds across five terrain scores remain bounded and reuse one noise buffer (25.975708ms)
+✔ stalled updates never emit a catch-up burst and sources disconnect naturally (7.844625ms)
+✔ Game sends world pixels per second and grounded state; expiry/finale cues fire once (10.79675ms)
+✔ Game lifecycle clears audio for pause, menu, restart and ends with a finish phrase (8.703ms)
+✔ Game supplies obstacle material for the Super Paws break cue (1.979083ms)
+Minimum conservative warning seconds: 1.423
+Minimum contiguous moving/pair jump window seconds: 0.550
+✔ runtime sheets preserve both source packs and decode as real WebP files (7.881167ms)
+✔ longer jump has a 279px apex, 1.16s airtime and all authored pose transitions (2.420625ms)
+✔ late input buffers on landing; early aerial input never creates an automatic second jump (1.16425ms)
+✔ every obstacle, both dogs, and all difficulty endpoints have a generous jump window (2854.568791ms)
+✔ 30/60/120/144 Hz produce identical course travel, score, speed and character state (12.314666ms)
+✔ course layout is finite, deterministic, theme-specific and safe at boosted speed (3.133666ms)
+✔ all five courses finish with both dogs on every difficulty without losing hearts (1187.492416ms)
+✔ shield absorbs one hit, star smashes obstacles, and damage respects recovery immunity (1.580917ms)
+✔ pickups activate automatically; magnet attracts treats; timed powers expire (1.552833ms)
+✔ pause freezes timers and progress; restart clears powers, health and collectibles (2.006041ms)
+✔ finish saves best per-course/per-difficulty records once, without overwriting better runs (1.284333ms)
+✔ long frames are capped instead of leaping through the course (1.84725ms)
+✔ released and buffered hops keep a distinct trajectory; fixed leap ignores release (2.045667ms)
+✔ moving hazard collision follows deterministic bounded motion; phase has real safe state (4.068416ms)
+✔ desktop sightline and portrait advance-preview budget include dog extent and fastest closing speed (1.843333ms)
+✔ all ordinary courses survive imperfect takeoff offsets without powers (3417.088625ms)
+✔ ground smash sequence covers both obstacles and leaves a safe expiry exit (121.824667ms)
+✔ launch surfaces have real impulses and airborne players can bypass them (2.478958ms)
+✔ optional shield trade earns a rosette; normal high line remains safe (23.510041ms)
+✔ missed main treats break combo, bonus misses do not; rosettes never count toward stars (1.484708ms)
+✔ record versions and controls stay separate while original records remain intact (1.593709ms)
+✔ surface launch ignores release; protected practice hit completes teaching (1.717166ms)
+✔ low hops and full leaps collect different reward trails (9.843625ms)
+✔ all mastery routes and smash goals work for both dogs, three difficulties and fixed/variable controls (2353.121792ms)
+✔ reduced motion freezes decorative layers and removes landing particles; recovery survives one deliberate error (632.158625ms)
+✔ moving signatures and paired hurdles retain a contiguous quarter-second full-leap input window (942.12975ms)
+✔ half-resolution gameplay sheets preserve source pixels and world-space pivots (5.529083ms)
+✔ finish photos freeze the crossing sprite frame and height for both dogs on all trails (8.86575ms)
+✔ finish album preserves newest 24 memories independently of records and rejects corrupt entries (2.603791ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11726.977625

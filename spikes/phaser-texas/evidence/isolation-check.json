@@ -1,0 +1,11 @@
+{
+  "filesChecked": 302,
+  "changedProductionFiles": [],
+  "productionTestsPassed": 71,
+  "spikeTestsPassed": 15,
+  "visualConfirmation": [
+    "1280x720 desktop Canvas and software WebGL",
+    "390x844 phone layout Canvas and software WebGL"
+  ],
+  "physicalDeviceTested": false
+}

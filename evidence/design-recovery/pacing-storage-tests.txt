@@ -1,0 +1,27 @@
+✔ dynamic layout dispatch preserves original authored manifests and identities (6.728583ms)
+✔ timed solid states and collider geometry match current physical state (15.741333ms)
+✔ approach-triggered growth and falling settle predictably across frame partitions (14.903541ms)
+✔ canopy gap has traversable support above a continuous main-route fallback (2.306375ms)
+✔ new layout archives incompatible v4 record before replacement without comparing awards (2.781125ms)
+✔ archive failure leaves old v4 bytes intact and both photo albums retain independent identities (5.111458ms)
+✔ v4 is isolated from immutable v1/v2/v3 buckets across sessions (3.783375ms)
+✔ v4 comparison requires full known provenance and keeps rule groups separate (0.7065ms)
+✔ an archive failure prevents v4 destructive replacement and malformed provenance is never compared (0.539666ms)
+✔ legacy v1/v2/v3 record and photo bytes survive v4 writes; albums remain independently capped (4.021834ms)
+✔ run contexts compare directly and unsupported v4 layouts, capabilities, rules and photos are rejected (0.754333ms)
+✔ finish download reports a failed request when PNG encoding is blocked (0.682166ms)
+✔ actual v4 full finishes across five trails, difficulties, and dogs persist results and photos (16.933667ms)
+✔ paused Options cannot relabel an in-progress result or finish photo (3.261292ms)
+✔ recovery provenance archives a dynamic record before starting a separate comparison history (3.410916ms)
+✔ blocked archive preserves the exact dynamic record bytes and prevents recovery replacement (0.605958ms)
+✔ recovery photos use an independent capped bucket without changing historical buckets (4.79075ms)
+✔ layout readers accept only matching recovery ids and bucket rejects cross-layout data (0.711125ms)
+✔ refined pacing archives its recovery-1 record and keeps each photo bucket independent (3.28225ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.099708

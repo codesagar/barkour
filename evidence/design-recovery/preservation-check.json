@@ -1,0 +1,12 @@
+{
+  "filesChecked": 208,
+  "changed": [
+    "tests/uplift-review.test.cjs",
+    "tests/rc-gameplay.test.cjs"
+  ],
+  "missing": [],
+  "expectedTestAdaptations": [
+    "tests/rc-gameplay.test.cjs",
+    "tests/uplift-review.test.cjs"
+  ]
+}

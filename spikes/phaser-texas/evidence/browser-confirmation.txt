@@ -1,0 +1,42 @@
+[
+  {
+    "layout": "desktop",
+    "spikeFps": 119.99903696654597,
+    "productionFps": 119.84615384615468,
+    "finish": {
+      "assetId": "buddy",
+      "petLabel": "Buddy",
+      "state": "fall",
+      "clip": "jump",
+      "frame": 4,
+      "pawY": 448.22916666666663,
+      "height": 151.77083333333337,
+      "distance": 22320,
+      "time": 22.966666666666004,
+      "seconds": 22.966729999999117,
+      "integration": "compensated",
+      "engine": "phaser-arcade"
+    },
+    "errors": []
+  },
+  {
+    "layout": "mobile",
+    "spikeFps": 119.99838147599263,
+    "productionFps": 120.00369242130616,
+    "finish": {
+      "assetId": "neet",
+      "petLabel": "Neet",
+      "state": "fall",
+      "clip": "jump",
+      "frame": 4,
+      "pawY": 448.22916666666663,
+      "height": 151.77083333333337,
+      "distance": 22320,
+      "time": 22.966666666666004,
+      "seconds": 23.758439999999094,
+      "integration": "compensated",
+      "engine": "phaser-arcade"
+    },
+    "errors": []
+  }
+]

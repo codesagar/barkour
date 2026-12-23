@@ -4,3 +4,15 @@ node_modules/
 .env
 .playwright-mcp/
 build/pages/
+.claude/settings.local.json
+
+# Review media stays out of Git (older media: ../barkour-archive/)
+evidence/**/*.png
+evidence/**/*.jpg
+evidence/**/*.webp
+evidence/**/*.gif
+evidence/**/*.webm
+evidence/**/*.mp4
+evidence/**/*.zip
+spikes/**/node_modules/
+new-assets/*/preview.html

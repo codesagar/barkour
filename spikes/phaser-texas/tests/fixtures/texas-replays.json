@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "fixedStep": 0.008333333333333333,
+  "note": "All events are applied before the named fixed tick. Checkpoint starts are isolated replay fixtures for the Texas vertical slice; they use the unmodified Texas v3 course coordinates.",
+  "replays": {
+    "full-leap": {
+      "dog": "both",
+      "difficulty": "EASY",
+      "startDistance": 0,
+      "events": [{ "tick": 0, "type": "press" }],
+      "maxTicks": 220
+    },
+    "tap-hop": {
+      "dog": "both",
+      "difficulty": "EASY",
+      "startDistance": 0,
+      "events": [{ "tick": 0, "type": "press" }, { "tick": 1, "type": "release" }],
+      "maxTicks": 180
+    },
+    "pipeline-miss-recovery": {
+      "dog": "buddy",
+      "difficulty": "EASY",
+      "checkpoint": "pipeline-trigger",
+      "events": [],
+      "maxTicks": 620
+    },
+    "pipeline-release": {
+      "dog": "buddy",
+      "difficulty": "EASY",
+      "checkpoint": "pipeline-trigger",
+      "events": [{ "tick": 1, "type": "release" }],
+      "maxTicks": 2
+    },
+    "pipeline-gap-landing": {
+      "dog": "buddy",
+      "difficulty": "EASY",
+      "checkpoint": "pipeline-trigger",
+      "events": [{ "tick": 250, "type": "press" }],
+      "maxTicks": 620
+    },
+    "finish-spring": {
+      "dog": "both",
+      "difficulty": "EASY",
+      "checkpoint": "photo-trigger",
+      "events": [],
+      "maxTicks": 620
+    }
+  }
+}

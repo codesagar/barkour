@@ -1,0 +1,13 @@
+{
+  "index.html": "b42251011739fac78cdbcbe3456fb887629918d44c93ff66463450cb70125dd6",
+  "js/game.js": "480f2e78d552cc4ccb1acf7add5c234aeabd1effd2928455a695b9c004a8efbf",
+  "js/input.js": "e2d080409f2c851acb65e95360c1ea47d1e9fc34a5db87f477edee65253537ba",
+  "js/game-ui.js": "38fc5dca577ef60957a694c764d93f38aeeeab2d647dfb20331fd94a1d65cc0f",
+  "js/tracks.js": "eb3f2ec9d6c99f0abb6440d03e7283a3f147f21e279dfd21d73121d9a1e3e8d3",
+  "js/finish-photo.js": "86c8854296e5c95ad250987f370e4aadf20a4fe625f2b7170d89f5c798359a6b",
+  "js/config.js": "ea707db388a51a40bbe9e2a884661f422b8afd4c601aa8743552a4275229c2ae",
+  "js/character.js": "169a41ae963e726d847fb8eedecc0f31dd8a7cc779d312dc23d81fb1819e32fb",
+  "js/storage.js": "599aeaf23c2a0a511d510b8090732af6d77ab0d18b26d2b627de67e2a17a262a",
+  "tests/game.test.cjs": "d2fe27c32690fb68f232ba434ee8120476d9d84015cd82ba9b93a6ec0eca10fe",
+  "tests/fixtures/stage-a-fixed-baseline.json": "af3f544dd2e848336ab38d24dcdec5d5e5234e88910078f5552ed5ae223c2ab7"
+}

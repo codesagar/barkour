@@ -1,0 +1,94 @@
+{
+  "method": "Production Character at 120 Hz, initial grounded y600, unmodified physics; releases rounded to nearest tick. No participants or touch hardware.",
+  "releaseStopsMatterAfterMs": 193.93939393939394,
+  "results": [
+    {
+      "requestedReleaseMs": 0,
+      "releaseTick": 0,
+      "actualReleaseMs": 0,
+      "apexWorldPx": 124.109375,
+      "airtimeSeconds": 0.7833333333333333,
+      "apexCssPxAt390": 56.944301470588236
+    },
+    {
+      "requestedReleaseMs": 25,
+      "releaseTick": 3,
+      "actualReleaseMs": 25,
+      "apexWorldPx": 147.59375,
+      "airtimeSeconds": 0.8416666666666667,
+      "apexCssPxAt390": 67.71948529411765
+    },
+    {
+      "requestedReleaseMs": 50,
+      "releaseTick": 6,
+      "actualReleaseMs": 50,
+      "apexWorldPx": 170.046875,
+      "airtimeSeconds": 0.9,
+      "apexCssPxAt390": 78.02150735294117
+    },
+    {
+      "requestedReleaseMs": 75,
+      "releaseTick": 9,
+      "actualReleaseMs": 75,
+      "apexWorldPx": 191.46874999999994,
+      "airtimeSeconds": 0.95,
+      "apexCssPxAt390": 87.85036764705879
+    },
+    {
+      "requestedReleaseMs": 100,
+      "releaseTick": 12,
+      "actualReleaseMs": 100,
+      "apexWorldPx": 211.859375,
+      "airtimeSeconds": 1,
+      "apexCssPxAt390": 97.20606617647059
+    },
+    {
+      "requestedReleaseMs": 125,
+      "releaseTick": 15,
+      "actualReleaseMs": 125,
+      "apexWorldPx": 231.21875,
+      "airtimeSeconds": 1.05,
+      "apexCssPxAt390": 106.08860294117648
+    },
+    {
+      "requestedReleaseMs": 150,
+      "releaseTick": 18,
+      "actualReleaseMs": 150,
+      "apexWorldPx": 249.546875,
+      "airtimeSeconds": 1.0916666666666666,
+      "apexCssPxAt390": 114.49797794117647
+    },
+    {
+      "requestedReleaseMs": 175,
+      "releaseTick": 21,
+      "actualReleaseMs": 175,
+      "apexWorldPx": 266.84375,
+      "airtimeSeconds": 1.1333333333333333,
+      "apexCssPxAt390": 122.43419117647059
+    },
+    {
+      "requestedReleaseMs": 200,
+      "releaseTick": 24,
+      "actualReleaseMs": 200,
+      "apexWorldPx": 279.2708333333333,
+      "airtimeSeconds": 1.1666666666666667,
+      "apexCssPxAt390": 128.1360294117647
+    },
+    {
+      "requestedReleaseMs": 250,
+      "releaseTick": 30,
+      "actualReleaseMs": 250,
+      "apexWorldPx": 279.2708333333333,
+      "airtimeSeconds": 1.1666666666666667,
+      "apexCssPxAt390": 128.1360294117647
+    },
+    {
+      "requestedReleaseMs": null,
+      "releaseTick": null,
+      "actualReleaseMs": null,
+      "apexWorldPx": 279.2708333333333,
+      "airtimeSeconds": 1.1666666666666667,
+      "apexCssPxAt390": 128.1360294117647
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-09-18",
+  "scope": "Texas Suntrail isolated checkpoints and the unstripped pipeline-to-finish excerpt at 1/120 s. Production remains unmodified.",
+  "production": {
+    "fixedStepHz": 120,
+    "gravityPxPerSecondSquared": 1650,
+    "jumpVelocityPxPerSecond": -960,
+    "hopReleaseVelocityPxPerSecond": -640,
+    "pipelineVelocityPxPerSecond": -840
+  },
+  "arcadeConfiguration": {
+    "phaserVersion": "4.2.1",
+    "engine": "Phaser Arcade Physics",
+    "fixedStep": true,
+    "fps": 120,
+    "customUpdate": true,
+    "gravity": { "x": 0, "y": 1650 },
+    "manualReplayStep": "world.step(1 / 120)"
+  },
+  "compensatedArcade": {
+    "status": "parity passed",
+    "numericTolerancePxOrSeconds": 0.000001,
+    "metrics": {
+      "fullLeap": { "apexPx": 279.2708333333333, "airtimeSeconds": 1.166666666666665, "landingTick": 140 },
+      "tapHop": { "apexPx": 132.05208333333331, "airtimeSeconds": 0.7999999999999996, "landingTick": 96 },
+      "pipelineMiss": {
+        "firstPipeLanding": { "tick": 90, "seconds": 0.7499999999999998, "distance": 13928.254251980768, "pawY": 430 },
+        "groundRecovery": { "tick": 331, "seconds": 2.758333333333326, "distance": 14655.786199959677, "pawY": 600 }
+      },
+      "pipelineGapLeap": { "secondPipeLanding": { "tick": 390, "seconds": 3.249999999999991, "distance": 14834.780399996724, "pawY": 430 } },
+      "photoSpring": { "finishHeightPx": 113.19270833333331, "finishTimeSeconds": 0.866666666666666, "finishDistance": 22320, "frame": 4 },
+      "unstrippedExcerpt": { "finishHeightPx": 151.77083333333337, "finishTimeSeconds": 22.966666666666004, "courseTravel": 9090, "finishDistance": 22320, "score": 1363, "treats": 10, "smashes": 2, "damage": 0, "flowPhrase": 3, "flowTotal": 7, "frame": 4 }
+    },
+    "meaningfulDeviations": []
+  },
+  "nativeArcade": {
+    "status": "measured deviation; not parity-approved",
+    "metrics": {
+      "fullLeap": { "apexPx": 275.28125, "airtimeSeconds": 1.1583333333333317, "landingTick": 139 },
+      "tapHop": { "apexPx": 129.35416666666669, "airtimeSeconds": 0.7916666666666663, "landingTick": 95 },
+      "pipelineMiss": { "firstPipeLanding": { "tick": 89, "seconds": 0.7416666666666665, "distance": 13925.24750206689 }, "groundRecovery": { "tick": 330, "seconds": 2.749999999999993, "distance": 14652.755399957925 } },
+      "pipelineGapLeap": { "secondPipeLanding": { "tick": 389, "seconds": 3.241666666666658, "distance": 14831.743699996581 } },
+      "photoSpring": { "finishHeightPx": 107.29166666666663, "finishTimeSeconds": 0.866666666666666, "frame": 4 },
+      "unstrippedExcerpt": { "finishHeightPx": 146.38541666666663, "finishTimeSeconds": 22.966666666666004, "score": 1363, "treats": 10, "smashes": 2, "damage": 0, "frame": 4 }
+    },
+    "meaningfulDeviations": [
+      { "metric": "fullLeap.apexPx", "delta": -3.9895833333333144 },
+      { "metric": "fullLeap.airtimeSeconds", "delta": -0.008333333333333304 },
+      { "metric": "tapHop.apexPx", "delta": -2.6979166666666288 },
+      { "metric": "tapHop.airtimeSeconds", "delta": -0.008333333333333304 },
+      { "metric": "pipelineMiss.firstPipeLanding.tick", "delta": -1 },
+      { "metric": "pipelineMiss.groundRecovery.tick", "delta": -1 },
+      { "metric": "pipelineGapLeap.secondPipeLanding.tick", "delta": -1 },
+      { "metric": "photoSpring.finishHeightPx", "delta": -5.901041666666686 },
+      { "metric": "unstrippedExcerpt.finishHeightPx", "delta": -5.3854166666667425 }
+    ]
+  },
+  "coverage": [
+    "Buddy and Neet frame/height parity",
+    "Easy, Medium, and Hard tap-hop preflight",
+    "tap, hold, buffered hop, fixed leap, and multi-source release ownership",
+    "pipeline automatic launch, first pipe, player gap leap, missed-gap recovery",
+    "finish spring selected-dog frozen frame/height",
+    "unstripped star, scoring, Flow, smash, and finish excerpt"
+  ],
+  "limitations": [
+    "Compensated Arcade mode is a deliberate integration adapter around actual Phaser Arcade collision bodies; native Arcade integration has the deviations above.",
+    "No physical-device performance or touch latency claim is made."
+  ]
+}

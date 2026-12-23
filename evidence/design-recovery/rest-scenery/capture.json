@@ -1,0 +1,214 @@
+{
+  "method": "A source intercepted at network load; B current production source. Each matched page used normal requestAnimationFrame for 900 ms from 1.8 percentage points before the cited rest, then captured production canvas.",
+  "rows": [
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "A",
+      "track": 0,
+      "point": 25,
+      "progress": 0.24955375028304863,
+      "time": 16.91666666666661,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "A",
+      "track": 0,
+      "point": 55,
+      "progress": 0.5478933745484743,
+      "time": 32.81666666666661,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "A",
+      "track": 3,
+      "point": 25,
+      "progress": 0.24794166880748644,
+      "time": 16.791666666666618,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "A",
+      "track": 3,
+      "point": 55,
+      "progress": 0.5481520699787089,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "B",
+      "track": 0,
+      "point": 25,
+      "progress": 0.2473919560899869,
+      "time": 16.791666666666618,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "B",
+      "track": 0,
+      "point": 55,
+      "progress": 0.5478833745430173,
+      "time": 32.81666666666661,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "B",
+      "track": 3,
+      "point": 25,
+      "progress": 0.24809090110915866,
+      "time": 16.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "variant": "B",
+      "track": 3,
+      "point": 55,
+      "progress": 0.5481520699787089,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "A",
+      "track": 0,
+      "point": 25,
+      "progress": 0.24796832999639798,
+      "time": 16.82499999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "A",
+      "track": 0,
+      "point": 55,
+      "progress": 0.5475951020484086,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "A",
+      "track": 3,
+      "point": 25,
+      "progress": 0.24824013832319505,
+      "time": 16.808333333333284,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "A",
+      "track": 3,
+      "point": 55,
+      "progress": 0.5481510000078732,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "B",
+      "track": 0,
+      "point": 25,
+      "progress": 0.24753604245022215,
+      "time": 16.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "B",
+      "track": 0,
+      "point": 55,
+      "progress": 0.5475940689731189,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "B",
+      "track": 3,
+      "point": 25,
+      "progress": 0.24764321893280428,
+      "time": 16.774999999999952,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "variant": "B",
+      "track": 3,
+      "point": 55,
+      "progress": 0.5481499301665526,
+      "time": 32.79999999999995,
+      "state": "PLAYING",
+      "viewWidth": 1200
+    }
+  ],
+  "errors": []
+}

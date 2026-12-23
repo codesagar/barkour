@@ -1,0 +1,7156 @@
+[
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 42,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 36,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.94999999999752,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.483333333333265,
+        "distance": 4602.882600000235,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 37.31666666666519,
+        "distance": 14426.601600002106,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 42.04166666666492,
+        "distance": 16507.3799635155,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16578,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.04166666666492,
+        "distance": 16507.3799635155,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 42.21666666666491,
+        "distance": 16595.57034187924,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16664.4,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.21666666666491,
+        "distance": 16595.57034187924,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.524999999998,
+        "distance": 18766.93451333608
+      },
+      {
+        "event": "souvenir",
+        "time": 54.1833333333309,
+        "distance": 21998.863680002705,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.983333333332666,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 36,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.991666666666234,
+        "distance": 16505.29724156394,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16578,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.991666666666234,
+        "distance": 16505.29724156394,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 42.16666666666623,
+        "distance": 16593.49680661423,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16664.4,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.16666666666623,
+        "distance": 16593.49680661423,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.549999999999486,
+        "distance": 18793.246670363413
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 42,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.149999999997455,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 36,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.94999999999752,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.483333333333265,
+        "distance": 4602.882600000235,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 37.31666666666519,
+        "distance": 14426.601600002106,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 42.04166666666492,
+        "distance": 16507.3799635155,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16578,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.04166666666492,
+        "distance": 16507.3799635155,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 42.21666666666491,
+        "distance": 16595.57034187924,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16664.4,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.21666666666491,
+        "distance": 16595.57034187924,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.524999999998,
+        "distance": 18766.93451333608
+      },
+      {
+        "event": "souvenir",
+        "time": 54.1833333333309,
+        "distance": 21998.863680002705,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.983333333332666,
+    "wallTime": 0,
+    "distance": 22320,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 36,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.991666666666234,
+        "distance": 16505.29724156394,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16578,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.991666666666234,
+        "distance": 16505.29724156394,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 42.16666666666623,
+        "distance": 16593.49680661423,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 16664.4,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 42.16666666666623,
+        "distance": 16593.49680661423,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.549999999999486,
+        "distance": 18793.246670363413
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.8166666666642,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.424999999999935,
+        "distance": 5380.278300000078,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 36.84999999999855,
+        "distance": 16843.416650000534,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 41.63333333333161,
+        "distance": 19268.223959222934,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19341,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.63333333333161,
+        "distance": 19268.223959222934,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.816666666664936,
+        "distance": 19373.81951573702,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19441.8,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.816666666664936,
+        "distance": 19373.81951573702,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.099999999998026,
+        "distance": 21840.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 54.06666666666424,
+        "distance": 25682.616650000477,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.816666666666,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.599999999999575,
+        "distance": 19268.201241868468,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19341,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.599999999999575,
+        "distance": 19268.201241868468,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.783333333332905,
+        "distance": 19373.801219253994,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19441.8,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.783333333332905,
+        "distance": 19373.801219253994,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.183333333332826,
+        "distance": 21897.401213225578
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.01666666666413,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 40,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.8166666666642,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.424999999999935,
+        "distance": 5380.278300000078,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 36.84999999999855,
+        "distance": 16843.416650000534,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 41.63333333333161,
+        "distance": 19268.223959222934,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19341,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.63333333333161,
+        "distance": 19268.223959222934,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.816666666664936,
+        "distance": 19373.81951573702,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19441.8,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.816666666664936,
+        "distance": 19373.81951573702,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.099999999998026,
+        "distance": 21840.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 54.06666666666424,
+        "distance": 25682.616650000477,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 54.816666666666,
+    "wallTime": 0,
+    "distance": 26040,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.599999999999575,
+        "distance": 19268.201241868468,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19341,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.599999999999575,
+        "distance": 19268.201241868468,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.783333333332905,
+        "distance": 19373.801219253994,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 19441.8,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.783333333332905,
+        "distance": 19373.801219253994,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.183333333332826,
+        "distance": 21897.401213225578
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 55.09166666666418,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 2,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.391666666666604,
+        "distance": 6162.531200000451,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 36.84999999999855,
+        "distance": 19262.750000001324,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 41.70833333333161,
+        "distance": 22034.756935697755,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22104,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.70833333333161,
+        "distance": 22034.756935697755,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.8833333333316,
+        "distance": 22148.152837518886,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22219.2,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.8833333333316,
+        "distance": 22148.152837518886,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.14166666666469,
+        "distance": 24907.51250000141
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 55.166666666665996,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.783333333332905,
+        "distance": 22108.00453937625,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22104,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.783333333332905,
+        "distance": 22108.00453937625,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.966666666666235,
+        "distance": 22226.804534021685,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22219.2,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.966666666666235,
+        "distance": 22226.804534021685,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.183333333332826,
+        "distance": 24947.054532594346
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 39,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 38,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 56.29166666666411,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 7,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 55.09166666666418,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 8,
+    "treats": 48,
+    "souvenirs": 2,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 12.391666666666604,
+        "distance": 6162.531200000451,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 36.84999999999855,
+        "distance": 19262.750000001324,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 41.70833333333161,
+        "distance": 22034.756935697755,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22104,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.70833333333161,
+        "distance": 22034.756935697755,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.8833333333316,
+        "distance": 22148.152837518886,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22219.2,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.8833333333316,
+        "distance": 22148.152837518886,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.14166666666469,
+        "distance": 24907.51250000141
+      }
+    ]
+  },
+  {
+    "track": "texas",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "texas-v3-recovery-1",
+    "time": 55.166666666665996,
+    "wallTime": 0,
+    "distance": 29760,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 37,
+    "souvenirs": 0,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 41.783333333332905,
+        "distance": 22108.00453937625,
+        "obstacle": {
+          "id": "texas:stampede:5",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22104,
+          "active": true,
+          "warning": false,
+          "width": 66,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.783333333332905,
+        "distance": 22108.00453937625,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 41.966666666666235,
+        "distance": 22226.804534021685,
+        "obstacle": {
+          "id": "texas:stampede:6",
+          "beatId": "stampede",
+          "mechanism": "wind-brush",
+          "type": "tumbleweed",
+          "worldX": 22219.2,
+          "active": true,
+          "warning": false,
+          "width": 62,
+          "height": 54
+        }
+      },
+      {
+        "event": "smash",
+        "time": 41.966666666666235,
+        "distance": 22226.804534021685,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 46.183333333332826,
+        "distance": 24947.054532594346
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 24,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.24999999999762,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 27,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.766666666666016,
+        "distance": 8563.097100000783,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.50833333333185,
+        "distance": 14598.809883873964,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 14705,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.50833333333185,
+        "distance": 14598.809883873964,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.424999999998406,
+        "distance": 15553.571521065922,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 15644.071205445658,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.424999999998406,
+        "distance": 15553.571521065922,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 42.191666666664915,
+        "distance": 16942.81526026322
+      },
+      {
+        "event": "souvenir",
+        "time": 52.57499999999766,
+        "distance": 21319.24008000272,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.950000000000003,
+        "distance": 1799.669750463223,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.566666666666315,
+        "distance": 14639.934012755282,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 14705,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.566666666666315,
+        "distance": 14639.934012755282,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.399999999999615,
+        "distance": 15553.858589358966,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 15645.085373983908,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.399999999999615,
+        "distance": 15553.858589358966,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 42.333333333332895,
+        "distance": 17018.367292858144
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 24,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.24999999999762,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 27,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.9583333333333695,
+        "distance": 1801.415400000033,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.766666666666016,
+        "distance": 8563.097100000783,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.50833333333185,
+        "distance": 14598.809883873964,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 14705,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.50833333333185,
+        "distance": 14598.809883873964,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.424999999998406,
+        "distance": 15553.571521065922,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 15644.071205445658,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.424999999998406,
+        "distance": 15553.571521065922,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 42.191666666664915,
+        "distance": 16942.81526026322
+      },
+      {
+        "event": "souvenir",
+        "time": 52.57499999999766,
+        "distance": 21319.24008000272,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.950000000000003,
+        "distance": 1799.669750463223,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.566666666666315,
+        "distance": 14639.934012755282,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 14705,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.566666666666315,
+        "distance": 14639.934012755282,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.399999999999615,
+        "distance": 15553.858589358966,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 15645.085373983908,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.399999999999615,
+        "distance": 15553.858589358966,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 42.333333333332895,
+        "distance": 17018.367292858144
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 24,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.533333333332696,
+        "distance": 10003.324550000321,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.08333333333187,
+        "distance": 17067.434515809884,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 17174.065213867154,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.08333333333187,
+        "distance": 17067.434515809884,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 38.99999999999843,
+        "distance": 18171.416651002477,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 18262.986861452642,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 38.99999999999843,
+        "distance": 18171.416651002477,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.724999999998275,
+        "distance": 19740.98331666718
+      },
+      {
+        "event": "souvenir",
+        "time": 52.408333333331,
+        "distance": 24886.61665000047,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 20,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.116666666666671,
+        "distance": 2177.319939795342,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.199999999999655,
+        "distance": 17156.201241868468,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 17173.083031945593,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.199999999999655,
+        "distance": 17156.201241868468,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.033333333332955,
+        "distance": 18212.20121322561,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 18262.133771724682,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.033333333332955,
+        "distance": 18212.20121322561,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.783333333332905,
+        "distance": 19785.401213225578
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 24,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.975000000000037,
+        "distance": 2114.2951500000154,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.533333333332696,
+        "distance": 10003.324550000321,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.08333333333187,
+        "distance": 17067.434515809884,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 17174.065213867154,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.08333333333187,
+        "distance": 17067.434515809884,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 38.99999999999843,
+        "distance": 18171.416651002477,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 18262.986861452642,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 38.99999999999843,
+        "distance": 18171.416651002477,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.724999999998275,
+        "distance": 19740.98331666718
+      },
+      {
+        "event": "souvenir",
+        "time": 52.408333333331,
+        "distance": 24886.61665000047,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 20,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.116666666666671,
+        "distance": 2177.319939795342,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.199999999999655,
+        "distance": 17156.201241868468,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 17173.083031945593,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.199999999999655,
+        "distance": 17156.201241868468,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.033333333332955,
+        "distance": 18212.20121322561,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 18262.133771724682,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.033333333332955,
+        "distance": 18212.20121322561,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.783333333332905,
+        "distance": 19785.401213225578
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.36666666666604,
+        "distance": 11441.75004202935,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.1166666666652,
+        "distance": 19539.064920776207,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 19641.662326388807,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.1166666666652,
+        "distance": 19539.064920776207,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.04999999999843,
+        "distance": 20791.85000076985,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 20880.084253489742,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.04999999999843,
+        "distance": 20791.85000076985,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.699999999998276,
+        "distance": 22509.01250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.67499999999765,
+        "distance": 28455.350000001392,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.116666666666671,
+        "distance": 2493.7599197271247,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.199999999999655,
+        "distance": 19613.204564817537,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 19640.743368866904,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.199999999999655,
+        "distance": 19613.204564817537,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.033333333332955,
+        "distance": 20801.204532594315,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 20882.855649992813,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.033333333332955,
+        "distance": 20801.204532594315,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.783333333332905,
+        "distance": 22571.054532594346
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 23,
+    "souvenirs": 3,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 4.991666666666704,
+        "distance": 2429.2904000000676,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 22.36666666666604,
+        "distance": 11441.75004202935,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 37.1166666666652,
+        "distance": 19539.064920776207,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 19641.662326388807,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.1166666666652,
+        "distance": 19539.064920776207,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.04999999999843,
+        "distance": 20791.85000076985,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 20880.084253489742,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.04999999999843,
+        "distance": 20791.85000076985,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.699999999998276,
+        "distance": 22509.01250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.67499999999765,
+        "distance": 28455.350000001392,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "alpine",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "alpine-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 21,
+    "souvenirs": 1,
+    "smashes": 2,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.116666666666671,
+        "distance": 2493.7599197271247,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 37.199999999999655,
+        "distance": 19613.204564817537,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:2",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 19640.743368866904,
+          "active": true,
+          "warning": false,
+          "width": 132,
+          "height": 72
+        }
+      },
+      {
+        "event": "smash",
+        "time": 37.199999999999655,
+        "distance": 19613.204564817537,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.033333333332955,
+        "distance": 20801.204532594315,
+        "obstacle": {
+          "id": "alpine:avalanche-rush:3",
+          "beatId": "avalanche-rush",
+          "mechanism": "avalanche-bank",
+          "type": "snowpile",
+          "worldX": 20882.855649992813,
+          "active": true,
+          "warning": false,
+          "width": 104,
+          "height": 58
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.033333333332955,
+        "distance": 20801.204532594315,
+        "count": 2
+      },
+      {
+        "event": "expiry",
+        "time": 41.783333333332905,
+        "distance": 22571.054532594346
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.449999999998855,
+        "distance": 12025.715200001485,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.366666666665527,
+        "distance": 11991.968700001478,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 32,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.29166666666553,
+        "distance": 11961.60540000147,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.208333333332202,
+        "distance": 11927.877900001464,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.149999999998872,
+        "distance": 11904.274600001458,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 39,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.766666666666016,
+        "distance": 8563.097100000783,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 31.29166666666553,
+        "distance": 11961.60540000147,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.658333333331726,
+        "distance": 15526.248850703798,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 15622.904372800753,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.658333333331726,
+        "distance": 15526.248850703798,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.93333333333148,
+        "distance": 17676.61827393198
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 29,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.366666666666422,
+        "distance": 12000.524969969452,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.60833333333294,
+        "distance": 15521.606225777772,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 15620.853957047671,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.60833333333294,
+        "distance": 15521.606225777772,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.983333333332865,
+        "distance": 17713.495129074305
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.449999999998855,
+        "distance": 12025.715200001485,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.366666666665527,
+        "distance": 11991.968700001478,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 32,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.29166666666553,
+        "distance": 11961.60540000147,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.208333333332202,
+        "distance": 11927.877900001464,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.149999999998872,
+        "distance": 11904.274600001458,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 39,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.766666666666016,
+        "distance": 8563.097100000783,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 31.29166666666553,
+        "distance": 11961.60540000147,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.658333333331726,
+        "distance": 15526.248850703798,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 15622.904372800753,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.658333333331726,
+        "distance": 15526.248850703798,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.93333333333148,
+        "distance": 17676.61827393198
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 29,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 31.366666666666422,
+        "distance": 12000.524969969452,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.60833333333294,
+        "distance": 15521.606225777772,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 15620.853957047671,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.60833333333294,
+        "distance": 15521.606225777772,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.983333333332865,
+        "distance": 17713.495129074305
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.899999999998887,
+        "distance": 13987.416650009947,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 33,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.82499999999889,
+        "distance": 13951.416650014347,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.749999999998895,
+        "distance": 13915.416650020805,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.70833333333223,
+        "distance": 13895.416650025616,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 40,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.533333333332696,
+        "distance": 10003.324550000321,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 30.82499999999889,
+        "distance": 13951.416650014347,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.17499999999842,
+        "distance": 18104.21977034877,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 18203.19271556737,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.17499999999842,
+        "distance": 18104.21977034877,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 20580.98331666719
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.816666666666432,
+        "distance": 13958.840637844227,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 18205.00980996828,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 20665.401213225578
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.899999999998887,
+        "distance": 13987.416650009947,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 33,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.82499999999889,
+        "distance": 13951.416650014347,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 31,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.749999999998895,
+        "distance": 13915.416650020805,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.70833333333223,
+        "distance": 13895.416650025616,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 40,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.533333333332696,
+        "distance": 10003.324550000321,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 30.82499999999889,
+        "distance": 13951.416650014347,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.17499999999842,
+        "distance": 18104.21977034877,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 18203.19271556737,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.17499999999842,
+        "distance": 18104.21977034877,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 20580.98331666719
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.816666666666432,
+        "distance": 13958.840637844227,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 18205.00980996828,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 20665.401213225578
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.783333333332227,
+        "distance": 15986.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 29,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.716666666665564,
+        "distance": 15950.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.633333333332235,
+        "distance": 15905.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.599999999998904,
+        "distance": 15887.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 36,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.36666666666604,
+        "distance": 11441.75004202935,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 30.716666666665564,
+        "distance": 15950.750000001324,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666665084,
+        "distance": 20708.152837518886,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 20806.00980996823,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666665084,
+        "distance": 20708.152837518886,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 23467.51250000141
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.816666666666432,
+        "distance": 16016.173885290269,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 20806.00980996828,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 23561.054532594346
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.783333333332227,
+        "distance": 15986.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 29,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.716666666665564,
+        "distance": 15950.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 30,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.633333333332235,
+        "distance": 15905.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 28,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.599999999998904,
+        "distance": 15887.750000001324,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 6,
+    "treats": 36,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 22.36666666666604,
+        "distance": 11441.75004202935,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 30.716666666665564,
+        "distance": 15950.750000001324,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666665084,
+        "distance": 20708.152837518886,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 20806.00980996823,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666665084,
+        "distance": 20708.152837518886,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 23467.51250000141
+      }
+    ]
+  },
+  {
+    "track": "coast",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "coast-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.816666666666432,
+        "distance": 16016.173885290269,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "obstacle": {
+          "id": "coast:pier-sprint:4",
+          "beatId": "pier-sprint",
+          "mechanism": "tidal-drift",
+          "type": "driftwood",
+          "worldX": 20806.00980996828,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 60
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 23561.054532594346
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 19.066666666666226,
+        "distance": 7120.652100000553,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.48333333333168,
+        "distance": 15867.529741713462,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 15966,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.48333333333168,
+        "distance": 15867.529741713462,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.7999999999981,
+        "distance": 18041.44091334318
+      },
+      {
+        "event": "souvenir",
+        "time": 52.57499999999766,
+        "distance": 21322.370080002675,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2198.242915473073,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.499999999999595,
+        "distance": 15892.372471948613,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 15966,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.499999999999595,
+        "distance": 15892.372471948613,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.899999999999515,
+        "distance": 18099.33847953468
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 23,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.933333333333418,
+        "distance": 2159.798100000049,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 19.066666666666226,
+        "distance": 7120.652100000553,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.48333333333168,
+        "distance": 15867.529741713462,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 15966,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.48333333333168,
+        "distance": 15867.529741713462,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.7999999999981,
+        "distance": 18041.44091334318
+      },
+      {
+        "event": "souvenir",
+        "time": 52.57499999999766,
+        "distance": 21322.370080002675,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2198.242915473073,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.499999999999595,
+        "distance": 15892.372471948613,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 15966,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.499999999999595,
+        "distance": 15892.372471948613,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.899999999999515,
+        "distance": 18099.33847953468
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 18.916666666666234,
+        "distance": 8323.885600000227,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.0583333333317,
+        "distance": 18529.01964033426,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 18627,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.0583333333317,
+        "distance": 18529.01964033426,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.349999999998126,
+        "distance": 21000.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 52.416666666664334,
+        "distance": 24890.616650000477,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2573.3643732096084,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.133333333332935,
+        "distance": 18598.441610473652,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 18627,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.133333333332935,
+        "distance": 18598.441610473652,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.349999999999525,
+        "distance": 21016.441609029334
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.950000000000085,
+        "distance": 2534.9043000000192,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 18.916666666666234,
+        "distance": 8323.885600000227,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.0583333333317,
+        "distance": 18529.01964033426,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 18627,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.0583333333317,
+        "distance": 18529.01964033426,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.349999999998126,
+        "distance": 21000.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 52.416666666664334,
+        "distance": 24890.616650000477,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2573.3643732096084,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.133333333332935,
+        "distance": 18598.441610473652,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 18627,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.133333333332935,
+        "distance": 18598.441610473652,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.349999999999525,
+        "distance": 21016.441609029334
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 18.799999999999574,
+        "distance": 9522.907400001066,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.1083333333317,
+        "distance": 21189.652837518886,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 21288,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.1083333333317,
+        "distance": 21189.652837518886,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.36666666666479,
+        "distance": 23949.01250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.69999999999765,
+        "distance": 28468.850000001392,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 20,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2948.485830946146,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.133333333332935,
+        "distance": 21217.00453937625,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 21288,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.133333333332935,
+        "distance": 21217.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.533333333332855,
+        "distance": 24056.054532594346
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 3,
+    "treats": 22,
+    "souvenirs": 1,
+    "smashes": 0,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 3,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 5.958333333333419,
+        "distance": 2908.0108000000996,
+        "count": 1
+      },
+      {
+        "event": "souvenir",
+        "time": 18.799999999999574,
+        "distance": 9522.907400001066,
+        "count": 2
+      },
+      {
+        "event": "contact",
+        "time": 40.1083333333317,
+        "distance": 21189.652837518886,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 21288,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.1083333333317,
+        "distance": 21189.652837518886,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.36666666666479,
+        "distance": 23949.01250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.69999999999765,
+        "distance": 28468.850000001392,
+        "count": 3
+      }
+    ]
+  },
+  {
+    "track": "forest",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "forest-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 1,
+    "treats": 20,
+    "souvenirs": 1,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 6.033333333333343,
+        "distance": 2948.485830946146,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 40.133333333332935,
+        "distance": 21217.00453937625,
+        "obstacle": {
+          "id": "forest:canopy-bound:1",
+          "beatId": "canopy-bound",
+          "mechanism": "falling-log",
+          "type": "log",
+          "worldX": 21288,
+          "active": true,
+          "warning": false,
+          "width": 118,
+          "height": 68
+        }
+      },
+      {
+        "event": "smash",
+        "time": 40.133333333332935,
+        "distance": 21217.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 44.533333333332855,
+        "distance": 24056.054532594346
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 30,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.899999999998887,
+        "distance": 11803.173100001435,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.63333333333173,
+        "distance": 15513.744573564994,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 15606,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.63333333333173,
+        "distance": 15513.744573564994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.93333333333148,
+        "distance": 17676.61827393198
+      },
+      {
+        "event": "souvenir",
+        "time": 52.46666666666433,
+        "distance": 21276.047440002767,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.59999999999961,
+        "distance": 15517.436911779694,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 15606,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.59999999999961,
+        "distance": 15517.436911779694,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.983333333332865,
+        "distance": 17713.495129074305
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.433333333330886,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.24166666666429,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 30,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.899999999998887,
+        "distance": 11803.173100001435,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.63333333333173,
+        "distance": 15513.744573564994,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 15606,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.63333333333173,
+        "distance": 15513.744573564994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.93333333333148,
+        "distance": 17676.61827393198
+      },
+      {
+        "event": "souvenir",
+        "time": 52.46666666666433,
+        "distance": 21276.047440002767,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 0,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 21600,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.59999999999961,
+        "distance": 15517.436911779694,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 15606,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.59999999999961,
+        "distance": 15517.436911779694,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.983333333332865,
+        "distance": 17713.495129074305
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 30,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.47499999999891,
+        "distance": 13783.416650083154,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.191666666665085,
+        "distance": 18113.81951573702,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 18207,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.191666666665085,
+        "distance": 18113.81951573702,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 20580.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 52.30833333333101,
+        "distance": 24838.616650000477,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 18207,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 20665.401213225578
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.26666666666423,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.0666666666643,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 30,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.47499999999891,
+        "distance": 13783.416650083154,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.191666666665085,
+        "distance": 18113.81951573702,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 18207,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.191666666665085,
+        "distance": 18113.81951573702,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 20580.98331666719
+      },
+      {
+        "event": "souvenir",
+        "time": 52.30833333333101,
+        "distance": 24838.616650000477,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 1,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.149999999999366,
+    "wallTime": 0,
+    "distance": 25200,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 18207,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 112
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 18141.801219253994,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 20665.401213225578
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 29,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.366666666665584,
+        "distance": 15761.750000001324,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.22499999999842,
+        "distance": 20713.55271928899,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 20808,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 98.46360049041911
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.22499999999842,
+        "distance": 20713.55271928899,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 23467.51250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.566666666664325,
+        "distance": 28396.850000001392,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 0,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 20808,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 97.21295273765256
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 23561.054532594346
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.42,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.5,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 27,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.65,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.72,
+    "mode": "miss-power",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 54.516666666664214,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 4,
+    "treats": 28,
+    "souvenirs": 0,
+    "smashes": 0,
+    "traceEvents": []
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "rewards",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.31666666666428,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 5,
+    "treats": 29,
+    "souvenirs": 2,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "souvenir",
+        "time": 30.366666666665584,
+        "distance": 15761.750000001324,
+        "count": 1
+      },
+      {
+        "event": "contact",
+        "time": 39.22499999999842,
+        "distance": 20713.55271928899,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 20808,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 98.46360049041911
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.22499999999842,
+        "distance": 20713.55271928899,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.474999999998175,
+        "distance": 23467.51250000141
+      },
+      {
+        "event": "souvenir",
+        "time": 52.566666666664325,
+        "distance": 28396.850000001392,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "track": "ember",
+    "difficulty": 2,
+    "dog": 1,
+    "lead": 0.57,
+    "mode": "long-frames",
+    "state": "COMPLETE",
+    "layout": "ember-v3-recovery-1",
+    "time": 53.333333333332696,
+    "wallTime": 0,
+    "distance": 28800,
+    "damage": 0,
+    "jumps": 2,
+    "treats": 26,
+    "souvenirs": 0,
+    "smashes": 1,
+    "traceEvents": [
+      {
+        "event": "contact",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "obstacle": {
+          "id": "ember:prism-break:3",
+          "beatId": "prism-break",
+          "mechanism": "pressure-crystal",
+          "type": "crystal",
+          "worldX": 20808,
+          "active": true,
+          "warning": false,
+          "width": 108,
+          "height": 97.21295273765256
+        }
+      },
+      {
+        "event": "smash",
+        "time": 39.216666666666285,
+        "distance": 20722.00453937625,
+        "count": 1
+      },
+      {
+        "event": "expiry",
+        "time": 43.616666666666205,
+        "distance": 23561.054532594346
+      }
+    ]
+  }
+]

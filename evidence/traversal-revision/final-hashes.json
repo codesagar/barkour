@@ -1,0 +1,82 @@
+[
+  {
+    "path": "js/art.js",
+    "sha256": "95c947f6f4b21d26f1f9c60f7ae8acaf865b598a0bfa0068611c5580cd3f599a",
+    "servedMatches": true
+  },
+  {
+    "path": "js/audio.js",
+    "sha256": "c2392a5dd4768c0d358477639dadd291d9c744e1ada7217662c9a4c759d54da7",
+    "servedMatches": true
+  },
+  {
+    "path": "js/auth.js",
+    "sha256": "89ff2f3d5599ba42599448a5dabfb79137d470f723d5884395e585f49bf28178",
+    "servedMatches": true
+  },
+  {
+    "path": "js/background.js",
+    "sha256": "329663ff0a3e902e0c519700102bb41bb67fcc514f228ff312dff1073402d018",
+    "servedMatches": true
+  },
+  {
+    "path": "js/character-assets.js",
+    "sha256": "4eb9d6b1587be54b4269cec100f7fd67ffd4bfe60b888a7b99fadb704046c440",
+    "servedMatches": true
+  },
+  {
+    "path": "js/character.js",
+    "sha256": "e026a62406ab0a7d82550d078e4f44a8f5566bf76d8e106ccb0cffdd9481550a",
+    "servedMatches": true
+  },
+  {
+    "path": "js/collision.js",
+    "sha256": "aadcec846ae373921b5799513648d032fd3537356169b49e056dcbc3d0fd1dba",
+    "servedMatches": true
+  },
+  {
+    "path": "js/config.js",
+    "sha256": "ea707db388a51a40bbe9e2a884661f422b8afd4c601aa8743552a4275229c2ae",
+    "servedMatches": true
+  },
+  {
+    "path": "js/finish-photo.js",
+    "sha256": "91b70512f932a83f23d6f3af097664592e287d3d823503555c234daae6f4e54d",
+    "servedMatches": true
+  },
+  {
+    "path": "js/game-ui.js",
+    "sha256": "914b59fcc49db8990421961fa45b38aac64bc4cd8648cde8cbaaaa3a7f4edd6f",
+    "servedMatches": true
+  },
+  {
+    "path": "js/game.js",
+    "sha256": "877a7efa7ef074263b6769483f3baa08cb1969aacee6f2d82fa94fe5633db07c",
+    "servedMatches": true
+  },
+  {
+    "path": "js/input.js",
+    "sha256": "6894339bc63da829399e5cd6e59e0854497a9d4fedf19299c2a7de4aeef5b5de",
+    "servedMatches": true
+  },
+  {
+    "path": "js/pet-manifest.js",
+    "sha256": "48a627d1e51f1fe2072d62ecdbd590ae1f1432a6552896de76e312fa1bd7d3cd",
+    "servedMatches": true
+  },
+  {
+    "path": "js/storage.js",
+    "sha256": "9d3bf3d611b7c5d24604a7fc88ac98987241c3102095646ecfda37ed8e8502ae",
+    "servedMatches": true
+  },
+  {
+    "path": "js/tracks.js",
+    "sha256": "42e19a27d5f54daf5bfdd4a64adaf6906c1fe8a1832b874e1d8240b690f1575e",
+    "servedMatches": true
+  },
+  {
+    "path": "js/ui-controller.js",
+    "sha256": "1cfb2194a536c64f60fa56e1f7d7fbfb97e530f0e5d3df3c32d3768761a11ab8",
+    "servedMatches": true
+  }
+]

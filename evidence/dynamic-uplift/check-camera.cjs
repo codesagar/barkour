@@ -1,0 +1,6 @@
+const {chromium}=require('../../spikes/phaser-texas/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({headless:true,channel:'chrome'});const report=[],errors=[];const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(String(e)));await p.goto('http://127.0.0.1:8013');await p.waitForFunction(()=>window.barkourGame?.state==='START');await p.addScriptTag({path:'tests/rc-browser.js'});
+for(const [width,height] of [[1024,768],[1366,1024],[1280,720],[1920,1080],[768,1024]]){await p.setViewportSize({width,height});
+const poses=await p.evaluate(()=>{barkourRC.start(1,1);const g=barkourGame;const poses=[];for(const y of [600,320,220,430]){g.character.y=y;g.character.previousY=y;g.character.isJumping=y<600;g.render();poses.push({...g.camera,rect:g.canvas.getBoundingClientRect().toJSON(),y});}return poses;});
+await p.evaluate(()=>{const g=barkourGame;g.character.y=220;g.character.previousY=220;g.character.setState('apex');g.render();});await p.screenshot({path:`evidence/dynamic-uplift/camera-${width}x${height}.png`});report.push({width,height,poses});}
+fs.writeFileSync('evidence/dynamic-uplift/camera-check.json',JSON.stringify({report,errors},null,2));await b.close();})();

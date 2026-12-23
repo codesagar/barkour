@@ -1,0 +1,18 @@
+{
+  "candidate": "http://127.0.0.1:8013",
+  "capturedAt": "2026-09-18",
+  "method": "Normal requestAnimationFrame play in two independent Chromium pages at 1366x1024. Each page used real KeyboardEvent Space presses at a repeating 1.45, 1.85, 2.20, 1.65, 2.50 second cadence after a 1.1 second opening delay. No simulation stepping or time scaling was used.",
+  "dogs": ["Buddy", "Neet"],
+  "tracks": [
+    {"name":"Texas Suntrail","frameTimesSeconds":[16.9,32.9,48.1],"finishSeconds":[55.5,55.5],"presses":[28,28],"bumps":[4,4]},
+    {"name":"Alpine Dash","frameTimesSeconds":[16.3,31.9,45.5],"finishSeconds":[52.5,52.5],"presses":[26,26],"bumps":[1,1]},
+    {"name":"Pacific Coast","frameTimesSeconds":[16.3,31.9,45.7],"finishSeconds":[52.4,52.4],"presses":[26,26],"bumps":[1,2]},
+    {"name":"Mosswood Trail","frameTimesSeconds":[16.2,31.8,46.3],"finishSeconds":[53.4,53.5],"presses":[27,27],"bumps":[0,0]},
+    {"name":"Ember Ridge","frameTimesSeconds":[16.4,31.8,45.6],"finishSeconds":[52.3,52.3],"presses":[26,26],"bumps":[1,1]}
+  ],
+  "notes": [
+    "Frames were captured on first progress >= 25%, 55%, and 85%; finish frames were captured after the result dialog appeared.",
+    "Evidence filenames were normalized after capture: buddy- files show Buddy and neet- files show Neet. Finish headings were visually rechecked after the collision-safe rename.",
+    "A separate visible Chrome play used pointer selection and real Space input across the sequential trail flow."
+  ]
+}

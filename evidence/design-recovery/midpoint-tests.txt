@@ -1,0 +1,54 @@
+✔ dynamic layout dispatch preserves original authored manifests and identities (11.07575ms)
+✔ timed solid states and collider geometry match current physical state (26.606459ms)
+✔ approach-triggered growth and falling settle predictably across frame partitions (19.671417ms)
+✔ canopy gap has traversable support above a continuous main-route fallback (2.134375ms)
+✔ new layout archives incompatible v4 record before replacement without comparing awards (4.088417ms)
+✔ archive failure leaves old v4 bytes intact and both photo albums retain independent identities (4.267375ms)
+✔ v4 full runs publish a distinct result contract and rules id (21.336791ms)
+✔ all five trails complete for both dogs at every v4 difficulty (1285.574708ms)
+✔ every Explorer trail records a deliberate miss, ignores repeated contact during immunity, then finishes after a successful leap (475.039333ms)
+✔ Explorer can complete each untouched trail from start with no jump input (470.411375ms)
+✔ challenge collisions still end the run and Explorer practice cannot persist a result (3.605875ms)
+✖ Super Paws pickup, marked obstacles, and expiry warning occur at real arrival speed (66.2615ms)
+✔ encounter guidance outranks incidental Flow and recovery outranks both (3.330083ms)
+✔ v4 readers exclude key/rules and cross-trail layout mismatches, and comparison is strict (4.343333ms)
+✔ v4 is isolated from immutable v1/v2/v3 buckets across sessions (7.993583ms)
+✔ v4 comparison requires full known provenance and keeps rule groups separate (1.517ms)
+✔ an archive failure prevents v4 destructive replacement and malformed provenance is never compared (0.650291ms)
+✔ legacy v1/v2/v3 record and photo bytes survive v4 writes; albums remain independently capped (7.21775ms)
+✔ run contexts compare directly and unsupported v4 layouts, capabilities, rules and photos are rejected (0.727208ms)
+✔ finish download reports a failed request when PNG encoding is blocked (2.239125ms)
+✔ actual v4 full finishes across five trails, difficulties, and dogs persist results and photos (17.919625ms)
+✔ paused Options cannot relabel an in-progress result or finish photo (7.016833ms)
+✔ recovery provenance archives a dynamic record before starting a separate comparison history (9.304708ms)
+✔ blocked archive preserves the exact dynamic record bytes and prevents recovery replacement (0.734709ms)
+✔ recovery photos use an independent capped bucket without changing historical buckets (7.228791ms)
+✔ layout readers accept only matching recovery ids and bucket rejects cross-layout data (0.747875ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2453.615792
+
+✖ failing tests:
+
+test at tests/rc-gameplay.test.cjs:139:1
+✖ Super Paws pickup, marked obstacles, and expiry warning occur at real arrival speed (66.2615ms)
+  AssertionError [ERR_ASSERTION]: texas pickup cue
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/rc-gameplay.test.cjs:148:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

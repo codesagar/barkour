@@ -1,0 +1,23 @@
+{
+  "js/game.js": "480f2e78d552cc4ccb1acf7add5c234aeabd1effd2928455a695b9c004a8efbf",
+  "js/collision.js": "aadcec846ae373921b5799513648d032fd3537356169b49e056dcbc3d0fd1dba",
+  "js/background.js": "e8f4686bde9196e575d49cd1202c001d59528b0790f97f9c16dc27bdbdc7d0aa",
+  "js/auth.js": "89ff2f3d5599ba42599448a5dabfb79137d470f723d5884395e585f49bf28178",
+  "js/character-assets.js": "4eb9d6b1587be54b4269cec100f7fd67ffd4bfe60b888a7b99fadb704046c440",
+  "js/game-ui.js": "38fc5dca577ef60957a694c764d93f38aeeeab2d647dfb20331fd94a1d65cc0f",
+  "js/tracks.js": "eb3f2ec9d6c99f0abb6440d03e7283a3f147f21e279dfd21d73121d9a1e3e8d3",
+  "js/ui-controller.js": "1cfb2194a536c64f60fa56e1f7d7fbfb97e530f0e5d3df3c32d3768761a11ab8",
+  "js/config.js": "ea707db388a51a40bbe9e2a884661f422b8afd4c601aa8743552a4275229c2ae",
+  "js/audio.js": "7691167a9b5e64c527de2c040364c72db13bda370406b1b29abc889cbe9330ce",
+  "js/finish-photo.js": "86c8854296e5c95ad250987f370e4aadf20a4fe625f2b7170d89f5c798359a6b",
+  "js/pet-manifest.js": "48a627d1e51f1fe2072d62ecdbd590ae1f1432a6552896de76e312fa1bd7d3cd",
+  "js/art.js": "66bfe35de52ca15fd154b3af455d1d860965f7ac58e7f6642196a0c57079570e",
+  "js/character.js": "169a41ae963e726d847fb8eedecc0f31dd8a7cc779d312dc23d81fb1819e32fb",
+  "js/input.js": "e2d080409f2c851acb65e95360c1ea47d1e9fc34a5db87f477edee65253537ba",
+  "js/storage.js": "599aeaf23c2a0a511d510b8090732af6d77ab0d18b26d2b627de67e2a17a262a",
+  "css/style.css": "add7f304184c819e8035b09338ca90cd03a83d11e6c6f3c7ca1f631d11385ced",
+  "index.html": "b42251011739fac78cdbcbe3456fb887629918d44c93ff66463450cb70125dd6",
+  "tests/game.test.cjs": "d2fe27c32690fb68f232ba434ee8120476d9d84015cd82ba9b93a6ec0eca10fe",
+  "tests/audio.test.cjs": "7234d85c510ddd0ea3d440b3f6f7e94cd84f933970f116c92e43c67badf22cbb",
+  "tests/fixtures/stage-a-fixed-baseline.json": "af3f544dd2e848336ab38d24dcdec5d5e5234e88910078f5552ed5ae223c2ab7"
+}
