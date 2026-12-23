@@ -14,13 +14,21 @@ class Character {
         this.x = x;
         this.groundY = groundY;
         this.size = CONFIG.CHARACTER.DISPLAY_SIZE;
+        this.motionEnabled = true;
+        this.createMotion();
         this.reset();
+    }
+
+    // Presentation-only motion layer (js/dog-motion.js). Absent in isolated harnesses.
+    createMotion() {
+        this.motion = typeof DogMotion !== 'undefined' ? new DogMotion(this.asset.assetId, this.size) : null;
     }
 
     setAsset(asset) {
         // Invalid presentation metadata is a cosmetic failure, never a gameplay
         // failure. Game selects a known Buddy fallback before reaching here.
         this.asset = normalizeCharacterAsset(asset, this.asset);
+        this.createMotion();
         this.reset();
     }
 
@@ -48,6 +56,7 @@ class Character {
         this.isJumping = true;
         this.jumpBuffer = 0;
         this.setState('takeoff');
+        if (this.motion) this.motion.pendingTakeoff = true;
     }
 
     releaseJump() {
@@ -60,6 +69,7 @@ class Character {
     react(kind) {
         this.reaction = kind;
         this.reactionTime = { bump: .30, impact: .16, compress: .12, launch: .15, finish: 1.2 }[kind] || .18;
+        this.motion?.react(kind);
     }
 
     update(dt, gameSpeed = 0) {
@@ -82,11 +92,14 @@ class Character {
             this.y += (previousVelocity + this.velocityY) * 0.5 * dt;
 
             if (this.y >= this.groundY) {
+                const impact = this.velocityY;
                 this.y = this.groundY;
                 this.velocityY = 0;
                 this.isJumping = false;
                 this.setState('land');
-                this.dust = (this.reducedMotion ? [] : [-28, 10, 36]).map(offset => ({
+                if (this.motion) this.motion.land(impact);
+                const heavy = this.motion && impact > 1100 ? [-46, 52] : [];
+                this.dust = (this.reducedMotion ? [] : [-28, 10, 36, ...heavy]).map(offset => ({
                     x: this.x + offset, y: this.groundY - 3, life: 0.28
                 }));
                 if (this.jumpBuffer > 0) this.jump(this.bufferMode);
@@ -98,6 +111,16 @@ class Character {
         } else if (this.animationState !== 'land' ||
                    this.animationTime >= this.stateDuration('land')) {
             this.setState(gameSpeed > 0 ? 'run' : 'idle');
+        }
+        if (this.motion) {
+            if (this.isJumping && !this.motion.airborne && !this.motion.pendingTakeoff) this.motion.takeoff(this.velocityY, true);
+            this.motion.step(dt, this, gameSpeed * 60);
+            for (const event of this.motion.drainEvents()) {
+                // Paw strikes kick up a little of the trail; reduced effects keep it still.
+                if (event.type !== 'footfall' || this.reducedMotion || this.dust.length > 8) continue;
+                const s = this.size / 512;
+                for (const fx of event.xs) this.dust.push({ x: this.x + (fx - 256) * s, y: this.groundY - 2, life: 0.16, small: true });
+            }
         }
     }
 
@@ -119,7 +142,7 @@ class Character {
         Character.drawFrame(ctx, asset, clip, frame, x, y, size);
     }
 
-    static drawFrame(ctx, asset, clip, frame, x, y, size) {
+    static drawFrame(ctx, asset, clip, frame, x, y, size, motion = null) {
         const { w, h } = asset.frameSize;
         const presentation = characterPresentation(asset);
         const sourceScale = size / w;
@@ -130,6 +153,18 @@ class Character {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         const sheetScale = clip.sheetScale || 1;
+        if (motion) {
+            // Root at the paws: squash/stretch about the ground point, pitch about the body.
+            const drawScale = scale * (motion.clipScale || 1);
+            ctx.translate(x + motion.dx, y + motion.dy + baselineOffset);
+            if (motion.rotation) { ctx.translate(motion.pivotX, motion.pivotY); ctx.rotate(motion.rotation); ctx.translate(-motion.pivotX, -motion.pivotY); }
+            ctx.scale(motion.sx || 1, motion.sy || 1);
+            ctx.drawImage(clip.image, (frame % clip.columns) * w * sheetScale,
+                Math.floor(frame / clip.columns) * h * sheetScale, w * sheetScale, h * sheetScale,
+                -pawRoot.x * drawScale, -pawRoot.y * drawScale, w * drawScale, h * drawScale);
+            ctx.restore();
+            return;
+        }
         ctx.drawImage(clip.image, (frame % clip.columns) * w * sheetScale,
             Math.floor(frame / clip.columns) * h * sheetScale, w * sheetScale, h * sheetScale,
             x - pawRoot.x * scale, y - pawRoot.y * scale + baselineOffset, w * scale, h * scale);
@@ -141,18 +176,24 @@ class Character {
         const y = this.previousY + (this.y - this.previousY) * alpha;
         const height = Math.max(0, this.groundY - y);
         const proximity = Math.max(0.25, 1 - height / 280);
+        const pose = this.currentPose(y);
         ctx.save();
         ctx.fillStyle = `rgba(35, 38, 25, ${0.2 * proximity})`;
         ctx.beginPath();
-        ctx.ellipse(this.x + 5, this.groundY + 3, 57 * proximity, 7 * proximity, 0, 0, Math.PI * 2);
+        ctx.ellipse(this.x + 5 + (pose?.dx || 0), this.groundY + 3, 57 * proximity, 7 * proximity, 0, 0, Math.PI * 2);
         ctx.fill();
         for (const particle of this.dust) {
             ctx.fillStyle = this.terrainColor || '#B39A7188';
             ctx.beginPath();
-            ctx.ellipse(particle.x, particle.y, 12 * (1 - particle.life), 5, 0, 0, Math.PI * 2);
+            if (particle.small) ctx.ellipse(particle.x, particle.y, 4 + 30 * (.16 - particle.life), 2.5, 0, 0, Math.PI * 2);
+            else ctx.ellipse(particle.x, particle.y, 12 * (1 - particle.life), 5, 0, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.restore();
+        if (pose) {
+            Character.drawFrame(ctx, this.asset, this.asset.animations[pose.clip], pose.frame, this.x, y, this.size, pose);
+            return;
+        }
         let state = this.animationState, elapsed = this.animationTime;
         if (this.reactionTime > 0) {
             if (this.reaction === 'compress' || this.reaction === 'bump') { state = 'land'; elapsed = 65; }
@@ -161,6 +202,13 @@ class Character {
             else if (this.reaction === 'finish') { state = 'idle'; elapsed = (1.2 - this.reactionTime) * 1000; }
         }
         Character.drawPose(ctx, this.asset, state, elapsed, this.x, y, this.size);
+    }
+
+    // The pose the motion layer would draw at render-interpolated height y, or null
+    // when it is disabled (legacy presentation).
+    currentPose(y = this.y) {
+        if (!this.motion || !this.motionEnabled) return null;
+        return this.motion.pose(this.x, y, this.groundY, this.asset);
     }
 
     getBounds() {
@@ -209,5 +257,6 @@ class Character {
         this.animationState = 'idle';
         this.animationTime = 0;
         this.dust = [];
+        this.motion?.reset();
     }
 }

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barkour motion lab</title>
+<style>
+  :root { color-scheme: light; --ink:#243A38; --cream:#F7F1E4; --line:#D9CDB4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--cream); }
+  header { padding: 14px 20px 6px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0; max-width: 980px; color: #4f5f5b; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+  .group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .group > span { font-weight: 600; margin-right: 4px; }
+  button { font: inherit; min-height: 34px; padding: 4px 12px; border-radius: 17px; border: 1px solid #B9AC90; background: #FFFBF2; color: var(--ink); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: #FFF8EA; border-color: var(--ink); }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  .lanes { padding: 10px 20px 20px; display: grid; gap: 10px; }
+  .lane { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .lane h2 { position: absolute; left: 12px; top: 8px; margin: 0; font-size: 13px; letter-spacing: .02em; background: #FFFBF2E6; padding: 2px 8px; border-radius: 8px; }
+  canvas { display: block; width: 100%; height: auto; }
+  .readout { font: 12px ui-monospace, monospace; color: #5d6b67; padding: 0 20px 16px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Barkour motion lab</h1>
+  <p class="note">Both lanes run the same 120 Hz physics, the same course and the same inputs. Only the presentation differs. Top: the current game. Bottom: the motion layer (js/dog-motion.js). Press Space or click a lane to leap. Ground marks are fixed to the ground, so sliding paws are easy to spot.</p>
+</header>
+<div class="controls">
+  <div class="group" id="dogs"><span>Dog</span></div>
+  <div class="group" id="scenes"><span>Scene</span></div>
+  <div class="group" id="speeds"><span>Time</span></div>
+  <label><input type="checkbox" id="onion"> Motion trail</label>
+  <label><input type="checkbox" id="climb"> Climb ramps (proposed physics)</label>
+  <label>Speed <input type="range" id="speed" min="5" max="11" step=".5" value="6"> <output id="speedOut">6</output></label>
+</div>
+<div class="lanes">
+  <div class="lane"><h2>Current</h2><canvas id="laneA" width="1400" height="540"></canvas></div>
+  <div class="lane"><h2>New motion</h2><canvas id="laneB" width="1400" height="540"></canvas></div>
+</div>
+<div class="readout" id="readout"></div>
+<script src="../../js/config.js"></script>
+<script src="../../js/pet-manifest.js"></script>
+<script src="../../js/character-assets.js"></script>
+<script src="../../js/dog-motion-data.js"></script>
+<script src="../../js/dog-motion.js"></script>
+<script src="../../js/character.js"></script>
+<script>
+'use strict';
+const VIEW_TOP = 120, GROUND = 600, DOG_X = 260;
+// Each scene is a looping strip of features in world x. Leaps are scripted at
+// fixed distances so both lanes see identical inputs.
+const SCENES = {
+  gallop: { label: 'Gallop', length: 2600, features: [] },
+  leap: { label: 'Fence leaps', length: 2700, features: [
+    { type: 'fence', x: 900, h: 70 }, { type: 'fence', x: 1900, h: 84 }, { type: 'leap', x: 900 - 205 }, { type: 'leap', x: 1900 - 205 } ] },
+  ledge: { label: 'Ledges', length: 3300, features: [
+    { type: 'ledge', from: 900, to: 1650, y: 450 }, { type: 'leap', x: 700 }, { type: 'ledge', from: 2050, to: 2450, y: 450 }, { type: 'leap', x: 1960 }, { type: 'leap', x: 2380 } ] },
+  launch: { label: 'Mushroom launch', length: 3000, features: [
+    { type: 'pad', x: 800, w: 156, v: -1240, kind: 'mushroom' }, { type: 'ledge', from: 1300, to: 1900, y: 450 } ] },
+  ramp: { label: 'Log ramp', length: 3000, features: [
+    { type: 'ramp', x: 800, w: 156, lip: 40, v: -1240 }, { type: 'ledge', from: 1320, to: 1900, y: 450 } ] },
+  bump: { label: 'Bump', length: 2400, features: [ { type: 'fence', x: 1000, h: 70 } ] },
+  power: { label: 'Super Paws', length: 2600, powered: true, features: [ { type: 'brush', x: 900 }, { type: 'brush', x: 1700 } ] },
+  idle: { label: 'Idle', length: 1, idle: true, features: [] }
+};
+const state = { dog: 'neet', scene: 'leap', timeScale: 1, onion: false, climb: false, speed: 6 };
+let assets = null, lanes = [];
+
+function loadImage(src) { return new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = src; }); }
+async function loadAssets() {
+  return Promise.all(CHARACTER_ASSETS.map(async pack => {
+    const animations = {};
+    for (const [name, clip] of Object.entries(pack.animations)) animations[name] = { ...clip, image: await loadImage('../../' + clip.sheet) };
+    return PetManifest.normalize({ ...pack, animations }, null);
+  }));
+}
+
+class Lane {
+  constructor(canvas, motion) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.useMotion = motion; this.reset();
+  }
+  reset() {
+    const asset = assets.find(a => a.assetId === state.dog);
+    this.dog = new Character(asset, DOG_X, GROUND); this.dog.motionEnabled = this.useMotion;
+    this.distance = 0; this.trail = []; this.tick = 0; this.scene = SCENES[state.scene];
+    this.features = this.scene.features.map(f => ({ ...f }));
+    this.dog.powered = !!this.scene.powered;
+  }
+  supportAt(d) {
+    for (const f of this.features) if (f.type === 'ledge' && d >= f.from && d <= f.to && this.dog.y <= f.y + 2) return f.y;
+    return GROUND;
+  }
+  rampHeight(f, d) { const t = (d - f.x) / f.w; return t < 0 || t > 1 ? 0 : f.lip * Math.pow(t, 1.35); }
+  step(dt) {
+    const dog = this.dog, scene = this.scene;
+    const speed = scene.idle ? 0 : state.speed * (scene.powered ? 1.2 : 1);
+    const travel = speed * 60 * dt, before = this.distance;
+    this.distance += travel;
+    if (!scene.idle && this.distance > scene.length) { this.reset(); return; }
+    for (const f of this.features) if (f.type === 'leap' && before < f.x && this.distance >= f.x) dog.jump();
+    // Ground and ledges work exactly as in game.js.
+    let supportY = this.supportAt(this.distance);
+    const ramp = this.features.find(f => f.type === 'ramp');
+    const climbing = state.climb && this.useMotion && ramp && !dog.isJumping && this.distance >= ramp.x && this.distance < ramp.x + ramp.w && !ramp.used;
+    if (climbing) supportY = GROUND - this.rampHeight(ramp, this.distance);
+    if (!dog.isJumping && supportY > dog.groundY + 1) { dog.groundY = supportY; dog.isJumping = true; dog.velocityY = 0; dog.automaticLaunch = true; dog.setState('fall'); }
+    else dog.groundY = supportY;
+    if (climbing) { dog.y = supportY; if (dog.motion) dog.motion.slope = Math.atan2(ramp.lip * 1.35 * Math.pow((this.distance - ramp.x) / ramp.w, .35), ramp.w); }
+    else if (dog.motion) dog.motion.slope = 0;
+    dog.update(dt, speed);
+    for (const f of this.features) {
+      if (f.used) continue;
+      if (f.type === 'pad' && !dog.isJumping && Math.abs(f.x + f.w / 2 - this.distance) < f.w / 2) { f.used = true; dog.react('launch'); dog.jump(); dog.velocityY = f.v; dog.automaticLaunch = true; }
+      if (f.type === 'ramp' && !dog.isJumping) {
+        const trigger = state.climb && this.useMotion ? this.distance >= f.x + f.w : Math.abs(f.x + f.w / 2 - this.distance) < f.w / 2;
+        if (trigger) { f.used = true; dog.react('launch'); dog.jump(); dog.velocityY = f.v; dog.automaticLaunch = true; }
+      }
+    }
+    const box = dog.getBounds();
+    for (const f of this.features) {
+      if (f.hit || (f.type !== 'fence' && f.type !== 'brush')) continue;
+      const fx = DOG_X + f.x - this.distance, w = f.type === 'brush' ? 70 : 26, h = f.type === 'brush' ? 64 : f.h;
+      if (box.x < fx + w / 2 && box.x + box.width > fx - w / 2 && box.y + box.height > GROUND - h) { f.hit = true; dog.react(f.type === 'brush' ? 'impact' : 'bump'); }
+    }
+    if (state.onion && this.tick++ % 7 === 0) {
+      this.trail.push({ d: this.distance, y: dog.y, pose: dog.currentPose(), state: dog.animationState, time: dog.animationTime, reaction: dog.reaction, reactionTime: dog.reactionTime });
+      if (this.trail.length > 16) this.trail.shift();
+    }
+  }
+  draw() {
+    const ctx = this.ctx, d = this.distance;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(1, 0, 0, 1, 0, -VIEW_TOP);
+    const sky = ctx.createLinearGradient(0, VIEW_TOP, 0, GROUND); sky.addColorStop(0, '#E9F1EE'); sky.addColorStop(1, '#F7EEDB');
+    ctx.fillStyle = sky; ctx.fillRect(0, VIEW_TOP, 1400, GROUND - VIEW_TOP);
+    ctx.fillStyle = '#D9C49A'; ctx.fillRect(0, GROUND, 1400, 200);
+    ctx.fillStyle = '#B79F72';
+    for (let x = -((d % 48) + 48); x < 1440; x += 48) ctx.fillRect(x, GROUND + 4, 18, 3);
+    ctx.fillStyle = '#C8B183';
+    for (let x = -((d % 140) + 140); x < 1440; x += 140) ctx.fillRect(x + 60, GROUND + 22, 34, 4);
+    for (const f of this.features) this.drawFeature(f, DOG_X + (f.x ?? f.from) - d);
+    if (state.onion) for (const [i, g] of this.trail.entries()) {
+      ctx.globalAlpha = .1 + .25 * i / this.trail.length;
+      const x = DOG_X - (d - g.d);
+      if (g.pose) Character.drawFrame(ctx, this.dog.asset, this.dog.asset.animations[g.pose.clip], g.pose.frame, x, g.y, this.dog.size, g.pose);
+      else Character.drawPose(ctx, this.dog.asset, g.state, g.time, x, g.y, this.dog.size);
+      ctx.globalAlpha = 1;
+    }
+    this.dog.draw(ctx, 1);
+  }
+  drawFeature(f, x) {
+    const ctx = this.ctx;
+    if (f.type === 'fence' || f.type === 'brush') {
+      if (f.type === 'fence') { ctx.fillStyle = f.hit ? '#A88E6E' : '#7A5B3E'; ctx.fillRect(x - 13, GROUND - f.h, 8, f.h); ctx.fillRect(x + 5, GROUND - f.h, 8, f.h); ctx.fillStyle = '#C49A62'; ctx.fillRect(x - 22, GROUND - f.h + 12, 44, 9); ctx.fillRect(x - 22, GROUND - f.h + 38, 44, 9); }
+      else if (!f.hit) { ctx.fillStyle = '#8C9A5B'; ctx.beginPath(); ctx.ellipse(x, GROUND - 28, 36, 30, 0, 0, Math.PI * 2); ctx.fill(); }
+    } else if (f.type === 'ledge') {
+      const w = f.to - f.from; ctx.fillStyle = '#8B6A4A'; ctx.fillRect(x, f.y, w, 16); ctx.fillStyle = '#6E5238';
+      for (let px = x + 30; px < x + w; px += 150) ctx.fillRect(px, f.y + 16, 12, GROUND - f.y - 16);
+    } else if (f.type === 'pad') {
+      ctx.fillStyle = '#A85F58'; ctx.beginPath(); ctx.ellipse(x + f.w / 2, GROUND - 10, f.w / 2, 18, 0, Math.PI, 0); ctx.fill();
+    } else if (f.type === 'ramp') {
+      ctx.fillStyle = '#987658'; ctx.beginPath(); ctx.moveTo(x, GROUND);
+      for (let t = 0; t <= 1.001; t += .05) ctx.lineTo(x + t * f.w, GROUND - f.lip * Math.pow(t, 1.35));
+      ctx.lineTo(x + f.w, GROUND); ctx.closePath(); ctx.fill();
+    }
+  }
+}
+
+function buttons(id, entries, key, after) {
+  const host = document.getElementById(id);
+  for (const [value, label] of entries) {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.value = value;
+    b.onclick = () => { state[key] = isNaN(+value) ? value : +value; sync(); after?.(); };
+    host.appendChild(b);
+  }
+}
+function sync() {
+  for (const [id, key] of [['dogs', 'dog'], ['scenes', 'scene'], ['speeds', 'timeScale']])
+    for (const b of document.querySelectorAll(`#${id} button`)) b.setAttribute('aria-pressed', String(String(state[key]) === b.dataset.value));
+}
+function resetLanes() { for (const lane of lanes) lane.reset(); }
+
+(async () => {
+  assets = await loadAssets();
+  const params = new URLSearchParams(location.search);
+  for (const key of ['dog', 'scene']) if (params.get(key)) state[key] = params.get(key);
+  if (params.get('time')) state.timeScale = +params.get('time');
+  if (params.get('climb')) state.climb = true;
+  if (params.get('onion')) state.onion = true;
+  if (params.get('speed')) state.speed = +params.get('speed');
+  document.getElementById('climb').checked = state.climb; document.getElementById('onion').checked = state.onion;
+  document.getElementById('speed').value = state.speed; document.getElementById('speedOut').textContent = state.speed;
+  buttons('dogs', [['neet', 'Neet'], ['buddy', 'Buddy']], 'dog', resetLanes);
+  buttons('scenes', Object.entries(SCENES).map(([k, s]) => [k, s.label]), 'scene', resetLanes);
+  buttons('speeds', [['1', '1×'], ['0.5', '½×'], ['0.25', '¼×']], 'timeScale');
+  sync();
+  lanes = [new Lane(document.getElementById('laneA'), false), new Lane(document.getElementById('laneB'), true)];
+  document.getElementById('onion').onchange = e => { state.onion = e.target.checked; for (const l of lanes) l.trail = []; };
+  document.getElementById('climb').onchange = e => { state.climb = e.target.checked; resetLanes(); };
+  document.getElementById('speed').oninput = e => { state.speed = +e.target.value; document.getElementById('speedOut').textContent = e.target.value; };
+  const leap = () => { for (const l of lanes) l.dog.jump(); };
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) leap(); } });
+  for (const l of lanes) l.canvas.addEventListener('pointerdown', leap);
+  // Deterministic stepping hook for capture scripts: advance n fixed steps, then draw.
+  window.motionLab = { state, lanes, step(n = 1) { for (let i = 0; i < n; i++) for (const l of lanes) l.step(1 / 120); for (const l of lanes) l.draw(); }, reset: resetLanes, manual: false };
+  let last = performance.now(), acc = 0;
+  const frame = now => {
+    if (!window.motionLab.manual) {
+      acc += Math.min(.1, (now - last) / 1000) * state.timeScale; last = now;
+      while (acc >= 1 / 120) { for (const l of lanes) l.step(1 / 120); acc -= 1 / 120; }
+      for (const l of lanes) l.draw();
+      const m = lanes[1].dog.motion, c = lanes[1].dog;
+      document.getElementById('readout').textContent = m ? `new: clip ${m.clip} frame ${m.frame}  phase ${m.phase.toFixed(2)}  pitch ${(m.pitch.x * 180 / Math.PI).toFixed(1)}°  squash ${m.squash.x.toFixed(3)}  y ${c.y.toFixed(0)}  vy ${c.velocityY.toFixed(0)}` : '';
+    } else last = now;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
