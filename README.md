@@ -46,9 +46,9 @@ Each photo preserves the exact crossing frame and height. Its still composition 
 
 ## Local history
 
-Current results use version 4 and explicit Explorer/challenge rules. Texas, Alpine and Mosswood use `<track>-v3-recovery-3`; unchanged Coast and Ember retain recovery-2. Earlier elevation-1, dynamic-2, recovery-1 and recovery-2 geometry remains selectable for historical verification. Incompatible results never compare. Replacement first archives the old record; failed archive writes prevent replacement. Historical awards are not recomputed.
+Current results use version 4 and explicit Explorer/challenge rules. All five trails use `<track>-v3-recovery-4` (rolling terrain and climbable ramps). Earlier elevation-1, dynamic-2, recovery-1, recovery-2 and recovery-3 geometry remains selectable for historical verification. Incompatible results never compare. Replacement first archives the old record; failed archive writes prevent replacement. Historical awards are not recomputed.
 
-Changed-trail photos use the separate `barkour_finish_photos_v4_recovery_3` bucket; Coast and Ember retain their recovery-2 bucket. Earlier buckets and readers remain available in the album. Blocked storage still permits play and downloading the current photo.
+Current photos use the separate `barkour_finish_photos_v4_recovery_4` bucket. Earlier buckets and readers remain available in the album. Blocked storage still permits play and downloading the current photo.
 
 ## Development
 

@@ -93,7 +93,7 @@ test('changed trails retain clean missed-power ordinary fallback and Coast/Ember
     assert.equal(game.state,'COMPLETE',`${track}/${difficulty}/${dog}`);assert.equal(game.damage,0,`${track}/${difficulty}/${dog}`);assert.equal(game.smashes,0);assert.equal(game.course.pickups.find(p=>p.type==='star').collected,false);
   }
   for(const track of [2,4])for(const difficulty of Object.values(api.CONFIG.DIFFICULTY)){
-    const current=new api.Course(api.TRACKS[track],difficulty,{recovery:true}),frozen=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:2});
+    const current=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:3}),frozen=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:2});
     const geometry=course=>JSON.stringify({layout:course.layoutId,length:course.length,obstacles:course.obstacles,pickups:course.pickups,surfaces:course.surfaces,platforms:course.platforms});
     assert.equal(geometry(current),geometry(frozen),api.TRACKS[track].id);
   }

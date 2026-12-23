@@ -6,7 +6,9 @@ const CONFIG = {
     PHYSICS: {
         FIXED_STEP: 1 / 120, MAX_FRAME_TIME: 0.1,
         GRAVITY: 1650, JUMP_VELOCITY: -960, MAX_FALL_SPEED: 1400,
-        APEX_SPEED: 130, JUMP_BUFFER_MS: 160, RECOVERY_TIME: 0.25
+        APEX_SPEED: 130, JUMP_BUFFER_MS: 160, RECOVERY_TIME: 0.25,
+        // Grounded paws follow terrain that falls at most this far in one step.
+        TERRAIN_FOLLOW: 8
     },
     CHARACTER: { DISPLAY_SIZE: 224, X_POSITION: 260 },
     DIFFICULTY: {

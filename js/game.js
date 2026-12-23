@@ -222,24 +222,35 @@ class Game {
         const travel = Math.min(this.gameSpeed * 60 * dt, this.runContext.endX - this.distance);
         this.distance += travel; if (this.runContext.kind === 'full') this.score += travel * .035;
         const support = this.course.supportAt?.(this.distance, this.character.y);
-        const supportY = support?.y || CONFIG.GROUND.Y_POSITION;
-        if (!this.character.isJumping && supportY > this.character.groundY + 1) {
+        // Rolling terrain and climbable ramps raise the floor; ledges sit above both.
+        const ramp = support ? null : this.course.rampAt?.(this.distance);
+        const floorY = (this.course.groundAt?.(this.distance) ?? CONFIG.GROUND.Y_POSITION) - (ramp?.height || 0);
+        const supportY = support?.y || floorY;
+        // Grounded paws follow a slope; only a real drop (ledge end, cut bank) becomes a fall.
+        const follows = !support && supportY - this.character.groundY <= CONFIG.PHYSICS.TERRAIN_FOLLOW;
+        if (!this.character.isJumping && supportY > this.character.groundY + 1 && !follows) {
             this.character.groundY = supportY; this.character.isJumping = true; this.character.velocityY = 0;
             this.character.automaticLaunch = true; this.character.setState('fall');
         } else this.character.groundY = supportY;
+        if (this.character.motion) this.character.motion.slope = support ? 0
+            : Math.atan(ramp ? ramp.slope + (this.course.slopeAt?.(this.distance) || 0) : (this.course.slopeAt?.(this.distance) || 0));
         this.character.powered = this.powers.star > 0;
         this.character.update(dt, this.gameSpeed);
+        if (!this.character.isJumping) this.character.y = this.character.groundY;
         this.course.updateRoutes?.(this.distance, this.character);
         for (const surface of this.course.surfaces) {
             const triggerRadius = surface.triggerRadius || surface.width / 2;
-            if (!surface.used && Math.abs(surface.worldX - this.distance) < triggerRadius && !this.character.isJumping) {
+            // A climbable ramp launches from its lip, after the paws have run up its face.
+            const lipX = surface.worldX + surface.width / 2;
+            const triggered = surface.climb ? this.distance >= lipX - 1 && this.distance < lipX + 40 : Math.abs(surface.worldX - this.distance) < triggerRadius;
+            if (!surface.used && triggered && !this.character.isJumping) {
                 this.course.triggerSurface?.(surface, this.playTime); surface.used = true; surface.triggeredAt = this.playTime; this.character.react?.('launch'); this.character.jump(); this.character.velocityY = surface.velocity; this.character.automaticLaunch = true;
                 this.audio.play(this.course.dynamic ? 'spring' : 'jump');
                 if (surface.kind === 'photo') this.notify('Photo spring! Break the finish tape beneath GOOD DOG.');
                 else if (surface.kind === 'pipeline') this.notify('Pipeline flyover! Run the first pipe, then leap the gap.');
                 else if (!this.course.recovery) this.notify(surface.kind === 'canopy' ? 'Into the canopy! Leap near the branch edge.' : this.firstCleared ? 'Up we go!' : 'Lift off! Grounded paws trigger the spring.', { priority: 60, duration: 1.8 });
                 if (surface.beatId === this.course.beats?.[0].id) this.firstCleared = true;
-                this.burst(this.character.x, 595, this.course.track.ground[0], 12);
+                this.burst(this.character.x, this.character.groundY - 5, this.course.track.ground[0], 12);
             }
         }
         this.background.update(travel, dt);
@@ -502,7 +513,7 @@ class Game {
         ctx.scale(backingWidth/viewWidth,backingWidth/viewWidth);
         // Taller authored launches get air space from a fixed lower ground line,
         // without shrinking the dog or moving the camera during the leap.
-        const tallTraversal = this.course?.layoutId?.endsWith('-recovery-3');
+        const tallTraversal = /-recovery-[34]$/.test(this.course?.layoutId || '');
         const groundFraction = menu ? .72 : tallTraversal && !this.portrait ? .88 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
@@ -533,10 +544,11 @@ class Game {
         ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
         this.background.draw(ctx);
         Art.destinationEvent?.(ctx, this.course, this.distance, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
+        Art.terrain?.(ctx, this.course, this.distance, this.viewWidth, this.course.track.id);
         this.drawFinish(ctx);
         for (const landmark of this.course.landmarks || []) {
             const x = this.course.screenX(landmark.worldX, this.distance);
-            if (x > -260 && x < this.viewWidth + 260) Art.texasLandmark?.(ctx, landmark.style, x, 600, this.course.recovery);
+            if (x > -260 && x < this.viewWidth + 260) Art.texasLandmark?.(ctx, landmark.style, x, landmark.groundY ?? 600, this.course.recovery);
         }
         for (const pickup of this.course.powerMoments || []) {
             if (pickup.collected) continue;
@@ -557,7 +569,9 @@ class Game {
         }
         for (const surface of this.course.surfaces) {
             const x = this.course.screenX(surface.worldX, this.distance);
-            if (x > -150 && x < this.viewWidth + 120) Art.launch?.(ctx,x,600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
+            if (x < -150 || x > this.viewWidth + 120) continue;
+            if (surface.climb && Art.climbRamp) Art.climbRamp(ctx, x, surface.groundY ?? 600, surface.width, surface.lip, surface.kind, !surface.used);
+            else Art.launch?.(ctx,x,surface.groundY ?? 600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
         }
         for (const obstacle of this.course.obstacles) {
             const x = this.course.screenX(obstacle.worldX, this.distance);

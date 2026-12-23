@@ -30,15 +30,17 @@ Sparse grass and fern pockets add near-ground depth in Texas and Mosswood withou
 
 The owner’s next playthrough rejected Alpine’s apparent random spawning and clutter, and the loss of exciting ramps/log traversal. Recovery-3 restores materially higher launches and raised landings on Texas, Alpine and Mosswood. Alpine now has one constant-size sphere with a fixed downhill source; its power snowbanks no longer grow or carry moving plumes. Coastal crabs and Ember geometry are unchanged. Historical variants remain intact.
 
+Recovery-4 (terrain-1) re-authors all five trails around how the dogs move. The ground is no longer one flat line: each trail has benches, banks, dunes or terraces the dog climbs and descends on foot, and cut banks it drops from. Timber, powder and dune ramps are climbed and launch from their lip, so the motion layer has real inclines, step-offs and landings of different heights to express. Hazards sit only on level ground and never within 0.9 nominal seconds after a drop, so a landing always leaves a full ordinary-leap lead. Clock-phased hazards (crabs, crystals, drifting timber) keep their tuned times; each trail still has three souvenirs, one Super Paws moment with an ordinary-leap fallback, and a final leap through the finish.
+
 ## Deterministic course contract
 
-Production constructs `Course(track, difficulty, {recovery:true})`, selecting recovery-3 for Texas, Alpine and Mosswood and unchanged recovery-2 for Coast and Ember. Explicit `recoveryRevision:1` or `2` selects the preserved earlier geometry. `{dynamic:true}` selects historical dynamic-2; bare construction selects historical elevation-1. Rendering and collision read the same current obstacle geometry. Cosmetic settings cannot change hazard phase or support geometry.
+Production constructs `Course(track, difficulty, {recovery:true})`, selecting recovery-4 (`<track>-v3-recovery-4`) for all five trails. Explicit `recoveryRevision:1`, `2` or `3` selects the preserved earlier geometry, which compiles byte-identically to before terrain existed. Terrain is a list of `[nominal seconds, height]` knots above the base ground (y=600), eased with smoothstep; an equal pair of times is a drop-off. The validator rejects step-ups and slopes steeper than 0.62 rise per run at Explorer pace. Grounded paws follow terrain that falls up to `TERRAIN_FOLLOW` (8 px) per step; any larger drop becomes a fall. `{dynamic:true}` selects historical dynamic-2; bare construction selects historical elevation-1. Rendering and collision read the same current obstacle geometry. Cosmetic settings cannot change hazard phase or support geometry.
 
 The simulation uses a fixed 120 Hz step, caps stalled frames and interpolates rendering. Course events, fragments and particles are bounded. No per-run event listeners, new combat input or engine migration are introduced.
 
 ## Framing and expression
 
-The stage fills the browser viewport during play, pause and results. Ground remains at 88% of stage height on recovery-3 landscape trails, 82% on unchanged trails and portrait. Recovery landscape view width is `max(1200, 820 × aspect)`; portrait is 900. Scaling is uniform. Dog x stays 260 world units. Only viewport/orientation changes recompute this composition; jumps, boosts, bumps and launches do not.
+The stage fills the browser viewport during play, pause and results. Ground remains at 88% of stage height on recovery-3 and recovery-4 landscape trails, 82% on unchanged trails and portrait. Recovery landscape view width is `max(1200, 820 × aspect)`; portrait is 900. Scaling is uniform. Dog x stays 260 world units. Only viewport/orientation changes recompute this composition; jumps, boosts, bumps and launches do not.
 
 The closer framing keeps the dogs readable. The three revised traversal routes have supports at y=450; their boosted arcs and ordinary leaps from a ledge fit the fixed landscape camera. Both dogs retain all original run/jump/idle frames and stable roots. Buddy's pant is in the source art; Neet's muzzle is closed. No facial attachment is drawn. The run cadence and brief landing/bump reactions remain; no frame culling was justified by the continuity review.
 
@@ -54,7 +56,7 @@ Audio is local synthesis, gesture-unlocked, optional and suspended on pause. Coo
 
 Version-4 results carry explicit Explorer/challenge rules, course layout and equal-body capability. Comparisons require matching provenance. Replacement must archive the exact incompatible record successfully first. Historical stars and values are read as recorded.
 
-Changed-trail photos use `barkour_finish_photos_v4_recovery_3`, independently capped at 24. Coast and Ember retain `barkour_finish_photos_v4_recovery_2`. Every earlier bucket and reader remains available. A photo freezes the actual animation frame and normalized height at crossing. The static composition adds headroom for a high pose without changing its recorded height or live camera. Export is 1200×1000 PNG and remains available when persistence is blocked.
+Current photos use `barkour_finish_photos_v4_recovery_4`, independently capped at 24; earlier recovery-3 and recovery-2 photos appear together as earlier trail memories. Every earlier bucket and reader remains available. A photo freezes the actual animation frame and normalized height at crossing, plus, when present, the motion layer's drawn pose (frame, pitch, squash); malformed motion data is dropped and the sprite frame renders instead. The static composition adds headroom for a high pose without changing its recorded height or live camera. Export is 1200×1000 PNG and remains available when persistence is blocked.
 
 ## Evidence and acceptance
 

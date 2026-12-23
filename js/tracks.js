@@ -573,6 +573,161 @@ const RECOVERY_MANIFESTS = (() => {
 })();
 OBSTACLE_TYPES.wave = { w: 152, h: 82 };
 
+// Revision 4 (terrain-1) re-authors all five trails around the dogs' movement.
+// The ground rolls: benches, banks and dunes are smooth climbs and descents,
+// and drop-offs make real landings. Timber, snow and sand ramps are climbed and
+// launch from their lip. Hazards sit on level ground, never on a slope or within
+// a landing's reach of a drop. Clock-phased hazards (crabs, crystals, drifting
+// timber) keep the times they were tuned at; distance-activated ones moved freely.
+const TERRAIN_MANIFESTS = (() => {
+    const warn = (cue, minSeconds = 1.8) => ({ cue, minSeconds });
+    const beat = (id, at, label, cue, teaches, safe, mastery, warning, primitives, until, exit = 'main') =>
+        ({ id, at, label, cue, intent: { teaches, safe: { response: safe }, mastery: mastery ? { response: mastery } : null, warning: warn(warning) }, primitives, recovery: { until, exit } });
+    const ground = (offset, phrase, count = 5) => ({ kind: 'treatLine', offset, phrase, heights: new Array(count).fill(64) });
+    const arc = (offset, phrase, optional = false) => ({ kind: 'treatLine', offset, phrase, optional, heights: [85,190,285,190,85] });
+    // Traced from a climbed lip launch (40 px lip, -1240 px/s): apex about one second past the beat.
+    const launchArc = (offset, phrase) => ({ kind: 'treatLine', offset, phrase, optional: true, anchor: 0, heights: [240,430,525,525,430,240] });
+    const ledges = (style, launchKind) => ({ kind: 'platformRun', style, topY: 450, launchWidth: 156, launchVelocity: -1240,
+        launchKind, climb: true, lip: 40, segments: [[1.35,2.8],[3.15,4.6]] });
+    const journey = id => ({ ...(RECOVERY_MANIFESTS[id].journey || JOURNEYS[id]) });
+    const result = {
+        texas: { id: 'texas', version: 3, nominalSeconds: 58, layoutId: 'texas-v3-recovery-4',
+            journey: { ...journey('texas'), signature: 'Mesa and wash', tip: 'The trail climbs benches and drops into the dry wash. Climb the timber ramp for the log ledges, or keep to the open floor.' },
+            terrain: [[0,0],[9.8,0],[11.2,70],[19.2,70],[20.8,0],[23.4,0],[24.4,26],[25.4,0],[27.2,0],[28.8,90],[31.4,90],[31.4,0],[39.4,0],[40.8,50],[46.6,50],[48.2,0],[58,0]],
+            beats: [
+                beat('first-hop', 4, 'First fence', 'Press once to leap.', 'ordinary-leap', 'leap', null, 'low fence',
+                    [{ kind: 'obstacle', type: 'fence', low: true, tutorial: true, height: 44 }, { kind: 'treatLine', phrase: 'hop-line', heights: [62,100,62] }], 6.2),
+                beat('first-leap', 7.5, 'Next fence', 'The same press makes the same leap.', 'ordinary-leap', 'leap', null, 'tall fence',
+                    [{ kind: 'obstacle', type: 'fence', tutorial: true, height: 82 }, arc(0, 'leap-line')], 9.6),
+                beat('bench-climb', 10, 'Up the bench', 'The trail climbs onto the mesa bench.', 'terrain', 'none', null, 'rising bench',
+                    [ground(.6, 'bench-line', 4), arc(1.7, 'bench-arc', true), { kind: 'souvenir', height: 300, offset: 1.7, slot: 0 }], 12.5),
+                beat('tumble-one', 13.6, 'Tumbleweed bench', 'A tumbleweed rolls across the bench.', 'moving-hazard', 'leap', null, 'rolling tumbleweed',
+                    [{ kind: 'obstacle', type: 'tumbleweed', motion: 'roll', mechanism: 'accelerating-roll', travel: 205, rate: 48, acceleration: 55 }, arc(0, null)], 15.4),
+                beat('tumble-two', 16.9, 'Windy bench', 'A stronger gust sends the next one faster.', 'moving-hazard-variation', 'leap', null, 'fast tumbleweed',
+                    [{ kind: 'obstacle', type: 'tumbleweed', motion: 'roll', mechanism: 'accelerating-roll', travel: 225, rate: 66, acceleration: 58, width: 75, height: 74 }, arc(0, null)], 19),
+                beat('big-sky', 21.4, 'Big sky', 'Easy paws down off the bench.', 'recovery', 'none', null, 'open trail',
+                    [{ kind: 'landmark', style: 'big-sky' }, ground(1.4, 'sky-line', 8)], 26.8),
+                beat('wash-rim', 27.6, 'The wash rim', 'Run the rim; the trail drops into the dry wash.', 'drop-off', 'none', null, 'wash rim and drop',
+                    [ground(1.6, 'rim-line', 6), { kind: 'landmark', style: 'dry-wash' }], 32.4),
+                beat('bridge-run', 33.4, 'The dry wash', 'Climb the timber ramp onto the log ledges, or keep to the open wash floor.', 'elevated-traversal', 'none', 'leap', 'timber ramp and log ledges',
+                    [ledges('log-ledge', 'log-ramp'), { kind: 'treatLine', offset: 1.4, phrase: 'wash-floor', heights: [64,64,64,64] },
+                     launchArc(1.0, 'wash-rim'), { kind: 'souvenir', height: 520, offset: 1.0, anchor: 0, slot: 1 },
+                     { kind: 'treatLine', offset: 2.97, phrase: 'ledge-gap', optional: true, heights: [205,265,205] }], 39.2),
+                beat('stampede', 41.6, 'Tailwind bank', 'Super Paws sends the brush spinning. Without it, one leap clears the cluster.', 'power-fantasy', 'power-fallback', null, 'star and brush cluster',
+                    [{ kind: 'power', type: 'star', powerMoment: true, powerCue: 'SUPER PAWS' },
+                     { kind: 'obstacle', type: 'tumbleweed', offset: 2.05, smash: true, mechanism: 'wind-brush', width: 66, height: 58, phase: 0 },
+                     { kind: 'obstacle', type: 'tumbleweed', offset: 2.29, smash: true, mechanism: 'wind-brush', width: 62, height: 54, phase: .18 },
+                     { kind: 'landmark', style: 'wind-brush' }, ground(3.9, 'tailwind-run', 4)], 48.4),
+                beat('golden-arch', 50, 'Golden-hour finish', 'Run home, or take one last leap for the rosette.', 'player-chosen-finish', 'none', 'leap', 'finish line and rosette arc',
+                    [{ kind: 'landmark', style: 'golden-hour-finish' }, ground(1.2, 'home-line', 5),
+                     { kind: 'treatLine', offset: 7.32, phrase: 'final-rosette', optional: true, heights: [90,145,220,285,215] }, { kind: 'souvenir', height: 245, offset: 7.32, slot: 2 }], 58, 'finish')
+            ] },
+        alpine: { id: 'alpine', version: 3, nominalSeconds: 57, layoutId: 'alpine-v3-recovery-4',
+            journey: { ...journey('alpine'), signature: 'Mountain shoulder', tip: 'Climb the powder lips for a big launch. The shoulder rises and breaks away; snowballs come down from above.' },
+            terrain: [[0,0],[7.6,0],[9,80],[15.4,80],[15.4,30],[22,30],[23.2,0],[31.4,0],[32.8,60],[38.4,60],[39.8,0],[48.4,0],[49.4,30],[52.4,30],[53.4,0],[57,0]],
+            beats: [
+                beat('powder-launch', 4.5, 'Powder trail', 'Climb the powder lip and let it launch you.', 'grounded-launch', 'none', 'leap', 'powder lip',
+                    [{ kind: 'surface', kindName: 'snow-ramp', width: 156, velocity: -1240, climb: true, lip: 40 }, launchArc(1.0, 'powder-line'), { kind: 'souvenir', height: 520, offset: 1.0, anchor: 0, slot: 0 }], 7.4),
+                beat('quiet-descent', 8.2, 'Snowfield shoulder', 'Up onto the shoulder. Easy paws.', 'recovery', 'none', null, 'rising snowfield',
+                    [{ kind: 'landmark', style: 'powder-breath' }, ground(1.6, 'snow-trail', 5), arc(3.6, 'shoulder-arc', true), { kind: 'souvenir', height: 300, offset: 3.6, slot: 1 }, ground(5.4, 'shoulder-line', 3)], 14.4),
+                beat('cornice-drop', 14.6, 'Cornice', 'The shoulder breaks away beneath you.', 'drop-off', 'none', null, 'cornice edge',
+                    [ground(.3, 'cornice-line', 3)], 17.4),
+                beat('snowball-carry', 18.5, 'Snowball slope', 'The chute releases one snowball. Watch it land, then leap its roll.', 'launch-moving-combination', 'leap', null, 'mountain snowball',
+                    [{ kind: 'obstacle', type: 'snowball', motion: 'roll', mechanism: 'mountain-snowball', width: 84, height: 84, sourceOffset: 140, sourceY: 365, descentSeconds: 1.1, travel: 150, rate: 42, acceleration: 22 }, arc(0, null)], 22),
+                beat('launch-variation', 25, 'The snowdrift', 'Climb the powder lip to the snow shelf, then leap its short gap.', 'snow-shelf-traversal', 'none', 'leap', 'powder lip and snow shelf',
+                    [ledges('snow-shelf', 'snow-ramp'), { kind: 'treatLine', offset: 2.97, phrase: 'shelf-line', optional: true, heights: [205,265,205] }, ground(1.6, 'drift-floor', 4)], 31),
+                beat('second-ball', 35, 'High shoulder', 'Another snowball rolls along the shoulder.', 'moving-hazard', 'leap', null, 'rolling snowball',
+                    [{ kind: 'obstacle', type: 'snowball', motion: 'roll', travel: 150, rate: 55 }, arc(0, null)], 38.4),
+                beat('avalanche-rush', 41, 'Cornice break', 'Super Paws bursts the snowbanks. Miss it? Leap the two low banks.', 'power-fantasy', 'power-fallback', null, 'star and snowbank line',
+                    [{ kind: 'power', type: 'star', powerMoment: true, powerCue: 'POWDER RUSH' },
+                     { kind: 'obstacle', type: 'snowpile', offset: 2.0, smash: true, height: 72, width: 132 },
+                     { kind: 'obstacle', type: 'snowpile', offset: 4.55, smash: true, height: 58, width: 104 }, { kind: 'landmark', style: 'avalanche' }], 47.6),
+                beat('summit-finish', 48.6, 'Summit finish', 'Run beneath the flags, or leap once for the snowflake.', 'player-chosen-finish', 'none', 'leap', 'summit flags',
+                    [{ kind: 'landmark', style: 'summit-finish' }, ground(1.6, 'summit-home', 5),
+                     { kind: 'treatLine', offset: 7.84, phrase: 'snowflake-rise', optional: true, heights: [90,150,230,300] }, { kind: 'souvenir', height: 260, offset: 7.84, slot: 2 }], 57, 'finish')
+            ] },
+        coast: { id: 'coast', version: 3, nominalSeconds: 56, layoutId: 'coast-v3-recovery-4',
+            journey: { ...journey('coast'), signature: 'Dunes and pier', tip: 'Crabs pause before they cross. Climb the dune lip onto the old pier, or keep to the sand below.' },
+            terrain: [[0,0],[8.2,0],[9.2,40],[10.2,40],[11.4,0],[12.6,0],[13.6,34],[14.4,34],[15.6,0],[35.6,0],[36.6,36],[37.6,36],[38.8,0],[46,0],[47,26],[48.4,26],[49.4,0],[56,0]],
+            beats: [
+                beat('first-patrol', 6, 'Crab beach', 'Watch the crab cross its lane, then leap.', 'patrol-timing', 'leap', null, 'patrolling crab',
+                    [{ kind: 'obstacle', type: 'crab', motion: 'patrol', amplitude: 48, mechanism: 'crab-dash', phase: 0 }, { kind: 'treatLine', phrase: 'shore-hop', heights: [80,180,250,180,80] }], 8),
+                beat('shore-breath', 8.6, 'The dunes', 'Over the dunes as the foam retreats.', 'recovery', 'none', null, 'low dunes',
+                    [{ kind: 'landmark', style: 'shore-breath' }, ground(1.6, 'dune-line', 6), arc(3.3, 'shell-arc', true), { kind: 'souvenir', height: 300, offset: 3.3, slot: 0 }, ground(5.2, 'dune-line-2', 4)], 16.4),
+                beat('patrol-answer', 18, 'Tide pools', 'A quicker crab. Watch, then leap.', 'patrol-variation', 'leap', null, 'patrolling crab',
+                    [{ kind: 'obstacle', type: 'crab', motion: 'patrol', amplitude: 66, mechanism: 'crab-dash', phase: 1.3 }, arc(0, null)], 20.5),
+                beat('pier-run', 22.8, 'The old pier', 'Climb the dune lip onto the pier, or stay on the sand below.', 'elevated-traversal', 'none', 'leap', 'dune lip and pier',
+                    [ledges('pier', 'sand-ramp'), launchArc(1.0, 'pier-arc'), { kind: 'souvenir', height: 520, offset: 1.0, anchor: 0, slot: 1 },
+                     { kind: 'treatLine', offset: 2.2, phrase: 'pier-boards', optional: true, heights: [205,205,205] }, ground(2.4, 'pier-sand', 4)], 29.4),
+                beat('tide-combination', 31, 'Driftwood landing', 'Clear the crab, land, then leap the drifting timber.', 'combination', 'leap', null, 'crab and driftwood',
+                    [{ kind: 'obstacle', type: 'crab', motion: 'patrol', mechanism: 'crab-dash', amplitude: 54 },
+                     { kind: 'obstacle', type: 'driftwood', offset: 2.1, height: 64, mechanism: 'tidal-drift', width: 112, phase: 1.5 },
+                     { kind: 'treatLine', offset: 4.0, phrase: 'foam-pearls', optional: true, heights: [95,145,215,275] }], 35),
+                beat('outer-dune', 35.4, 'Outer dune', 'One more dune before the sprint.', 'recovery', 'none', null, 'dune',
+                    [ground(1.6, 'outer-line', 6)], 40),
+                beat('pier-sprint', 41, 'Driftwood scatter', 'Super Paws scatters the loose timber. Without it, leap the single log.', 'power-fantasy', 'power-fallback', null, 'star and driftwood',
+                    [{ kind: 'power', type: 'star', powerMoment: true, powerCue: 'SHORE SPRINT' },
+                     { kind: 'obstacle', type: 'driftwood', offset: 2.35, smash: true, mechanism: 'tidal-drift', width: 118, height: 60, phase: .4 },
+                     { kind: 'landmark', style: 'driftwood-scatter' }, { kind: 'treatLine', offset: 4.45, phrase: 'foam-run', heights: [64,78,64,78,64] }], 46.8),
+                beat('sunset-pier', 47.4, 'Sunset finish', 'Over the last dune, or leap for the pearl.', 'player-chosen-finish', 'none', 'leap', 'sunset finish and pearl',
+                    [{ kind: 'landmark', style: 'sunset-finish' }, ground(.8, 'pearl-home', 5),
+                     { kind: 'treatLine', offset: 7.82, phrase: 'pearl-skip', optional: true, heights: [85,135,205,270,205,135] }, { kind: 'souvenir', height: 235, offset: 7.92, slot: 2 }], 56, 'finish')
+            ] },
+        forest: { id: 'forest', version: 3, nominalSeconds: 54, layoutId: 'forest-v3-recovery-4',
+            journey: { ...journey('forest'), signature: 'Roots and canopy', tip: 'Mushrooms rebound grounded paws. Climb the fallen trunk to the branches; the forest floor stays clear below.' },
+            terrain: [[0,0],[2.4,0],[3.1,18],[3.8,0],[9.8,0],[11,60],[15.8,60],[15.8,0],[28.6,0],[29.3,22],[30,0],[31.2,0],[31.9,20],[32.6,0],[44.6,0],[45.8,45],[48.4,45],[49.6,0],[54,0]],
+            beats: [
+                beat('first-rebound', 5, 'Mushroom grove', 'Mushrooms bounce grounded paws.', 'grounded-launch', 'none', 'leap', 'mushroom spring',
+                    [{ kind: 'surface', kindName: 'spring', width: 156, velocity: -1240 }, { kind: 'treatLine', offset: .6, phrase: 'first-canopy', optional: true, heights: [270,430,510,510,430,270] }, { kind: 'souvenir', height: 500, offset: .6, slot: 0 }], 8),
+                beat('log-step', 8.6, 'Old log', 'A fallen log across the path.', 'ordinary-leap', 'leap', null, 'fallen log',
+                    [{ kind: 'obstacle', type: 'log', height: 64 }, arc(0, null)], 10.2),
+                beat('mossy-floor', 11.2, 'Mossy bank', 'Up the mossy bank.', 'route-choice', 'none', 'leap', 'acorn arc',
+                    [{ kind: 'landmark', style: 'moss-breath' }, ground(.8, 'bank-line', 4), arc(2.6, 'acorn-arc', true), { kind: 'souvenir', height: 300, offset: 2.6, slot: 1 }], 15.4),
+                beat('root-drop', 15.4, 'The hollow', 'The bank drops into the hollow.', 'drop-off', 'none', null, 'bank edge',
+                    [ground(1.6, 'hollow-line', 4)], 18),
+                beat('second-rebound', 18.6, 'Living canopy', 'Climb the fallen trunk onto the branches. Leap their gap, or use the clear floor.', 'canopy-traversal', 'none', 'leap', 'fallen trunk and branches',
+                    [ledges('canopy', 'log-ramp'), { kind: 'treatLine', offset: 2.97, phrase: 'branch-gap', optional: true, heights: [205,265,205] }, ground(1.6, 'canopy-floor', 4)], 24.4),
+                beat('root-combination', 25, 'Old roots', 'Rebound off the mushroom, land, then leap the stump.', 'combination', 'none', null, 'mushroom then stump',
+                    [{ kind: 'surface', kindName: 'spring', width: 156, velocity: -1240 }, { kind: 'obstacle', type: 'stump', offset: 2.7, height: 72 }, arc(2.7, null)], 28.6),
+                beat('moss-breath', 29, 'Root hummocks', 'Easy paws over the roots.', 'recovery', 'none', null, 'root hummocks',
+                    [ground(1.6, 'root-line', 7)], 33.6),
+                beat('canopy-bound', 34, 'Fallen oak', 'Super Paws parts the falling branch. Miss it? One leap clears it.', 'power-fantasy', 'power-fallback', null, 'star and falling branch',
+                    [{ kind: 'power', type: 'star', powerMoment: true, powerCue: 'CANOPY BOUND' },
+                     { kind: 'obstacle', type: 'log', offset: 2.35, smash: true, mechanism: 'falling-log', width: 118, height: 68 }, { kind: 'landmark', style: 'branch-fall' }], 40),
+                beat('forest-opening', 45.4, 'Forest finish', 'Up the last rise into the clearing, or leap for the acorn.', 'player-chosen-finish', 'none', 'leap', 'clearing and acorn',
+                    [{ kind: 'landmark', style: 'forest-finish' }, ground(2.4, 'opening-home', 6),
+                     { kind: 'treatLine', offset: 8.0, phrase: 'acorn-step', optional: true, heights: [100,185,275,215] }, { kind: 'souvenir', height: 245, offset: 8.0, slot: 2 }], 54, 'finish')
+            ] },
+        ember: { id: 'ember', version: 3, nominalSeconds: 56, layoutId: 'ember-v3-recovery-4',
+            journey: { ...journey('ember'), signature: 'Basalt terraces', tip: 'The ridge climbs in basalt terraces and steps back down. Outlined crystals are quiet; leap the solid ones.' },
+            terrain: [[0,0],[8.4,0],[9.8,60],[14,60],[15.2,110],[18.8,110],[18.8,30],[25.6,30],[25.6,0],[31.4,0],[32.6,70],[37.2,70],[37.2,20],[45.6,20],[46.8,0],[56,0]],
+            beats: [
+                beat('outlined-prism', 6, 'Quiet crystals', 'Leap over solid crystals. Quiet ones are safe.', 'phase-hazard', 'leap', null, 'pressure crystal',
+                    [{ kind: 'obstacle', type: 'crystal', motion: 'phase', phase: .2, mechanism: 'pressure-crystal', height: 118, width: 84 }, arc(0, null)], 8),
+                beat('solid-prism', 12, 'Crystal terrace', 'Up the first terrace. Another crystal waits.', 'phase-hazard', 'leap', null, 'pressure crystal',
+                    [{ kind: 'obstacle', type: 'crystal', motion: 'phase', phase: 0, mechanism: 'pressure-crystal', height: 118, width: 84 }, arc(0, null)], 13.8),
+                beat('basalt-top', 16.8, 'High terrace', 'The ridge top. One leap clears the basalt.', 'ordinary-leap-variation', 'leap', null, 'grounded basalt',
+                    [{ kind: 'obstacle', type: 'basalt', height: 76 }, arc(0, null)], 18.6),
+                beat('ember-rest', 19.6, 'Warm stone', 'Step down to the warm-stone shelf.', 'recovery', 'none', null, 'terrace edge',
+                    [{ kind: 'landmark', style: 'ember-rest' }, ground(1.0, 'shelf-line', 5), arc(3.2, 'shelf-arc', true), { kind: 'souvenir', height: 300, offset: 3.2, slot: 0 }, ground(5.0, 'warm-line', 4)], 25.4),
+                beat('basalt-step', 28, 'Basalt steps', 'Down again, then two basalt steps.', 'rhythm', 'leap', null, 'two basalt blocks',
+                    [{ kind: 'obstacle', type: 'basalt', height: 76 }, { kind: 'obstacle', type: 'basalt', offset: 2.1, height: 70 }, arc(0, null), arc(2.1, null)], 31.2),
+                beat('prism-gate', 33.4, 'Prism shelf', 'Leap for the prism, or run the shelf.', 'optional-leap', 'none', 'leap', 'prism arc',
+                    [ground(.4, 'gate-line', 3), { kind: 'treatLine', offset: 2.1, phrase: 'prism-arc', optional: true, heights: [100,200,290,200,100] }, { kind: 'souvenir', height: 300, offset: 2.1, slot: 1 }], 37),
+                beat('prism-break', 41, 'Crystal glow', 'Super Paws fractures the cluster. Without it, wait for the outline or leap once.', 'power-fantasy', 'power-fallback', null, 'star and crystal cluster',
+                    [{ kind: 'power', type: 'star', powerMoment: true, powerCue: 'PRISM BREAK' },
+                     { kind: 'obstacle', type: 'crystal', offset: 2.35, smash: true, mechanism: 'pressure-crystal', width: 108, height: 112 },
+                     { kind: 'landmark', style: 'prism-break' }, { kind: 'treatLine', offset: 4.4, phrase: 'ember-release', heights: [64,82,100,82,64] }], 47),
+                beat('prism-resolve', 49, 'Ember finish', 'Follow the quiet shelf, or leap through the final prism glints.', 'player-chosen-finish', 'none', 'leap', 'finish and prism glints',
+                    [{ kind: 'landmark', style: 'ember-finish' }, ground(1.0, 'prism-home', 4),
+                     { kind: 'treatLine', offset: 6.32, phrase: 'prism-glints', optional: true, heights: [90,170,260,295,190] }, { kind: 'souvenir', height: 255, offset: 6.32, slot: 2 }], 56, 'finish')
+            ] }
+    };
+    for (const manifest of Object.values(result)) for (const item of manifest.beats) for (const primitive of item.primitives)
+        if (primitive.kind === 'treatLine' && !primitive.phrase) delete primitive.phrase;
+    return Object.freeze(Object.fromEntries(Object.entries(result).map(([id, manifest]) => [id, Object.freeze(manifest)])));
+})();
+
 function validateCourseManifest(manifest) {
     const validResponses = new Set(['none', 'leap', 'power-fallback']);
     if (!manifest || manifest.version !== 3 || !Array.isArray(manifest.beats) || !manifest.beats.length) return { valid: false, errors: ['missing v3 beats'] };
@@ -589,24 +744,39 @@ function validateCourseManifest(manifest) {
                 errors.push(`invalid platform run: ${beat.id}`);
         }
     }
+    if (manifest.terrain !== undefined) {
+        const knots = manifest.terrain;
+        if (!Array.isArray(knots) || knots.length < 2) errors.push('invalid terrain');
+        else for (let i = 0; i < knots.length; i++) {
+            const [at, height] = knots[i] || [];
+            if (!Number.isFinite(at) || !Number.isFinite(height) || height < 0 || height > 130) { errors.push(`invalid terrain knot ${i}`); continue; }
+            if (!i) continue;
+            const [previousAt, previousHeight] = knots[i - 1];
+            if (at < previousAt) errors.push(`terrain out of order at ${i}`);
+            // Drop-offs only step down: the dog can always climb what it meets.
+            else if (at === previousAt && height > previousHeight) errors.push(`terrain step up at ${i}`);
+            // Smoothstep peaks at 1.5x the average slope; keep it climbable at Explorer pace.
+            else if (at > previousAt && 1.5 * Math.abs(height - previousHeight) / ((at - previousAt) * 360) > .62) errors.push(`terrain too steep at ${i}`);
+        }
+    }
     return { valid: !errors.length, errors };
 }
 
 class Course {
-    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 3 } = {}) {
-        if (recovery && ![1,2,3].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
+    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4 } = {}) {
+        if (recovery && ![1,2,3,4].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
         this.recovery = recovery;
         this.recoveryRevision = recovery ? recoveryRevision : null;
         this.dynamic = dynamic || recovery;
         this.track = track; this.version = courseVersionForTrack(track); this.layoutId = `${track.id}-v${this.version}-elevation-1`;
-        const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : RECOVERY_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
+        const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : recoveryRevision === 3 ? RECOVERY_MANIFESTS : TERRAIN_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
         const manifest = this.version === 3 ? manifests[track.id] : null;
         if (this.dynamic && manifest) this.layoutId = manifest.layoutId;
         if (manifest) {
             this.buildV3(track, difficulty, manifest);
             if (this.dynamic) {
                 this.dynamicSignature = this.journey.mechanic;
-                this.obstacles.forEach((item,index) => { item.id = `${track.id}:${item.beatId}:${index}`; item.baseHeight = item.height; item.baseWidth = item.width; item.baseY = 600; });
+                this.obstacles.forEach((item,index) => { item.id = `${track.id}:${item.beatId}:${index}`; item.baseHeight = item.height; item.baseWidth = item.width; item.baseY = this.groundAt(item.worldX); });
                 this.events = []; this.lastDynamicDistance = 0; this.lastDynamicTime = 0;
             }
             return;
@@ -677,6 +847,9 @@ class Course {
         this.journey = manifest.journey || { signature: 'Tumbleweed rhythm', mechanic: 'roll', souvenir: 'Canyon rosette', finale: 'Golden arch', tip: 'Rolling tumbleweeds cross the marked trail. Press once for a full leap.' };
         this.unit = difficulty.INITIAL_SPEED * 60;
         this.length = manifest.nominalSeconds * this.unit;
+        // Terrain knots are [nominal seconds, height above the base ground]. Equal
+        // consecutive times form a drop-off; every other span eases smoothly.
+        if (manifest.terrain) this.terrain = manifest.terrain.map(([at, height]) => ({ x: at * this.unit, h: height }));
         this.obstacles = []; this.pickups = []; this.surfaces = []; this.platforms = [];
         this.landmarks = []; this.routeGates = []; this.recoveryZones = []; this.warnings = []; this.powerMoments = [];
         this.phrases = {}; this.activeRoute = 'main'; this.routeHistory = [];
@@ -691,7 +864,9 @@ class Course {
         }));
         const warningFor = (beat, worldX, kind, target) => this.warnings.push({ beatId: beat.id, worldX, kind, target, lead: CONFIG.CAMERA.PREVIEW_DISTANCE, ...beat.intent.warning });
         const addTreat = (beat, offset, height, extra = {}) => {
-            const item = { worldX: (beat.at + offset) * this.unit, y: 600 - height, type: 'treat', collected: false, beatId: beat.id, ...extra };
+            const worldX = (beat.at + offset) * this.unit, lift = extra.liftX === undefined ? this.liftAt(worldX) : this.liftAt(extra.liftX);
+            const item = { worldX, y: 600 - height - lift, type: 'treat', collected: false, beatId: beat.id, ...extra };
+            delete item.liftX;
             this.pickups.push(item);
             if (item.phrase) (this.phrases[item.phrase] ||= { id: item.phrase, optional: Boolean(item.optional), pickups: [], completed: false }).pickups.push(item);
         };
@@ -708,32 +883,38 @@ class Course {
             for (const primitive of beat.primitives) {
                 if (primitive.kind === 'obstacle') addObstacle(beat, primitive);
                 else if (primitive.kind === 'power') {
-                    const power = { worldX: beat.x, y: 535, type: primitive.type, collected: false, beatId: beat.id,
+                    const power = { worldX: beat.x, y: 535 - this.liftAt(beat.x), type: primitive.type, collected: false, beatId: beat.id,
                         powerMoment: Boolean(primitive.powerMoment), powerCue: primitive.powerCue || null };
                     this.pickups.push(power); if (power.powerMoment) this.powerMoments.push(power);
                 }
-                else if (primitive.kind === 'souvenir') this.pickups.push({ worldX: (beat.at + (primitive.offset || 0)) * this.unit, y: 600 - primitive.height, type: 'souvenir', collected: false, beatId: beat.id, route: primitive.route, slot: primitive.slot });
+                else if (primitive.kind === 'souvenir') this.pickups.push({ worldX: (beat.at + (primitive.offset || 0)) * this.unit, y: 600 - primitive.height - this.liftAt((beat.at + (primitive.anchor ?? primitive.offset ?? 0)) * this.unit), type: 'souvenir', collected: false, beatId: beat.id, route: primitive.route, slot: primitive.slot });
                 else if (primitive.kind === 'treatLine') {
                     const step = .24, center = (primitive.heights.length - 1) / 2;
                     const origin = primitive.offset || 0;
-                    primitive.heights.forEach((height, index) => addTreat(beat, origin + (index - center) * step, height, { phrase: primitive.phrase, route: primitive.route, optional: primitive.optional, bonus: primitive.optional }));
+                    // Ground lines follow the terrain; leap arcs share one base so they keep their shape.
+                    const groundLine = primitive.heights.every(height => height <= 90);
+                    const liftX = groundLine ? undefined : (beat.at + (primitive.anchor ?? origin)) * this.unit;
+                    primitive.heights.forEach((height, index) => addTreat(beat, origin + (index - center) * step, height, { phrase: primitive.phrase, route: primitive.route, optional: primitive.optional, bonus: primitive.optional, liftX }));
                 } else if (primitive.kind === 'routeGate') {
                     const gate = { beatId: beat.id, worldX: beat.x, highY: primitive.highY, rejoinX: (beat.at + primitive.rejoinOffset) * this.unit, selected: false, rejoined: false };
                     this.routeGates.push(gate); warningFor(beat, gate.worldX, 'gate', gate);
                 } else if (primitive.kind === 'surface') {
-                    this.surfaces.push({ beatId: beat.id, worldX: (beat.at + (primitive.offset || 0)) * this.unit,
-                        width: primitive.width || 120, used: false, kind: primitive.kindName || 'spring', velocity: primitive.velocity || -1120 });
+                    const worldX = (beat.at + (primitive.offset || 0)) * this.unit;
+                    this.surfaces.push({ beatId: beat.id, worldX, ...(this.terrain ? { groundY: this.groundAt(worldX) } : {}),
+                        width: primitive.width || 120, used: false, kind: primitive.kindName || 'spring', velocity: primitive.velocity || -1120,
+                        ...(primitive.climb ? { climb: true, lip: primitive.lip || 40 } : {}) });
                     warningFor(beat, this.surfaces.at(-1).worldX, 'surface', this.surfaces.at(-1));
                 } else if (primitive.kind === 'platformRun') {
                     const launchX = (beat.at + (primitive.launchOffset || 0)) * this.unit;
-                    this.surfaces.push({ beatId: beat.id, worldX: launchX, width: primitive.launchWidth || 156, used: false,
+                    this.surfaces.push({ beatId: beat.id, worldX: launchX, ...(this.terrain ? { groundY: this.groundAt(launchX) } : {}), width: primitive.launchWidth || 156, used: false,
                         kind: primitive.launchKind || primitive.style || 'pipeline', velocity: primitive.launchVelocity || -840,
-                        triggerRadius: primitive.launchRadius || (primitive.launchKind ? (primitive.launchWidth || 156) / 2 : 22) });
+                        triggerRadius: primitive.launchRadius || (primitive.launchKind ? (primitive.launchWidth || 156) / 2 : 22),
+                        ...(primitive.climb ? { climb: true, lip: primitive.lip || 40 } : {}) });
                     primitive.segments.forEach((segment, segmentIndex) => this.platforms.push({ beatId: beat.id,
                         worldStart: (beat.at + segment[0]) * this.unit, worldEnd: (beat.at + segment[1]) * this.unit,
                         y: primitive.topY, style: primitive.style || 'pipeline', segmentIndex }));
                     warningFor(beat, launchX, 'surface', this.surfaces.at(-1));
-                } else if (primitive.kind === 'landmark') this.landmarks.push({ beatId: beat.id, worldX: beat.x, style: primitive.style });
+                } else if (primitive.kind === 'landmark') this.landmarks.push({ beatId: beat.id, worldX: beat.x, ...(this.terrain ? { groundY: this.groundAt(beat.x) } : {}), style: primitive.style });
             }
         }
         const finale = this.beats.at(-1);
@@ -743,6 +924,33 @@ class Course {
         // Optional lines do not break a combo when missed, but still count in
         // the 60%-of-all-available-treats star contract.
         this.totalTreats = this.pickups.filter(p => p.type === 'treat').length;
+    }
+    // Base ground is y=600. Terrain raises it; nothing ever sits below 600.
+    liftAt(worldX) {
+        const knots = this.terrain;
+        if (!knots?.length || worldX <= knots[0].x) return knots?.[0]?.h || 0;
+        for (let i = 0; i < knots.length - 1; i++) {
+            const a = knots[i], b = knots[i + 1];
+            if (worldX >= b.x) continue;
+            if (b.x === a.x) continue;
+            const t = (worldX - a.x) / (b.x - a.x), ease = t * t * (3 - 2 * t);
+            return a.h + (b.h - a.h) * ease;
+        }
+        return knots.at(-1).h;
+    }
+    groundAt(worldX) { return 600 - this.liftAt(worldX); }
+    // Rise per unit run (positive uphill) of the terrain alone.
+    slopeAt(worldX) { return (this.liftAt(worldX + 4) - this.liftAt(worldX - 4)) / 8; }
+    // A climbable ramp carries grounded paws up its face until they leave its lip.
+    rampAt(distance) {
+        for (const surface of this.surfaces || []) {
+            if (!surface.climb || surface.used) continue;
+            const start = surface.worldX - surface.width / 2, t = (distance - start) / surface.width;
+            // A short flat table at the lip guarantees the launch on any frame partition.
+            if (t > 1 && distance < start + surface.width + 40) return { surface, height: surface.lip, slope: 0, t: 1 };
+            if (t >= 0 && t <= 1) return { surface, height: surface.lip * Math.pow(t, 1.35), slope: surface.lip * 1.35 * Math.pow(Math.max(t, .02), .35) / surface.width, t };
+        }
+        return null;
     }
     beatAt(distance) { return this.sections.filter(section => section.x <= distance).at(-1) || this.sections[0]; }
     supportAt(distance, pawY) {
@@ -864,6 +1072,7 @@ class Course {
                 if (o.motion === 'roll') { const offset = Math.min(o.travel, o.rate * elapsed); o.worldX = o.originX - offset; }
                 if (o.motion === 'patrol') o.worldX = o.originX + Math.sin(time * 1.5) * o.amplitude;
             }
+            if (this.terrain?.length) o.baseY -= this.liftAt(o.worldX);
             if (priorActive !== undefined && priorActive !== o.active) this.pushEvent({ kind: o.active ? 'solid' : 'safe', obstacleId: o.id, mechanism: o.mechanism, worldX: o.worldX, time });
         }
         for (const surface of this.surfaces) {

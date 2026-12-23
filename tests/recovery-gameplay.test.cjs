@@ -40,7 +40,7 @@ function nextTarget(game, { lead, missPower, collectSouvenirs, collectPhrase }) 
   const souvenir = collectSouvenirs && game.course.pickups.find(item => item.type === 'souvenir' && !item.collected && !item.missed);
   // The taller opening reward is taught as a grounded spring/ramp ride.
   // A premature ordinary leap intentionally bypasses that launch.
-  const awaitingLaunch = souvenir && game.course.layoutId.endsWith('-recovery-3') &&
+  const awaitingLaunch = souvenir && /-recovery-[34]$/.test(game.course.layoutId) &&
     game.course.surfaces.some(surface => surface.beatId === souvenir.beatId && !surface.used);
   if (souvenir && souvenir.worldX > game.distance && !awaitingLaunch) candidates.push({ item: souvenir, kind: 'souvenir', lead });
   const phrasePickup = collectPhrase && game.course.phrases[collectPhrase]?.pickups
@@ -85,7 +85,7 @@ test('recovery full runs tolerate an imperfect timing range after acceleration w
       const trace = drive(game, { lead, missPower: true });
       if (game.state !== 'COMPLETE' || game.damage || game.smashes) failures.push({ track: api.TRACKS[track].id, difficulty, dog, lead,
         state: game.state, damage: game.damage, smashes: game.smashes, trace: trace.filter(item => item.event !== 'jump') });
-      assert.equal(game.course.layoutId, `${api.TRACKS[track].id}-v3-recovery-${[0,1,3].includes(track) ? 3 : 2}`);
+      assert.equal(game.course.layoutId, `${api.TRACKS[track].id}-v3-recovery-4`);
     }
   }
   assert.deepEqual(failures, []);

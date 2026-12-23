@@ -33,9 +33,9 @@ Five authored, deterministic trails each have a distinct dynamic identity. Texas
 
 - Static HTML5 Canvas, CSS, vanilla JavaScript. Deterministic fixed 120 Hz simulation. No engine migration or third-party runtime requests.
 - Shared gravity 1650 px/s² and full ordinary leap −960 px/s. Equal collision bodies and capabilities for both dogs.
-- Texas, Alpine and Mosswood use `<track>-v3-recovery-3`; unchanged Coast and Ember retain recovery-2; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2 recovery-1 and recovery-2 manifests and fixture inputs remain available unchanged.
+- All five trails use `<track>-v3-recovery-4`: rolling terrain, drop-offs and ramps the dog climbs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2, recovery-1, recovery-2 and recovery-3 manifests and fixture inputs remain available unchanged.
 - Comparisons require matching layout, course, rules, capability, difficulty and input category. Incompatible record replacement must archive successfully first. Historical awards are never recomputed.
-- Changed-trail finish photos have an independent recovery-3 bucket; Coast and Ember retain recovery-2. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
+- Current finish photos have an independent recovery-4 bucket. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
 
 ## Brand Commitments
 
