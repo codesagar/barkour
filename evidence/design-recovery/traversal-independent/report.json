@@ -1,0 +1,150 @@
+{
+  "browser": "153.0.8010.52",
+  "runs": [
+    {
+      "track": 0,
+      "dog": 0,
+      "gapJumped": true,
+      "inputs": [
+        {
+          "kind": "keyboard",
+          "reason": "obstacle",
+          "time": 3.274999999999991,
+          "distance": 1185.8910999971333
+        },
+        {
+          "kind": "pointer",
+          "reason": "obstacle",
+          "time": 7.208333333333481,
+          "distance": 2630.5179000000758
+        },
+        {
+          "kind": "keyboard",
+          "reason": "obstacle",
+          "time": 18.14166666666628,
+          "distance": 6763.121100000502
+        },
+        {
+          "kind": "pointer",
+          "reason": "obstacle",
+          "time": 20.924999999999454,
+          "distance": 7842.659200000661
+        },
+        {
+          "kind": "keyboard",
+          "reason": "obstacle",
+          "time": 23.641666666665966,
+          "distance": 8907.098100000845
+        },
+        {
+          "kind": "pointer",
+          "reason": "ledge-gap",
+          "time": 34.908333333331996,
+          "distance": 13435.013700001831
+        }
+      ],
+      "events": [
+        {
+          "kind": "power-contact",
+          "time": 42.074999999998255,
+          "smashes": 1
+        },
+        {
+          "kind": "power-contact",
+          "time": 42.24166666666491,
+          "smashes": 2
+        }
+      ],
+      "state": "COMPLETE",
+      "layout": "texas-v3-recovery-3",
+      "time": 51.52499999999772,
+      "wallTime": 51.53130000000085,
+      "damage": 0,
+      "smashes": 2,
+      "jumps": 6,
+      "held": 0,
+      "video": "evidence/design-recovery/traversal-independent/video/track-0-dog-0.webm",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "track": 1,
+      "dog": 1,
+      "gapJumped": true,
+      "inputs": [
+        {
+          "kind": "keyboard",
+          "reason": "ledge-gap",
+          "time": 18.60833333333292,
+          "distance": 6943.343100000528
+        },
+        {
+          "kind": "pointer",
+          "reason": "obstacle",
+          "time": 28.541666666665687,
+          "distance": 10853.877900001231
+        }
+      ],
+      "events": [
+        {
+          "kind": "power-contact",
+          "time": 37.641666666665174,
+          "smashes": 1
+        },
+        {
+          "kind": "power-contact",
+          "time": 39.49166666666507,
+          "smashes": 2
+        }
+      ],
+      "state": "COMPLETE",
+      "layout": "alpine-v3-recovery-3",
+      "time": 49.81666666666448,
+      "wallTime": 49.83130000000061,
+      "damage": 0,
+      "smashes": 2,
+      "jumps": 2,
+      "held": 0,
+      "video": "evidence/design-recovery/traversal-independent/video/track-1-dog-1.webm",
+      "errors": [],
+      "failed": []
+    },
+    {
+      "track": 3,
+      "dog": 0,
+      "gapJumped": true,
+      "inputs": [
+        {
+          "kind": "keyboard",
+          "reason": "ledge-gap",
+          "time": 25.041666666665886,
+          "distance": 9459.79290000095
+        },
+        {
+          "kind": "pointer",
+          "reason": "obstacle",
+          "time": 34.24166666666537,
+          "distance": 13162.001700001758
+        }
+      ],
+      "events": [
+        {
+          "kind": "power-contact",
+          "time": 40.50833333333168,
+          "smashes": 1
+        }
+      ],
+      "state": "COMPLETE",
+      "layout": "forest-v3-recovery-3",
+      "time": 49.80833333333115,
+      "wallTime": 49.81470000000067,
+      "damage": 0,
+      "smashes": 1,
+      "jumps": 2,
+      "held": 0,
+      "video": "evidence/design-recovery/traversal-independent/video/track-3-dog-0.webm",
+      "errors": [],
+      "failed": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "before": false,
+  "after": true,
+  "contact": true,
+  "label": "Rolling tumbleweed \u00b7 ~1.8s",
+  "simulationSecondsBeforeContact": 1.6583333333333299,
+  "equivalentPortraitWallSeconds": 1.8425925925925888,
+  "method": "Observed actual HUD appearance, advanced hard boosted incoming tumbleweed at fixed 120Hz through updatePlaying; wall equivalent accounts for portrait 0.9 pace. Not physical-device latency."
+}

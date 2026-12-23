@@ -1,0 +1,27 @@
+{
+  "unchanged": [
+    "js/collision.js",
+    "js/background.js",
+    "js/auth.js",
+    "js/character-assets.js",
+    "js/ui-controller.js",
+    "js/config.js",
+    "js/audio.js",
+    "js/pet-manifest.js",
+    "js/character.js",
+    "tests/audio.test.cjs",
+    "tests/fixtures/stage-a-fixed-baseline.json"
+  ],
+  "changed": [
+    "js/game.js",
+    "js/game-ui.js",
+    "js/tracks.js",
+    "js/finish-photo.js",
+    "js/art.js",
+    "js/input.js",
+    "js/storage.js",
+    "css/style.css",
+    "index.html",
+    "tests/game.test.cjs"
+  ]
+}

@@ -1,0 +1,4 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'../..'),snapshot=path.join(__dirname,'baseline/source');
+const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'};
+http.createServer((req,res)=>{let rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'')||'index.html';let f=path.resolve(snapshot,rel);if(!f.startsWith(snapshot+path.sep)){res.writeHead(403);return res.end();}if(!fs.existsSync(f))f=path.resolve(root,rel);fs.stat(f,(e,s)=>{if(e||!s.isFile()){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(res);});}).listen(8014,'127.0.0.1',()=>console.log('Preserved recovery baseline at http://127.0.0.1:8014'));

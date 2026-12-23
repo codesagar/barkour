@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
+const root=path.resolve(__dirname,'../../..'),spike=path.resolve(__dirname,'..');
+const measure=(p)=>{const bytes=fs.readFileSync(p);return {path:path.relative(root,p),bytes:bytes.length,gzipBytes:zlib.gzipSync(bytes,{level:9}).length};};
+const own=fs.readdirSync(spike).filter(x=>/\.(js|css|html)$/.test(x)).map(x=>measure(path.join(spike,x)));
+const shared=['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','audio','game'].map(x=>measure(path.join(root,'js',x+'.js')));
+const atlases=['buddy','neet'].flatMap(d=>['run-256.webp','jump-256.webp','idle.webp'].map(f=>measure(path.join(root,'assets/characters',d,f))));
+const engine=measure(path.join(spike,'node_modules/phaser/dist/phaser.min.js'));
+const all=[engine,...own,...shared,...atlases];
+const result={engine,own,shared,atlases,totalNetworkAssets:{bytes:all.reduce((a,b)=>a+b.bytes,0),gzipBytes:all.reduce((a,b)=>a+b.gzipBytes,0)},ownCodeLines:own.filter(x=>x.path.endsWith('.js')).reduce((a,b)=>a+fs.readFileSync(path.join(root,b.path),'utf8').split('\n').length,0),notes:'Not a production build; static local scripts. Gzip is potential compressed transfer per asset, not Python server transfer. node_modules and test code are excluded except loaded phaser.min.js. Atlas GPU/browser copies are not included.'};
+fs.writeFileSync(path.join(spike,'evidence/bundle-size.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({engine,total:result.totalNetworkAssets,ownCodeLines:result.ownCodeLines},null,2));

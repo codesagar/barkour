@@ -1,0 +1,38 @@
+{
+  "verdict": "pass_with_minor_warnings",
+  "scope": "Final Buddy Barkour game export: run 12 frames, jump 8 poses, idle 6 frames. Not a Codex desktop-pet state pack.",
+  "methods": [
+    "Visually compared the current light/dark contact sheet with references/buddy-reference-board.jpg.",
+    "Decoded every frame of the final run.gif, jump.gif and idle.gif using Pillow, recorded encoded durations, and visually inspected ordered decoded sequences. This is a decoded-frame sequence review, not a claim of observing live browser playback.",
+    "Read all 26 current 512-pixel RGBA PNGs, measured actual alpha bounds and border occupancy, and inspected alpha-only silhouette montages independently of coat color.",
+    "Inspected 4x nearest-neighbor mouth crops of every run frame composited on turquoise to distinguish actual transparency from dark oral tissue.",
+    "Rechecked mouths and enclosed leg gaps after cleanup was revised; QA diagnostic files were refreshed from the final successful build."
+  ],
+  "checks": {
+    "identity": "Pass: recognizable scruffy pale muzzle/brows, hanging ears, dark coat, long torso and complete tapered tail; consistent with the supplied reference board and illustrated canonical model.",
+    "scale": "Pass: head size is visually coherent across clips. Standing idle is naturally taller than extended gallop; no apparent horizontal squash.",
+    "run": "Pass: 12 frames at 50 ms each, 600 ms loop. Sequence progresses from extension through foreleg support, collection and renewed extension. Frame 11 to 0 uses compatible extended silhouettes with a modest vertical/limb change.",
+    "jump": "Pass: 8 encoded frames with 50,60,100,120,100,50,70,70 ms durations. Crouch, takeoff, rise, tucked apex, fall, contact/compression and recovery are readable. Engine-owned jump arc is appropriately documented.",
+    "idle": "Pass: 6 frames over 2100 ms, clearly readable brief blink and held standing pose. Feet appear planted; no large position or scale changes.",
+    "clipping": "Pass: all 26 frames have zero nontransparent pixels on image boundaries; tails, toes, ears and noses are complete.",
+    "alpha": "Pass: coat remains solid in alpha silhouettes. Final enlarged run mouths preserve pink tongue and dark oral tissue without the previously observed turquoise holes. Enclosed leg gaps are transparent and no longer contain bright magenta blocks.",
+    "key_cleanup": "Pass at intended game scale: no visible major key-colored blocks or cutout holes in final contact or decoded previews."
+  },
+  "warnings": [
+    "The extended run silhouette lasts across frames 9,10,11,0; the cadence may feel slightly held compared with the compact phase. This is minor and gameplay scroll speed should be tuned to the 600 ms loop.",
+    "Small variations in fur, ear contours and paw shapes remain between generated poses; they are more apparent when enlarged than at intended game size.",
+    "A faint purple tint remains in a few fine ear/back edge hairs, most noticeable in jump poses against contrasting backgrounds; no large retained key areas remain."
+  ],
+  "blockers": [],
+  "artifacts": [
+    "contact-sheet.png",
+    "decoded-run.png",
+    "decoded-jump.png",
+    "decoded-idle.png",
+    "alpha-run.png",
+    "alpha-jump.png",
+    "alpha-idle.png",
+    "run-mouth-inspection.png",
+    "independent-decode-alpha.json"
+  ]
+}

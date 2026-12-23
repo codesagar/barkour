@@ -1,0 +1,126 @@
+{
+  "method": "B only. Four production pages began at the actual course start and ran continuously under normal requestAnimationFrame. Playwright sent real Space key presses on a varied cadence; no distance/time/state mutation or simulation stepping. Captures use wall-clock windows cited by the independent review.",
+  "rows": [
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "track": 3,
+      "targetMs": 16200,
+      "progress": 0.2547741369047765,
+      "time": 13.891666666666518,
+      "wallTime": 13.899499999999946,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 7,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "track": 3,
+      "targetMs": 16200,
+      "progress": 0.25508808035715747,
+      "time": 13.908333333333184,
+      "wallTime": 13.91609999999993,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 7,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "track": 0,
+      "targetMs": 16900,
+      "progress": 0.2596480890804755,
+      "time": 14.641666666666476,
+      "wallTime": 14.64949999999993,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 9,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "track": 0,
+      "targetMs": 16900,
+      "progress": 0.2596480890804755,
+      "time": 14.641666666666476,
+      "wallTime": 14.64939999999994,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 9,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "track": 3,
+      "targetMs": 31800,
+      "progress": 0.557972400793716,
+      "time": 29.524999999998965,
+      "wallTime": 29.532299999999548,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 13,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "track": 3,
+      "targetMs": 31800,
+      "progress": 0.5583049553572081,
+      "time": 29.54166666666563,
+      "wallTime": 29.548799999999577,
+      "state": "PLAYING",
+      "damage": 0,
+      "treats": 12,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "track": 0,
+      "targetMs": 32900,
+      "progress": 0.5602871695402976,
+      "time": 30.641666666665568,
+      "wallTime": 30.648799999999515,
+      "state": "PLAYING",
+      "damage": 2,
+      "treats": 25,
+      "countdown": 0
+    },
+    {
+      "viewport": [
+        1366,
+        1024
+      ],
+      "track": 0,
+      "targetMs": 32900,
+      "progress": 0.5602871695402976,
+      "time": 30.641666666665568,
+      "wallTime": 30.648799999999582,
+      "state": "PLAYING",
+      "damage": 2,
+      "treats": 25,
+      "countdown": 0
+    }
+  ],
+  "errors": []
+}

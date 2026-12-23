@@ -1,0 +1,1508 @@
+{
+  "generatedFrom": {
+    "config": "js/config.js",
+    "tracks": "js/tracks.js",
+    "character": "js/character.js",
+    "game": "js/game.js",
+    "timestamp": "2026-09-19T01:16:45.921Z",
+    "sha256": {
+      "js/config.js": "ea707db388a51a40bbe9e2a884661f422b8afd4c601aa8743552a4275229c2ae",
+      "js/tracks.js": "bed7b8701a83c519b0e95ffecb1de033dd1c9cd2f6fa8f15dfbb065e4b1f7ef3",
+      "js/character.js": "169a41ae963e726d847fb8eedecc0f31dd8a7cc779d312dc23d81fb1819e32fb",
+      "js/game.js": "5d32221c2aead5eb054018994732d939e17f6146379a71a25826937176cc3f36",
+      "js/input.js": "8eca2a3193b5515bc6e2e7fb5dd5e014adec51e980a788e3b42ce3fcea1904f1",
+      "js/collision.js": "aadcec846ae373921b5799513648d032fd3537356169b49e056dcbc3d0fd1dba",
+      "js/pet-manifest.js": "48a627d1e51f1fe2072d62ecdbd590ae1f1432a6552896de76e312fa1bd7d3cd",
+      "js/character-assets.js": "4eb9d6b1587be54b4269cec100f7fd67ffd4bfe60b888a7b99fadb704046c440",
+      "js/storage.js": "599aeaf23c2a0a511d510b8090732af6d77ab0d18b26d2b627de67e2a17a262a",
+      "js/finish-photo.js": "eceafb341aa6616300a99be819b48c68876d30244913f0c0e895822fbdcfd24e",
+      "js/game-ui.js": "12c53f30362bb2116d4e21db5da8393819a4df5fe0cbf377e4449d28162495d9"
+    }
+  },
+  "method": [
+    "Fixed-step (120 Hz) production Character and Course loaded in a VM. Full leap never calls releaseJump.",
+    "Obstacle windows isolate one authored obstacle at a normalized world position and enumerate press leads. Each tick calls Course.update, so roll/patrol/phase motion advances from its deterministic time-zero phase; this is still not the phase at a full-run arrival.",
+    "Pipeline windows simulate production support selection with a fixed horizontal velocity. maxStarHypothetical is intentionally a stress speed; Texas reaches its star after the pipeline.",
+    "Finish measurements use production Game.updatePlaying. Grounded values run the current course with hazards/pickups removed; bypass values initialize the capped final-speed grounded state before the spring and step the real trigger order."
+  ],
+  "fixedFullLeap": {
+    "apexPx": 279.271,
+    "airtimeSeconds": 1.166667
+  },
+  "courseGeometry": {
+    "texasPipeline": {
+      "rampWorldX": 13680,
+      "rampWidth": 132,
+      "rampTriggerRadius": 22,
+      "launchVelocityY": -840,
+      "platforms": [
+        {
+          "start": 13896,
+          "end": 14490,
+          "y": 430,
+          "length": 594
+        },
+        {
+          "start": 14634,
+          "end": 15227.999999999998,
+          "y": 430,
+          "length": 593.9999999999982
+        }
+      ],
+      "gapPx": 144
+    },
+    "finishSpring": "Every v3 course adds photo spring at length - 0.8 * unit, velocity -840, triggerRadius 22."
+  },
+  "pipelineFixedFullLeapWindows": [
+    {
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "worldVelocityPxPerSecond": 360,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          282
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.7833
+        ]
+      ]
+    },
+    {
+      "difficulty": "EASY",
+      "speedState": "max",
+      "worldVelocityPxPerSecond": 420,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          353
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8405
+        ]
+      ]
+    },
+    {
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "worldVelocityPxPerSecond": 504,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          452
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8968
+        ]
+      ]
+    },
+    {
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "worldVelocityPxPerSecond": 420,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          329
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.7833
+        ]
+      ]
+    },
+    {
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "worldVelocityPxPerSecond": 480,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          400
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8333
+        ]
+      ]
+    },
+    {
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "worldVelocityPxPerSecond": 576,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          513
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8906
+        ]
+      ]
+    },
+    {
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "worldVelocityPxPerSecond": 480,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          376
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.7833
+        ]
+      ]
+    },
+    {
+      "difficulty": "HARD",
+      "speedState": "max",
+      "worldVelocityPxPerSecond": 540,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          447
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8278
+        ]
+      ]
+    },
+    {
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "worldVelocityPxPerSecond": 648,
+      "successfulTakeoffLeadPxBeforeFirstPipeEnd": [
+        [
+          0,
+          574
+        ]
+      ],
+      "successfulWindowSecondsAtThisSpeed": [
+        [
+          0,
+          0.8858
+        ]
+      ]
+    }
+  ],
+  "finishSpringWindows": [
+    {
+      "track": "texas",
+      "difficulty": "EASY",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 288,
+      "groundedProductionTriggerOffsetPx": 21.75,
+      "groundedProductionFinishHeightPx": 169.19270833333337,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          468
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.114
+        ]
+      ]
+    },
+    {
+      "track": "texas",
+      "difficulty": "MEDIUM",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 336,
+      "groundedProductionTriggerOffsetPx": 20.583,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          538
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.121
+        ]
+      ]
+    },
+    {
+      "track": "texas",
+      "difficulty": "HARD",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 384,
+      "groundedProductionTriggerOffsetPx": 19.75,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          608
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.126
+        ]
+      ]
+    },
+    {
+      "track": "alpine",
+      "difficulty": "EASY",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 288,
+      "groundedProductionTriggerOffsetPx": 19.25,
+      "groundedProductionFinishHeightPx": 172.33333333333337,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          468
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.114
+        ]
+      ]
+    },
+    {
+      "track": "alpine",
+      "difficulty": "MEDIUM",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 336,
+      "groundedProductionTriggerOffsetPx": 20.583,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          538
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.121
+        ]
+      ]
+    },
+    {
+      "track": "alpine",
+      "difficulty": "HARD",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 384,
+      "groundedProductionTriggerOffsetPx": 18.25,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          608
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.126
+        ]
+      ]
+    },
+    {
+      "track": "coast",
+      "difficulty": "EASY",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 288,
+      "groundedProductionTriggerOffsetPx": 19.25,
+      "groundedProductionFinishHeightPx": 172.33333333333337,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          468
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.114
+        ]
+      ]
+    },
+    {
+      "track": "coast",
+      "difficulty": "MEDIUM",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 336,
+      "groundedProductionTriggerOffsetPx": 20.583,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          538
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.121
+        ]
+      ]
+    },
+    {
+      "track": "coast",
+      "difficulty": "HARD",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 384,
+      "groundedProductionTriggerOffsetPx": 18.25,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          608
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.126
+        ]
+      ]
+    },
+    {
+      "track": "forest",
+      "difficulty": "EASY",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 288,
+      "groundedProductionTriggerOffsetPx": 19.25,
+      "groundedProductionFinishHeightPx": 172.33333333333337,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          468
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.114
+        ]
+      ]
+    },
+    {
+      "track": "forest",
+      "difficulty": "MEDIUM",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 336,
+      "groundedProductionTriggerOffsetPx": 20.583,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          538
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.121
+        ]
+      ]
+    },
+    {
+      "track": "forest",
+      "difficulty": "HARD",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 384,
+      "groundedProductionTriggerOffsetPx": 18.25,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          608
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.126
+        ]
+      ]
+    },
+    {
+      "track": "ember",
+      "difficulty": "EASY",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 288,
+      "groundedProductionTriggerOffsetPx": 19.25,
+      "groundedProductionFinishHeightPx": 172.33333333333337,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          468
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.114
+        ]
+      ]
+    },
+    {
+      "track": "ember",
+      "difficulty": "MEDIUM",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 336,
+      "groundedProductionTriggerOffsetPx": 20.583,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          538
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.121
+        ]
+      ]
+    },
+    {
+      "track": "ember",
+      "difficulty": "HARD",
+      "fixedControl": true,
+      "springWidth": 132,
+      "triggerRadiusPx": 22,
+      "springToFinishGatePx": 384,
+      "groundedProductionTriggerOffsetPx": 18.25,
+      "groundedProductionFinishHeightPx": 165.93750000000006,
+      "fixedLeapBypassStartLeadPx": [
+        [
+          0,
+          608
+        ]
+      ],
+      "fixedLeapBypassStartLeadSecondsAtFinalSpeed": [
+        [
+          0,
+          1.126
+        ]
+      ]
+    }
+  ],
+  "deterministicCourseDurations": [
+    {
+      "track": "texas",
+      "difficulty": "EASY",
+      "deterministicSimulationSeconds": 54.95,
+      "portraitWallClockEstimateSeconds": 61.056,
+      "result": "COMPLETE",
+      "treats": 33,
+      "souvenirs": 0,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "texas",
+      "difficulty": "MEDIUM",
+      "deterministicSimulationSeconds": 54.817,
+      "portraitWallClockEstimateSeconds": 60.907,
+      "result": "COMPLETE",
+      "treats": 33,
+      "souvenirs": 0,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "texas",
+      "difficulty": "HARD",
+      "deterministicSimulationSeconds": 55.092,
+      "portraitWallClockEstimateSeconds": 61.213,
+      "result": "COMPLETE",
+      "treats": 33,
+      "souvenirs": 0,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "alpine",
+      "difficulty": "EASY",
+      "deterministicSimulationSeconds": 53.25,
+      "portraitWallClockEstimateSeconds": 59.167,
+      "result": "COMPLETE",
+      "treats": 24,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "alpine",
+      "difficulty": "MEDIUM",
+      "deterministicSimulationSeconds": 53.067,
+      "portraitWallClockEstimateSeconds": 58.963,
+      "result": "COMPLETE",
+      "treats": 22,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "alpine",
+      "difficulty": "HARD",
+      "deterministicSimulationSeconds": 53.317,
+      "portraitWallClockEstimateSeconds": 59.241,
+      "result": "COMPLETE",
+      "treats": 22,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "coast",
+      "difficulty": "EASY",
+      "deterministicSimulationSeconds": 53.242,
+      "portraitWallClockEstimateSeconds": 59.157,
+      "result": "COMPLETE",
+      "treats": 27,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "coast",
+      "difficulty": "MEDIUM",
+      "deterministicSimulationSeconds": 53.067,
+      "portraitWallClockEstimateSeconds": 58.963,
+      "result": "COMPLETE",
+      "treats": 25,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "coast",
+      "difficulty": "HARD",
+      "deterministicSimulationSeconds": 53.317,
+      "portraitWallClockEstimateSeconds": 59.241,
+      "result": "COMPLETE",
+      "treats": 23,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "forest",
+      "difficulty": "EASY",
+      "deterministicSimulationSeconds": 53.242,
+      "portraitWallClockEstimateSeconds": 59.157,
+      "result": "COMPLETE",
+      "treats": 25,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "forest",
+      "difficulty": "MEDIUM",
+      "deterministicSimulationSeconds": 53.067,
+      "portraitWallClockEstimateSeconds": 58.963,
+      "result": "COMPLETE",
+      "treats": 23,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "forest",
+      "difficulty": "HARD",
+      "deterministicSimulationSeconds": 53.317,
+      "portraitWallClockEstimateSeconds": 59.241,
+      "result": "COMPLETE",
+      "treats": 23,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "ember",
+      "difficulty": "EASY",
+      "deterministicSimulationSeconds": 53.242,
+      "portraitWallClockEstimateSeconds": 59.157,
+      "result": "COMPLETE",
+      "treats": 24,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "ember",
+      "difficulty": "MEDIUM",
+      "deterministicSimulationSeconds": 53.067,
+      "portraitWallClockEstimateSeconds": 58.963,
+      "result": "COMPLETE",
+      "treats": 24,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    },
+    {
+      "track": "ember",
+      "difficulty": "HARD",
+      "deterministicSimulationSeconds": 53.317,
+      "portraitWallClockEstimateSeconds": 59.241,
+      "result": "COMPLETE",
+      "treats": 24,
+      "souvenirs": 1,
+      "damage": 0,
+      "smashes": 0
+    }
+  ],
+  "rewardGeometry": [
+    {
+      "track": "texas",
+      "maxTreatHeight": 330,
+      "maxSouvenirHeight": 300,
+      "surfaceLaunches": [
+        {
+          "beatId": "bridge-run",
+          "kind": "pipeline",
+          "velocityY": -840,
+          "width": 132
+        }
+      ]
+    },
+    {
+      "track": "alpine",
+      "maxTreatHeight": 330,
+      "maxSouvenirHeight": 300,
+      "surfaceLaunches": [
+        {
+          "beatId": "powder-launch",
+          "kind": "snow",
+          "velocityY": -1120,
+          "width": 132
+        },
+        {
+          "beatId": "launch-variation",
+          "kind": "snow",
+          "velocityY": -1120,
+          "width": 132
+        }
+      ]
+    },
+    {
+      "track": "coast",
+      "maxTreatHeight": 330,
+      "maxSouvenirHeight": 300,
+      "surfaceLaunches": []
+    },
+    {
+      "track": "forest",
+      "maxTreatHeight": 330,
+      "maxSouvenirHeight": 300,
+      "surfaceLaunches": [
+        {
+          "beatId": "first-rebound",
+          "kind": "spring",
+          "velocityY": -1120,
+          "width": 128
+        },
+        {
+          "beatId": "second-rebound",
+          "kind": "spring",
+          "velocityY": -1120,
+          "width": 128
+        },
+        {
+          "beatId": "root-combination",
+          "kind": "spring",
+          "velocityY": -1120,
+          "width": 128
+        }
+      ]
+    },
+    {
+      "track": "ember",
+      "maxTreatHeight": 330,
+      "maxSouvenirHeight": 300,
+      "surfaceLaunches": []
+    }
+  ],
+  "obstacleFixedFullLeapSummary": [
+    {
+      "track": "texas",
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "velocityPxPerSecond": 360,
+      "minimumContiguousSafeWindowSeconds": 0.542,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "EASY",
+      "speedState": "max",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.608,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 504,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.608,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.658,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 576,
+      "minimumContiguousSafeWindowSeconds": 0.725,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.658,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "HARD",
+      "speedState": "max",
+      "velocityPxPerSecond": 540,
+      "minimumContiguousSafeWindowSeconds": 0.7,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "texas",
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 648,
+      "minimumContiguousSafeWindowSeconds": 0.75,
+      "constrainedBy": [
+        {
+          "beatId": "first-leap",
+          "type": "fence",
+          "height": 82,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 1
+    },
+    {
+      "track": "alpine",
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "velocityPxPerSecond": 360,
+      "minimumContiguousSafeWindowSeconds": 0.608,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "EASY",
+      "speedState": "max",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 504,
+      "minimumContiguousSafeWindowSeconds": 0.742,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.725,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 576,
+      "minimumContiguousSafeWindowSeconds": 0.775,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.725,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "HARD",
+      "speedState": "max",
+      "velocityPxPerSecond": 540,
+      "minimumContiguousSafeWindowSeconds": 0.758,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "alpine",
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 648,
+      "minimumContiguousSafeWindowSeconds": 0.817,
+      "constrainedBy": [
+        {
+          "beatId": "avalanche-rush",
+          "type": "snowpile",
+          "height": 61,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "coast",
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "velocityPxPerSecond": 360,
+      "minimumContiguousSafeWindowSeconds": 0.6,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "EASY",
+      "speedState": "max",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.667,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 504,
+      "minimumContiguousSafeWindowSeconds": 0.733,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.667,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.717,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 576,
+      "minimumContiguousSafeWindowSeconds": 0.775,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.717,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "HARD",
+      "speedState": "max",
+      "velocityPxPerSecond": 540,
+      "minimumContiguousSafeWindowSeconds": 0.758,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "coast",
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 648,
+      "minimumContiguousSafeWindowSeconds": 0.808,
+      "constrainedBy": [
+        {
+          "beatId": "tide-combination",
+          "type": "driftwood",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "forest",
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "velocityPxPerSecond": 360,
+      "minimumContiguousSafeWindowSeconds": 0.617,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "EASY",
+      "speedState": "max",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 504,
+      "minimumContiguousSafeWindowSeconds": 0.742,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.725,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 576,
+      "minimumContiguousSafeWindowSeconds": 0.783,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 4
+    },
+    {
+      "track": "forest",
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.725,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "forest",
+      "difficulty": "HARD",
+      "speedState": "max",
+      "velocityPxPerSecond": 540,
+      "minimumContiguousSafeWindowSeconds": 0.767,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 4
+    },
+    {
+      "track": "forest",
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 648,
+      "minimumContiguousSafeWindowSeconds": 0.808,
+      "constrainedBy": [
+        {
+          "beatId": "second-rebound",
+          "type": "log",
+          "height": 64,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 4
+    },
+    {
+      "track": "ember",
+      "difficulty": "EASY",
+      "speedState": "initial",
+      "velocityPxPerSecond": 360,
+      "minimumContiguousSafeWindowSeconds": 0.533,
+      "constrainedBy": [
+        {
+          "beatId": "prism-break",
+          "type": "crystal",
+          "height": 113,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "ember",
+      "difficulty": "EASY",
+      "speedState": "max",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.592,
+      "constrainedBy": [
+        {
+          "beatId": "prism-break",
+          "type": "crystal",
+          "height": 113,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "ember",
+      "difficulty": "EASY",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 504,
+      "minimumContiguousSafeWindowSeconds": 0.65,
+      "constrainedBy": [
+        {
+          "beatId": "returning-prism",
+          "type": "crystal",
+          "height": 113,
+          "motion": "phase"
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "ember",
+      "difficulty": "MEDIUM",
+      "speedState": "initial",
+      "velocityPxPerSecond": 420,
+      "minimumContiguousSafeWindowSeconds": 0.592,
+      "constrainedBy": [
+        {
+          "beatId": "prism-break",
+          "type": "crystal",
+          "height": 113,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "ember",
+      "difficulty": "MEDIUM",
+      "speedState": "max",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.633,
+      "constrainedBy": [
+        {
+          "beatId": "prism-break",
+          "type": "crystal",
+          "height": 113,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "ember",
+      "difficulty": "MEDIUM",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 576,
+      "minimumContiguousSafeWindowSeconds": 0.683,
+      "constrainedBy": [
+        {
+          "beatId": "returning-prism",
+          "type": "crystal",
+          "height": 113,
+          "motion": "phase"
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "ember",
+      "difficulty": "HARD",
+      "speedState": "initial",
+      "velocityPxPerSecond": 480,
+      "minimumContiguousSafeWindowSeconds": 0.633,
+      "constrainedBy": [
+        {
+          "beatId": "prism-break",
+          "type": "crystal",
+          "height": 113,
+          "motion": null
+        }
+      ],
+      "constrainedByCount": 2
+    },
+    {
+      "track": "ember",
+      "difficulty": "HARD",
+      "speedState": "max",
+      "velocityPxPerSecond": 540,
+      "minimumContiguousSafeWindowSeconds": 0.675,
+      "constrainedBy": [
+        {
+          "beatId": "returning-prism",
+          "type": "crystal",
+          "height": 113,
+          "motion": "phase"
+        }
+      ],
+      "constrainedByCount": 3
+    },
+    {
+      "track": "ember",
+      "difficulty": "HARD",
+      "speedState": "maxStarHypothetical",
+      "velocityPxPerSecond": 648,
+      "minimumContiguousSafeWindowSeconds": 0.717,
+      "constrainedBy": [
+        {
+          "beatId": "outlined-prism",
+          "type": "crystal",
+          "height": 113,
+          "motion": "phase"
+        }
+      ],
+      "constrainedByCount": 5
+    }
+  ],
+  "limitations": [
+    "A safe simulated collision window proves only collision compatibility, not cue readability, perceived timing, fun, or physical-phone usability.",
+    "The obstacle sweep does not compose two obstacles, pickups, surfaces, player input errors, acceleration history, route choice, or damage recovery into one automated run.",
+    "Reward entries compare authored height with collision reach; they do not prove a player sees, understands, or chooses every optional reward path."
+  ]
+}

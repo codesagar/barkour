@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "uniquePoses": 26,
+  "pngFrameFiles": 52,
+  "checks": [
+    {
+      "clip": "run",
+      "resolution": 512,
+      "frames": 12,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    },
+    {
+      "clip": "run",
+      "resolution": 256,
+      "frames": 12,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    },
+    {
+      "clip": "jump",
+      "resolution": 512,
+      "frames": 8,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    },
+    {
+      "clip": "jump",
+      "resolution": 256,
+      "frames": 8,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    },
+    {
+      "clip": "idle",
+      "resolution": 512,
+      "frames": 6,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    },
+    {
+      "clip": "idle",
+      "resolution": 256,
+      "frames": 6,
+      "geometry": "pass",
+      "losslessWebp": "pass",
+      "atlasFrameEquality": "pass",
+      "bounds": "pass"
+    }
+  ],
+  "gifTimings": "pass",
+  "stateReferences": "pass",
+  "browserReview": {
+    "url": "http://127.0.0.1:8765/preview.html",
+    "checked": [
+      "sprite loading",
+      "pause",
+      "single frame step",
+      "run loop boundary",
+      "speed change",
+      "dark surface",
+      "jump trigger",
+      "return to run"
+    ],
+    "consoleErrors": 0
+  },
+  "limits": "Visual QA notes minor cadence/contour variation. Actual Barkour integration has not been tested."
+}

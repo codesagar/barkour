@@ -1,0 +1,37 @@
+# Barkour — guide for coding agents
+
+Barkour — The Great Pawventure is an original one-button dog adventure. You pick Buddy or Neet and one of five short trails (Texas, Alpine, Coast, Mosswood, Ember). The web version is live at https://codesagar.github.io/barkour/. A mobile app comes later; see [docs/PLATFORM.md](docs/PLATFORM.md).
+
+Read these before changing gameplay or art:
+
+- [PRODUCT.md](PRODUCT.md): who the game is for, its principles and hard constraints
+- [GAME_DESIGN.md](GAME_DESIGN.md): leap physics, difficulty and each trail's design
+- [docs/PLATFORM.md](docs/PLATFORM.md): web-first and mobile-later decisions, plus what keeps the game portable
+- [README.md](README.md): controls, file map and release process
+
+`docs/history/` and most of `evidence/` hold earlier rounds of work. Some of it was rejected by the owner. Treat it as background, not instructions.
+
+## Run and check
+
+The game is static HTML5 Canvas with vanilla JavaScript. It has no build step and no runtime dependencies.
+
+```sh
+python3 -m http.server 8000           # then open http://127.0.0.1:8000/
+node --test tests/*.test.cjs          # Node 22; all tests must pass
+python3 scripts/version-assets.py     # after editing any js/*.js or css/style.css
+python3 scripts/package-pages.py      # builds the deployable game into build/pages/
+git diff --check
+```
+
+Merging to `main` runs the tests, packages the game and deploys it to GitHub Pages.
+
+## Working rules
+
+- Work on a branch and open a pull request. Never push to `main` directly.
+- Keep the core contract in PRODUCT.md: one deliberate action, a deterministic 120 Hz simulation, equal bodies for both dogs and a steady camera. Changing it is a design decision for the owner.
+- Gameplay changes need tests. Existing record and photo versions stay readable. Add a new layout version instead of silently changing an old one.
+- Keep the game portable to a mobile app shell. Use relative asset URLs only, make no runtime network requests, keep touch, pointer and keyboard on the same input path, and keep all persistence behind `js/storage.js`.
+- Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.
+- Screenshots, recordings and other review media go under `evidence/`, which Git ignores for media. Commit only text notes. Older media lives outside the repo in `../barkour-archive/`.
+- Original character art lives in `new-assets/` (source) and `assets/characters/` (runtime). Keep frame order, pivots and the 512 px sources.
+- `js/auth.js` and `js/ui-controller.js` are leftover account code. `index.html` doesn't load them; don't wire them back in.

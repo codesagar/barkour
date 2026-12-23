@@ -1,0 +1,149 @@
+{
+  "engine": {
+    "path": "spikes/phaser-texas/node_modules/phaser/dist/phaser.min.js",
+    "bytes": 1375976,
+    "gzipBytes": 352441
+  },
+  "own": [
+    {
+      "path": "spikes/phaser-texas/app.js",
+      "bytes": 8462,
+      "gzipBytes": 3082
+    },
+    {
+      "path": "spikes/phaser-texas/arcade-adapter.js",
+      "bytes": 8364,
+      "gzipBytes": 2374
+    },
+    {
+      "path": "spikes/phaser-texas/index.html",
+      "bytes": 2447,
+      "gzipBytes": 1086
+    },
+    {
+      "path": "spikes/phaser-texas/platform.js",
+      "bytes": 2772,
+      "gzipBytes": 1044
+    },
+    {
+      "path": "spikes/phaser-texas/rendering.js",
+      "bytes": 5916,
+      "gzipBytes": 2269
+    },
+    {
+      "path": "spikes/phaser-texas/runtime-adapter.js",
+      "bytes": 1210,
+      "gzipBytes": 694
+    },
+    {
+      "path": "spikes/phaser-texas/simulation.js",
+      "bytes": 26916,
+      "gzipBytes": 6286
+    },
+    {
+      "path": "spikes/phaser-texas/style.css",
+      "bytes": 3030,
+      "gzipBytes": 1164
+    }
+  ],
+  "shared": [
+    {
+      "path": "js/config.js",
+      "bytes": 1563,
+      "gzipBytes": 810
+    },
+    {
+      "path": "js/pet-manifest.js",
+      "bytes": 7506,
+      "gzipBytes": 2160
+    },
+    {
+      "path": "js/storage.js",
+      "bytes": 12702,
+      "gzipBytes": 3213
+    },
+    {
+      "path": "js/character-assets.js",
+      "bytes": 5824,
+      "gzipBytes": 815
+    },
+    {
+      "path": "js/character.js",
+      "bytes": 8839,
+      "gzipBytes": 2556
+    },
+    {
+      "path": "js/tracks.js",
+      "bytes": 41182,
+      "gzipBytes": 9541
+    },
+    {
+      "path": "js/art.js",
+      "bytes": 28913,
+      "gzipBytes": 7652
+    },
+    {
+      "path": "js/background.js",
+      "bytes": 9289,
+      "gzipBytes": 2636
+    },
+    {
+      "path": "js/collision.js",
+      "bytes": 784,
+      "gzipBytes": 321
+    },
+    {
+      "path": "js/finish-photo.js",
+      "bytes": 5074,
+      "gzipBytes": 2121
+    },
+    {
+      "path": "js/audio.js",
+      "bytes": 9627,
+      "gzipBytes": 2920
+    },
+    {
+      "path": "js/game.js",
+      "bytes": 36464,
+      "gzipBytes": 9768
+    }
+  ],
+  "atlases": [
+    {
+      "path": "assets/characters/buddy/run-256.webp",
+      "bytes": 271576,
+      "gzipBytes": 271527
+    },
+    {
+      "path": "assets/characters/buddy/jump-256.webp",
+      "bytes": 177058,
+      "gzipBytes": 177118
+    },
+    {
+      "path": "assets/characters/buddy/idle.webp",
+      "bytes": 484258,
+      "gzipBytes": 484316
+    },
+    {
+      "path": "assets/characters/neet/run-256.webp",
+      "bytes": 323964,
+      "gzipBytes": 324061
+    },
+    {
+      "path": "assets/characters/neet/jump-256.webp",
+      "bytes": 261198,
+      "gzipBytes": 261296
+    },
+    {
+      "path": "assets/characters/neet/idle.webp",
+      "bytes": 526136,
+      "gzipBytes": 526016
+    }
+  ],
+  "totalNetworkAssets": {
+    "bytes": 3647050,
+    "gzipBytes": 2459287
+  },
+  "ownCodeLines": 970,
+  "notes": "Not a production build; static local scripts. Gzip is potential compressed transfer per asset, not Python server transfer. node_modules and test code are excluded except loaded phaser.min.js. Atlas GPU/browser copies are not included."
+}

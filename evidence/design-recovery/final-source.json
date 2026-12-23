@@ -1,0 +1,271 @@
+{
+  "timestamp": "2026-09-19T04:41:36.853081+00:00",
+  "hashes": {
+    "index.html": "057e4d6e29d371a10b17dbd1c17b258932a40d2248c09538c7c25c15bd3a3003",
+    "js/art.js": "267739b823b895b8439f25768c747f6b99e6b10f5cc749c7105563c7d16a136d",
+    "js/audio.js": "c2392a5dd4768c0d358477639dadd291d9c744e1ada7217662c9a4c759d54da7",
+    "js/auth.js": "89ff2f3d5599ba42599448a5dabfb79137d470f723d5884395e585f49bf28178",
+    "js/background.js": "329663ff0a3e902e0c519700102bb41bb67fcc514f228ff312dff1073402d018",
+    "js/character-assets.js": "4eb9d6b1587be54b4269cec100f7fd67ffd4bfe60b888a7b99fadb704046c440",
+    "js/character.js": "e026a62406ab0a7d82550d078e4f44a8f5566bf76d8e106ccb0cffdd9481550a",
+    "js/collision.js": "aadcec846ae373921b5799513648d032fd3537356169b49e056dcbc3d0fd1dba",
+    "js/config.js": "ea707db388a51a40bbe9e2a884661f422b8afd4c601aa8743552a4275229c2ae",
+    "js/finish-photo.js": "65e08ec637fd48a3f9171341054026e1001e26a4e9f700f48004e7db710001b8",
+    "js/game-ui.js": "52925c1580f843c9d5dc1273c98a6931579b29cdd29680e6a6622e86233e94ae",
+    "js/game.js": "9795af22ded3886d8151b9964dde8426b7e02fbb5ddc53698c99b5dae39c4071",
+    "js/input.js": "6894339bc63da829399e5cd6e59e0854497a9d4fedf19299c2a7de4aeef5b5de",
+    "js/pet-manifest.js": "48a627d1e51f1fe2072d62ecdbd590ae1f1432a6552896de76e312fa1bd7d3cd",
+    "js/storage.js": "9ee4490af4ced07c50aa567735ef8a438d288510d102d0110102986a63cae9f5",
+    "js/tracks.js": "d641996ace97357c81dca9e568c32bf1d38f3082dcf13f2fdee84c14ec41e8fa",
+    "js/ui-controller.js": "1cfb2194a536c64f60fa56e1f7d7fbfb97e530f0e5d3df3c32d3768761a11ab8",
+    "css/style.css": "160b839f3e7c3141b6b71382d63546a9c28b22f0c9a5c4b21fc5bf2e303de667"
+  },
+  "syntax": [
+    {
+      "file": "js/art.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/audio.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/auth.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/background.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/character-assets.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/character.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/collision.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/config.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/finish-photo.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/game-ui.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/game.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/input.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/pet-manifest.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/storage.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/tracks.js",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "js/ui-controller.js",
+      "ok": true,
+      "error": ""
+    }
+  ],
+  "assetVersions": [
+    {
+      "file": "css/style.css",
+      "declared": "160b839f3e7c",
+      "actual": "160b839f3e7c",
+      "matches": true
+    },
+    {
+      "file": "js/config.js",
+      "declared": "ea707db388a5",
+      "actual": "ea707db388a5",
+      "matches": true
+    },
+    {
+      "file": "js/pet-manifest.js",
+      "declared": "48a627d1e51f",
+      "actual": "48a627d1e51f",
+      "matches": true
+    },
+    {
+      "file": "js/storage.js",
+      "declared": "9ee4490af4ce",
+      "actual": "9ee4490af4ce",
+      "matches": true
+    },
+    {
+      "file": "js/character-assets.js",
+      "declared": "4eb9d6b1587b",
+      "actual": "4eb9d6b1587b",
+      "matches": true
+    },
+    {
+      "file": "js/character.js",
+      "declared": "e026a62406ab",
+      "actual": "e026a62406ab",
+      "matches": true
+    },
+    {
+      "file": "js/tracks.js",
+      "declared": "d641996ace97",
+      "actual": "d641996ace97",
+      "matches": true
+    },
+    {
+      "file": "js/art.js",
+      "declared": "267739b823b8",
+      "actual": "267739b823b8",
+      "matches": true
+    },
+    {
+      "file": "js/audio.js",
+      "declared": "c2392a5dd476",
+      "actual": "c2392a5dd476",
+      "matches": true
+    },
+    {
+      "file": "js/background.js",
+      "declared": "329663ff0a3e",
+      "actual": "329663ff0a3e",
+      "matches": true
+    },
+    {
+      "file": "js/collision.js",
+      "declared": "aadcec846ae3",
+      "actual": "aadcec846ae3",
+      "matches": true
+    },
+    {
+      "file": "js/input.js",
+      "declared": "6894339bc63d",
+      "actual": "6894339bc63d",
+      "matches": true
+    },
+    {
+      "file": "js/finish-photo.js",
+      "declared": "65e08ec637fd",
+      "actual": "65e08ec637fd",
+      "matches": true
+    },
+    {
+      "file": "js/game-ui.js",
+      "declared": "52925c1580f8",
+      "actual": "52925c1580f8",
+      "matches": true
+    },
+    {
+      "file": "js/game.js",
+      "declared": "9795af22ded3",
+      "actual": "9795af22ded3",
+      "matches": true
+    }
+  ],
+  "servedFiles": [
+    {
+      "file": "index.html",
+      "matches": true
+    },
+    {
+      "file": "js/art.js",
+      "matches": true
+    },
+    {
+      "file": "js/audio.js",
+      "matches": true
+    },
+    {
+      "file": "js/auth.js",
+      "matches": true
+    },
+    {
+      "file": "js/background.js",
+      "matches": true
+    },
+    {
+      "file": "js/character-assets.js",
+      "matches": true
+    },
+    {
+      "file": "js/character.js",
+      "matches": true
+    },
+    {
+      "file": "js/collision.js",
+      "matches": true
+    },
+    {
+      "file": "js/config.js",
+      "matches": true
+    },
+    {
+      "file": "js/finish-photo.js",
+      "matches": true
+    },
+    {
+      "file": "js/game-ui.js",
+      "matches": true
+    },
+    {
+      "file": "js/game.js",
+      "matches": true
+    },
+    {
+      "file": "js/input.js",
+      "matches": true
+    },
+    {
+      "file": "js/pet-manifest.js",
+      "matches": true
+    },
+    {
+      "file": "js/storage.js",
+      "matches": true
+    },
+    {
+      "file": "js/tracks.js",
+      "matches": true
+    },
+    {
+      "file": "js/ui-controller.js",
+      "matches": true
+    },
+    {
+      "file": "css/style.css",
+      "matches": true
+    }
+  ]
+}

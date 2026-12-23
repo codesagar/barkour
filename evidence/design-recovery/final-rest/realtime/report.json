@@ -1,0 +1,199 @@
+{
+  "method": "Desktop Chrome headless on local Mac, real rAF 120Hz fixed simulation, 1280×720, sound disabled, Playwright keyboard Space and pointer clicks alternate, 40ms controller polling. Consecutive complete production runs.",
+  "browser": "153.0.8010.52",
+  "report": [
+    {
+      "track": "texas",
+      "durationMs": 51762,
+      "inputs": [
+        {
+          "t": 3.408333333333324,
+          "kind": "keyboard"
+        },
+        {
+          "t": 7.325000000000154,
+          "kind": "pointer"
+        },
+        {
+          "t": 18.241666666666273,
+          "kind": "keyboard"
+        },
+        {
+          "t": 20.97499999999945,
+          "kind": "pointer"
+        },
+        {
+          "t": 23.674999999999297,
+          "kind": "keyboard"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "evidence/design-recovery/final-rest/realtime/texas-buddy.webm",
+      "state": "COMPLETE",
+      "dog": "buddy",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "texas-v3-recovery-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 0,
+        "sections": [
+          185,
+          178,
+          173,
+          122,
+          137,
+          138,
+          110,
+          203,
+          328,
+          798
+        ],
+        "stars": 3,
+        "score": 2375,
+        "time": 51.52499999999772,
+        "wallTime": 51.5313000000008,
+        "proudMoment": "You sent the tumbleweeds tumbling."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.40000003576278687,
+        "p95": 0.7000000476837158,
+        "max": 3.399999976158142
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4968951
+      },
+      "scripts": [
+        "http://127.0.0.1:8013/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8013/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8013/js/storage.js?v=9ee4490af4ce",
+        "http://127.0.0.1:8013/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8013/js/character.js?v=e026a62406ab",
+        "http://127.0.0.1:8013/js/tracks.js?v=d641996ace97",
+        "http://127.0.0.1:8013/js/art.js?v=267739b823b8",
+        "http://127.0.0.1:8013/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8013/js/background.js?v=329663ff0a3e",
+        "http://127.0.0.1:8013/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8013/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8013/js/finish-photo.js?v=65e08ec637fd",
+        "http://127.0.0.1:8013/js/game-ui.js?v=52925c1580f8",
+        "http://127.0.0.1:8013/js/game.js?v=9795af22ded3"
+      ]
+    },
+    {
+      "track": "forest",
+      "durationMs": 50061,
+      "inputs": [
+        {
+          "t": 34.324999999998695,
+          "kind": "keyboard"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "evidence/design-recovery/final-rest/realtime/forest-neet.webm",
+      "state": "COMPLETE",
+      "dog": "neet",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "forest-v3-recovery-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          403,
+          155,
+          133,
+          198,
+          143,
+          163,
+          693
+        ],
+        "stars": 3,
+        "score": 1890,
+        "time": 49.80833333333115,
+        "wallTime": 49.81470000000068,
+        "proudMoment": "You bounded through the fallen branches."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.30000001192092896,
+        "p95": 0.5,
+        "max": 2.5
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4484087
+      },
+      "scripts": [
+        "http://127.0.0.1:8013/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8013/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8013/js/storage.js?v=9ee4490af4ce",
+        "http://127.0.0.1:8013/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8013/js/character.js?v=e026a62406ab",
+        "http://127.0.0.1:8013/js/tracks.js?v=d641996ace97",
+        "http://127.0.0.1:8013/js/art.js?v=267739b823b8",
+        "http://127.0.0.1:8013/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8013/js/background.js?v=329663ff0a3e",
+        "http://127.0.0.1:8013/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8013/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8013/js/finish-photo.js?v=65e08ec637fd",
+        "http://127.0.0.1:8013/js/game-ui.js?v=52925c1580f8",
+        "http://127.0.0.1:8013/js/game.js?v=9795af22ded3"
+      ]
+    }
+  ]
+}

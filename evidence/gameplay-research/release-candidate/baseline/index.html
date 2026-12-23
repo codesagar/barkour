@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Barkour — Small paws. Big adventures.</title>
+    <link rel="stylesheet" href="css/style.css?v=add7f304184c">
+
+    <!-- Adventure is entirely local; legacy account code is preserved but not loaded. -->
+</head>
+<body>
+    <main class="app-shell">
+        <header class="app-header">
+            <a class="brand" href="./" aria-label="Barkour home"><span class="brand-mark">b.</span><span>BARKOUR<small>THE GREAT PAWVENTURE</small></span></a>
+            <nav class="header-actions" aria-label="Game options">
+                <span id="passportCount" class="passport-count">☆ 0 / 15</span>
+                <button id="soundButton" class="quiet-button" aria-pressed="true">Sound on</button>
+                <button id="pauseButton" class="quiet-button hidden">Pause</button>
+                <button id="fullscreenButton" class="quiet-button">Full screen</button>
+                <button id="recordsButton" class="quiet-button">Trail records</button>
+            </nav>
+        </header>
+        <section id="stage" class="game-container menu-open" aria-label="Barkour adventure">
+            <canvas id="gameCanvas" width="1600" height="800" tabindex="0" aria-label="Running course. Press Space, Up, or the playfield once for a full leap. Holding does not repeat. Escape to pause."></canvas>
+            <div id="loadingScreen" class="loading-screen"><span class="brand-mark">b.</span><p>Getting the trails ready…</p></div>
+            <section id="adventureMenu" class="adventure-menu hidden" aria-label="Choose your adventure">
+                <div class="menu-copy">
+                    <div class="eyebrow">FIVE TRAILS. TWO BEST FRIENDS.</div>
+                    <h1>Small paws.<br><em>Big adventures.</em></h1>
+                    <p class="menu-intro" id="preRunGoal">Finish · 60% treats · No heart damage<br>Mastery: bring home all three rosettes.</p>
+                    <div id="dogChoices" class="dog-choices" role="group" aria-label="Choose your dog"></div>
+                    <div id="difficultyChoices" class="difficulty-choices" role="group" aria-label="Choose difficulty"></div>
+                    <button id="playButton" class="primary-button">Let’s go <span>→</span></button>
+                    <div id="controlHint" class="menu-hint">Press once for a full leap · no holding</div>
+                    <div class="play-options"><label><input id="qualityToggle" type="checkbox"> Fewer effects</label></div>
+                </div>
+                <div class="destination-caption"><span id="destinationRegion" class="eyebrow"></span><h2 id="destinationName"></h2><p id="destinationTag"></p></div>
+                <div class="trail-picker"><div class="trail-picker-label"><span>CHOOSE YOUR NEXT ADVENTURE</span><span>All trails open · progress saved on this device</span></div><div id="trackChoices" class="track-choices" role="group" aria-label="Choose course"></div></div>
+            </section>
+            <section id="gameHUD" class="game-hud hidden" aria-label="Course status">
+                <div class="hud-left"><span id="hudTrack" class="hud-track"></span><strong id="hudHearts"></strong></div>
+                <div class="hud-progress"><div><span id="hudSection">On the trail</span><strong id="hudPercent">0%</strong></div><div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></div>
+                <div class="hud-right"><span id="hudTreats">0 treats</span><span id="flowCue" class="flow-cue hidden" aria-live="polite">ON A ROLL</span><strong id="hudScore">00000</strong></div>
+            </section>
+            <div id="hazardCue" class="hazard-cue hidden"><canvas id="hazardIcon" width="100" height="80" aria-hidden="true"></canvas><span id="hazardLabel"></span></div>
+            <div id="powerHUD" class="power-hud hidden" aria-label="Active powers"></div>
+            <div id="courseToast" class="course-toast hidden" role="status" aria-live="polite"></div>
+            <div id="countdown" class="countdown hidden" aria-live="polite"></div>
+            <div id="runHint" class="run-hint hidden" role="status" aria-live="polite">Press once for a full leap · no holding</div>
+            <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Course results">
+                <div class="result-card"><div class="result-details" tabindex="0" aria-label="Run summary and star goals, scroll for details"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><div id="resultEyebrow" class="eyebrow"></div><div id="resultStars" class="result-stars"></div><h2 id="resultTitle"></h2><p id="resultMessage"></p><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></div></div><span class="result-scroll-hint">Scroll for your photo and goals ↓</span><div class="result-actions"><button id="nextButton" class="primary-button">Next adventure →</button><button id="practiceButton" class="secondary-button hidden">Practice this section</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="downloadFinishPhoto" class="secondary-button">Download finish photo ↓</button><button id="retryButton" class="secondary-button">Run again</button><button id="menuButton" class="text-button">Choose another trail</button></div></div>
+            </section>
+            <section id="pausePanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused"><div class="result-card"><div class="eyebrow">TAKE A BREATHER</div><h2>Good things<br>are worth a paws.</h2><p>Your adventure will be right here.</p><button id="resumeButton" class="primary-button">Back to the trail →</button><button id="pauseMenuButton" class="text-button">Choose another trail</button></div></section>
+            <section id="recordsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Trail records"><div class="result-card records-card"><button id="closeRecordsButton" class="secondary-button">Back to adventure</button><div class="eyebrow">YOUR ADVENTURE PASSPORT</div><h2>Every trail tells a story.</h2><details id="finishAlbum"><summary id="finishAlbumSummary">Finish photo album</summary><p>Latest 24 finishes on this device. Download your favorites to keep.</p><div id="finishAlbumGrid"></div></details><div id="recordsList"></div><p class="muted">Adventure v2 · saved on this device. Classic adventure records remain stored separately; there is no cloud sync.</p></div></section>
+        </section>
+        <footer class="app-footer"><span><b>MADE FOR THE JOY OF THE RUN.</b> A little courage. A lot of treats.</span><span>Jump <kbd>Space</kbd> / <kbd>↑</kbd> &nbsp; Pause <kbd>Esc</kbd></span></footer>
+        <section class="power-guide" aria-label="Power-up guide"><span class="eyebrow">A LITTLE HELP ALONG THE WAY</span><div><b class="shield-dot">◈</b><span><strong>Trail shield</strong>One collision, forgiven.</span></div><div><b class="magnet-dot">∩</b><span><strong>Treat magnet</strong>Catch both split treat trails.</span></div><div><b class="star-dot">★</b><span><strong>Super Paws</strong>Stay low, collect, then smash.</span></div></section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal hidden">
+        <div class="auth-modal-content">
+            <span class="auth-close">&times;</span>
+            <h2 id="authTitle">Login</h2>
+            <div id="authMessage" class="auth-message hidden"></div>
+
+            <div id="loginForm" class="auth-form">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button id="loginBtn" class="auth-btn">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign up</a></p>
+            </div>
+
+            <div id="signupForm" class="auth-form hidden">
+                <input type="text" id="signupUsername" placeholder="Username" required>
+                <input type="email" id="signupEmail" placeholder="Email" required>
+                <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" required>
+                <button id="signupBtn" class="auth-btn">Sign Up</button>
+                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Info Panel -->
+    <div id="userPanel" class="user-panel hidden">
+        <span id="username" class="username"></span>
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+
+    <!-- Login Button (shown when not logged in) -->
+    <button id="loginPrompt" class="login-prompt hidden">Login</button>
+
+    <!-- Leaderboard Button (always visible) -->
+    <button id="leaderboardBtn" class="leaderboard-btn hidden">Classic leaderboard</button>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboardModal" class="leaderboard-modal hidden">
+        <div class="leaderboard-content">
+            <span class="leaderboard-close">&times;</span>
+            <h2>Leaderboard</h2>
+
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" data-difficulty="ALL">All</button>
+                <button class="tab-btn" data-difficulty="EASY">Easy</button>
+                <button class="tab-btn" data-difficulty="MEDIUM">Medium</button>
+                <button class="tab-btn" data-difficulty="HARD">Hard</button>
+            </div>
+
+            <div id="personalBest" class="personal-best hidden">
+                <h3>Your Best</h3>
+                <p id="personalBestScore">-</p>
+            </div>
+
+            <div id="leaderboardTable" class="leaderboard-table">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="js/config.js?v=ea707db388a5"></script>
+    <script src="js/pet-manifest.js?v=48a627d1e51f"></script>
+    <script src="js/storage.js?v=599aeaf23c2a"></script>
+
+    <script src="js/character-assets.js?v=4eb9d6b1587b"></script>
+    <script src="js/character.js?v=169a41ae963e"></script>
+    <script src="js/tracks.js?v=eb3f2ec9d6c9"></script>
+    <script src="js/art.js?v=66bfe35de52c"></script>
+    <script src="js/audio.js?v=7691167a9b5e"></script>
+    <script src="js/background.js?v=e8f4686bde91"></script>
+    <script src="js/collision.js?v=aadcec846ae3"></script>
+    <script src="js/input.js?v=e2d080409f2c"></script>
+    <script src="js/finish-photo.js?v=86c8854296e5"></script>
+    <script src="js/game-ui.js?v=38fc5dca577e"></script>
+    <script src="js/game.js?v=480f2e78d552"></script>
+</body>
+</html>

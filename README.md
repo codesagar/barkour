@@ -8,7 +8,9 @@ A local, one-button dog adventure with five open trails, Buddy and Neet, forgivi
 python3 -m http.server 8013
 ```
 
-Open [Barkour](http://127.0.0.1:8013/). The local-only server serves this repository. A conventional static server also works (`python3 -m http.server 8000`). All runtime assets are local; the preserved legacy account service is not loaded.
+Open [Barkour](http://127.0.0.1:8013/). Any static server works. All runtime assets are local; the legacy account code in `js/auth.js` is not loaded.
+
+Web comes first and a mobile app comes later. See [docs/PLATFORM.md](docs/PLATFORM.md) for the platform decisions and [AGENTS.md](AGENTS.md) for working rules.
 
 ## Controls
 
@@ -58,6 +60,8 @@ The game is published through GitHub Pages at [codesagar.github.io/barkour](http
 
 ### Checks
 
+Requires Node 22 and Python 3.
+
 ```sh
 node --test tests/*.test.cjs
 python3 scripts/version-assets.py
@@ -80,6 +84,6 @@ Historical fixtures are preserved. The historical uplift suite explicitly select
 
 ## Verification and limits
 
-The release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Earlier normal-time recordings and independent reviews remain in the original development workspace under `evidence/`; large recordings and experiments are not part of this release checkout or the hosted game.
+The release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Review notes from earlier rounds are under `evidence/`. Their screenshots and recordings are archived outside the repository. Earlier briefs are in [docs/history/](docs/history/).
 
 Browser viewport emulation does not establish physical iPad touch/audio/GPU behavior. Deterministic checks and recorded desktop runs do not prove human enjoyment or voluntary replay. Audible mix and screen-reader gameplay require hands-on evaluation.

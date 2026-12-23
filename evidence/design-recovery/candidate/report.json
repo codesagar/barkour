@@ -1,0 +1,1021 @@
+{
+  "method": "Controlled full courses from origin, 120Hz production simulation; normal rendering size; diagnostic stills.",
+  "errors": [],
+  "report": [
+    {
+      "track": 0,
+      "frames": [
+        {
+          "path": "evidence/design-recovery/candidate/track-0-4.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Press once to leap.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-16.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-25.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 24.999999999999222,
+          "wallTime": 24.999999999999222,
+          "distance": 9443.302900000946,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 16,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 11,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-35.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 34.99999999999866,
+          "wallTime": 34.99999999999866,
+          "distance": 13472.602900001842,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-40.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15541.252900002428,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-44.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17494.363680740844,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 32,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws! Run right through.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 19,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-50.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20241.86367970021,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 36,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 10,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-0-60.png",
+          "state": "COMPLETE",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 54.94999999999752,
+          "wallTime": 54.94999999999752,
+          "distance": 22320,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 39,
+          "smashes": 2,
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 2,
+            "normalizedHeight": 0
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 1,
+      "frames": [
+        {
+          "path": "evidence/design-recovery/candidate/track-1-4.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Blue powder ahead: stay grounded and let it launch you.",
+          "guidance": {
+            "message": "Blue powder ahead: stay grounded and let it launch you.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-16.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Summit snowflake found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-25.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 24.999999999999222,
+          "wallTime": 24.999999999999222,
+          "distance": 9443.302900000946,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Summit snowflake found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-35.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 34.99999999999866,
+          "wallTime": 34.99999999999866,
+          "distance": 13472.602900001842,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Summit snowflake found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-40.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15841.243560058905,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws! Run right through.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 2,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-44.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17717.738575749147,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-50.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20237.74008000272,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 23,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-1-60.png",
+          "state": "COMPLETE",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 53.24999999999762,
+          "wallTime": 53.24999999999762,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 24,
+          "smashes": 2,
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 3,
+            "normalizedHeight": 0
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 2,
+      "frames": [
+        {
+          "path": "evidence/design-recovery/candidate/track-2-4.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Watch the crab cross its marked sand lane, then leap.",
+          "guidance": {
+            "message": "Watch the crab cross its marked sand lane, then leap.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-16.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-25.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 24.999999999999222,
+          "wallTime": 24.999999999999222,
+          "distance": 9443.302900000946,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-35.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 34.99999999999866,
+          "wallTime": 34.99999999999866,
+          "distance": 13472.602900001842,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 22,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pearl shell found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-40.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15697.251334056687,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 22,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws! Run right through.",
+          "guidance": {
+            "message": "Super Paws! Run right through.",
+            "priority": 80
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-44.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17709.070653734998,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 27,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "Super Paws fading",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-50.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 31,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-2-60.png",
+          "state": "COMPLETE",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 32,
+          "smashes": 1,
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 2,
+            "normalizedHeight": 0
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 3,
+      "frames": [
+        {
+          "path": "evidence/design-recovery/candidate/track-3-4.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Grounded paws compress the mushroom spring, then rebound toward the canopy acorn.",
+          "guidance": {
+            "message": "Grounded paws compress the mushroom spring, then rebound toward the canopy acorn.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-16.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canopy acorn found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-25.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 24.999999999999222,
+          "wallTime": 24.999999999999222,
+          "distance": 9443.302900000946,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 11,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canopy acorn found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-35.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 34.99999999999866,
+          "wallTime": 34.99999999999866,
+          "distance": 13472.602900001842,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 17,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canopy acorn found",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-40.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15625.308284624278,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 17,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws! Run right through.",
+          "guidance": {
+            "message": "Super Paws! Run right through.",
+            "priority": 80
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-44.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17638.270080426693,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 17,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "Super Paws fading",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-50.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.87008000267,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 22,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-3-60.png",
+          "state": "COMPLETE",
+          "track": "forest",
+          "dog": "neet",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 23,
+          "smashes": 1,
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 0,
+            "normalizedHeight": 0
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 4,
+      "frames": [
+        {
+          "path": "evidence/design-recovery/candidate/track-4-4.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The pressure ring warns before growth. Outlined vents are safe; leap a solid crystal.",
+          "guidance": {
+            "message": "The pressure ring warns before growth. Outlined vents are safe; leap a solid crystal.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-16.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-25.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 24.999999999999222,
+          "wallTime": 24.999999999999222,
+          "distance": 9443.302900000946,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 11,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-35.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 34.99999999999866,
+          "wallTime": 34.99999999999866,
+          "distance": 13472.602900001842,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lovely leap!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-40.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15697.251334056687,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws! Run right through.",
+          "guidance": {
+            "message": "Super Paws! Run right through.",
+            "priority": 80
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-44.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17709.070653734998,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "Super Paws fading",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-50.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 27,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/design-recovery/candidate/track-4-60.png",
+          "state": "COMPLETE",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 28,
+          "smashes": 1,
+          "pose": {
+            "state": "run",
+            "clip": "run",
+            "frame": 6,
+            "normalizedHeight": 0
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Super Paws fading",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    }
+  ]
+}

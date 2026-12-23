@@ -1,0 +1,18 @@
+{
+  "name": "barkour-phaser-texas-spike",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated Texas Suntrail engine experiment; never loaded by production",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "serve": "node server.cjs",
+    "validate:browser": "node tests/browser-validation.cjs",
+    "measure": "node tests/measure-size.cjs"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

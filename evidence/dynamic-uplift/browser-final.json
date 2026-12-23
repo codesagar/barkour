@@ -1,0 +1,500 @@
+{
+  "browser": "153.0.8010.52",
+  "viewport": [
+    1024,
+    768
+  ],
+  "cycles": [
+    {
+      "i": 0,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 4612843
+    },
+    {
+      "i": 1,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 4612843
+    },
+    {
+      "i": 2,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 5729880
+    },
+    {
+      "i": 3,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 5729880
+    },
+    {
+      "i": 4,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 5729880
+    },
+    {
+      "i": 5,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 2651262
+    },
+    {
+      "i": 6,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 2651262
+    },
+    {
+      "i": 7,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3729196
+    },
+    {
+      "i": 8,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3729196
+    },
+    {
+      "i": 9,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3729196
+    },
+    {
+      "i": 10,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3641274
+    },
+    {
+      "i": 11,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3641274
+    },
+    {
+      "i": 12,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3641274
+    },
+    {
+      "i": 13,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3641274
+    },
+    {
+      "i": 14,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 239,
+      "heap": 3481025
+    },
+    {
+      "i": 15,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3481025
+    },
+    {
+      "i": 16,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3259511
+    },
+    {
+      "i": 17,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3259511
+    },
+    {
+      "i": 18,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3259511
+    },
+    {
+      "i": 19,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3259511
+    },
+    {
+      "i": 20,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 2877167
+    },
+    {
+      "i": 21,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 2877167
+    },
+    {
+      "i": 22,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 2877167
+    },
+    {
+      "i": 23,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 4657377
+    },
+    {
+      "i": 24,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 4657377
+    },
+    {
+      "i": 25,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 4657377
+    },
+    {
+      "i": 26,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3740627
+    },
+    {
+      "i": 27,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3740627
+    },
+    {
+      "i": 28,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3740627
+    },
+    {
+      "i": 29,
+      "state": "COMPLETE",
+      "damage": 0,
+      "listeners": {
+        "added": 52,
+        "removed": 0
+      },
+      "effects": 60,
+      "fractures": 0,
+      "voices": 0,
+      "held": 0,
+      "dom": 240,
+      "heap": 3740627
+    }
+  ],
+  "retained": [
+    {
+      "i": 4,
+      "heap": 2651262
+    },
+    {
+      "i": 9,
+      "heap": 3729196
+    },
+    {
+      "i": 14,
+      "heap": 3481025
+    },
+    {
+      "i": 19,
+      "heap": 2877167
+    },
+    {
+      "i": 24,
+      "heap": 4657377
+    },
+    {
+      "i": 29,
+      "heap": 2892499
+    }
+  ],
+  "downloads": [
+    {
+      "dog": 0,
+      "path": "evidence/dynamic-uplift/blocked-photo-0.png",
+      "status": "Photo download requested. Check your browser’s downloads."
+    },
+    {
+      "dog": 1,
+      "path": "evidence/dynamic-uplift/blocked-photo-1.png",
+      "status": "Photo download requested. Check your browser’s downloads."
+    }
+  ],
+  "album": "DYNAMIC TRAIL MEMORIES\nDownload Neet · 0:53.3 ↓\nDownload Buddy · 0:53.1 ↓\nDownload Neet · 0:53.2 ↓\nDownload Buddy · 0:53.3 ↓\nDownload Neet · 0:54.8 ↓\nDownload Buddy · 0:53.2 ↓\nDownload Neet · 0:53.3 ↓\nDownload Buddy · 0:53.1 ↓\nDownload Neet · 0:53.2 ↓\nDownload Buddy · 0:55.1 ↓\nDownload Neet · 0:53.1 ↓\nDownload Buddy · 0:53.2 ↓\nDownload Neet · 0:53.3 ↓\nDownload Buddy · 0:53.1 ↓\nDownload Neet · 0:54.9 ↓\nDownload Buddy · 0:53.3 ↓\nDownload Neet · 0:53.1 ↓\nDownload Buddy · 0:53.2 ↓\nDownload Neet · 0:53.3 ↓\nDownload Buddy · 0:54.8 ↓\nDownload Neet · 0:53.2 ↓\nDownload Buddy · 0:53.3 ↓\nDownload Neet · 0:53.1 ↓\nDownload Buddy · 0:53.2 ↓",
+  "errors": [],
+  "failed": []
+}

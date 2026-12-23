@@ -1,0 +1,396 @@
+{
+  "frames": [
+    {
+      "clip": "run",
+      "index": 0,
+      "sourceIndex": 0,
+      "bbox": [
+        40,
+        133,
+        455,
+        404
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 2,
+      "sourceIndex": 1,
+      "bbox": [
+        45,
+        133,
+        451,
+        439
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 3,
+      "sourceIndex": 2,
+      "bbox": [
+        63,
+        135,
+        441,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 4,
+      "sourceIndex": 3,
+      "bbox": [
+        107,
+        136,
+        441,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 5,
+      "sourceIndex": 4,
+      "bbox": [
+        115,
+        145,
+        441,
+        405
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 6,
+      "sourceIndex": 5,
+      "bbox": [
+        124,
+        151,
+        442,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 7,
+      "sourceIndex": 6,
+      "bbox": [
+        124,
+        147,
+        441,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 9,
+      "sourceIndex": 7,
+      "bbox": [
+        48,
+        152,
+        443,
+        461
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 8,
+      "sourceIndex": 8,
+      "bbox": [
+        55,
+        137,
+        441,
+        446
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 10,
+      "sourceIndex": 9,
+      "bbox": [
+        30,
+        139,
+        456,
+        410
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 11,
+      "sourceIndex": 10,
+      "bbox": [
+        32,
+        136,
+        459,
+        408
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "run",
+      "index": 1,
+      "sourceIndex": 11,
+      "bbox": [
+        41,
+        138,
+        441,
+        439
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 0,
+      "sourceIndex": 0,
+      "bbox": [
+        64,
+        100,
+        441,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 1,
+      "sourceIndex": 1,
+      "bbox": [
+        15,
+        58,
+        441,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 2,
+      "sourceIndex": 2,
+      "bbox": [
+        30,
+        65,
+        443,
+        468
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 3,
+      "sourceIndex": 3,
+      "bbox": [
+        95,
+        79,
+        443,
+        360
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 4,
+      "sourceIndex": 4,
+      "bbox": [
+        18,
+        91,
+        442,
+        423
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 5,
+      "sourceIndex": 5,
+      "bbox": [
+        5,
+        119,
+        443,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 6,
+      "sourceIndex": 6,
+      "bbox": [
+        44,
+        132,
+        442,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "jump",
+      "index": 7,
+      "sourceIndex": 7,
+      "bbox": [
+        11,
+        99,
+        452,
+        458
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 0,
+      "sourceIndex": 0,
+      "bbox": [
+        119,
+        79,
+        441,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 1,
+      "sourceIndex": 1,
+      "bbox": [
+        132,
+        79,
+        442,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 2,
+      "sourceIndex": 2,
+      "bbox": [
+        117,
+        81,
+        441,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 3,
+      "sourceIndex": 3,
+      "bbox": [
+        118,
+        83,
+        441,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 4,
+      "sourceIndex": 4,
+      "bbox": [
+        126,
+        79,
+        441,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "clip": "idle",
+      "index": 5,
+      "sourceIndex": 5,
+      "bbox": [
+        116,
+        79,
+        441,
+        459
+      ],
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

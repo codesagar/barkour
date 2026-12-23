@@ -1,0 +1,60 @@
+[
+  {
+    "photo": {
+      "version": 4,
+      "track": "texas",
+      "courseVersion": 3,
+      "assetId": "buddy",
+      "petLabel": "Buddy",
+      "pose": {
+        "state": "apex",
+        "clip": "jump",
+        "frame": 3,
+        "normalizedHeight": 0.6981770833333333
+      },
+      "seconds": 0.5833333333333337,
+      "created": 1789790985562,
+      "distance": 210.13771083609467,
+      "difficulty": "EASY",
+      "control": "fixed",
+      "rulesId": "explorer-recovery-v1",
+      "courseLayoutId": "texas-v3-recovery-1",
+      "capabilityProfile": "equal-pet-v1"
+    },
+    "bounds": {
+      "x": 183.875,
+      "y": 152.72916666666669,
+      "width": 159.6875,
+      "height": 169.3125
+    }
+  },
+  {
+    "photo": {
+      "version": 4,
+      "track": "texas",
+      "courseVersion": 3,
+      "assetId": "neet",
+      "petLabel": "Neet",
+      "pose": {
+        "state": "apex",
+        "clip": "jump",
+        "frame": 3,
+        "normalizedHeight": 0.6981770833333333
+      },
+      "seconds": 0.5833333333333337,
+      "created": 1789790986023,
+      "distance": 210.13771083609467,
+      "difficulty": "EASY",
+      "control": "fixed",
+      "rulesId": "explorer-recovery-v1",
+      "courseLayoutId": "texas-v3-recovery-1",
+      "capabilityProfile": "equal-pet-v1"
+    },
+    "bounds": {
+      "x": 189.5625,
+      "y": 149.66666666666669,
+      "width": 147.875,
+      "height": 172.375
+    }
+  }
+]

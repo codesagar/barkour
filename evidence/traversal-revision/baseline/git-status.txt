@@ -1,0 +1,34 @@
+ M README.md
+ M css/style.css
+ M index.html
+ M js/background.js
+ M js/character.js
+ M js/config.js
+ D js/constants.js
+ M js/game.js
+ M js/input.js
+ D js/obstacle.js
+ M js/storage.js
+?? .impeccable/
+?? BARKOUR_NEXT_KICKOFF_PROMPT.md
+?? BARKOUR_NEXT_MANIFEST.md
+?? BARKOUR_RECOVERY_AGENT_PROMPT.md
+?? ENGINE_EVALUATION.md
+?? GAME_DESIGN.md
+?? GAME_REVIEW.md
+?? NEXT_AGENT_PROMPT.md
+?? PRODUCT.md
+?? assets/characters/
+?? assets/scenery/
+?? evidence/
+?? js/art.js
+?? js/audio.js
+?? js/character-assets.js
+?? js/finish-photo.js
+?? js/game-ui.js
+?? js/pet-manifest.js
+?? js/tracks.js
+?? new-assets/
+?? scripts/
+?? spikes/
+?? tests/

@@ -1,0 +1,28 @@
+✔ recovery provenance is explicit and leaves historical manifests unchanged (14.583666ms)
+✔ historical recovery-2 Texas removes machines, platforms, route gate and automatic photo launch (4.97125ms)
+✔ Texas optional reward geometry fits one leap and remains inside course bounds (4.5495ms)
+✔ wind-brush power cluster has a fair single-leap fallback and a distinct rhythm (7.223ms)
+✔ real accelerated Game trace clears missed-power Texas fallback across timing and difficulty (801.786417ms)
+✔ historical recovery-2 trails remove generic gates and photo launchers while keeping distinct power counts (4.811917ms)
+✔ recovery-2 applies only the scoped pacing shifts over frozen recovery-1 (3.014167ms)
+✔ final optional souvenir is physically collectible and photographs an airborne chosen finish (1795.376125ms)
+✔ recovery full runs tolerate an imperfect timing range after acceleration with power deliberately missed (4304.005791ms)
+✔ all three optional souvenirs are physically collectable during an otherwise clean full run (7157.288125ms)
+✔ Super Paws contact resolves before expiry and ordinary play resumes afterward (1421.960958ms)
+✔ power expires with ordinary-control margin before the chosen final takeoff (7295.963583ms)
+✔ Coast foam pearls are a physically optional clean leap (1637.371583ms)
+✔ actual elevated recovery supports keep an ordinary leap below the HUD without changing camera framing (636.888541ms)
+✔ capped long frames preserve a clean full-run outcome and clear transient resources (522.577625ms)
+✔ boosted launch physically lands first support and one deliberate leap crosses the short gap (101.290625ms)
+✔ ordinary early leap bypasses each launcher and returns to continuous ground fallback (100.630042ms)
+✔ boosted apex keeps both dogs below HUD at recovery landscape viewports (597.408875ms)
+✔ mountain snowball descent is noncolliding and leaves a grounded ordinary-leap timing window (26.791333ms)
+✔ changed trails retain clean missed-power ordinary fallback and Coast/Ember stay byte-equivalent recovery-2 geometry (873.687708ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23103.843208

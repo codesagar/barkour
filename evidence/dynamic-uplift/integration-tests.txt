@@ -1,0 +1,47 @@
+✔ v4 full runs publish a distinct result contract and rules id (7.905125ms)
+✔ all five trails complete for both dogs at every v4 difficulty (1252.818083ms)
+✔ every Explorer trail records a deliberate miss, ignores repeated contact during immunity, then finishes after a successful leap (460.4245ms)
+✔ Explorer can complete each untouched trail from start with no jump input (467.274875ms)
+✔ challenge collisions still end the run and Explorer practice cannot persist a result (3.172542ms)
+✖ Super Paws pickup, marked obstacles, and expiry warning occur at real arrival speed (185.157709ms)
+✔ encounter guidance outranks incidental Flow and recovery outranks both (2.428791ms)
+✔ v4 readers exclude key/rules and cross-trail layout mismatches, and comparison is strict (1.546042ms)
+✔ v4 is isolated from immutable v1/v2/v3 buckets across sessions (3.398666ms)
+✔ v4 comparison requires full known provenance and keeps rule groups separate (0.629625ms)
+✔ an archive failure prevents v4 destructive replacement and malformed provenance is never compared (0.553ms)
+✔ legacy v1/v2/v3 record and photo bytes survive v4 writes; albums remain independently capped (3.571084ms)
+✔ run contexts compare directly and unsupported v4 layouts, capabilities, rules and photos are rejected (0.6295ms)
+✔ finish download reports a failed request when PNG encoding is blocked (0.585291ms)
+✔ actual v4 full finishes across five trails, difficulties, and dogs persist results and photos (13.693875ms)
+✔ paused Options cannot relabel an in-progress result or finish photo (2.585917ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2479.499208
+
+✖ failing tests:
+
+test at tests/rc-gameplay.test.cjs:139:1
+✖ Super Paws pickup, marked obstacles, and expiry warning occur at real arrival speed (185.157709ms)
+  AssertionError [ERR_ASSERTION]: alpine marked obstacles
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/rc-gameplay.test.cjs:147:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

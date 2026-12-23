@@ -1,0 +1,226 @@
+{
+  "browser": "Chrome headless",
+  "viewport": [
+    1024,
+    768
+  ],
+  "method": "Production courses from start; actual jump policy and power collection; reduced visual effects set true. No collision/position injection.",
+  "report": [
+    {
+      "track": "texas",
+      "state": "PLAYING",
+      "dog": "neet",
+      "time": 42.09166666666492,
+      "wallTime": 42.09166666666492,
+      "distance": 16532.576293852802,
+      "damage": 0,
+      "jumps": 5,
+      "treats": 28,
+      "smashes": 1,
+      "persistence": {
+        "recordSaved": null,
+        "photoSaved": null
+      },
+      "toast": "SUPER PAWS · Protected for 6s. Run through marked obstacles!",
+      "guidance": {
+        "message": "SUPER PAWS · Protected for 6s. Run through marked obstacles!",
+        "priority": 80
+      },
+      "effects": 0,
+      "held": 0,
+      "impact": {
+        "type": "piston",
+        "x": 272.0808872825537,
+        "y": 577.6509159243284,
+        "groundY": 600,
+        "age": 0.075,
+        "duration": 1.05,
+        "seed": 16596,
+        "width": 122,
+        "height": 32.34908407567165,
+        "speed": 503.90347235128695
+      },
+      "camera": {
+        "viewWidth": 1400,
+        "viewHeight": 1050,
+        "groundFraction": 0.82,
+        "groundScreenY": 629.76,
+        "scale": 0.7314285714285714,
+        "dogScreenX": 190.17142857142858
+      }
+    },
+    {
+      "track": "alpine",
+      "state": "PLAYING",
+      "dog": "neet",
+      "time": 37.533333333331846,
+      "wallTime": 37.533333333331846,
+      "distance": 14611.220410788348,
+      "damage": 0,
+      "jumps": 2,
+      "treats": 19,
+      "smashes": 1,
+      "persistence": {
+        "recordSaved": null,
+        "photoSaved": null
+      },
+      "toast": "POWDER RUSH · Protected for 6s. Run through marked obstacles!",
+      "guidance": {
+        "message": "POWDER RUSH · Protected for 6s. Run through marked obstacles!",
+        "priority": 80
+      },
+      "effects": 0,
+      "held": 0,
+      "impact": {
+        "type": "snowpile",
+        "x": 272.6476301174798,
+        "y": 552.75,
+        "groundY": 600,
+        "age": 0.075,
+        "duration": 1.05,
+        "seed": 14778,
+        "width": 156,
+        "height": 104,
+        "speed": 496.26907354609574
+      },
+      "camera": {
+        "viewWidth": 1400,
+        "viewHeight": 1050,
+        "groundFraction": 0.82,
+        "groundScreenY": 629.76,
+        "scale": 0.7314285714285714,
+        "dogScreenX": 190.17142857142858
+      }
+    },
+    {
+      "track": "coast",
+      "state": "PLAYING",
+      "dog": "neet",
+      "time": 39.46666666666507,
+      "wallTime": 39.46666666666507,
+      "distance": 15430.411789505875,
+      "damage": 0,
+      "jumps": 4,
+      "treats": 23,
+      "smashes": 1,
+      "persistence": {
+        "recordSaved": null,
+        "photoSaved": null
+      },
+      "toast": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+      "guidance": {
+        "message": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+        "priority": 80
+      },
+      "effects": 0,
+      "held": 0,
+      "impact": {
+        "type": "wave",
+        "x": 272.3922248447012,
+        "y": 552.75,
+        "groundY": 600,
+        "age": 0.075,
+        "duration": 1.05,
+        "seed": 15516,
+        "width": 166,
+        "height": 88,
+        "speed": 499.6893164443121
+      },
+      "camera": {
+        "viewWidth": 1400,
+        "viewHeight": 1050,
+        "groundFraction": 0.82,
+        "groundScreenY": 629.76,
+        "scale": 0.7314285714285714,
+        "dogScreenX": 190.17142857142858
+      }
+    },
+    {
+      "track": "forest",
+      "state": "PLAYING",
+      "dog": "neet",
+      "time": 40.383333333331684,
+      "wallTime": 40.383333333331684,
+      "distance": 15817.377222313553,
+      "damage": 0,
+      "jumps": 1,
+      "treats": 18,
+      "smashes": 1,
+      "persistence": {
+        "recordSaved": null,
+        "photoSaved": null
+      },
+      "toast": "CANOPY BOUND · Protected for 6s. Run through marked obstacles!",
+      "guidance": {
+        "message": "CANOPY BOUND · Protected for 6s. Run through marked obstacles!",
+        "priority": 80
+      },
+      "effects": 0,
+      "held": 0,
+      "impact": {
+        "type": "log",
+        "x": 272.27276806350557,
+        "y": 552.75,
+        "groundY": 600,
+        "age": 0.075,
+        "duration": 1.05,
+        "seed": 15876,
+        "width": 118,
+        "height": 72,
+        "speed": 501.28408500246144
+      },
+      "camera": {
+        "viewWidth": 1400,
+        "viewHeight": 1050,
+        "groundFraction": 0.82,
+        "groundScreenY": 629.76,
+        "scale": 0.7314285714285714,
+        "dogScreenX": 190.17142857142858
+      }
+    },
+    {
+      "track": "ember",
+      "state": "PLAYING",
+      "dog": "neet",
+      "time": 39.483333333331736,
+      "wallTime": 39.483333333331736,
+      "distance": 15438.74275466792,
+      "damage": 0,
+      "jumps": 4,
+      "treats": 18,
+      "smashes": 1,
+      "persistence": {
+        "recordSaved": null,
+        "photoSaved": null
+      },
+      "toast": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+      "guidance": {
+        "message": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+        "priority": 80
+      },
+      "effects": 0,
+      "held": 0,
+      "impact": {
+        "type": "crystal",
+        "x": 272.38982455355284,
+        "y": 552.75,
+        "groundY": 600,
+        "age": 0.075,
+        "duration": 1.05,
+        "seed": 15498,
+        "width": 112,
+        "height": 118,
+        "speed": 499.722056248347
+      },
+      "camera": {
+        "viewWidth": 1400,
+        "viewHeight": 1050,
+        "groundFraction": 0.82,
+        "groundScreenY": 629.76,
+        "scale": 0.7314285714285714,
+        "dogScreenX": 190.17142857142858
+      }
+    }
+  ],
+  "errors": []
+}

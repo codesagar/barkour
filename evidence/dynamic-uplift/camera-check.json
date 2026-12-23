@@ -1,0 +1,415 @@
+{
+  "report": [
+    {
+      "width": 1024,
+      "height": 768,
+      "poses": [
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1050,
+          "groundFraction": 0.82,
+          "groundScreenY": 629.76,
+          "scale": 0.7314285714285714,
+          "dogScreenX": 190.17142857142858,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768,
+            "left": 0
+          },
+          "y": 600
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1050,
+          "groundFraction": 0.82,
+          "groundScreenY": 629.76,
+          "scale": 0.7314285714285714,
+          "dogScreenX": 190.17142857142858,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768,
+            "left": 0
+          },
+          "y": 320
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1050,
+          "groundFraction": 0.82,
+          "groundScreenY": 629.76,
+          "scale": 0.7314285714285714,
+          "dogScreenX": 190.17142857142858,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768,
+            "left": 0
+          },
+          "y": 220
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1050,
+          "groundFraction": 0.82,
+          "groundScreenY": 629.76,
+          "scale": 0.7314285714285714,
+          "dogScreenX": 190.17142857142858,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768,
+            "left": 0
+          },
+          "y": 430
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 1024,
+      "poses": [
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1049.4875549048315,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.9757142857142858,
+          "dogScreenX": 253.68571428571428,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1366,
+            "height": 1024,
+            "top": 0,
+            "right": 1366,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 600
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1049.4875549048315,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.9757142857142858,
+          "dogScreenX": 253.68571428571428,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1366,
+            "height": 1024,
+            "top": 0,
+            "right": 1366,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 320
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1049.4875549048315,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.9757142857142858,
+          "dogScreenX": 253.68571428571428,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1366,
+            "height": 1024,
+            "top": 0,
+            "right": 1366,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 220
+        },
+        {
+          "viewWidth": 1400,
+          "viewHeight": 1049.4875549048315,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.9757142857142858,
+          "dogScreenX": 253.68571428571428,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1366,
+            "height": 1024,
+            "top": 0,
+            "right": 1366,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 430
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "poses": [
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720,
+            "top": 0,
+            "right": 1280,
+            "bottom": 720,
+            "left": 0
+          },
+          "y": 600
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720,
+            "top": 0,
+            "right": 1280,
+            "bottom": 720,
+            "left": 0
+          },
+          "y": 320
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720,
+            "top": 0,
+            "right": 1280,
+            "bottom": 720,
+            "left": 0
+          },
+          "y": 220
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 590.4,
+          "scale": 0.8,
+          "dogScreenX": 208,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720,
+            "top": 0,
+            "right": 1280,
+            "bottom": 720,
+            "left": 0
+          },
+          "y": 430
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "poses": [
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 885.5999999999999,
+          "scale": 1.2,
+          "dogScreenX": 312,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "top": 0,
+            "right": 1920,
+            "bottom": 1080,
+            "left": 0
+          },
+          "y": 600
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 885.5999999999999,
+          "scale": 1.2,
+          "dogScreenX": 312,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "top": 0,
+            "right": 1920,
+            "bottom": 1080,
+            "left": 0
+          },
+          "y": 320
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 885.5999999999999,
+          "scale": 1.2,
+          "dogScreenX": 312,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "top": 0,
+            "right": 1920,
+            "bottom": 1080,
+            "left": 0
+          },
+          "y": 220
+        },
+        {
+          "viewWidth": 1600,
+          "viewHeight": 900,
+          "groundFraction": 0.82,
+          "groundScreenY": 885.5999999999999,
+          "scale": 1.2,
+          "dogScreenX": 312,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "top": 0,
+            "right": 1920,
+            "bottom": 1080,
+            "left": 0
+          },
+          "y": 430
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "poses": [
+        {
+          "viewWidth": 900,
+          "viewHeight": 1200,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 768,
+            "height": 1024,
+            "top": 0,
+            "right": 768,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 600
+        },
+        {
+          "viewWidth": 900,
+          "viewHeight": 1200,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 768,
+            "height": 1024,
+            "top": 0,
+            "right": 768,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 320
+        },
+        {
+          "viewWidth": 900,
+          "viewHeight": 1200,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 768,
+            "height": 1024,
+            "top": 0,
+            "right": 768,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 220
+        },
+        {
+          "viewWidth": 900,
+          "viewHeight": 1200,
+          "groundFraction": 0.82,
+          "groundScreenY": 839.68,
+          "scale": 0.8533333333333334,
+          "dogScreenX": 221.86666666666667,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 768,
+            "height": 1024,
+            "top": 0,
+            "right": 768,
+            "bottom": 1024,
+            "left": 0
+          },
+          "y": 430
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

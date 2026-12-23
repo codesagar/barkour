@@ -1,0 +1,61 @@
+{
+  "method": "Real rAF from actual start, Chrome, 1280x720, sound off, keyboard leap at supported edge or obstacle; no time stepping/teleport.",
+  "report": [
+    {
+      "track": 1,
+      "elapsedMs": 50116,
+      "inputs": [
+        {
+          "time": 18.624999999999584,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 20.191666666666162,
+          "reason": "platform-gap"
+        },
+        {
+          "time": 28.624999999999016,
+          "reason": "obstacle"
+        }
+      ],
+      "errors": [],
+      "video": "evidence/traversal-revision/alpine-foothill/track-1.webm",
+      "state": "COMPLETE",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "alpine-v3-recovery-3",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          453,
+          120,
+          178,
+          188,
+          130,
+          263,
+          675
+        ],
+        "stars": 3,
+        "score": 2010,
+        "time": 49.81666666666448,
+        "wallTime": 49.8313000000005,
+        "proudMoment": "You burst through the powder."
+      },
+      "layout": "alpine-v3-recovery-3",
+      "camera": {
+        "viewWidth": 1457.7777777777776,
+        "viewHeight": 820,
+        "groundFraction": 0.88,
+        "groundScreenY": 633.6,
+        "scale": 0.878048780487805,
+        "dogScreenX": 228.2926829268293
+      },
+      "held": 0,
+      "smashes": 2
+    }
+  ]
+}

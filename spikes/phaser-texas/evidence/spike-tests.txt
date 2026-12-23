@@ -1,0 +1,27 @@
+
+> barkour-phaser-texas-spike@0.1.0 test
+> node --test tests/*.test.cjs
+
+✔ actual Phaser Arcade replay matches the production pipe launch, first-pipe landing, gap recovery, and course travel (1495.846208ms)
+✔ actual Phaser Arcade preserves the release-sensitive full-leap and tap-hop apex and airtime for both dogs (2827.894042ms)
+✔ actual Phaser Arcade replay matches the player-controlled leap and second-pipe landing (720.59225ms)
+✔ actual Phaser Arcade photo spring preserves selected dog, frozen frame, height, distance, and finish time (1390.590375ms)
+✔ actual Phaser Arcade completes the unstripped Texas excerpt with production scoring, Flow, pickups, smashes, and finish data (752.513875ms)
+✔ Texas input replays keep the full-leap apex, airtime, atlas frame, and paw pivot exact for Buddy and Neet (19.295292ms)
+✔ Texas replays preserve a released low-hop trajectory and fixed 120 Hz travel across difficulties (15.53225ms)
+✔ Texas pipeline replay lands on the first pipe, misses the real gap, and recovers safely to ground (11.823916ms)
+✔ Texas pipeline replay accepts a player-owned full leap and lands on the second pipe (11.429958ms)
+✔ Texas photo spring freezes each selected dog at the same height, frame, course distance, and finish time (8.898958ms)
+✔ automatic launch is not cut by a player release (2.479333ms)
+✔ buffered late input becomes a hop at landing, fixed leap ignores release, and the final held source owns release (6.98125ms)
+✔ the unstripped Texas excerpt preserves automatic running, star collection, two smashes, scoring, and frozen finish (47.69575ms)
+✔ actual keyboard + pointer ownership, fixed leap, cancellation and blur lifecycle (3292.323375ms)
+✔ software WebGL renders both layouts and freezes selected atlas pose at finish (1657.18025ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7576.175917

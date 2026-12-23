@@ -1,0 +1,13 @@
+# Barkour Next active risks
+
+| ID | Severity | Risk and trigger | Owner | Mitigation | Review milestone |
+|---|---|---|---|---|---|
+| R-001 | P1 | The repository began with substantial modified, deleted, and untracked user work; broad rewrites or cleanup could destroy it. | Primary | Make scoped edits only; never reset, clean, or restore unrelated files; inspect diffs before each gate. | Every milestone |
+| R-003 | resolved M4 | Incompatible course/results/photo data could overwrite or be compared with v2 data. | Primary | v3 uses separate record/photo keys; v2/v1 remain readable, non-comparable archives. Incompatible or unknown-provenance v3 records archive before replacement, with replacement refused if archiving fails. Covered by the M4 storage tests and independent review. | M0/M4 |
+| R-004 | P2 | Browser emulation cannot establish physical-phone performance, touch latency, comfort, or human comprehension. | Primary | Independent browser checks passed; keep real-device and real-participant gates explicitly pending until those studies occur. | M2/M4 |
+| R-005 | resolved M1 | Game-over guidance could be generic or stale. | Primary | Stable failure evidence and diagnosis copy implemented; fresh-load browser game-over showed the recorded no-jump message. | M1 |
+| R-006 | P3 | The 320–390px trail carousel is clipped by design but has no directly observed continuation cue. | Primary | Preserve no-overflow behavior, inspect after UI work, and include discoverability in human testing. | M2 |
+| R-007 | resolved M2 | A Texas bridge illustration could imply a platform surface the runner does not support. | Primary | Bridge is elevated/distant scenery; ground is the only playable surface; explicit fence/copy own the response. Independent live review passed. | M2 |
+| R-008 | resolved M1 | Warning evidence previously mixed v2 and proposed timing figures. | Primary | Texas v3 declares a 1.35s portrait acceptance floor; independent fastest-closing measurement was 1.808s. The 1.423s console value is documented as a separate v2 check. | M1 |
+| R-009 | resolved M4 | A full current photo album can hide readable v1 photo metadata because the combined view caps current entries first. | Primary | v3, v2 and v1 photos now use independent capped buckets and separately labeled album sections. The full-current-bucket regression and live album review passed. | M4 |
+| R-010 | resolved M4 | A stored finish photo for a later-removed pet asset needs an honest fallback-rendering policy without changing the stored identity. | Primary | Structurally sound metadata retains the stable asset ID and stored pet label; unavailable art uses explicit archived fallback labeling. Regression and live review passed. | M4 |

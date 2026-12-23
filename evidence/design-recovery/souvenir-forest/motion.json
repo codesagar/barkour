@@ -1,0 +1,11 @@
+{
+  "method": "Real requestAnimationFrame production motion for eight wall-clock seconds from 80% course progress; captures at +4s and +8s.",
+  "state": {
+    "distance": 19172.705200000106,
+    "length": 20160,
+    "progress": 0.9510270436507989,
+    "state": "PLAYING",
+    "backgroundRecovery": true,
+    "backgroundProgress": 0.9510270436507989
+  }
+}

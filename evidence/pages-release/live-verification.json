@@ -1,0 +1,59 @@
+{
+  "url": "https://codesagar.github.io/barkour/",
+  "commit": "641088ce2e25c3926d8839c879a266e30209260e",
+  "method": "Fresh Chrome contexts on public HTTPS site; real menu clicks, normal rAF, keyboard obstacle/edge policy; no time stepping. Exact HTTP-byte match for every runtime file; GitHub’s internal .nojekyll marker is not a served asset. Actual finish-photo downloads.",
+  "matchingFiles": [
+    "index.html",
+    "css/style.css",
+    "js/art.js",
+    "js/audio.js",
+    "js/background.js",
+    "js/character-assets.js",
+    "js/character.js",
+    "js/collision.js",
+    "js/config.js",
+    "js/finish-photo.js",
+    "js/game-ui.js",
+    "js/game.js",
+    "js/input.js",
+    "js/pet-manifest.js",
+    "js/storage.js",
+    "js/tracks.js",
+    "assets/characters/buddy/idle.webp",
+    "assets/characters/buddy/jump-256.webp",
+    "assets/characters/buddy/run-256.webp",
+    "assets/characters/neet/idle.webp",
+    "assets/characters/neet/jump-256.webp",
+    "assets/characters/neet/run-256.webp"
+  ],
+  "runs": [
+    {
+      "track": 1,
+      "dog": 1,
+      "width": 1280,
+      "height": 720,
+      "elapsedMs": 50900,
+      "errors": [],
+      "failed": [],
+      "state": "COMPLETE",
+      "layout": "alpine-v3-recovery-3",
+      "damage": 0,
+      "held": 0,
+      "overflow": false
+    },
+    {
+      "track": 2,
+      "dog": 0,
+      "width": 1024,
+      "height": 768,
+      "elapsedMs": 50636,
+      "errors": [],
+      "failed": [],
+      "state": "COMPLETE",
+      "layout": "coast-v3-recovery-2",
+      "damage": 0,
+      "held": 0,
+      "overflow": false
+    }
+  ]
+}

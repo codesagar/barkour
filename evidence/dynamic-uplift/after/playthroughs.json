@@ -1,0 +1,3329 @@
+{
+  "errors": [],
+  "viewport": [
+    1280,
+    720
+  ],
+  "method": "Production simulation, full courses from start, 120Hz deliberate safe/smash policy; screenshots every 2 simulated seconds",
+  "report": [
+    {
+      "track": 0,
+      "frames": [
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-02.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 1.9999999999999953,
+          "wallTime": 1.9999999999999953,
+          "distance": 722.3928980616274,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Press once to leap over the fence.",
+          "guidance": {
+            "message": "Press once to leap over the fence.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-04.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Press once to leap over the fence.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-06.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 6.000000000000088,
+          "wallTime": 6.000000000000088,
+          "distance": 2184.3529000000503,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Clear! One press, one full leap.",
+          "guidance": {
+            "message": "Clear! One press, one full leap.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-08.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 8.000000000000187,
+          "wallTime": 8.000000000000187,
+          "distance": 2923.9729000000943,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A taller fence. The same press makes the same leap.",
+          "guidance": {
+            "message": "A taller fence. The same press makes the same leap.",
+            "priority": 20
+          },
+          "effects": 8,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-10.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 10.000000000000073,
+          "wallTime": 10.000000000000073,
+          "distance": 3669.352900000147,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Clear! One press, one full leap.",
+          "guidance": {
+            "message": "Clear! One press, one full leap.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-12.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 11.99999999999996,
+          "wallTime": 11.99999999999996,
+          "distance": 4420.492900000215,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Clear! One press, one full leap.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-14.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 13.999999999999845,
+          "wallTime": 13.999999999999845,
+          "distance": 5177.392900000299,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canyon fork: stay grounded, or leap for the high rosette.",
+          "guidance": {
+            "message": "Canyon fork: stay grounded, or leap for the high rosette.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-16.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canyon fork: stay grounded, or leap for the high rosette.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-18.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 17.99999999999962,
+          "wallTime": 17.99999999999962,
+          "distance": 6708.4729000004945,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Canyon fork: stay grounded, or leap for the high rosette.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-20.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 19.999999999999506,
+          "wallTime": 19.999999999999506,
+          "distance": 7482.652900000607,
+          "damage": 0,
+          "jumps": 3,
+          "treats": 11,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Rolling tumbleweeds: clear each marked approach.",
+          "guidance": {
+            "message": "Rolling tumbleweeds: clear each marked approach.",
+            "priority": 20
+          },
+          "effects": 4,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-22.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 21.999999999999392,
+          "wallTime": 21.999999999999392,
+          "distance": 8262.592900000729,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 13,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Rolling tumbleweeds: clear each marked approach.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-24.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 23.99999999999928,
+          "wallTime": 23.99999999999928,
+          "distance": 9048.292900000872,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Tumbleweed rhythm",
+          "guidance": {
+            "message": "Pumping gate · one leap clears its full stroke.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-26.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 25.999999999999165,
+          "wallTime": 25.999999999999165,
+          "distance": 9839.752900001024,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Striped pistons rise and retract. One leap clears their full stroke.",
+          "guidance": {
+            "message": "Striped pistons rise and retract. One leap clears their full stroke.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-28.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 27.99999999999905,
+          "wallTime": 27.99999999999905,
+          "distance": 10636.972900001185,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Striped pistons rise and retract. One leap clears their full stroke.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-30.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 29.999999999998938,
+          "wallTime": 29.999999999998938,
+          "distance": 11439.952900001355,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 25,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. A wide-open stretch to breathe.",
+          "guidance": {
+            "message": "Easy paws. A wide-open stretch to breathe.",
+            "priority": 20
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-32.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 31.999999999998824,
+          "wallTime": 31.999999999998824,
+          "distance": 12248.692900001535,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 25,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. A wide-open stretch to breathe.",
+          "guidance": {
+            "message": "Easy paws. A wide-open stretch to breathe.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-34.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 33.999999999998714,
+          "wallTime": 33.999999999998714,
+          "distance": 13063.192900001732,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 25,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. A wide-open stretch to breathe.",
+          "guidance": {
+            "message": "Spring ahead · stay grounded for an automatic launch.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-36.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 35.9999999999986,
+          "wallTime": 35.9999999999986,
+          "distance": 13883.452900001954,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 25,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pipeline flyover: take the ramp, run the first pipe, then leap the gap.",
+          "guidance": {
+            "message": "Pipe gap ahead · leap near the edge. The ground below is safe.",
+            "priority": 70
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-38.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 37.99999999999849,
+          "wallTime": 37.99999999999849,
+          "distance": 14709.472900002187,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pipeline flyover: take the ramp, run the first pipe, then leap the gap.",
+          "guidance": {
+            "message": "Safe landing below · keep going along the trail.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-40.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15541.252900002428,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pipeline flyover: take the ramp, run the first pipe, then leap the gap.",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-42.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 41.99999999999826,
+          "wallTime": 41.99999999999826,
+          "distance": 16486.383824903285,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "SUPER PAWS · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "SUPER PAWS · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-44.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17494.363680740844,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pipeline breakthrough smash!",
+          "guidance": {
+            "message": "Pipeline breakthrough smash!",
+            "priority": 20
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-46.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 45.99999999999803,
+          "wallTime": 45.99999999999803,
+          "distance": 18502.363680002705,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "Super Paws ending · get ready to leap again.",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-48.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 47.99999999999792,
+          "wallTime": 47.99999999999792,
+          "distance": 19401.85542381304,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 28,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-50.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20241.86367970021,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 35,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "GOOD DOG arch ahead. Your finish photo is automatic.",
+            "priority": 20
+          },
+          "effects": 2,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-52.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 51.99999999999769,
+          "wallTime": 51.99999999999769,
+          "distance": 21081.863680002705,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 35,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-54.png",
+          "state": "PLAYING",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 53.99999999999758,
+          "wallTime": 53.99999999999758,
+          "distance": 21921.863680002705,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 35,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-0-56.png",
+          "state": "COMPLETE",
+          "track": "texas",
+          "dog": "buddy",
+          "time": 54.94999999999752,
+          "wallTime": 54.94999999999752,
+          "distance": 22320,
+          "damage": 0,
+          "jumps": 5,
+          "treats": 35,
+          "smashes": 2,
+          "pose": {
+            "state": "fall",
+            "clip": "jump",
+            "frame": 4,
+            "normalizedHeight": 0.4308333333333334
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Photo spring! Break the finish tape beneath GOOD DOG.",
+          "guidance": {
+            "message": "Photo spring! Break the finish tape beneath GOOD DOG.",
+            "priority": 20
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 1,
+      "frames": [
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-02.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 1.9999999999999953,
+          "wallTime": 1.9999999999999953,
+          "distance": 722.3928980616274,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Blue powder ahead: stay grounded and let it launch you.",
+          "guidance": {
+            "message": "Blue powder ahead: stay grounded and let it launch you.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-04.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Blue powder ahead: stay grounded and let it launch you.",
+          "guidance": {
+            "message": "Blue powder ahead: stay grounded and let it launch you.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-06.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 6.000000000000088,
+          "wallTime": 6.000000000000088,
+          "distance": 2184.3529000000503,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 4,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "Lift off! Grounded paws trigger the spring.",
+            "priority": 60
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-08.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 8.000000000000187,
+          "wallTime": 8.000000000000187,
+          "distance": 2923.9729000000943,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 4,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-10.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 10.000000000000073,
+          "wallTime": 10.000000000000073,
+          "distance": 3669.352900000147,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 4,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-12.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 11.99999999999996,
+          "wallTime": 11.99999999999996,
+          "distance": 4420.492900000215,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 9,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. Follow the powder marks.",
+          "guidance": {
+            "message": "Easy paws. Follow the powder marks.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-14.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 13.999999999999845,
+          "wallTime": 13.999999999999845,
+          "distance": 5177.392900000299,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 9,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. Follow the powder marks.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-16.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws. Follow the powder marks.",
+          "guidance": {
+            "message": "Spring ahead · stay grounded for an automatic launch.",
+            "priority": 70
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-18.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 17.99999999999962,
+          "wallTime": 17.99999999999962,
+          "distance": 6708.4729000004945,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 12,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "Gathering snowball · leap across its rolling path.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-20.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 19.999999999999506,
+          "wallTime": 19.999999999999506,
+          "distance": 7482.652900000607,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 12,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-22.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 21.999999999999392,
+          "wallTime": 21.999999999999392,
+          "distance": 8262.592900000729,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 12,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-24.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 23.99999999999928,
+          "wallTime": 23.99999999999928,
+          "distance": 9048.292900000872,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A full leap reaches the optional summit ribbon.",
+          "guidance": {
+            "message": "A full leap reaches the optional summit ribbon.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-26.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 25.999999999999165,
+          "wallTime": 25.999999999999165,
+          "distance": 9839.752900001024,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A full leap reaches the optional summit ribbon.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-28.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 27.99999999999905,
+          "wallTime": 27.99999999999905,
+          "distance": 10636.972900001185,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A full leap reaches the optional summit ribbon.",
+          "guidance": {
+            "message": "Gathering snowball · leap across its rolling path.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-30.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 29.999999999998938,
+          "wallTime": 29.999999999998938,
+          "distance": 11439.952900001355,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Carry your timing over the incoming snowball.",
+          "guidance": {
+            "message": "Carry your timing over the incoming snowball.",
+            "priority": 20
+          },
+          "effects": 8,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-32.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 31.999999999998824,
+          "wallTime": 31.999999999998824,
+          "distance": 12248.692900001535,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Carry your timing over the incoming snowball.",
+          "guidance": {
+            "message": "Carry your timing over the incoming snowball.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-34.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 33.999999999998714,
+          "wallTime": 33.999999999998714,
+          "distance": 13063.192900001732,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Carry your timing over the incoming snowball.",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-36.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 35.9999999999986,
+          "wallTime": 35.9999999999986,
+          "distance": 13883.452900001954,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Carry your timing over the incoming snowball.",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-38.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 37.99999999999849,
+          "wallTime": 37.99999999999849,
+          "distance": 14843.109099595727,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "POWDER RUSH · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "POWDER RUSH · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-40.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15841.243560058905,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "POWDER RUSH · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-42.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 41.99999999999826,
+          "wallTime": 41.99999999999826,
+          "distance": 16846.251649132468,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "Super Paws ending · get ready to leap again.",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-44.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17717.738575749147,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 19,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-46.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 45.99999999999803,
+          "wallTime": 45.99999999999803,
+          "distance": 18557.740079947645,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 21,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 10,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-48.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 47.99999999999792,
+          "wallTime": 47.99999999999792,
+          "distance": 19397.74008000272,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 25,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "GOOD DOG arch ahead. Your finish photo is automatic.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-50.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20237.74008000272,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 25,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-52.png",
+          "state": "PLAYING",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 51.99999999999769,
+          "wallTime": 51.99999999999769,
+          "distance": 21077.74008000272,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 25,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-1-54.png",
+          "state": "COMPLETE",
+          "track": "alpine",
+          "dog": "neet",
+          "time": 53.24999999999762,
+          "wallTime": 53.24999999999762,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 25,
+          "smashes": 2,
+          "pose": {
+            "state": "fall",
+            "clip": "jump",
+            "frame": 4,
+            "normalizedHeight": 0.42298177083333344
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Photo spring! Break the finish tape beneath GOOD DOG.",
+          "guidance": {
+            "message": "Photo spring! Break the finish tape beneath GOOD DOG.",
+            "priority": 20
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 2,
+      "frames": [
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-02.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 1.9999999999999953,
+          "wallTime": 1.9999999999999953,
+          "distance": 722.3928980616274,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-04.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Watch the crab cross its marked sand lane, then leap.",
+          "guidance": {
+            "message": "Watch the crab cross its marked sand lane, then leap.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-06.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 6.000000000000088,
+          "wallTime": 6.000000000000088,
+          "distance": 2184.3529000000503,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Watch the crab cross its marked sand lane, then leap.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 8,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-08.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 8.000000000000187,
+          "wallTime": 8.000000000000187,
+          "distance": 2923.9729000000943,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Clear! One press, one full leap.",
+          "guidance": {
+            "message": "Clear! One press, one full leap.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-10.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 10.000000000000073,
+          "wallTime": 10.000000000000073,
+          "distance": 3669.352900000147,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Clear! One press, one full leap.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-12.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 11.99999999999996,
+          "wallTime": 11.99999999999996,
+          "distance": 4420.492900000215,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 9,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet stretch between the tide beats.",
+          "guidance": {
+            "message": "A quiet stretch between the tide beats.",
+            "priority": 20
+          },
+          "effects": 10,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-14.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 13.999999999999845,
+          "wallTime": 13.999999999999845,
+          "distance": 5177.392900000299,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet stretch between the tide beats.",
+          "guidance": {
+            "message": "A quiet stretch between the tide beats.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-16.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet stretch between the tide beats.",
+          "guidance": {
+            "message": "Crab crossing · leap the marked sand.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-18.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 17.99999999999962,
+          "wallTime": 17.99999999999962,
+          "distance": 6708.4729000004945,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A second patrol answers the first. One clear leap.",
+          "guidance": {
+            "message": "A second patrol answers the first. One clear leap.",
+            "priority": 20
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-20.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 19.999999999999506,
+          "wallTime": 19.999999999999506,
+          "distance": 7482.652900000607,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A second patrol answers the first. One clear leap.",
+          "guidance": {
+            "message": "A second patrol answers the first. One clear leap.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-22.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 21.999999999999392,
+          "wallTime": 21.999999999999392,
+          "distance": 8262.592900000729,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A second patrol answers the first. One clear leap.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-24.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 23.99999999999928,
+          "wallTime": 23.99999999999928,
+          "distance": 9048.292900000872,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe sand, or leap for the outer-shell line.",
+          "guidance": {
+            "message": "Stay on the safe sand, or leap for the outer-shell line.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-26.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 25.999999999999165,
+          "wallTime": 25.999999999999165,
+          "distance": 9839.752900001024,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe sand, or leap for the outer-shell line.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-28.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 27.99999999999905,
+          "wallTime": 27.99999999999905,
+          "distance": 10636.972900001185,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe sand, or leap for the outer-shell line.",
+          "guidance": {
+            "message": "Low foam is safe · watch for the next crest.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-30.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 29.999999999998938,
+          "wallTime": 29.999999999998938,
+          "distance": 11439.952900001355,
+          "damage": 0,
+          "jumps": 3,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Blue crests are solid. Leap the surf, land, then clear the floating timber.",
+          "guidance": {
+            "message": "Floating timber · leap across the moving log.",
+            "priority": 70
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-32.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 31.999999999998824,
+          "wallTime": 31.999999999998824,
+          "distance": 12248.692900001535,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Rosette 1/3 · Pearl shell",
+          "guidance": {
+            "message": "Rosette 1/3 · Pearl shell",
+            "priority": 20
+          },
+          "effects": 2,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-34.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 33.999999999998714,
+          "wallTime": 33.999999999998714,
+          "distance": 13063.192900001732,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Rosette 1/3 · Pearl shell",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-36.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 35.9999999999986,
+          "wallTime": 35.9999999999986,
+          "distance": 13883.452900001954,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Rosette 1/3 · Pearl shell",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-38.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 37.99999999999849,
+          "wallTime": 37.99999999999849,
+          "distance": 14710.414819659656,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-40.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15697.251334056687,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "WAVE SPRINT · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 2,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-42.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 41.99999999999826,
+          "wallTime": 41.99999999999826,
+          "distance": 16702.25900914763,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Surf break smash!",
+          "guidance": {
+            "message": "Surf break smash!",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-44.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17709.070653734998,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "Super Paws ending · get ready to leap again.",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-46.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 45.99999999999803,
+          "wallTime": 45.99999999999803,
+          "distance": 18560.04703778819,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 23,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-48.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 47.99999999999792,
+          "wallTime": 47.99999999999792,
+          "distance": 19400.047439988073,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 29,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "GOOD DOG arch ahead. Your finish photo is automatic.",
+            "priority": 20
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-50.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 29,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-52.png",
+          "state": "PLAYING",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 51.99999999999769,
+          "wallTime": 51.99999999999769,
+          "distance": 21080.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 29,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-2-54.png",
+          "state": "COMPLETE",
+          "track": "coast",
+          "dog": "buddy",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 29,
+          "smashes": 2,
+          "pose": {
+            "state": "fall",
+            "clip": "jump",
+            "frame": 4,
+            "normalizedHeight": 0.42298177083333344
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Photo spring! Break the finish tape beneath GOOD DOG.",
+          "guidance": {
+            "message": "Photo spring! Break the finish tape beneath GOOD DOG.",
+            "priority": 20
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 3,
+      "frames": [
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-02.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 1.9999999999999953,
+          "wallTime": 1.9999999999999953,
+          "distance": 722.3928980616274,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-04.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Grounded paws compress the mushroom spring, then rebound toward the canopy acorn.",
+          "guidance": {
+            "message": "Grounded paws compress the mushroom spring, then rebound toward the canopy acorn.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-06.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 6.000000000000088,
+          "wallTime": 6.000000000000088,
+          "distance": 2184.3529000000503,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "Lift off! Grounded paws trigger the spring.",
+            "priority": 60
+          },
+          "effects": 32,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-08.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 8.000000000000187,
+          "wallTime": 8.000000000000187,
+          "distance": 2923.9729000000943,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-10.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 10.000000000000073,
+          "wallTime": 10.000000000000073,
+          "distance": 3669.352900000147,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-12.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 11.99999999999996,
+          "wallTime": 11.99999999999996,
+          "distance": 4420.492900000215,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Lift off! Grounded paws trigger the spring.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-14.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 13.999999999999845,
+          "wallTime": 13.999999999999845,
+          "distance": 5177.392900000299,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws beneath the redwoods.",
+          "guidance": {
+            "message": "Easy paws beneath the redwoods.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-16.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws beneath the redwoods.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-18.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 17.99999999999962,
+          "wallTime": 17.99999999999962,
+          "distance": 6708.4729000004945,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 8,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Easy paws beneath the redwoods.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-20.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 19.999999999999506,
+          "wallTime": 19.999999999999506,
+          "distance": 7482.652900000607,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 11,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay low for the main trail, or leap into the canopy acorns.",
+          "guidance": {
+            "message": "Stay low for the main trail, or leap into the canopy acorns.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-22.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 21.999999999999392,
+          "wallTime": 21.999999999999392,
+          "distance": 8262.592900000729,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 11,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay low for the main trail, or leap into the canopy acorns.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-24.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 23.99999999999928,
+          "wallTime": 23.99999999999928,
+          "distance": 9048.292900000872,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 11,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay low for the main trail, or leap into the canopy acorns.",
+          "guidance": {
+            "message": "Spring ahead · stay grounded for an automatic launch.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-26.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 25.999999999999165,
+          "wallTime": 25.999999999999165,
+          "distance": 9839.752900001024,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Into the canopy! Leap near the branch edge.",
+          "guidance": {
+            "message": "Canopy gap · leap near the branch edge. The forest floor is safe.",
+            "priority": 70
+          },
+          "effects": 22,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-28.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 27.99999999999905,
+          "wallTime": 27.99999999999905,
+          "distance": 10636.972900001185,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Into the canopy! Leap near the branch edge.",
+          "guidance": {
+            "message": "Safe landing below · keep going along the trail.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-30.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 29.999999999998938,
+          "wallTime": 29.999999999998938,
+          "distance": 11439.952900001355,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Into the canopy! Leap near the branch edge.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-32.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 31.999999999998824,
+          "wallTime": 31.999999999998824,
+          "distance": 12248.692900001535,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 14,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Into the canopy! Leap near the branch edge.",
+          "guidance": {
+            "message": "Spring ahead · stay grounded for an automatic launch.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-34.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 33.999999999998714,
+          "wallTime": 33.999999999998714,
+          "distance": 13063.192900001732,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "Fallen timber · leap the log.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-36.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 35.9999999999986,
+          "wallTime": 35.9999999999986,
+          "distance": 13883.452900001954,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-38.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 37.99999999999849,
+          "wallTime": 37.99999999999849,
+          "distance": 14709.472900002187,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Up we go!",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-40.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15625.308284624278,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "CANOPY BOUND · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "CANOPY BOUND · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-42.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 41.99999999999826,
+          "wallTime": 41.99999999999826,
+          "distance": 16630.281650404824,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Living canopy smash!",
+          "guidance": {
+            "message": "Living canopy smash!",
+            "priority": 20
+          },
+          "effects": 5,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-44.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17638.270080426693,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "Super Paws ending · get ready to leap again.",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-46.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 45.99999999999803,
+          "wallTime": 45.99999999999803,
+          "distance": 18560.83644960136,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-48.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 47.99999999999792,
+          "wallTime": 47.99999999999792,
+          "distance": 19400.87007877041,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "GOOD DOG arch ahead. Your finish photo is automatic.",
+            "priority": 20
+          },
+          "effects": 9,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-50.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.87008000267,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-52.png",
+          "state": "PLAYING",
+          "track": "forest",
+          "dog": "neet",
+          "time": 51.99999999999769,
+          "wallTime": 51.99999999999769,
+          "distance": 21080.870080002675,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-3-54.png",
+          "state": "COMPLETE",
+          "track": "forest",
+          "dog": "neet",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 24,
+          "smashes": 2,
+          "pose": {
+            "state": "fall",
+            "clip": "jump",
+            "frame": 4,
+            "normalizedHeight": 0.42298177083333344
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Photo spring! Break the finish tape beneath GOOD DOG.",
+          "guidance": {
+            "message": "Photo spring! Break the finish tape beneath GOOD DOG.",
+            "priority": 20
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "track": 4,
+      "frames": [
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-02.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 1.9999999999999953,
+          "wallTime": 1.9999999999999953,
+          "distance": 722.3928980616274,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-04.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 3.9999999999999885,
+          "wallTime": 3.9999999999999885,
+          "distance": 1450.4928999999497,
+          "damage": 0,
+          "jumps": 0,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The pressure ring warns before growth. Outlined vents are safe; leap a solid crystal.",
+          "guidance": {
+            "message": "The pressure ring warns before growth. Outlined vents are safe; leap a solid crystal.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-06.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 6.000000000000088,
+          "wallTime": 6.000000000000088,
+          "distance": 2184.3529000000503,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The pressure ring warns before growth. Outlined vents are safe; leap a solid crystal.",
+          "guidance": {
+            "message": "Pressure rising · leap before the crystal grows.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-08.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 8.000000000000187,
+          "wallTime": 8.000000000000187,
+          "distance": 2923.9729000000943,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Through safely. Outlined prisms are safe.",
+          "guidance": {
+            "message": "Through safely. Outlined prisms are safe.",
+            "priority": 100
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-10.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 10.000000000000073,
+          "wallTime": 10.000000000000073,
+          "distance": 3669.352900000147,
+          "damage": 0,
+          "jumps": 1,
+          "treats": 0,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Through safely. Outlined prisms are safe.",
+          "guidance": {
+            "message": "Pressure rising · leap before the crystal grows.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-12.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 11.99999999999996,
+          "wallTime": 11.99999999999996,
+          "distance": 4420.492900000215,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 3,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "This prism is solid. One ordinary leap clears it.",
+          "guidance": {
+            "message": "This prism is solid. One ordinary leap clears it.",
+            "priority": 20
+          },
+          "effects": 9,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-14.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 13.999999999999845,
+          "wallTime": 13.999999999999845,
+          "distance": 5177.392900000299,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "This prism is solid. One ordinary leap clears it.",
+          "guidance": {
+            "message": "This prism is solid. One ordinary leap clears it.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-16.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 15.999999999999732,
+          "wallTime": 15.999999999999732,
+          "distance": 5940.052900000393,
+          "damage": 0,
+          "jumps": 2,
+          "treats": 5,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "This prism is solid. One ordinary leap clears it.",
+          "guidance": {
+            "message": "Outlined vent · safe to pass.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-18.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 17.99999999999962,
+          "wallTime": 17.99999999999962,
+          "distance": 6708.4729000004945,
+          "damage": 0,
+          "jumps": 3,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+          "guidance": {
+            "message": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+            "priority": 20
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-20.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 19.999999999999506,
+          "wallTime": 19.999999999999506,
+          "distance": 7482.652900000607,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+          "guidance": {
+            "message": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+            "priority": 20
+          },
+          "effects": 4,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-22.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 21.999999999999392,
+          "wallTime": 21.999999999999392,
+          "distance": 8262.592900000729,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-24.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 23.99999999999928,
+          "wallTime": 23.99999999999928,
+          "distance": 9048.292900000872,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 10,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "The warning ring says this prism will return. Leap, land, then clear basalt.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-26.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 25.999999999999165,
+          "wallTime": 25.999999999999165,
+          "distance": 9839.752900001024,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet shelf between prism beats.",
+          "guidance": {
+            "message": "A quiet shelf between prism beats.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-28.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 27.99999999999905,
+          "wallTime": 27.99999999999905,
+          "distance": 10636.972900001185,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet shelf between prism beats.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-30.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 29.999999999998938,
+          "wallTime": 29.999999999998938,
+          "distance": 11439.952900001355,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 15,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "A quiet shelf between prism beats.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-32.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 31.999999999998824,
+          "wallTime": 31.999999999998824,
+          "distance": 12248.692900001535,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe ground line, or leap through the outlined prism ribbon.",
+          "guidance": {
+            "message": "Stay on the safe ground line, or leap through the outlined prism ribbon.",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-34.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 33.999999999998714,
+          "wallTime": 33.999999999998714,
+          "distance": 13063.192900001732,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe ground line, or leap through the outlined prism ribbon.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-36.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 35.9999999999986,
+          "wallTime": 35.9999999999986,
+          "distance": 13883.452900001954,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Stay on the safe ground line, or leap through the outlined prism ribbon.",
+          "guidance": {
+            "message": "Super Paws ahead · stay grounded to collect protection.",
+            "priority": 70
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-38.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 37.99999999999849,
+          "wallTime": 37.99999999999849,
+          "distance": 14710.414819659656,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 0,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 14,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-40.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 39.99999999999837,
+          "wallTime": 39.99999999999837,
+          "distance": 15697.251334056687,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 1,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+          "guidance": {
+            "message": "PRISM BREAK · Protected for 6s. Run through marked obstacles!",
+            "priority": 80
+          },
+          "effects": 2,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-42.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 41.99999999999826,
+          "wallTime": 41.99999999999826,
+          "distance": 16702.25900914763,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Pressure release smash!",
+          "guidance": {
+            "message": "Pressure release smash!",
+            "priority": 20
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-44.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 43.999999999998145,
+          "wallTime": 43.999999999998145,
+          "distance": 17709.070653734998,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "Super Paws ending · get ready to leap again.",
+            "priority": 90
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-46.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 45.99999999999803,
+          "wallTime": 45.99999999999803,
+          "distance": 18560.04703778819,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 18,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "Super Paws ending · get ready to leap again.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-48.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 47.99999999999792,
+          "wallTime": 47.99999999999792,
+          "distance": 19400.047439988073,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "GOOD DOG arch ahead. Your finish photo is automatic.",
+            "priority": 20
+          },
+          "effects": 6,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-50.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 49.999999999997804,
+          "wallTime": 49.999999999997804,
+          "distance": 20240.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-52.png",
+          "state": "PLAYING",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 51.99999999999769,
+          "wallTime": 51.99999999999769,
+          "distance": 21080.047440002767,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 24,
+          "smashes": 2,
+          "persistence": {
+            "recordSaved": null,
+            "photoSaved": null
+          },
+          "toast": "GOOD DOG arch ahead. Your finish photo is automatic.",
+          "guidance": {
+            "message": "",
+            "priority": 0
+          },
+          "effects": 0,
+          "held": 0
+        },
+        {
+          "path": "evidence/dynamic-uplift/after/track-4-54.png",
+          "state": "COMPLETE",
+          "track": "ember",
+          "dog": "buddy",
+          "time": 53.24166666666429,
+          "wallTime": 53.24166666666429,
+          "distance": 21600,
+          "damage": 0,
+          "jumps": 4,
+          "treats": 24,
+          "smashes": 2,
+          "pose": {
+            "state": "fall",
+            "clip": "jump",
+            "frame": 4,
+            "normalizedHeight": 0.42298177083333344
+          },
+          "persistence": {
+            "recordSaved": true,
+            "photoSaved": true
+          },
+          "toast": "Photo spring! Break the finish tape beneath GOOD DOG.",
+          "guidance": {
+            "message": "Photo spring! Break the finish tape beneath GOOD DOG.",
+            "priority": 20
+          },
+          "effects": 60,
+          "held": 0
+        }
+      ]
+    }
+  ]
+}

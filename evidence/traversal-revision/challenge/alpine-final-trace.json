@@ -1,0 +1,706 @@
+{
+  "method": "Fresh isolated contexts. Actual menu pointer clicks chose dog and Alpine and started run; production requestAnimationFrame remained continuous. Buddy received no input; Neet received real Playwright Space keypresses on varied cadence. No teleport, time mutation, or stepping.",
+  "artSha": "95c947f6f4b21d26f1f9c60f7ae8acaf865b598a0bfa0068611c5580cd3f599a",
+  "rows": [
+    {
+      "w": 1280,
+      "h": 720,
+      "dog": 0,
+      "finish": 52.2,
+      "shots": 7,
+      "states": [
+        {
+          "wall": 0,
+          "game": "COUNTDOWN",
+          "time": 0,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "x": 11420,
+            "y": 600
+          }
+        },
+        {
+          "wall": 2.32,
+          "game": "PLAYING",
+          "time": 0.008333333333333333,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0,
+            "x": 11556.999995833334,
+            "y": 365,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-00-descending.png",
+          "wall": 28.85,
+          "game": "PLAYING",
+          "time": 26.5416666666658,
+          "progress": 50,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.09546862330747206,
+            "x": 1491.5364927358878,
+            "y": 367.14185063851266,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-01-descending.png",
+          "wall": 29.25,
+          "game": "PLAYING",
+          "time": 26.94166666666578,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.459104986943815,
+            "x": 1281.3322018267681,
+            "y": 414.5326864236199,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-02-descending.png",
+          "wall": 29.65,
+          "game": "PLAYING",
+          "time": 27.341666666665756,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.822741350580158,
+            "x": 1070.8975109176463,
+            "y": 524.0722825392986,
+            "active": false
+          }
+        },
+        {
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.741666666665733,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 877.2523047591676,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-03-rolling.png",
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.741666666665733,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 877.2523047591676,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-04-rolling.png",
+          "wall": 30.45,
+          "game": "PLAYING",
+          "time": 28.14166666666571,
+          "progress": 53,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 696.9017684855207,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-05-rolling.png",
+          "wall": 30.84,
+          "game": "PLAYING",
+          "time": 28.541666666665687,
+          "progress": 54,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 512.8008322118731,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1280-06-rolling.png",
+          "wall": 31.23,
+          "game": "PLAYING",
+          "time": 28.924999999999,
+          "progress": 55,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 334.05751840547236,
+            "y": 600,
+            "active": true
+          }
+        }
+      ],
+      "errs": [],
+      "result": "Saved in your photo album.\n\nGood dog, Buddy.\n\nYou burst through the powder.\n\nRun details\nNext: Pacific Coast →\nRun again\nSave photo\nChoose a trail"
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "dog": 0,
+      "finish": 52.2,
+      "shots": 7,
+      "states": [
+        {
+          "wall": 0,
+          "game": "COUNTDOWN",
+          "time": 0,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "x": 11420,
+            "y": 600
+          }
+        },
+        {
+          "wall": 2.32,
+          "game": "PLAYING",
+          "time": 0.016666666666666666,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0,
+            "x": 11553.999983506945,
+            "y": 365,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-00-descending.png",
+          "wall": 28.85,
+          "game": "PLAYING",
+          "time": 26.524999999999135,
+          "progress": 50,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.08031710815595777,
+            "x": 1500.290004857101,
+            "y": 366.5159468976959,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-01-descending.png",
+          "wall": 29.25,
+          "game": "PLAYING",
+          "time": 26.924999999999113,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.4439534717923007,
+            "x": 1290.0953139479807,
+            "y": 411.31725100236275,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-02-descending.png",
+          "wall": 29.65,
+          "game": "PLAYING",
+          "time": 27.32499999999909,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.8075898354286436,
+            "x": 1079.67022303886,
+            "y": 518.2673154376009,
+            "active": false
+          }
+        },
+        {
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-03-rolling.png",
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-04-rolling.png",
+          "wall": 30.45,
+          "game": "PLAYING",
+          "time": 28.124999999999044,
+          "progress": 53,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 704.4912519413665,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-05-rolling.png",
+          "wall": 30.84,
+          "game": "PLAYING",
+          "time": 28.52499999999902,
+          "progress": 54,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 520.5465823343857,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-buddy-1024-06-rolling.png",
+          "wall": 31.23,
+          "game": "PLAYING",
+          "time": 28.924999999999,
+          "progress": 55,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 334.05751840547236,
+            "y": 600,
+            "active": true
+          }
+        }
+      ],
+      "errs": [],
+      "result": "Saved in your photo album.\n\nGood dog, Buddy.\n\nYou burst through the powder.\n\nRun details\nNext: Pacific Coast →\nRun again\nSave photo\nChoose a trail"
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "dog": 1,
+      "finish": 52.2,
+      "shots": 7,
+      "states": [
+        {
+          "wall": 0,
+          "game": "COUNTDOWN",
+          "time": 0,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "x": 11420,
+            "y": 600
+          }
+        },
+        {
+          "wall": 2.37,
+          "game": "PLAYING",
+          "time": 0.041666666666666664,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0,
+            "x": 11544.999860093243,
+            "y": 365,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-00-descending.png",
+          "wall": 28.85,
+          "game": "PLAYING",
+          "time": 26.524999999999135,
+          "progress": 50,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.08031710815595777,
+            "x": 1500.290004857101,
+            "y": 366.5159468976959,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-01-descending.png",
+          "wall": 29.25,
+          "game": "PLAYING",
+          "time": 26.924999999999113,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.4439534717923007,
+            "x": 1290.0953139479807,
+            "y": 411.31725100236275,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-02-descending.png",
+          "wall": 29.65,
+          "game": "PLAYING",
+          "time": 27.32499999999909,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.8075898354286436,
+            "x": 1079.67022303886,
+            "y": 518.2673154376009,
+            "active": false
+          }
+        },
+        {
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-03-rolling.png",
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-04-rolling.png",
+          "wall": 30.45,
+          "game": "PLAYING",
+          "time": 28.124999999999044,
+          "progress": 53,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 704.4912519413665,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-05-rolling.png",
+          "wall": 30.84,
+          "game": "PLAYING",
+          "time": 28.52499999999902,
+          "progress": 54,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 520.5465823343857,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1024-06-rolling.png",
+          "wall": 31.23,
+          "game": "PLAYING",
+          "time": 28.908333333332333,
+          "progress": 55,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 340.7470184054746,
+            "y": 600,
+            "active": true
+          }
+        }
+      ],
+      "errs": [],
+      "result": "Saved in your photo album.\n\nGood dog, Neet.\n\nYou burst through the powder.\n\nRun details\nNext: Pacific Coast →\nRun again\nSave photo\nChoose a trail"
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "dog": 1,
+      "finish": 52.2,
+      "shots": 7,
+      "states": [
+        {
+          "wall": 0,
+          "game": "COUNTDOWN",
+          "time": 0,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "x": 11420,
+            "y": 600
+          }
+        },
+        {
+          "wall": 2.37,
+          "game": "PLAYING",
+          "time": 0.041666666666666664,
+          "progress": 0,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0,
+            "x": 11544.999860093243,
+            "y": 365,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-00-descending.png",
+          "wall": 28.85,
+          "game": "PLAYING",
+          "time": 26.524999999999135,
+          "progress": 50,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.08031710815595777,
+            "x": 1500.290004857101,
+            "y": 366.5159468976959,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-01-descending.png",
+          "wall": 29.25,
+          "game": "PLAYING",
+          "time": 26.924999999999113,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.4439534717923007,
+            "x": 1290.0953139479807,
+            "y": 411.31725100236275,
+            "active": false
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-02-descending.png",
+          "wall": 29.65,
+          "game": "PLAYING",
+          "time": 27.32499999999909,
+          "progress": 51,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "descending",
+            "phase": 0.8075898354286436,
+            "x": 1079.67022303886,
+            "y": 518.2673154376009,
+            "active": false
+          }
+        },
+        {
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-03-rolling.png",
+          "wall": 30.05,
+          "game": "PLAYING",
+          "time": 27.724999999999067,
+          "progress": 52,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 884.6855215483483,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-04-rolling.png",
+          "wall": 30.45,
+          "game": "PLAYING",
+          "time": 28.124999999999044,
+          "progress": 53,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 704.4912519413665,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-05-rolling.png",
+          "wall": 30.84,
+          "game": "PLAYING",
+          "time": 28.508333333332356,
+          "progress": 54,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 528.2858213457876,
+            "y": 600,
+            "active": true
+          }
+        },
+        {
+          "frame": "alpine-final-neet-1280-06-rolling.png",
+          "wall": 31.23,
+          "game": "PLAYING",
+          "time": 28.908333333332333,
+          "progress": 55,
+          "y": 600,
+          "gy": 600,
+          "j": false,
+          "ball": {
+            "state": "rolling",
+            "phase": 1,
+            "x": 340.7470184054746,
+            "y": 600,
+            "active": true
+          }
+        }
+      ],
+      "errs": [],
+      "result": "Saved in your photo album.\n\nGood dog, Neet.\n\nYou burst through the powder.\n\nRun details\nNext: Pacific Coast →\nRun again\nSave photo\nChoose a trail"
+    }
+  ]
+}

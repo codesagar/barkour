@@ -1,0 +1,488 @@
+{
+  "method": "Desktop Chrome headless on local Mac, real rAF 120Hz fixed simulation, 1280×720, sound disabled, Playwright keyboard Space and pointer clicks alternate, 40ms controller polling. Consecutive complete production runs.",
+  "browser": "153.0.8010.52",
+  "report": [
+    {
+      "track": "texas",
+      "durationMs": 55161,
+      "inputs": [
+        {
+          "t": 3.441666666666657,
+          "kind": "keyboard"
+        },
+        {
+          "t": 7.325000000000154,
+          "kind": "pointer"
+        },
+        {
+          "t": 18.20833333333294,
+          "kind": "keyboard"
+        },
+        {
+          "t": 20.991666666666116,
+          "kind": "pointer"
+        },
+        {
+          "t": 24.224999999999266,
+          "kind": "keyboard"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "/Users/sagar/repo/barkour/evidence/design-recovery/baseline/realtime/f61bfaaad173b7b3e4bada108917436f.webm",
+      "state": "COMPLETE",
+      "dog": "buddy",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "texas-v3-dynamic-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 0,
+        "sections": [
+          185,
+          178,
+          173,
+          122,
+          97,
+          268,
+          178,
+          120,
+          348,
+          678
+        ],
+        "stars": 3,
+        "score": 2351,
+        "time": 54.94999999999752,
+        "wallTime": 54.964400000000964,
+        "proudMoment": "You led the Super Paws stampede through the fence line."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1600,
+        "viewHeight": 900,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.8,
+        "dogScreenX": 208
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.40000003576278687,
+        "p95": 0.6000000238418579,
+        "max": 2.400000035762787
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4319748
+      },
+      "scripts": [
+        "http://127.0.0.1:8014/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8014/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8014/js/storage.js?v=fd8ebab1f606",
+        "http://127.0.0.1:8014/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8014/js/character.js?v=9844c935be41",
+        "http://127.0.0.1:8014/js/tracks.js?v=aab5218f6634",
+        "http://127.0.0.1:8014/js/art.js?v=103feaaad92c",
+        "http://127.0.0.1:8014/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8014/js/background.js?v=34427f265dbd",
+        "http://127.0.0.1:8014/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8014/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8014/js/finish-photo.js?v=5d87102cc625",
+        "http://127.0.0.1:8014/js/game-ui.js?v=ddf243cd867e",
+        "http://127.0.0.1:8014/js/game.js?v=05e0f5fe4f47"
+      ]
+    },
+    {
+      "track": "alpine",
+      "durationMs": 53532,
+      "inputs": [
+        {
+          "t": 18.074999999999616,
+          "kind": "keyboard"
+        },
+        {
+          "t": 28.324999999999033,
+          "kind": "pointer"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "/Users/sagar/repo/barkour/evidence/design-recovery/baseline/realtime/e47335917a881ff658cb17b4c66578f3.webm",
+      "state": "COMPLETE",
+      "dog": "neet",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "alpine-v3-dynamic-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          393,
+          165,
+          158,
+          173,
+          130,
+          373,
+          660
+        ],
+        "stars": 3,
+        "score": 2055,
+        "time": 53.24999999999762,
+        "wallTime": 53.26450000000096,
+        "proudMoment": "You powered through the avalanche escape."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1600,
+        "viewHeight": 900,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.8,
+        "dogScreenX": 208
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.30000001192092896,
+        "p95": 0.5,
+        "max": 2.300000011920929
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4806060
+      },
+      "scripts": [
+        "http://127.0.0.1:8014/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8014/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8014/js/storage.js?v=fd8ebab1f606",
+        "http://127.0.0.1:8014/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8014/js/character.js?v=9844c935be41",
+        "http://127.0.0.1:8014/js/tracks.js?v=aab5218f6634",
+        "http://127.0.0.1:8014/js/art.js?v=103feaaad92c",
+        "http://127.0.0.1:8014/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8014/js/background.js?v=34427f265dbd",
+        "http://127.0.0.1:8014/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8014/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8014/js/finish-photo.js?v=5d87102cc625",
+        "http://127.0.0.1:8014/js/game-ui.js?v=ddf243cd867e",
+        "http://127.0.0.1:8014/js/game.js?v=05e0f5fe4f47"
+      ]
+    },
+    {
+      "track": "coast",
+      "durationMs": 53481,
+      "inputs": [
+        {
+          "t": 5.425000000000059,
+          "kind": "keyboard"
+        },
+        {
+          "t": 16.858333333333018,
+          "kind": "pointer"
+        },
+        {
+          "t": 28.75833333333234,
+          "kind": "keyboard"
+        },
+        {
+          "t": 30.524999999998908,
+          "kind": "pointer"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "/Users/sagar/repo/barkour/evidence/design-recovery/baseline/realtime/c74f5bba2f38951246e66c8cc91aaa84.webm",
+      "state": "COMPLETE",
+      "dog": "buddy",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "coast-v3-dynamic-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          296,
+          165,
+          190,
+          148,
+          401,
+          361,
+          648
+        ],
+        "stars": 3,
+        "score": 2210,
+        "time": 53.24166666666429,
+        "wallTime": 53.24790000000093,
+        "proudMoment": "You powered through the surf break."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1600,
+        "viewHeight": 900,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.8,
+        "dogScreenX": 208
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.30000001192092896,
+        "p95": 0.5,
+        "max": 17.69999998807907
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4086327
+      },
+      "scripts": [
+        "http://127.0.0.1:8014/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8014/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8014/js/storage.js?v=fd8ebab1f606",
+        "http://127.0.0.1:8014/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8014/js/character.js?v=9844c935be41",
+        "http://127.0.0.1:8014/js/tracks.js?v=aab5218f6634",
+        "http://127.0.0.1:8014/js/art.js?v=103feaaad92c",
+        "http://127.0.0.1:8014/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8014/js/background.js?v=34427f265dbd",
+        "http://127.0.0.1:8014/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8014/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8014/js/finish-photo.js?v=5d87102cc625",
+        "http://127.0.0.1:8014/js/game-ui.js?v=ddf243cd867e",
+        "http://127.0.0.1:8014/js/game.js?v=05e0f5fe4f47"
+      ]
+    },
+    {
+      "track": "forest",
+      "durationMs": 53523,
+      "inputs": [
+        {
+          "t": 34.30833333333203,
+          "kind": "keyboard"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "/Users/sagar/repo/barkour/evidence/design-recovery/baseline/realtime/61a63ba71777e7ab929342ceff1be033.webm",
+      "state": "COMPLETE",
+      "dog": "neet",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "forest-v3-dynamic-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 1,
+        "sections": [
+          403,
+          163,
+          118,
+          175,
+          143,
+          348,
+          648
+        ],
+        "stars": 3,
+        "score": 2000,
+        "time": 53.24166666666429,
+        "wallTime": 53.247900000000854,
+        "proudMoment": "You powered through the living canopy."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1600,
+        "viewHeight": 900,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.8,
+        "dogScreenX": 208
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.30000001192092896,
+        "p95": 0.5999999642372131,
+        "max": 4.400000035762787
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4654523
+      },
+      "scripts": [
+        "http://127.0.0.1:8014/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8014/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8014/js/storage.js?v=fd8ebab1f606",
+        "http://127.0.0.1:8014/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8014/js/character.js?v=9844c935be41",
+        "http://127.0.0.1:8014/js/tracks.js?v=aab5218f6634",
+        "http://127.0.0.1:8014/js/art.js?v=103feaaad92c",
+        "http://127.0.0.1:8014/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8014/js/background.js?v=34427f265dbd",
+        "http://127.0.0.1:8014/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8014/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8014/js/finish-photo.js?v=5d87102cc625",
+        "http://127.0.0.1:8014/js/game-ui.js?v=ddf243cd867e",
+        "http://127.0.0.1:8014/js/game.js?v=05e0f5fe4f47"
+      ]
+    },
+    {
+      "track": "ember",
+      "durationMs": 53485,
+      "inputs": [
+        {
+          "t": 5.391666666666724,
+          "kind": "keyboard"
+        },
+        {
+          "t": 11.191666666666672,
+          "kind": "pointer"
+        },
+        {
+          "t": 16.841666666666352,
+          "kind": "keyboard"
+        },
+        {
+          "t": 18.9083333333329,
+          "kind": "pointer"
+        }
+      ],
+      "errors": [],
+      "failed": [],
+      "video": "/Users/sagar/repo/barkour/evidence/design-recovery/baseline/realtime/9bc4750cf60bc9bae5c9519caa1f88da.webm",
+      "state": "COMPLETE",
+      "dog": "buddy",
+      "result": {
+        "version": 4,
+        "rulesId": "explorer-recovery-v1",
+        "courseVersion": 3,
+        "damage": 0,
+        "courseLayoutId": "ember-v3-dynamic-2",
+        "capabilityProfile": "equal-pet-v1",
+        "control": "fixed",
+        "souvenirs": 0,
+        "sections": [
+          236,
+          205,
+          270,
+          163,
+          115,
+          361,
+          648
+        ],
+        "stars": 3,
+        "score": 2000,
+        "time": 53.24166666666429,
+        "wallTime": 53.247900000001074,
+        "proudMoment": "You powered through the pressure release."
+      },
+      "persistence": {
+        "recordSaved": true,
+        "photoSaved": true
+      },
+      "camera": {
+        "viewWidth": 1600,
+        "viewHeight": 900,
+        "groundFraction": 0.82,
+        "groundScreenY": 590.4,
+        "scale": 0.8,
+        "dogScreenX": 208
+      },
+      "frameMs": {
+        "n": 1800,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 49.900000000001455
+      },
+      "renderMs": {
+        "n": 1800,
+        "p50": 0.40000003576278687,
+        "p95": 0.699999988079071,
+        "max": 48.10000002384186
+      },
+      "resources": {
+        "effects": 60,
+        "fractures": 0,
+        "voices": 0,
+        "held": 0,
+        "dom": 238,
+        "heap": 4867200
+      },
+      "scripts": [
+        "http://127.0.0.1:8014/js/config.js?v=ea707db388a5",
+        "http://127.0.0.1:8014/js/pet-manifest.js?v=48a627d1e51f",
+        "http://127.0.0.1:8014/js/storage.js?v=fd8ebab1f606",
+        "http://127.0.0.1:8014/js/character-assets.js?v=4eb9d6b1587b",
+        "http://127.0.0.1:8014/js/character.js?v=9844c935be41",
+        "http://127.0.0.1:8014/js/tracks.js?v=aab5218f6634",
+        "http://127.0.0.1:8014/js/art.js?v=103feaaad92c",
+        "http://127.0.0.1:8014/js/audio.js?v=c2392a5dd476",
+        "http://127.0.0.1:8014/js/background.js?v=34427f265dbd",
+        "http://127.0.0.1:8014/js/collision.js?v=aadcec846ae3",
+        "http://127.0.0.1:8014/js/input.js?v=6894339bc63d",
+        "http://127.0.0.1:8014/js/finish-photo.js?v=5d87102cc625",
+        "http://127.0.0.1:8014/js/game-ui.js?v=ddf243cd867e",
+        "http://127.0.0.1:8014/js/game.js?v=05e0f5fe4f47"
+      ]
+    }
+  ]
+}

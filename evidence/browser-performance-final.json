@@ -1,0 +1,68 @@
+{
+  "activeSeconds": 19.999799999999997,
+  "canvas": [
+    640,
+    899
+  ],
+  "characterDecoded": 23068672,
+  "frames": {
+    "max": 10.400000000000546,
+    "n": 1800,
+    "p50": 8.300000000001091,
+    "p95": 8.5
+  },
+  "render": {
+    "max": 1.600000001490116,
+    "n": 1800,
+    "p50": 0.3999999985098839,
+    "p95": 0.6999999992549419
+  },
+  "resources": [
+    {
+      "duration": 8.800000000745058,
+      "name": "buddy/jump-256.webp",
+      "responseEnd": 48.900000002235174,
+      "transferSize": 177358
+    },
+    {
+      "duration": 9,
+      "name": "buddy/run-256.webp",
+      "responseEnd": 49.10000000149011,
+      "transferSize": 271876
+    },
+    {
+      "duration": 8.399999998509884,
+      "name": "neet/jump-256.webp",
+      "responseEnd": 48.60000000149011,
+      "transferSize": 261498
+    },
+    {
+      "duration": 9.899999998509884,
+      "name": "neet/run-256.webp",
+      "responseEnd": 50.10000000149011,
+      "transferSize": 324264
+    },
+    {
+      "duration": 10.299999997019768,
+      "name": "buddy/idle.webp",
+      "responseEnd": 50.5,
+      "transferSize": 484558
+    },
+    {
+      "duration": 12.5,
+      "name": "scenery/texas-v2.webp",
+      "responseEnd": 52.70000000298023,
+      "transferSize": 97186
+    },
+    {
+      "duration": 13,
+      "name": "neet/idle.webp",
+      "responseEnd": 53.20000000298023,
+      "transferSize": 526436
+    }
+  ],
+  "viewport": [
+    390,
+    844
+  ]
+}

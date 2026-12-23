@@ -1,0 +1,316 @@
+✔ audio creates no context before a gesture, including mute and saved-off starts (9.533833ms)
+✔ mute/pause stop pending notes, suppress updates, and safely resume from a gesture (15.593916ms)
+✔ 450 seconds across five terrain scores remain bounded and reuse one noise buffer (41.212459ms)
+✔ stalled updates never emit a catch-up burst and sources disconnect naturally (8.863167ms)
+✔ Game sends world pixels per second and grounded state; expiry/finale cues fire once (25.228708ms)
+✔ Game lifecycle clears audio for pause, menu, restart and ends with a finish phrase (10.833375ms)
+✔ Game supplies obstacle material for the Super Paws break cue (3.704209ms)
+✔ Texas Flow layer and stampede punctuation stay bounded and remain optional (8.390041ms)
+✔ Texas finale harmony waits for the authored Golden Arch beat (61.728708ms)
+✔ dynamic layout dispatch preserves original authored manifests and identities (7.666334ms)
+✔ timed solid states and collider geometry match current physical state (17.335375ms)
+✔ approach-triggered growth and falling settle predictably across frame partitions (26.468375ms)
+✔ canopy gap has traversable support above a continuous main-route fallback (9.089375ms)
+✔ new layout archives incompatible v4 record before replacement without comparing awards (2.381375ms)
+✔ archive failure leaves old v4 bytes intact and both photo albums retain independent identities (4.549542ms)
+Minimum conservative warning seconds: 1.423
+Minimum contiguous moving/pair jump window seconds: 0.667
+✔ runtime sheets preserve both source packs and decode as real WebP files (11.50325ms)
+✔ longer jump has a 279px apex, 1.16s airtime and all authored pose transitions (5.487917ms)
+✔ late input buffers on landing; early aerial input never creates an automatic second jump (2.446208ms)
+✔ every obstacle, both dogs, and all difficulty endpoints have a generous jump window (6330.539625ms)
+✔ 30/60/120/144 Hz produce identical course travel, score, speed and character state (18.184ms)
+✔ v3 course manifests remain finite, deterministic, theme-specific, and preserve all-treat accounting (7.209625ms)
+✔ all five courses finish with both dogs on every difficulty without losing hearts (927.97325ms)
+✔ shield absorbs one hit, star smashes obstacles, and damage respects recovery immunity (3.209708ms)
+✔ pickups activate automatically; magnet attracts treats; timed powers expire (3.269458ms)
+✔ pause freezes timers and progress; restart clears powers, health and collectibles (2.905125ms)
+✔ v3 finish saves best per-course/per-difficulty records once, without overwriting better runs (3.266208ms)
+✔ long frames are capped instead of leaping through the course (5.400792ms)
+✔ legacy character hops remain isolated; new runs always ignore release (4.760083ms)
+✔ moving hazard collision follows deterministic bounded motion; phase has real safe state (4.770541ms)
+✔ desktop sightline and portrait advance-preview budget include dog extent and fastest closing speed (3.240542ms)
+✔ all ordinary courses survive imperfect takeoff offsets without powers (2345.167083ms)
+✔ every v3 power moment covers both marked obstacles and leaves a safe expiry exit (91.782833ms)
+✔ launch surfaces have real impulses and airborne players can bypass them (4.353458ms)
+✔ Texas pipeline creates real elevated support, a leapable gap, and safe ground fallback (8.388125ms)
+✔ every v3 trail ends with a visible photo spring before the GOOD DOG gate (2.65ms)
+✔ the finish spring creates a readable mid-air crossing instead of the full jump apex (4.37725ms)
+✔ v3 route gates offer one optional high decision and always rejoin (33.271458ms)
+✔ missed main treats break combo, bonus misses do not; rosettes never count toward stars (2.782208ms)
+✔ record versions and controls stay separate while original records remain intact (2.022542ms)
+✔ surface launch ignores release; protected practice hit completes teaching (3.073417ms)
+✔ every v3 destination keeps all three rosettes obtainable without pet-specific mechanics (8.27325ms)
+✔ mastery inputs collect all three physical rosettes on every v3 destination (2146.997292ms)
+✔ Ember outlined-prism stays inactive at real contact for every difficulty and control mode (36.704459ms)
+✔ declared v3 safe responses survive their real arrival timing (2727.242875ms)
+✔ all v3 Explorer-safe paths work for both pets, difficulties, and control modes (1638.393625ms)
+✔ reduced motion freezes decorative layers and removes landing particles; recovery survives one deliberate error (463.564ms)
+✔ v3 moving signatures retain a contiguous quarter-second full-leap input window (607.077208ms)
+✔ half-resolution gameplay sheets preserve source pixels and world-space pivots (8.20325ms)
+✔ finish photos freeze the crossing sprite frame and height for both dogs on all trails (17.351459ms)
+✔ finish album preserves newest 24 memories independently of records and rejects corrupt entries (5.205583ms)
+✔ pet manifests validate to a safe Buddy fallback and retain diagnostics (2.743041ms)
+✔ representative silhouettes remain presentation-only and share canonical collision bounds (2.441166ms)
+✔ identical input histories keep Buddy and Neet mechanically equivalent (3.2925ms)
+✔ v3 records use an isolated key while v2 remains the active course boundary (2.238583ms)
+✔ v3 finish records persist asset id and normalized pose while v1 photos remain readable (2.705042ms)
+✔ a structurally valid future pet loads, stays mechanically equal, and round-trips a v2 finish photo (4.2385ms)
+✔ a staged Texas v3 course reads, compares, and writes only v3 records (3.072792ms)
+✔ storage rejects unsupported course versions without aliasing them to v3 (1.891125ms)
+✔ blocked storage does not prevent a completed run or its current finish photo (2.819292ms)
+✔ staged v3 record groups keep current rows separate from a readable v2 archive (15.446541ms)
+✔ five v3 manifests validate, compile deterministically, and retain distinct authored signatures (4.301541ms)
+✔ v3 preserves the three-rosette and all-available-treat reward contracts (5.362458ms)
+✔ v3 records retain every authored beat while v2 remains capped to seven sections (2.515125ms)
+✔ Texas Explorer-safe completion works for every equal pet, difficulty, and control mode (411.544417ms)
+✔ Texas canyon gate selects the optional high line by timing and always rejoins the main route (6.518792ms)
+✔ every v3 authored warning and recovery meets its declared runtime contract (3.11025ms)
+✔ Texas stampede fences retain an ordinary full-leap fallback when Super Paws is missed (211.177708ms)
+✔ Texas Flow is limited to clean clears and completed phrases; damage only resets the active phrase (3.091333ms)
+✔ Texas Flow gently decays during inactivity without erasing run totals (4.816791ms)
+✔ Texas failure keeps a recorded diagnosis and retry resets it with a short ready beat (3.246209ms)
+✔ finish memories render only the selected runner through the shared GOOD DOG gate (3.226666ms)
+✔ Texas result keeps one proud moment and one contextual next goal (2.824125ms)
+✔ destination route and Flow copy comes from the active authored trail (2.830417ms)
+✔ practice is runtime-only and exits into a clean full run (2.735708ms)
+✔ photo buckets retain every archive version and preserve a removed pet identity (4.721625ms)
+✔ contextual goal priority selects one bounded next action (2.919625ms)
+✔ incompatible or unknown-provenance v3 records archive before a current record replaces them (2.899458ms)
+✔ Stage A fixed runs exactly match pre-edit fixed physics, scoring, recovery, layout and finish poses (902.639584ms)
+✔ handler release duration is invariant for both dogs, including a held key (12.485375ms)
+✔ held keyboard and pointer do not repeat; sources form one gesture until all end (5.151542ms)
+✔ pointer cancellation and lost capture clear only the matching pointer, without cutting its arc (4.454917ms)
+✔ deliberate released presses buffer a full leap for 160ms, with no hold-repeat or stale pause input (7.50075ms)
+✔ every spring keeps grounded ownership, including photo springs, with handler release and bypass (74.036083ms)
+✔ all destinations resolve the first encounter and announce the opening cue independently of scoring sections (83.957833ms)
+✔ old saved control preferences and variable records remain untouched by new fixed runs and practice (4.406209ms)
+✔ fixed full leaps traverse or safely miss the Texas pipe gap after actual arrival for both dogs and all difficulties (426.649834ms)
+✔ released full leaps safely finish all 30 combinations after physically jumping over Super Paws (858.996208ms)
+✔ v4 full runs publish a distinct result contract and rules id (13.090708ms)
+✔ all five trails complete for both dogs at every v4 difficulty (1633.376708ms)
+✔ every Explorer trail records a deliberate miss, ignores repeated contact during immunity, then finishes after a successful leap (690.654792ms)
+✔ Explorer can complete each untouched trail from start with no jump input (1003.122917ms)
+✔ challenge collisions still end the run and Explorer practice cannot persist a result (8.109084ms)
+✔ Super Paws pickup, authored material contacts, and expiry warning occur at real arrival speed (727.373625ms)
+✔ encounter guidance outranks incidental Flow and recovery outranks both (3.069958ms)
+✔ v4 readers exclude key/rules and cross-trail layout mismatches, and comparison is strict (2.55075ms)
+✔ v4 is isolated from immutable v1/v2/v3 buckets across sessions (3.569667ms)
+✔ v4 comparison requires full known provenance and keeps rule groups separate (0.689375ms)
+✔ an archive failure prevents v4 destructive replacement and malformed provenance is never compared (0.524542ms)
+✔ legacy v1/v2/v3 record and photo bytes survive v4 writes; albums remain independently capped (4.556875ms)
+✔ run contexts compare directly and unsupported v4 layouts, capabilities, rules and photos are rejected (0.62775ms)
+✔ finish download reports a failed request when PNG encoding is blocked (0.634375ms)
+✔ actual v4 full finishes across five trails, difficulties, and dogs persist results and photos (25.441625ms)
+✔ paused Options cannot relabel an in-progress result or finish photo (12.434541ms)
+✔ recovery provenance is explicit and leaves historical manifests unchanged (8.472ms)
+✔ recovered Texas removes machines, platforms, route gate and automatic photo launch (6.695916ms)
+✔ Texas optional reward geometry fits one leap and remains inside course bounds (7.084541ms)
+✔ wind-brush power cluster has a fair single-leap fallback and a distinct rhythm (2.448583ms)
+✔ real accelerated Game trace clears missed-power Texas fallback across timing and difficulty (838.265625ms)
+✔ all recovery trails remove generic gates and photo launchers while keeping distinct power counts (4.514375ms)
+✖ final optional souvenir is physically collectible and photographs an airborne chosen finish (64.095792ms)
+✖ recovery full runs tolerate an imperfect timing range after acceleration with power deliberately missed (5341.252541ms)
+✖ all three optional souvenirs are physically collectable during an otherwise clean full run (6901.490875ms)
+✖ Super Paws contact resolves before expiry and ordinary play resumes afterward (1414.905458ms)
+✔ actual elevated recovery supports keep an ordinary leap below the HUD without changing camera framing (122.354667ms)
+✔ capped long frames preserve a clean full-run outcome and clear transient resources (477.286958ms)
+✔ recovery provenance archives a dynamic record before starting a separate comparison history (18.181083ms)
+✔ blocked archive preserves the exact dynamic record bytes and prevents recovery replacement (0.793625ms)
+✔ recovery photos use an independent capped bucket without changing historical buckets (4.55475ms)
+✔ layout readers accept only matching recovery ids and bucket rejects cross-layout data (1.232625ms)
+✔ uplift uses distinct layouts while direct historical course construction remains immutable (13.352375ms)
+✔ all dogs, trails and difficulties finish dynamic courses from origin across environmental phases (6722.287667ms)
+✔ missed power has a full-leap fallback on every dynamic trail and difficulty (1435.598375ms)
+✔ dynamic fallback tolerates deliberate presses 150 ms earlier or later than the central policy (1430.807791ms)
+✔ dynamic simulation is equivalent across frame partitions and caps a stalled frame (219.58375ms)
+✔ camera transform remains stable through leaps, launches, boosts, contact and finish at primary viewports (23.871333ms)
+✔ highest elevated ordinary leap keeps both dogs below the HUD with an eight-pixel gap (709.046375ms)
+✔ powered fractures originate at real overlap and expire without changing collision or camera (600.632125ms)
+✔ each trail has a distinct mechanical signature and cyclic dangers warn before becoming solid (14.300459ms)
+✔ Explorer survives deliberate dynamic mistakes with blocked persistence for both dogs (666.178667ms)
+✔ dynamic replacement archives the exact old v4 result before writing and preserves every historical photo bucket (4.834083ms)
+ℹ tests 130
+ℹ suites 0
+ℹ pass 126
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20726.762625
+
+✖ failing tests:
+
+test at tests/recovery-course.test.cjs:121:1
+✖ final optional souvenir is physically collectible and photographs an airborne chosen finish (64.095792ms)
+  TypeError: Cannot read properties of undefined (reading 'state')
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/recovery-course.test.cjs:141:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/recovery-gameplay.test.cjs:66:1
+✖ recovery full runs tolerate an imperfect timing range after acceleration with power deliberately missed (5341.252541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 0,
+  +     lead: 0.42,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   },
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 0,
+  +     lead: 0.57,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   },
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 0,
+  +     lead: 0.72,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   },
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 1,
+  +     lead: 0.42,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   },
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 1,
+  +     lead: 0.57,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   },
+  +   {
+  +     damage: 1,
+  +     difficulty: 2,
+  +     dog: 1,
+  +     lead: 0.72,
+  +     smashes: 0,
+  +     state: 'COMPLETE',
+  +     trace: [
+  +       {
+  +         damage: 1,
+  +         distance: 8584.701400000877,
+  +         event: 'damage',
+  +         time: 17.033333333333008
+  +       }
+  +     ],
+  +     track: 'ember'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/recovery-gameplay.test.cjs:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { track: 'ember', difficulty: 2, dog: 0, lead: 0.42, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] }, { track: 'ember', difficulty: 2, dog: 0, lead: 0.57, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] }, { track: 'ember', difficulty: 2, dog: 0, lead: 0.72, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] }, { track: 'ember', difficulty: 2, dog: 1, lead: 0.42, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] }, { track: 'ember', difficulty: 2, dog: 1, lead: 0.57, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] }, { track: 'ember', difficulty: 2, dog: 1, lead: 0.72, state: 'COMPLETE', damage: 1, smashes: 0, trace: [Array] } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/recovery-gameplay.test.cjs:80:1
+✖ all three optional souvenirs are physically collectable during an otherwise clean full run (6901.490875ms)
+  AssertionError [ERR_ASSERTION]: ember/2/0: [{"lead":0.42,"state":"COMPLETE","damage":1,"souvenirs":3,"trace":[{"event":"souvenir","time":30.366666666665584,"distance":15761.750000001324,"count":1},{"event":"souvenir","time":40.883333333331656,"distance":21788.15000057186,"count":2},{"event":"souvenir","time":52.566666666664325,"distance":28396.850000001392,"count":3}]},{"lead":0.5,"state":"COMPLETE","damage":1,"souvenirs":2,"trace":[{"event":"souvenir","time":30.366666666665584,"distance":15761.750000001324,"count":1},{"event":"souvenir","time":52.566666666664325,"distance":28396.850000001392,"count":2}]},{"lead":0.57,"state":"COMPLETE","damage":1,"souvenirs":2,"trace":[{"event":"souvenir","time":30.366666666665584,"distance":15761.750000001324,"count":1},{"event":"souvenir","time":52.566666666664325,"distance":28396.850000001392,"count":2}]},{"lead":0.65,"state":"COMPLETE","damage":1,"souvenirs":2,"trace":[{"event":"souvenir","time":30.366666666665584,"distance":15761.750000001324,"count":1},{"event":"souvenir","time":52.69166666666432,"distance":28464.350000001392,"count":2}]},{"lead":0.72,"state":"COMPLETE","damage":1,"souvenirs":3,"trace":[{"event":"souvenir","time":30.366666666665584,"distance":15761.750000001324,"count":1},{"event":"souvenir","time":41.04999999999831,"distance":21896.150000244907,"count":2},{"event":"souvenir","time":52.61666666666432,"distance":28423.850000001392,"count":3}]}]
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/recovery-gameplay.test.cjs:87:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/recovery-gameplay.test.cjs:92:1
+✖ Super Paws contact resolves before expiry and ordinary play resumes afterward (1414.905458ms)
+  AssertionError [ERR_ASSERTION]: ember/2/0
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/Users/sagar/repo/barkour/tests/recovery-gameplay.test.cjs:98:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
