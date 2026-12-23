@@ -21,7 +21,7 @@ class Character {
 
     // Presentation-only motion layer (js/dog-motion.js). Absent in isolated harnesses.
     createMotion() {
-        this.motion = typeof DogMotion !== 'undefined' ? new DogMotion(this.asset.assetId, this.size) : null;
+        this.motion = typeof DogMotion !== 'undefined' ? new DogMotion(this.asset, this.size) : null;
     }
 
     setAsset(asset) {

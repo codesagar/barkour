@@ -33,5 +33,6 @@ CI runs the tests on every pull request. Merging to `main` tests, packages and d
 - Keep the game portable to a mobile app shell. Use relative asset URLs only, make no runtime network requests, keep touch, pointer and keyboard on the same input path, and keep all persistence behind `js/storage.js`.
 - Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.
 - Screenshots, recordings and other review media go under `evidence/`, which Git ignores for media. Commit only text notes. Older media lives outside the repo in `../barkour-archive/`.
+- Keep player-facing text identity-neutral: name the dog or say "your dog", never he/she. The game is heading toward players' own dogs as characters; see "Future Direction" in PRODUCT.md.
 - Original character art lives in `new-assets/` (source) and `assets/characters/` (runtime). Keep frame order, pivots and the 512 px sources.
 - The 2025 Supabase accounts and leaderboard were removed (setup notes in `docs/history/`). Don't add accounts, a backend or network requests back; that is an owner decision (see `docs/PLATFORM.md`).

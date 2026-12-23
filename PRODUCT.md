@@ -41,6 +41,17 @@ Five authored, deterministic trails each have a distinct dynamic identity. Texas
 
 Buddy and Neet remain identifiable through their original raster art. Buddy keeps his dark markings, floppy ears, long tail and integrated pant. Neet keeps his tan coat, pointed ears, short tail and alert closed muzzle. The rejected vector tongue overlay is removed. Original sheets, frame order, paw pivots and equal gameplay bodies remain intact. Quiet procedural scenery supports the dogs; industrial machinery and decorative false platforms do not belong in the current game.
 
+Buddy and Neet are both male. They stand about the same height, so they share one display size. Buddy is the sturdier, more solidly built dog; Neet is lean and light. Their art and motion keep those builds: same height, different mass. Motion follows build and temperament (Neet quick and springy, Buddy longer-striding and heavier on landing), never a size difference.
+
+## Future Direction: Your Own Dog
+
+The long-term vision is that players photograph their own dog and play as that dog. Nothing is built for this yet; the owner set it as a foundation on 2026-12-23. Design toward it now:
+
+- **Identity-neutral by default.** Player-facing text (UI, toasts, results, photo captions, accessibility labels) refers to the dog by name or as "your dog", never with he/she pronouns. Don't add gendered copy, gendered cosmetics or gendered defaults. Buddy and Neet are male, and internal docs may say so, but nothing in the game should depend on a dog's gender.
+- **Characters are data, not code.** A dog is a presentation asset over the one shared gameplay body (`js/pet-manifest.js`). Keep new character features (motion profiles, frame data, expressions) in per-dog data that a generated pack could supply, with safe defaults, rather than branching on `assetId`.
+- **Build and temperament are parameters.** Motion differences come from a per-dog profile (`js/dog-motion.js`) derived from measured frames plus a few traits, so a new dog's pack can bring its own.
+- **Privacy.** A player's photos would be personal data. Any future pipeline needs an owner decision on where processing happens; today the game makes no network requests and that stays true until decided (see `docs/PLATFORM.md`).
+
 ## Product Principles
 
 1. One deliberate action; physical response supplies depth.

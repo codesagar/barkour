@@ -39,6 +39,12 @@ const DOG_MOTION_PROFILES = Object.freeze({
     })
 });
 
+// Any other dog (a future player-made pack) starts from this neutral profile;
+// a pack may supply `motionProfile` overrides. Nothing depends on gender.
+const DOG_MOTION_DEFAULT_PROFILE = Object.freeze({ ...DOG_MOTION_PROFILES.buddy,
+    stride: 190, flightKeep: .38, airPitchGain: .175, pitchSpring: Object.freeze([280, 25]),
+    squashSpring: Object.freeze([1000, 30]), landSquash: 1 / 7000 });
+
 const DogMotionMath = {
     clamp: (value, low, high) => Math.max(low, Math.min(high, value)),
     lerp: (a, b, t) => a + (b - a) * t,
@@ -50,10 +56,13 @@ const DogMotionMath = {
 };
 
 class DogMotion {
-    constructor(assetId, displaySize = 224) {
-        this.assetId = DOG_MOTION_PROFILES[assetId] ? assetId : 'buddy';
-        this.profile = DOG_MOTION_PROFILES[this.assetId];
-        const data = typeof DOG_MOTION_DATA !== 'undefined' ? DOG_MOTION_DATA.dogs[this.assetId] : null;
+    // `asset` is a character pack (or an asset id). Frame data and profile are looked
+    // up by id; a pack can carry its own `motionData` and `motionProfile`.
+    constructor(asset, displaySize = 224) {
+        const id = typeof asset === 'string' ? asset : asset?.assetId;
+        this.assetId = id;
+        this.profile = { ...(DOG_MOTION_PROFILES[id] || DOG_MOTION_DEFAULT_PROFILE), ...(asset?.motionProfile || {}) };
+        const data = asset?.motionData || (typeof DOG_MOTION_DATA !== 'undefined' ? DOG_MOTION_DATA.dogs[id] : null) || null;
         this.data = data;
         this.displaySize = displaySize;
         this.sourceToWorld = displaySize / 512;
@@ -256,4 +265,4 @@ class DogMotion {
     drainEvents() { const events = this.events; this.events = []; return events; }
 }
 
-if (typeof module !== 'undefined') module.exports = { DogMotion, DOG_MOTION_PROFILES };
+if (typeof module !== 'undefined') module.exports = { DogMotion, DOG_MOTION_PROFILES, DOG_MOTION_DEFAULT_PROFILE };
