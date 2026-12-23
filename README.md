@@ -8,7 +8,7 @@ A local, one-button dog adventure with five open trails, Buddy and Neet, forgivi
 python3 -m http.server 8013
 ```
 
-Open [Barkour](http://127.0.0.1:8013/). Any static server works. All runtime assets are local; the legacy account code in `js/auth.js` is not loaded.
+Open [Barkour](http://127.0.0.1:8013/). Any static server works. All runtime assets are local. There are no accounts, logins or network requests.
 
 Web comes first and a mobile app comes later. See [docs/PLATFORM.md](docs/PLATFORM.md) for the platform decisions and [AGENTS.md](AGENTS.md) for working rules.
 
@@ -56,7 +56,7 @@ Changed-trail photos use the separate `barkour_finish_photos_v4_recovery_3` buck
 
 The game is published through GitHub Pages at [codesagar.github.io/barkour](https://codesagar.github.io/barkour/).
 
-`python3 scripts/package-pages.py` produces the game-only `build/pages/` artifact from the HTML dependencies and character sheets (about 2.29 MiB). It excludes review videos, source art, experiments and unused account scripts. The workflow runs the tests and packaging on every pull request. Pushes to `main` (or a manual run) also deploy. Relative asset URLs support the `/barkour/` project path. Records and photos stay local to each browser origin; localhost progress does not automatically transfer to the hosted site.
+`python3 scripts/package-pages.py` produces the game-only `build/pages/` artifact from the HTML dependencies and character sheets (about 2.29 MiB). It excludes review videos, source art, and experiments. The workflow runs the tests and packaging on every pull request. Pushes to `main` (or a manual run) also deploy. Relative asset URLs support the `/barkour/` project path. Records and photos stay local to each browser origin; localhost progress does not automatically transfer to the hosted site.
 
 ### Checks
 
