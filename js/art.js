@@ -325,6 +325,20 @@ const Art = {
             for (const px of [start + 24, end - 27]) { this.ellipse(ctx, px, top - 5, 21, 10, '#74845D'); this.ellipse(ctx, px + (px < center ? 14 : -14), top - 12, 14, 8, '#8A9B6D'); }
             ctx.restore(); return;
         }
+        if (recovery && style === 'pier') {
+            // Sun-bleached boardwalk on driftwood piles; the deck top is `top`.
+            this.ellipse(ctx, center, 604, Math.max(60, width * .45), 7, '#3E5A5A22');
+            ctx.strokeStyle = '#7C5E44'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+            const piles = Math.max(2, Math.round(width / 150));
+            for (let i = 0; i <= piles; i++) { const px = start + 16 + (width - 32) * i / piles; ctx.beginPath(); ctx.moveTo(px, top + 14); ctx.lineTo(px + (i % 2 ? 3 : -3), 602); ctx.stroke(); }
+            ctx.strokeStyle = '#9C7B5A'; ctx.lineWidth = 4;
+            for (let i = 0; i < piles; i++) { const a = start + 16 + (width - 32) * i / piles, b = start + 16 + (width - 32) * (i + 1) / piles; ctx.beginPath(); ctx.moveTo(a, top + 20); ctx.lineTo(b, top + 62); ctx.stroke(); }
+            this.rounded(ctx, start, top, width, 15, 4, '#B9946A');
+            ctx.fillStyle = '#E0C79C'; ctx.fillRect(start + 3, top, width - 6, 4);
+            ctx.strokeStyle = '#8A6A4B'; ctx.lineWidth = 1.5;
+            for (let x = start + 22; x < end - 8; x += 22) { ctx.beginPath(); ctx.moveTo(x, top + 2); ctx.lineTo(x, top + 14); ctx.stroke(); }
+            ctx.restore(); return;
+        }
         if (style === 'canopy' && recovery) {
             // Thick living branches connect visibly to the forest floor. Their
             // upper edge is the exact collision plane at `top`.
