@@ -115,7 +115,7 @@ const CLEAR = STANDARD * 1.14 * K, TALLEST = 390;
 function draw() {
   for (const lane of lanes) {
     const wide = lane.canvas.clientWidth > 520, u = Math.min(.38, lane.canvas.clientWidth / (wide ? 1590 : 900)), under = 34, H = Math.round((CLEAR + TALLEST) * u + under);
-    const [ctx, W] = fit(lane.canvas, H), pose = lane.pose, size = 512 * u, floor = H - under, home = Math.max(W * (wide ? .27 : .47), (profile.distance + 260) * u);
+    const [ctx, W] = fit(lane.canvas, H), pose = lane.pose, size = 512 * u, floor = H - under, home = Math.max(W * (wide ? .27 : .47), (profile.distance + 330) * u);
     // The camera holds still through the start, then follows.
     const camera = Math.max(0, pose.rootX), sx = x => home + (x - camera) * u, up = -pose.rootY, beside = W * .47;
     ctx.fillStyle = '#E6F0E8'; ctx.fillRect(0, floor, W, under); ctx.fillStyle = '#2F8F57'; ctx.fillRect(0, floor, W, 1.5);
