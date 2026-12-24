@@ -285,6 +285,8 @@ test("an ear follows the head root first and tip last, without jolts or a hooked
     assert.ok(late * STEP > .08, `${label}: the tip trails the root by only ${(late * STEP * 1000).toFixed(0)} ms`);
     // A soft ear in the wind: it swings freely, and ripples run down it, bending it both ways at once.
     assert.ok(spread(end) > 55 && spread(end) < 115, `${label}: the tip swings ${spread(end).toFixed(0)} degrees at a run`);
+    // The upper part flows too: it is not a stiff half with a loose half below it.
+    const upper = spread(run.map(s => turn(s, .25))); assert.ok(upper > 23 && upper < spread(end) * .45, `${label}: the upper part swings ${upper.toFixed(0)} degrees at a run`);
     const waves = run.filter(s => { const bends = [0, .25, .5, .75].map(a => turn(s, a + .25) - turn(s, a)); return Math.min(...bends) < -2.5 && Math.max(...bends) > 2.5; });
     assert.ok(waves.length > run.length * .25, `${label}: it ripples only ${(waves.length / run.length * 100).toFixed(0)}% of the time`);
     const fall = steps.filter(s => s.air && s.leaps === 1).slice(-40); assert.ok(Math.max(...fall.map(s => turn(s, 1))) > 75, `${label}: it floats up as the dog falls`);
