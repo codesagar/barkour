@@ -27,9 +27,22 @@ class Character {
     // 0 the moment a leap lands, back to 1 after about a stride of running.
     get momentum() { return this.body.fixed ? 1 : DogBody.momentum(this.body, this.sinceLanding); }
 
-    // Presentation-only motion layer (js/dog-motion.js). Absent in isolated harnesses.
+    // Presentation only, and absent in isolated harnesses: the painted dog on its skeleton
+    // (js/dog-stage.js), and the sprite motion (js/dog-motion.js) it falls back to.
     createMotion() {
         this.motion = typeof DogMotion !== 'undefined' ? new DogMotion(this.asset, this.size) : null;
+        this.runner = typeof DogRunner !== 'undefined' ? DogRunner.for(this.asset, this.size) : null;
+    }
+    // The art to paint this dog with, or null when it has to be drawn from sprites.
+    get shell() { return this.runner ? DogStage.shellFor(this.asset) : null; }
+
+    // Move the painted dog's body along with the physics. Called once per step by the game,
+    // which knows the trail; `floorAt(d)` is the height of the ground at distance d.
+    follow(dt, distance, speed, floorAt) {
+        if (!this.runner) return;
+        const paws = this.runner.step(dt, this, distance, speed, floorAt);
+        if (this.reducedMotion || !this.shell) return;
+        for (const paw of paws) if (this.dust.length <= 8) this.dust.push({ x: this.x + paw.x, y: paw.y - 2, life: .16, small: true });
     }
 
     setAsset(asset) {
@@ -97,6 +110,7 @@ class Character {
         this.reaction = kind;
         this.reactionTime = { bump: .30, impact: .16, compress: .12, launch: .15, finish: 1.2 }[kind] || .18;
         this.motion?.react(kind);
+        this.runner?.rig.react(kind);
     }
 
     update(dt, gameSpeed = 0) {
@@ -144,9 +158,10 @@ class Character {
         if (this.motion) {
             if (this.isJumping && !this.motion.airborne && !this.motion.pendingTakeoff) this.motion.takeoff(this.velocityY, true);
             this.motion.step(dt, this, gameSpeed * 60);
+            const painted = Boolean(this.shell);
             for (const event of this.motion.drainEvents()) {
                 // Paw strikes kick up a little of the trail; reduced effects keep it still.
-                if (event.type !== 'footfall' || this.reducedMotion || this.dust.length > 8) continue;
+                if (painted || event.type !== 'footfall' || this.reducedMotion || this.dust.length > 8) continue;
                 const s = this.size / 512;
                 for (const fx of event.xs) this.dust.push({ x: this.x + (fx - 256) * s, y: this.groundY - 2, life: 0.16, small: true });
             }
@@ -169,6 +184,17 @@ class Character {
         const clip = asset.animations[asset.states[state].animation];
         const frame = Character.frameAt(asset, state, elapsed);
         Character.drawFrame(ctx, asset, clip, frame, x, y, size);
+    }
+
+    // A dog standing about: painted if it can be, otherwise from its idle sprites.
+    static drawIdle(ctx, asset, elapsed, x, y, size) {
+        const shell = typeof DogStage !== 'undefined' ? DogStage.shellFor(asset) : null;
+        if (!shell || !DogShell.draw(ctx, shell, DogStage.idle(asset, elapsed), x, y, size)) Character.drawPose(ctx, asset, 'idle', elapsed, x, y, size);
+    }
+    // A pose kept in a finish photo. False when it cannot be drawn.
+    static drawSaved(ctx, asset, saved, x, y, size) {
+        const shell = saved && typeof DogStage !== 'undefined' ? DogStage.shellFor(asset) : null;
+        return Boolean(shell) && DogShell.draw(ctx, shell, DogStage.unpack(saved), x, y, size);
     }
 
     static drawFrame(ctx, asset, clip, frame, x, y, size, motion = null) {
@@ -205,12 +231,17 @@ class Character {
         const y = this.previousY + (this.y - this.previousY) * alpha;
         const height = Math.max(0, this.groundY - y);
         const proximity = Math.max(0.25, 1 - height / 280);
-        const pose = this.currentPose(y);
+        const shell = this.shell, pose = shell ? null : this.currentPose(y), long = Character.drawnLength(this.asset);
         ctx.save();
         ctx.fillStyle = `rgba(35, 38, 25, ${0.2 * proximity})`;
+        ctx.save();
+        if (shell) { // a shadow ends where the trail does
+            const [back, ahead] = this.runner.brink.map(reach => Math.min(reach, 300));
+            ctx.beginPath(); ctx.rect(this.x - back, this.groundY - 200, back + ahead, 400); ctx.clip();
+        }
         ctx.beginPath();
-        ctx.ellipse(this.x + 5 + (pose?.dx || 0), this.groundY + 3, 57 * proximity, 7 * proximity, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.ellipse(this.x + 5 + (pose?.dx || 0), this.groundY + 3, 57 * long * proximity, 7 * proximity, shell ? this.runner.tilt : 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.restore();
         for (const particle of this.dust) {
             ctx.fillStyle = this.terrainColor || '#B39A7188';
             ctx.beginPath();
@@ -219,6 +250,7 @@ class Character {
             ctx.fill();
         }
         ctx.restore();
+        if (shell && DogShell.draw(ctx, shell, this.runner.pose, this.x, y, this.size)) return;
         if (pose) {
             Character.drawFrame(ctx, this.asset, this.asset.animations[pose.clip], pose.frame, this.x, y, this.size, pose);
             return;
@@ -267,6 +299,14 @@ class Character {
         };
     }
 
+    // The bubble a shield or Super Paws puts around the dog, wide enough for a long one.
+    getBubble() {
+        const focus = this.getFocusPoint();
+        return this.shell ? { x: this.x + 4, y: this.y - 86, rx: 112 * Character.drawnLength(this.asset), ry: 92 } : { x: focus.x + 6, y: focus.y - 5, rx: 105, ry: 76 };
+    }
+    // How much longer than the sprites the painted dog looks, for what is drawn around it.
+    static drawnLength(asset) { return typeof DogStage !== 'undefined' && DogStage.shellFor(asset) ? 1 + .6 * (DogBody.of(asset.assetId).trunk - 1) : 1; }
+
     getFocusPoint() {
         const presentation = characterPresentation(this.asset);
         const sourceScale = this.size / this.asset.frameSize.w;
@@ -287,6 +327,6 @@ class Character {
         this.animationState = 'idle';
         this.animationTime = 0;
         this.dust = [];
-        this.motion?.reset();
+        this.motion?.reset(); this.runner?.reset();
     }
 }

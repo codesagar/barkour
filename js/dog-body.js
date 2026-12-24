@@ -17,12 +17,12 @@ const DOG_BODY_PROFILE_ID = 'dog-bodies-v1';
 const DOG_BODIES = Object.freeze({
     equal: Object.freeze({ id: 'equal', trunk: 1, leg: 1, mass: 1, fixed: true }),
     neet: Object.freeze({ id: 'neet', trunk: 1, leg: 1, mass: .9 }),        // lean and light
-    buddy: Object.freeze({ id: 'buddy', trunk: 1.3, leg: 1, mass: 1.12 })  // same height, longer, sturdier
+    buddy: Object.freeze({ id: 'buddy', trunk: 1.43, leg: 1, mass: 1.12 }) // same height, longer, sturdier
 });
 
 const DogBody = {
     // How far a body may be from average, whatever numbers it is given.
-    LIMITS: Object.freeze({ trunk: [.85, 1.35], leg: [.88, 1.12], mass: [.82, 1.2] }),
+    LIMITS: Object.freeze({ trunk: [.85, 1.5], leg: [.88, 1.12], mass: [.82, 1.2] }),
     LEAP: Object.freeze({
         massPower: .55,             // heavier dogs leap lower
         range: [.88, 1.14],         // leap height against the average dog, from build alone
@@ -59,9 +59,10 @@ const DogBody = {
         return body.fixed ? 0 : plantTired + (plant - plantTired) * momentum;
     },
     // The collision box, from the average one (source px, y down). A long dog is longer to
-    // clear with; a tall dog carries its belly and its back higher.
+    // clear with, though by a little less than it looks (148 a unit, as drawn), so it is not
+    // punished for its shape; a tall dog carries its belly and its back higher.
     bounds(body, box) {
-        const longer = 148 * (body.trunk - 1), belly = 60 * (body.leg - 1), back = 246 * (body.leg - 1);
+        const longer = 104 * (body.trunk - 1), belly = 60 * (body.leg - 1), back = 246 * (body.leg - 1);
         return { x: box.x - longer / 2, y: box.y - back, w: box.w + longer, h: box.h + back - belly };
     }
 };

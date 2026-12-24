@@ -173,7 +173,7 @@ const Storage = {
         if (!photo || photo.version !== 2 || !/^(texas|alpine|coast|forest|ember)$/.test(photo.track) || !/^[a-z][a-z0-9-]{1,63}$/.test(photo.assetId) || !pose || !['idle', 'run', 'takeoff', 'rise', 'apex', 'fall', 'land'].includes(pose.state) || !clips[pose.clip] || !Number.isInteger(pose.frame) || pose.frame < 0 || pose.frame >= clips[pose.clip] || !Number.isFinite(pose.normalizedHeight) || pose.normalizedHeight < 0 || pose.normalizedHeight > 1 || !Number.isFinite(photo.seconds) || photo.seconds < 0 || photo.seconds >= 86400 || !Number.isFinite(photo.created) || photo.created <= 0 || !Number.isFinite(photo.distance) || photo.distance < 0 || !['EASY', 'MEDIUM', 'HARD'].includes(photo.difficulty) || !['fixed', 'variable'].includes(photo.control)) return null;
         const available = knownPetAssetIds().includes(photo.assetId);
         const displayName = typeof photo.petLabel === 'string' && photo.petLabel.trim() ? photo.petLabel.slice(0, 80) : (typeof photo.dog === 'string' && photo.dog.trim() ? photo.dog.slice(0, 80) : available ? petDisplayName(photo.assetId) : photo.assetId);
-        return { version: 2, track: photo.track, assetId: photo.assetId, dog: displayName, petLabel: displayName, assetAvailable: available, archived: true, pose: { state: pose.state, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, ...(this.normalizeMotionPose(pose.motion) ? { motion: this.normalizeMotionPose(pose.motion) } : {}) }, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, height: pose.normalizedHeight * FINISH_HEIGHT_RANGE, seconds: photo.seconds, created: photo.created, distance: photo.distance, difficulty: photo.difficulty, control: photo.control };
+        return { version: 2, track: photo.track, assetId: photo.assetId, dog: displayName, petLabel: displayName, assetAvailable: available, archived: true, pose: { state: pose.state, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, ...(this.normalizeMotionPose(pose.motion) ? { motion: this.normalizeMotionPose(pose.motion) } : {}), ...(this.normalizeRigPose(pose.rig) ? { rig: this.normalizeRigPose(pose.rig) } : {}) }, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, height: pose.normalizedHeight * FINISH_HEIGHT_RANGE, seconds: photo.seconds, created: photo.created, distance: photo.distance, difficulty: photo.difficulty, control: photo.control };
     },
     // Optional drawn-body pose. Anything malformed is dropped; the sprite frame still renders.
     normalizeMotionPose(motion) {
@@ -184,6 +184,8 @@ const Storage = {
             || !(motion.sx >= .7 && motion.sx <= 1.3) || !(motion.sy >= .7 && motion.sy <= 1.3) || !(motion.clipScale >= .7 && motion.clipScale <= 1.3)) return null;
         return { clip: motion.clip, frame: motion.frame, dx: motion.dx, dy: motion.dy, rotation: motion.rotation, pivotX: motion.pivotX, pivotY: motion.pivotY, sx: motion.sx, sy: motion.sy, clipScale: motion.clipScale };
     },
+    // The painted dog's pose (DogStage.pack), only ever a short list of modest numbers.
+    normalizeRigPose(rig) { return Array.isArray(rig) && rig.length > 0 && rig.length <= 200 && rig.every(value => Number.isFinite(value) && Math.abs(value) <= 2000) ? rig.slice() : null; },
     normalizeV3Photo(photo) {
         const base = this.normalizeV2Photo({ ...photo, version: 2 });
         if (!base || photo?.version !== 3) return null;

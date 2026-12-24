@@ -12,7 +12,9 @@ class FinishPhoto {
             pose:Object.freeze({state:dog.animationState,clip,frame:Character.frameAt(dog.asset,dog.animationState,dog.animationTime),
                 normalizedHeight:Math.min(1,Math.max(0,dog.groundY-dog.y)/FINISH_HEIGHT_RANGE),
                 // The body as drawn at the crossing: frame, pitch and squash from the motion layer.
-                ...(FinishPhoto.motionPose(dog) ? { motion: FinishPhoto.motionPose(dog) } : {})}),
+                ...(FinishPhoto.motionPose(dog) ? { motion: FinishPhoto.motionPose(dog) } : {}),
+                // The painted dog's own pose; the sprite frame above stays for browsers without it.
+                ...(dog.shell && dog.runner.pose ? { rig: Object.freeze(DogStage.pack(dog.runner.pose)) } : {})}),
             seconds:game.wallTime || game.playTime,
             created:Date.now(),distance:game.background.distance || 0,
             difficulty:context.difficulty || game.speedOptions[game.selectedSpeedIndex],control:context.control || 'fixed'};
@@ -40,7 +42,7 @@ class FinishPhoto {
         ctx.setTransform(canvas.width/1200,0,0,canvas.height/1000,0,0);
         ctx.fillStyle='#faf7ee';ctx.fillRect(0,0,1200,1000);
         ctx.save();ctx.beginPath();ctx.rect(32,32,1136,720);ctx.clip();ctx.translate(32,32);
-        const recovery=/-recovery-[123]$/.test(photo.courseLayoutId || '');
+        const recovery=/-recovery-[1-4]$/.test(photo.courseLayoutId || '');
         const sourceScale=CONFIG.CHARACTER.DISPLAY_SIZE/asset.frameSize.w*presentation.presentation.scale;
         const headroom=(presentation.pawRoot.y-presentation.visualBounds.y)*sourceScale;
         // A still photo can frame its captured height; the live camera stays
@@ -56,9 +58,11 @@ class FinishPhoto {
         // selected runner is drawn last, preserving the exact captured pose.
         Art.finishGate(ctx,pawX,600,track.accent,{celebrate:true});
         const proximity=Math.max(.25,1-height/280);
-        Art.ellipse(ctx,pawX+5,603,57*proximity,7*proximity,'#26362933');
+        const painted=Boolean(requested&&pose.rig&&typeof DogStage!=='undefined'&&DogStage.shellFor(asset)),long=painted?Character.drawnLength(asset):1;
+        Art.ellipse(ctx,pawX+5,603,57*long*proximity,7*proximity,'#26362933');
         const motion = pose.motion && asset.animations[pose.motion.clip] ? pose.motion : null;
-        if (motion) Character.drawFrame(ctx,asset,asset.animations[motion.clip],motion.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE,motion);
+        if (painted && Character.drawSaved(ctx,asset,pose.rig,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE)) { /* painted */ }
+        else if (motion) Character.drawFrame(ctx,asset,asset.animations[motion.clip],motion.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE,motion);
         else Character.drawFrame(ctx,asset,asset.animations[pose.clip],pose.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE);
         ctx.restore();
         ctx.textAlign='left';ctx.fillStyle='#526357';ctx.font='600 23px system-ui';ctx.fillText('BARKOUR  /  FINISH MOMENTS',52,802);

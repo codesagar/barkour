@@ -50,6 +50,7 @@ class Game {
         this.dogSprites = loaded.map(pack => PetManifest.normalize(pack, fallback)).filter(Boolean);
         if (!this.dogSprites.length) throw new Error('No valid pet presentation assets');
         this.selectedCharacterIndex = this.normalizeCharacterIndex(this.selectedCharacterIndex);
+        if (typeof DogStage !== 'undefined') await DogStage.load();
     }
     normalizeCharacterIndex(index, count = this.dogSprites?.length || CHARACTER_ASSETS.length) {
         return Math.max(0, Math.min(Math.max(0, count - 1), Math.floor(Number(index) || 0)));
@@ -122,7 +123,7 @@ class Game {
         this.flow = { phrase: 0, total: 0, idle: 0, lastEvent: '' };
         this.toast = ''; this.toastTime = 0; this.toastPriority = 0; this.teachingTime = 0; this.effects = []; this.fractures = []; this.shake = 0; this.milestone = 0; this.cameraGroundFraction = null;
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
-        this.accumulator = 0; this.lastTime = null;
+        this.accumulator = 0; this.lastTime = null; this.running = false; this.waitAtStart(0);
         this.ui?.show('recordsPanel', false); this.ui?.syncState();
     }
     returnToMenu() {
@@ -150,15 +151,48 @@ class Game {
         }
         this.character.jump();
     }
+    // Height of the trail at a distance along it, for a dog whose own paws are at height y.
+    floorAt(distance, y) {
+        const support = this.course.supportAt?.(distance, y);
+        return support ? support.y : (this.course.groundAt?.(distance) ?? CONFIG.GROUND.Y_POSITION) - (this.course.rampAt?.(distance)?.height || 0);
+    }
+    followDog(dt, distance, speed) { this.character.follow?.(dt, distance, speed, d => this.floorAt(d, this.character.y)); }
+    // Where along the trail the picture is taken. It differs from `distance` only before the
+    // start, while the dog waits a little behind the line and then runs up to it.
+    get viewDistance() {
+        const waiting = this.state === 'COUNTDOWN' || (this.state === 'PAUSED' && this.resumeState === 'COUNTDOWN');
+        return this.distance + (waiting ? this.runUp || 0 : 0);
+    }
+    // The end of the countdown is the dog's start: it pushes off and reaches the line at full
+    // speed exactly as play begins. The clock, the trail and the leaps know nothing of it.
+    waitAtStart(dt) {
+        const speed = this.gameSpeed * 60, pace = this.portrait ? CONFIG.CAMERA.PORTRAIT_PACE : 1;
+        const start = this.character.shell ? this.character.runner.startProfile(speed) : null;
+        const run = start ? start.duration - this.countdown * pace : 0;
+        this.runUp = start && this.countdown > 0 ? start.x(Math.max(0, run)) - start.distance : 0;
+        const at = this.distance + this.runUp;
+        this.background.distance = at;
+        if (!start) return;
+        this.character.groundY = this.character.y = this.character.previousY = this.floorAt(at, CONFIG.GROUND.Y_POSITION);
+        const starts = run >= 0 && !this.running;
+        if (starts || !dt) this.followDog(CONFIG.PHYSICS.FIXED_STEP, at, 0); // it is standing there before anything moves
+        if (starts) { this.running = true; this.character.runner.start(speed); }
+        // A retry upright on a phone leaves no time to wait: the first bit of the crouch is made up at once.
+        if (dt) this.followDog(starts ? Math.max(dt * pace, run) : dt * pace, at, 0);
+    }
     // Release ends an input gesture; it never changes an ordinary or automatic arc.
     releaseJump() {}
     update(elapsed) {
         const dt = Math.max(0, Math.min(elapsed / 1000, CONFIG.PHYSICS.MAX_FRAME_TIME));
         if (this.state === 'START') { if (!this.reducedMotion) this.menuTime += dt * 1000; this.background.update(0, dt); }
         if (this.state === 'COUNTDOWN') {
-            this.countdown = Math.max(0, this.countdown - dt);
-            this.character.update(dt, 0);
-            if (this.countdown === 0) { this.state = 'PLAYING'; this.character.setState('run'); this.ui?.syncState(); }
+            const step = CONFIG.PHYSICS.FIXED_STEP; this.accumulator += dt;
+            while (this.accumulator + 1e-10 >= step && this.state === 'COUNTDOWN') {
+                this.accumulator = Math.max(0, this.accumulator - step);
+                this.countdown = this.countdown - step < 1e-9 ? 0 : this.countdown - step;
+                this.character.update(step, 0); this.waitAtStart(step);
+                if (this.countdown === 0) { this.state = 'PLAYING'; this.character.setState('run'); this.ui?.syncState(); }
+            }
         } else if (this.state === 'PLAYING') {
             this.wallTime += dt;
             this.accumulator += dt * (this.portrait ? CONFIG.CAMERA.PORTRAIT_PACE : 1);
@@ -244,6 +278,7 @@ class Game {
         this.character.powered = this.powers.star > 0;
         this.character.update(dt, this.gameSpeed);
         if (!this.character.isJumping) this.character.y = this.character.groundY;
+        this.followDog(dt, this.distance, this.gameSpeed * 60);
         this.course.updateRoutes?.(this.distance, this.character);
         for (const surface of this.course.surfaces) {
             const triggerRadius = surface.triggerRadius || surface.width / 2;
@@ -503,7 +538,7 @@ class Game {
     }
     render() {
         if (!this.character) return;
-        const ctx = this.ctx;
+        const ctx = this.ctx, at = this.viewDistance;
         // Composition is a pure function of viewport and menu/run mode. Never follow
         // jump height, velocity, boosts, beats, impacts or recovery with the camera.
         const rect = this.canvas.getBoundingClientRect();
@@ -530,7 +565,7 @@ class Game {
         this.viewWidth = viewWidth; this.background.viewWidth = viewWidth;
         this.background.reducedMotion = this.reducedMotion; this.background.lowQuality = this.lowQuality;
         this.background.recovery = this.state !== 'START' && Boolean(this.course?.recovery);
-        this.background.journeyProgress = this.course ? Math.min(1, this.distance / this.course.length) : 0;
+        this.background.journeyProgress = this.course ? Math.min(1, at / this.course.length) : 0;
         if (this.state === 'START') {
             ctx.fillStyle=TRACKS[this.selectedTrackIndex].ground[1];ctx.fillRect(0,-2000,2000,viewHeight+3000);
             this.background.draw(ctx, TRACKS[this.selectedTrackIndex], 0, this.menuTime / 1000);
@@ -539,7 +574,7 @@ class Game {
             const heroX = narrow ? 900 : 1150, heroY = 600, heroSize = narrow ? 500 : 460;
             {
                 Art.ellipse(ctx, heroX + 10, heroY + 3, heroSize * .3, heroSize * .033, '#40332220');
-                Character.drawPose(ctx, this.character.asset, 'idle', this.menuTime, heroX, heroY, heroSize);
+                Character.drawIdle(ctx, this.character.asset, this.menuTime, heroX, heroY, heroSize);
             }
             this.ui.drawCompanions();
             return;
@@ -550,20 +585,20 @@ class Game {
         ctx.fillStyle=this.course.track.sky[0]; ctx.fillRect(0,-2000,viewWidth,2600);
         ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
         this.background.draw(ctx);
-        Art.destinationEvent?.(ctx, this.course, this.distance, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
-        Art.terrain?.(ctx, this.course, this.distance, this.viewWidth, this.course.track.id);
+        Art.destinationEvent?.(ctx, this.course, at, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
+        Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id);
         this.drawFinish(ctx);
         for (const landmark of this.course.landmarks || []) {
-            const x = this.course.screenX(landmark.worldX, this.distance);
+            const x = this.course.screenX(landmark.worldX, at);
             if (x > -260 && x < this.viewWidth + 260) Art.texasLandmark?.(ctx, landmark.style, x, landmark.groundY ?? 600, this.course.recovery);
         }
         for (const pickup of this.course.powerMoments || []) {
             if (pickup.collected) continue;
-            const x = this.course.screenX(pickup.worldX, this.distance);
+            const x = this.course.screenX(pickup.worldX, at);
             if (!this.course.recovery && x > -180 && x < this.viewWidth + 180) Art.stampedeSign?.(ctx, x - 112, 600, pickup.powerCue);
         }
         for (const gate of this.course.routeGates || []) {
-            const x = this.course.screenX(gate.worldX, this.distance);
+            const x = this.course.screenX(gate.worldX, at);
             if (!this.course.recovery && x > -90 && x < this.viewWidth + 90 && !gate.rejoined) {
                 ctx.save();ctx.strokeStyle='#F7D88B';ctx.lineWidth=3;ctx.setLineDash([7,6]);
                 ctx.beginPath();ctx.moveTo(x-28,592);ctx.lineTo(x+48,465);ctx.stroke();ctx.setLineDash([]);
@@ -571,17 +606,17 @@ class Game {
             }
         }
         for (const platform of this.course.platforms || []) {
-            const start = this.course.screenX(platform.worldStart, this.distance), end = this.course.screenX(platform.worldEnd, this.distance);
+            const start = this.course.screenX(platform.worldStart, at), end = this.course.screenX(platform.worldEnd, at);
             if (end > -180 && start < this.viewWidth + 180) Art.platform?.(ctx,start,end,platform.y,platform.style,platform.segmentIndex,this.playTime, this.reducedMotion || this.lowQuality, this.course.recovery);
         }
         for (const surface of this.course.surfaces) {
-            const x = this.course.screenX(surface.worldX, this.distance);
+            const x = this.course.screenX(surface.worldX, at);
             if (x < -150 || x > this.viewWidth + 120) continue;
             if (surface.climb && Art.climbRamp) Art.climbRamp(ctx, x, surface.groundY ?? 600, surface.width, surface.lip, surface.kind, !surface.used);
             else Art.launch?.(ctx,x,surface.groundY ?? 600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
         }
         for (const obstacle of this.course.obstacles) {
-            const x = this.course.screenX(obstacle.worldX, this.distance);
+            const x = this.course.screenX(obstacle.worldX, at);
             if (!obstacle.hit && x > -120 && x < this.viewWidth + 120) {
                 ctx.save();
                 // A visible descending snowball is physically above the lane,
@@ -601,7 +636,7 @@ class Game {
         // Rare rewards stay legible where a treat arc overlaps their silhouette.
         for (let layer = 0; layer < (this.course.recovery ? 2 : 1); layer++) for (const pickup of this.course.pickups) {
             if (this.course.recovery && Number(pickup.type === 'souvenir') !== layer) continue;
-            const x = this.course.screenX(pickup.worldX, this.distance);
+            const x = this.course.screenX(pickup.worldX, at);
             if (pickup.collected || x < -50 || x > this.viewWidth + 60) continue;
             const bob = this.reducedMotion ? 0 : Math.sin(this.playTime * 3 + pickup.worldX / 100) * 3;
             if (pickup.type === 'treat') {
@@ -615,15 +650,14 @@ class Game {
         const alpha = this.state === 'PLAYING' ? this.accumulator / CONFIG.PHYSICS.FIXED_STEP : 1;
         const dogY = this.character.previousY + (this.character.y - this.character.previousY) * alpha;
         if (this.powers.shield || this.powers.star) {
-            const focus = this.character.getFocusPoint(); focus.y += dogY - this.character.y;
-            const color = this.powers.star ? '#FFF0A0' : '#8EE0E8';
+            const bubble = this.character.getBubble(), color = this.powers.star ? '#FFF0A0' : '#8EE0E8';
             ctx.save(); ctx.globalAlpha = .65; ctx.strokeStyle = color; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.ellipse(focus.x + 6, focus.y - 5, 105, 76, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = .12;
+            ctx.beginPath(); ctx.ellipse(bubble.x, bubble.y + dogY - this.character.y, bubble.rx, bubble.ry, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = .12;
             ctx.fillStyle = color; ctx.fill(); ctx.restore();
         }
         if (this.powers.star && !this.reducedMotion) {
-            const focus = this.character.getFocusPoint(); focus.y += dogY - this.character.y;
-            for (let i = 0; i < 6; i++) Art.star(ctx, focus.x - 110 - i * 17, focus.y + 18 + Math.sin(this.playTime * 7 + i) * 30, 3 + i % 3, '#FFE9A0');
+            const focus = this.character.getFocusPoint(), back = this.character.getBubble().rx + 5; focus.y += dogY - this.character.y;
+            for (let i = 0; i < 6; i++) Art.star(ctx, focus.x - back - i * 17, focus.y + 18 + Math.sin(this.playTime * 7 + i) * 30, 3 + i % 3, '#FFE9A0');
         }
         ctx.save();
         if (this.invulnerable > 0 && !this.reducedMotion) ctx.globalAlpha = .6 + Math.sin(this.playTime * 25) * .25;
@@ -637,8 +671,8 @@ class Game {
         }
         ctx.restore();
     }
-    drawFinish(ctx) {
-        const x = this.course.screenX(this.course.length, this.distance);
+    drawFinish(ctx, at = this.viewDistance) {
+        const x = this.course.screenX(this.course.length, at);
         if (x > this.viewWidth + 150) return;
         Art.finishGate?.(ctx,x,600,this.course.track.accent);
     }

@@ -2,7 +2,7 @@
 
 Made with GPT Image through Codex. References were the game's own published idle sprites
 for the part sheets, and crops of these part sheets for the heads. No photographs were used.
-`scripts/build-dog-shells.py` turns these files into `assets/dogs/*.webp`.
+`scripts/build-dog-shells.py` turns these files into `js/dog-art.js`, and paints the lighter brown eyes onto the heads.
 
 ## neet-parts.png
 

@@ -128,7 +128,8 @@ const DOG_PUSH = Object.freeze({
     hind: Object.freeze({ contact: [.105, .16], swing: 1450, apart: .018, leave: Object.freeze({ far: -66, near: -84 }), ahead: 66, behind: -99, ankle: [[0, 132], [.3, 110], [.55, 104], [1, 158]] }),
     // Forepaws: how much of its natural time a landing may be cut to, the least time between
     // it and the hind paws', and when the last one leaves.
-    fore: Object.freeze({ hurry: .55, most: .34, before: .02, leave: .072, reach: 48, behind: -52, ankle: [[0, 26], [.5, 30], [1, -18]], blade: [[0, 40], [.5, 32], [1, 16]] }),
+    fore: Object.freeze({ hurry: .55, most: .32, before: .02, leave: .072, reach: 48, behind: -52, ankle: [[0, 26], [.5, 30], [1, -18]], blade: [[0, 40], [.5, 32], [1, 16]] }),
+    early: .07,                                    // hind legs that run out of length may leave this long before take-off
     trail: .06                                     // hind paws may still be pushing this long after take-off
 });
 
@@ -266,12 +267,12 @@ class DogRig {
         const k = this.skeleton;
         this.x = x; this.y = ground; this.rose = 0; this.time = 0; this.phase = 0; this.speed = 0; this.vy = 0;
         this.mode = 'idle'; this.modeTime = 0; this.changed = false; this.takeoffVy = 2194; this.startSpeed = 0; this.running = 0;
-        this.reaction = ''; this.reactionTime = 0; this.push = 0; this.pushTime = .26;
+        this.reaction = ''; this.reactionTime = 0; this.thrown = false; this.push = 0; this.pushTime = .26;
         this.hipH = new RigChannel(-k.hip.y); this.withersH = new RigChannel(-k.withers.y);
         this.flex = new RigChannel(0); this.lean = new RigChannel(0); this.neckAngle = new RigChannel(34 * RIG_DEG);
         this.kick = new RigChannel(0); this.headAngle = new RigChannel(0); this.headY = null; this.headVy = 0;
         this.groundHip = new RigChannel(ground); this.groundWithers = new RigChannel(ground); this.lastGround = null;
-        this.hip = this.withers = null; this.bodyAngle = 0; this.sag = { hip: 0, withers: 0 };
+        this.hip = this.withers = null; this.bodyAngle = 0; this.sag = { hip: 0, withers: 0 }; this.sagging = { hip: 0, withers: 0 };
         this.ears = [0, 1].map(() => ({ line: null })); this.feel = {}; this.wind = 0; this.carriage = 0;
         this.tail = this.material.tail.rest.slice(0, k.tail.segments).map(a => ({ x: a * RIG_DEG, v: 0 }));
         this.hair = this.tail.map(() => ({ x: 0, v: 0, line: null })); this.travel = 0;
@@ -296,13 +297,14 @@ class DogRig {
     // One fixed step. s = { x, y, vy, airborne, speed, ground(x), push, pushTime } in source
     // px: x is distance travelled, y the physics root, ground(x) the floor at world x.
     // `push` is how far a take-off has got (0 to 1) and `pushTime` how long it takes.
+    // `solid(x)` says whether there is anything to stand on at x; without it there always is.
     step(dt, s) {
-        const dx = this.travel = s.x - this.x, ground = s.ground || (() => 0), impact = this.vy, rose = (s.y || 0) - this.y, flying = this.mode === 'air';
-        this.time += dt; this.modeTime += dt;
+        const dx = this.travel = s.x - this.x, ground = s.ground || (() => 0), impact = this.vy, rose = (s.y || 0) - this.y, before = this.last = this.mode;
+        this.time += dt; this.modeTime += dt; this.solid = s.solid || (() => true);
         this.x = s.x; this.y = s.y || 0; this.speed = s.speed || 0; this.vy = s.vy || 0;
         this.reactionTime = Math.max(0, this.reactionTime - dt);
 
-        if (s.airborne && this.mode !== 'air') { this.setMode('air'); this.takeoffVy = Math.max(1400, Math.abs(this.vy)); }
+        if (s.airborne && this.mode !== 'air') { this.thrown = s.vy < 0 && (before !== 'push' || this.push < this.pushTime - .04); this.setMode('air'); this.takeoffVy = Math.max(1400, Math.abs(this.vy)); }
         else if (!s.airborne && s.push > 0) {
             if (this.mode === 'air') this.land(impact);
             if (this.mode !== 'push') this.beginPush((s.pushTime || .26) - dt); // the last step on the ground is the end of the push
@@ -316,7 +318,13 @@ class DogRig {
             if (this.speed > 1) this.phase = RigMath.frac(this.phase + dx / this.strideAt(this.speed));
             else this.setMode('idle');
         }
-        this.rose = flying || this.mode === 'air' ? rose : 0;
+        // In the air the body goes where the physics goes. As it lands it has its own way to
+        // stop (land); the last bit of the fall must not be added to that.
+        this.rose = this.mode === 'air' ? rose : 0;
+        // Thrown by a ramp or a spring, with no push of its own: the paws go up first and the
+        // body follows on bending legs.
+        if (this.mode !== 'air') this.thrown = false;
+        else if (this.thrown && this.changed) this.groundHip.velocity = this.groundWithers.velocity = -rose / dt;
         const goal = this.goals(this.strideAt(this.mode === 'start' ? this.startSpeed : this.speed));
         this.moveBody(dt, goal, ground);
         for (const leg of this.legs) {
@@ -324,6 +332,7 @@ class DogRig {
             leg.vx = (leg.x.value - x) / dt; leg.vh = (leg.h.value - h) / dt;
         }
         this.settle(); // again, for a paw that has just landed
+        for (const part of ['hip', 'withers']) this.sagging[part] = (this.sag[part] - this.sagged[part]) / dt;
         this.publish(dt, goal, ground);
         this.changed = false;
         return this.pose;
@@ -385,7 +394,7 @@ class DogRig {
         this.lean.follow(goal.lean, dt, 17, 1, this.changed);
         if (this.changed && this.hip) { // go on from where the body really was, which the legs may have been holding down
             this.hipH.value = this.groundHip.value - this.hip.y; this.withersH.value = this.groundWithers.value - this.withers.y + this.kick.value * 50;
-            this.sag.hip = this.sag.withers = 0;
+            this.sag.hip = this.sag.withers = this.sagging.hip = this.sagging.withers = 0;
         }
         this.kick.follow(0, dt, 13, .55);
         // The trunk turns as one piece: tilted, it reaches less far along the ground.
@@ -396,12 +405,18 @@ class DogRig {
         const under = x => air ? this.y : (ground(x - 30) + 2 * ground(x) + ground(x + 30)) / 4;
         const gh = under(hx), gw = under(wx), last = this.lastGround;
         const jump = Boolean(last) && (this.changed || (!air && (Math.abs(gh - last.gh) > 7 || Math.abs(gw - last.gw) > 7)));
-        this.groundHip.follow(gh, dt, 15, 1, jump, this.rose); this.groundWithers.follow(gw, dt, 15, 1, jump, this.rose);
+        const catching = air && this.thrown ? 25 : 15;
+        this.groundHip.follow(gh, dt, catching, 1, jump, this.rose); this.groundWithers.follow(gw, dt, catching, 1, jump, this.rose);
         this.lastGround = { gh, gw };
         this.hipH.follow(goal.hip, dt, omega, .8, this.changed);
         this.withersH.follow(goal.withers, dt, omega, .8, this.changed);
-        // What a stretched leg has pulled the body down by wears off once the paw lets go.
-        const ease = Math.exp(-dt * 12); this.sag.hip *= ease; this.sag.withers *= ease;
+        // What a stretched leg has pulled the body down by wears off once the paw lets go,
+        // starting from the speed it was being pulled at.
+        const w = 15; this.sagged = { ...this.sag };
+        for (const part of ['hip', 'withers']) {
+            this.sagging[part] -= (w * w * this.sag[part] + 2 * w * this.sagging[part]) * dt;
+            this.sag[part] = Math.max(0, this.sag[part] + this.sagging[part] * dt);
+        }
         this.hip = { x: hx, y: this.groundHip.value - this.hipH.value + this.sag.hip };
         this.withers = { x: wx, y: this.groundWithers.value - this.withersH.value + this.kick.value * 50 + this.sag.withers };
         this.settle();
@@ -416,6 +431,9 @@ class DogRig {
             const R = chain.reach * .985, ddx = leg.plant.x - chain.foot.x - (a.x + chain.top.x);
             const low = Math.abs(ddx) < R ? leg.plant.y - k.pawHeight - chain.foot.y - Math.sqrt(R * R - ddx * ddx) - chain.top.y : a.y;
             leg.pull = Math.max(0, low - a.y) + (hind ? this.sag.hip : this.sag.withers);
+            // Uphill the hind paws are lower than the dog, and the legs run out before the push
+            // does. Then they let go: they would only hold the body back.
+            if (low - a.y + this.sag.hip > 5 && hind && this.mode === 'push' && leg.pushed && this.pushTime - this.push < DOG_PUSH.early) { leg.planted = false; leg.spent = 1; continue; }
             if (low > a.y) { this.sag[hind ? 'hip' : 'withers'] += low - a.y; a.y = low; }
         }
         this.bodyAngle = Math.atan2(this.withers.y - this.hip.y, this.withers.x - this.hip.x) - Math.atan2(k.withers.y - k.hip.y, k.withers.x - k.hip.x);
@@ -466,6 +484,9 @@ class DogRig {
     }
 
     moveLeg(dt, leg, goal, ground) {
+        // On the ground a lifted paw's height is measured from the ground under it, in the air
+        // from the dog's own floor. On a slope those differ.
+        if (this.changed && !leg.planted && (this.mode === 'air') !== (this.last === 'air')) leg.h.value += (ground(this.x) - ground(this.x + leg.x.value)) * (this.mode === 'air' ? 1 : -1);
         if (this.mode === 'gallop') return this.gallopLeg(dt, leg, goal, ground);
         if (this.mode === 'start') return this.startLeg(dt, leg, goal, ground);
         if (this.mode === 'push') return this.pushLeg(dt, leg, goal, ground);
@@ -480,6 +501,11 @@ class DogRig {
     gallopLeg(dt, leg, goal, ground) {
         const G = DOG_GALLOP, half = G.duty * goal.stride / 2, down = G.centre[leg.girdle] + this.skeleton.shift[leg.girdle] + half, lift = down - 2 * half;
         const p = RigMath.frac(this.phase - leg.down + 1e-9);
+        // Past the edge of a ledge there is nothing to land on: the leg reaches out into the
+        // drop, as it will be held in the air, instead of treading on nothing.
+        const over = !leg.planted && (p >= G.duty ? p > (1 + G.duty) / 2 && !this.solid(this.x + down + (1 - p) * goal.stride) : !leg.waiting && !this.solid(this.x + leg.x.value));
+        if (over) { const starts = !leg.over; leg.over = true; return this.swing(dt, leg, this.airAt(leg, 0, ground(this.x)), starts || this.changed, 20); }
+        if (leg.over) { leg.over = false; leg.waiting = p < G.duty; }
         if (p >= G.duty) {
             leg.swing = (p - G.duty) / (1 - G.duty); leg.waiting = false;
             return this.swing(dt, leg, this.swingAt(leg, leg.swing, goal.stride), leg.planted || this.changed);
@@ -536,19 +562,22 @@ class DogRig {
         this.setMode('push'); this.pushTime = time; this.changed = !flowing; // out of a gallop nothing jumps
         const G = DOG_GALLOP, H = DOG_PUSH.hind, F = DOG_PUSH.fore, v = Math.max(1, this.speed), stride = this.strideAt(this.speed);
         for (const leg of this.legs) {
-            const x = leg.x.value, near = leg.side === 'near'; leg.pushed = false; leg.was = { x, h: leg.h.value, vx: leg.vx, vh: leg.vh, ankle: leg.ankle.value, blade: leg.blade.value, curl: leg.curl.value };
+            const x = leg.x.value, near = leg.side === 'near'; leg.pushed = leg.over = false; leg.spent = 0; leg.was = { x, h: leg.h.value, vx: leg.vx, vh: leg.vh, ankle: leg.ankle.value, blade: leg.blade.value, curl: leg.curl.value };
             if (leg.girdle === 'hind') {
                 const end = this.girdleAt('hind', 0), longest = Math.min(H.contact[1], (this.girdleAt('hind', -H.contact[0]) + H.ahead - end - H.behind) / v);
                 leg.stays = leg.planted && x - v * time > end + H.behind; leg.leave = time;
                 const place = contact => Math.min(end + H.leave[leg.side] + v * contact, this.girdleAt('hind', -contact) + H.ahead);
                 const contact = RigMath.clamp(time - Math.abs(place(longest) - x) / H.swing, Math.min(H.contact[0], longest), longest) - (near ? H.apart : 0);
                 leg.touch = time - contact; leg.spot = place(contact);
+                // At the very edge of a ledge it pushes off from a little further back.
+                for (let i = 0; i < 12 && !leg.stays && !this.solid(this.x + v * leg.touch + leg.spot); i++) leg.spot -= 8;
             } else {
                 const p = RigMath.frac(this.phase - leg.down + 1e-9), due = p < G.duty ? .03 : (1 - p) * stride / v; // seconds until it would land by itself
                 const last = time - H.contact[0] - F.before, spent = at => this.girdleAt('fore', at - time) + F.behind;
                 leg.stays = leg.planted; leg.touch = Math.max(.03, Math.min(last, due * F.hurry));
                 leg.skips = !leg.planted && due * F.most > last;
                 leg.spot = this.girdleAt('fore', leg.touch - time) + F.reach;
+                if (!leg.stays && !this.solid(this.x + v * leg.touch + leg.spot)) leg.skips = true;
                 leg.leave = leg.stays ? Math.min(time - F.leave, (x - spent(0)) / v) : Math.min(time - F.leave, leg.touch + (F.reach - F.behind) / v);
             }
             if (leg.stays) leg.touch = 0;
@@ -567,6 +596,7 @@ class DogRig {
         const at = RigMath.clamp(fore && leg.stays ? spent : (now - leg.touch) / Math.max(.01, leg.leave - leg.touch), 0, 1);
         const load = { ankle: RigMath.curve(P.ankle, at) * RIG_DEG, blade: fore ? RigMath.curve(P.blade, at) * RIG_DEG : 0 };
         if (leg.stays) leg.pushed = true;
+        if (leg.spent) return this.swing(dt, leg, this.airAt(leg, -1, ground(this.x + leg.x.value)), leg.spent++ === 1, 20);
         if (leg.pushed && (!fore || (leg.planted && now < leg.leave))) return this.hold(dt, leg, load, this.changed || leg.stays && now <= dt);
         // A foreleg that has done its part, or is not needed, folds up on the way to the leap.
         if (fore && (leg.pushed || leg.skips)) return this.swing(dt, leg, this.airAt(leg, -1, ground(this.x)), leg.planted || now <= dt + 1e-9, leg.pushed ? 20 : 13);

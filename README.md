@@ -75,7 +75,12 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 | `js/tracks.js` | Historical and current manifests, moving collision geometry, branch support |
 | `js/game.js` | Fixed-step integration, collisions, effects and steady camera |
 | `js/dog-body.js` | Each dog's build, and what it does to the skeleton and the leap |
-| `js/character.js` | Leap physics, original sprite selection and local reactions |
+| `js/character.js` | Leap physics, reactions, and drawing the dog: painted where the browser can, sprites elsewhere |
+| `js/dog-rig.js` | The skeleton every dog runs on: gallop, start, gathering, leap, landing, ears and tail |
+| `js/dog-shell.js`, `js/dog-shell-data.js` | Stretches a dog's painted parts over the skeleton with WebGL2; how each dog's parts fit it |
+| `js/dog-art.js` | The painted parts themselves, written by `scripts/build-dog-shells.py`; do not edit by hand |
+| `js/dog-stage.js` | Puts the painted dogs on the trail, in the menus and in finish photos |
+| `js/dog-motion.js` | Motion of the sprite dogs, for browsers without WebGL2 |
 | `js/art.js`, `js/background.js` | Natural materials, contact fragments and scenery |
 | `js/game-ui.js`, `css/style.css` | Menus, overlays, results, records and album |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |
@@ -85,6 +90,6 @@ Historical fixtures are preserved. The historical uplift suite explicitly select
 
 ## Verification and limits
 
-The release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Review notes from earlier rounds are under `evidence/`. Their screenshots and recordings are archived outside the repository. Earlier briefs are in [docs/history/](docs/history/).
+The October 2026 release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Review notes from earlier rounds are under `evidence/`. Their screenshots and recordings are archived outside the repository. Earlier briefs are in [docs/history/](docs/history/).
 
 Browser viewport emulation does not establish physical iPad touch/audio/GPU behavior. Deterministic checks and recorded desktop runs do not prove human enjoyment or voluntary replay. Audible mix and screen-reader gameplay require hands-on evaluation.

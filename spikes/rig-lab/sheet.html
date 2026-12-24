@@ -13,6 +13,8 @@
 <script src="../../js/dog-rig.js"></script>
 <script src="../../js/dog-shell-data.js"></script>
 <script src="../../js/dog-shell.js"></script>
+<script src="../../js/dog-art.js"></script>
+<script src="../../js/dog-stage.js"></script>
 <script>
 'use strict';
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
@@ -82,7 +84,7 @@ function sheet() {
   }
 }
 (async () => {
-  await Promise.all(Object.values(DOG_SHELL_DATA).map(shell => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => { DogShell.images.set(shell.id, i); resolve(); }; i.onerror = reject; i.src = '../../' + shell.sheet; })));
+  await DogStage.load();
   sheet(); document.title = 'ready';
 })();
 </script>

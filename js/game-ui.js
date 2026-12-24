@@ -189,7 +189,8 @@ class GameUI {
     drawCompanions() {
         document.querySelectorAll('.dog-choice canvas').forEach((canvas, i) => {
             const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
-            Character.drawPose(ctx, this.game.dogSprites[i], 'idle', this.game.menuTime, 63, 104, 123);
+            // A long dog with a long tail needs to stand a little further forward to fit.
+            Character.drawIdle(ctx, this.game.dogSprites[i], this.game.menuTime, 63 + 34 * (Character.drawnLength(this.game.dogSprites[i]) - 1), 104, 118);
         });
     }
     async downloadHomecomingPhoto(photo) {

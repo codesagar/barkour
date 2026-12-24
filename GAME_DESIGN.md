@@ -19,6 +19,17 @@ What a leap depends on (`js/dog-body.js`), kept to subtle differences:
 
 Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 565 ms for Neet and 447 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy at the first patrolling crab on Coast Explorer, 280 ms. The press comes about 0.26 s earlier than for an instant leap.
 
+### The dog you see
+
+The physics moves one point. A skeleton (`js/dog-rig.js`) follows that point and the shape of the trail, and the dog's painted parts are stretched over it (`js/dog-shell.js`). It never feeds back: with it or without it, a run is the same to the last digit, and a test holds that.
+
+- Paws stay where they land until they leave the ground. They land on trail only. Past the end of a ledge or ramp a leg reaches out into the drop.
+- The last half second of the countdown is the dog's start. It waits about 70 px behind the line, crouches, pushes off and crosses the line at full speed as play begins. The clock, trail and records start at the line as before.
+- Landings, ramps and hills move the body over several steps, never in one.
+- Where WebGL2 is missing, or while it is lost, the earlier sprite dogs are drawn and the countdown ends without a run-up.
+
+To add a dog, give it a build in `js/dog-body.js`, a part sheet and its fit in `scripts/build-dog-shells.py` and `js/dog-shell-data.js`. It then runs, leaps and lands with no code of its own.
+
 Replays under older rules (`legacyRules`, `historicalDynamic`) keep the equal body and the instant leap.
 
 Explorer continues through bumps with 1.6 seconds of immunity. Damage still counts against the clean-run award. Adventurer and Trailblazer retain three/two hearts and optional section practice. Practice saves no records or photos. All five trails remain open.
@@ -67,7 +78,7 @@ Audio is local synthesis, gesture-unlocked, optional and suspended on pause. Coo
 
 Version-4 results carry explicit Explorer/challenge rules, course layout and body capability: `dog-bodies-v1` now, `equal-pet-v1` for runs from before the dogs had their own builds. Comparisons require matching provenance. Replacement must archive the exact incompatible record successfully first. Historical stars and values are read as recorded.
 
-Current photos use `barkour_finish_photos_v4_recovery_4`, independently capped at 24; earlier recovery-3 and recovery-2 photos appear together as earlier trail memories. Every earlier bucket and reader remains available. A photo freezes the actual animation frame and normalized height at crossing, plus, when present, the motion layer's drawn pose (frame, pitch, squash); malformed motion data is dropped and the sprite frame renders instead. The static composition adds headroom for a high pose without changing its recorded height or live camera. Export is 1200×1000 PNG and remains available when persistence is blocked.
+Current photos use `barkour_finish_photos_v4_recovery_4`, independently capped at 24; earlier recovery-3 and recovery-2 photos appear together as earlier trail memories. Every earlier bucket and reader remains available. A photo freezes the actual animation frame and normalized height at crossing, plus, when present, the motion layer's drawn pose (frame, pitch, squash); malformed motion data is dropped and the sprite frame renders instead. A painted dog also stores its whole pose as a short list of numbers, checked the same way, so the picture shows the exact stride or leap. Photos from before the painted dogs keep their sprites. The static composition adds headroom for a high pose without changing its recorded height or live camera. Export is 1200×1000 PNG and remains available when persistence is blocked.
 
 ## Evidence and acceptance
 

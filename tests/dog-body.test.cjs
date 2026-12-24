@@ -189,7 +189,7 @@ test('the drawn body stays with the leap and a forepaw is down as it lands', () 
 
 test('each dog runs on its own proportions', () => {
   const neet = DogRig.skeletonFor(DOG_BODIES.neet), buddy = DogRig.skeletonFor(DOG_BODIES.buddy);
-  assert.equal(neet.span, DOG_SKELETON.span); assert.ok(buddy.span / neet.span > 1.25 && buddy.span / neet.span < 1.35);
+  assert.equal(neet.span, DOG_SKELETON.span); assert.ok(buddy.span / neet.span > 1.38 && buddy.span / neet.span < 1.48);
   assert.equal(buddy.withers.y, neet.withers.y); // they stand the same height
   assert.ok(buddy.stand.foreNear - buddy.stand.hindNear > neet.stand.foreNear - neet.stand.hindNear + 20, 'and the legs stand further apart');
 });
