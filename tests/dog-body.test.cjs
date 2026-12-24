@@ -220,14 +220,14 @@ test('the dogs turn their legs over at nearly the same rate and cover the same g
 
 // Degrees above level at the tip of the tail, which points back.
 const tip = pose => { const [a, b] = pose.tail.slice(-2); return Math.atan2(a.y - b.y, a.x - b.x) * degrees; };
-test("a tail lifts and curls at a run and settles as the dog slows; soft ears flop, stiff ones barely move", () => {
+test("a tail lifts and curls at a run and settles as the dog slows; soft ears flop, upright ones give a little", () => {
   const range = {};
   for (const id of ['neet', 'buddy']) {
     const steps = motion(DOG_BODIES[id], 6, 1, DOG_SHELL_DATA[id].material), run = steps.filter((s, i) => i * STEP > 1.6 && !s.leaps && !s.push), air = steps.filter(s => s.air);
     range[id] = { run: spread(run.map(s => DogShell.earTurn(s.pose.ears[0], 1) * degrees)), air: spread(air.map(s => DogShell.earTurn(s.pose.ears[0], 1) * degrees)) };
     if (id === 'buddy') assert.ok(run.every(s => tip(s.pose) > 20), 'his tail tip stays up at a run');
   }
-  assert.ok(range.buddy.run > 18 && range.buddy.air > 45, JSON.stringify(range)); assert.ok(range.neet.run > 2 && range.neet.air < 25, JSON.stringify(range));
+  assert.ok(range.buddy.run > 18 && range.buddy.air > 45, JSON.stringify(range)); assert.ok(range.neet.run > 20 && range.neet.run < range.buddy.run * .6 && range.neet.air < range.buddy.air * .8, JSON.stringify(range));
 
   const v = 6 * 60 * K, rig = new DogRig(DOG_SHELL_DATA.buddy.material, DOG_BODIES.buddy); rig.reset(0, 0);
   // Averaged over one wag, which takes a second and a half.
@@ -277,6 +277,10 @@ test("an ear follows the head root first and tip last, without jolts or a hooked
     for (const s of steps) { // nothing hangs from the tip, so the last fifth is never the sharpest bend
       const fifths = [0, .2, .4, .6, .8].map(a => Math.abs(turn(s, a + .2) - turn(s, a))), most = Math.max(...fifths);
       if (most > 8) assert.ok(fifths[4] < most * .7, `${label}: ${fifths.map(v => v.toFixed(0))}`);
+    }
+    if (id === 'neet') { // an upright ear stands firm at its base while the tip trails, and never folds over
+      const base = steps.map(s => turn(s, .25)); assert.ok(Math.max(...base.map(Math.abs)) < 24, `${label}: the base leans ${Math.max(...base.map(Math.abs)).toFixed(0)}`);
+      assert.ok(tips.every(t => Math.abs(t) < 65), `${label}: the tip folds over, ${Math.min(...tips).toFixed(0)}..${Math.max(...tips).toFixed(0)}`);
     }
     if (id !== 'buddy') continue;
     const run = steps.filter(s => !s.leaps && !s.push), root = run.map(s => turn(s, .2)), end = run.map(s => turn(s, 1)), mean = l => l.reduce((a, b) => a + b, 0) / l.length, mr = mean(root), me = mean(end);

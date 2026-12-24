@@ -25,7 +25,8 @@
 // `length` long at the base and at the tip, `width` wide (sheet px), standing off it by
 // `lay` degrees.
 // `faces` are the same head repainted (eye shut, mouth open), each moved to `at` on the
-// texture; `eye` is centre and radius of what a blink changes. `jaw` opens the panting mouth.
+// texture; `eye` is centre and radius of what a blink changes, `iris` those of the
+// iris, `pale` the lightest fur nearby. `jaw` opens the panting mouth.
 // The block between the markers is strict JSON: scripts/build-dog-shells.py reads it.
 const DOG_SHELL_DATA = /* data */{
   "neet": {
@@ -41,11 +42,11 @@ const DOG_SHELL_DATA = /* data */{
       "tail": { "box": [1116, 632, 84, 76], "joints": [[1154, 668], [1132, 646]], "bend": [] }
     },
     "head": { "joint": [800, 262], "earNear": [784, 184], "earFar": [866, 160] },
-    "textureSize": [1536, 1304], "eye": [896, 212, 46],
+    "textureSize": [1536, 1304], "eye": [896, 212, 46], "iris": [895, 212, 12.3], "pale": [255, 226, 176],
     "faces": { "blink": { "source": "neet-head-blink.png", "at": [16, 1034] } },
     "ears": { "near": -6, "far": 8, "size": 0.8 },
     "tail": { "points": 3, "bones": 0 },
-    "material": { "ear": { "hang": -87, "weight": 90, "stiff": [9000, 3200, 1300, 500], "soft": 0.5, "inner": 0.02, "drag": 8, "air": 20, "back": 7, "most": 1.5, "ease": 0.03, "at": [[-7.5, -36.7], [31, -47.9]] },
+    "material": { "ear": { "hang": -87, "weight": 90, "stiff": [1700, 430, 150, 60], "soft": 0.5, "inner": 0.025, "drag": 8, "air": 8, "back": 8, "flutter": 56, "beat": 3.4, "most": 1.5, "ease": 0.03, "at": [[-7.5, -36.7], [31, -47.9]] },
       "tail": { "rest": [46, 0, 0, 0, 0, 0, 0, 0], "run": [74, 4, 4, 0, 0, 0, 0, 0], "stiffness": 200, "damping": 11, "weight": 34, "air": 3, "wag": 0.3, "runSway": 0.06 } }
   },
   "buddy": {
@@ -61,7 +62,7 @@ const DOG_SHELL_DATA = /* data */{
       "tail": { "box": [1032, 606, 346, 186], "joints": [[1330, 664], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [1.06, 0.97, 0.92, 0.89, 0.85, 0.83, 0.81, 0.77, 0.72, 0.69, 0.67, 0.66, 0.66, 0.65, 0.67, 0.67, 0.56], "tint": [1.14, 1.29, 1.26] }
     },
     "head": { "joint": [838, 262], "earNear": [846, 150], "earFar": [902, 132] },
-    "textureSize": [1536, 1304], "eye": [940, 192, 38],
+    "textureSize": [1536, 1304], "eye": [940, 192, 38], "iris": [939.5, 193, 10.4], "pale": [214, 186, 150],
     "faces": { "blink": { "source": "buddy-head-blink.png", "at": [16, 1034] }, "pant": { "source": "buddy-head-pant.png", "at": [376, 1034] },
       "pantBlink": { "at": [736, 1034] } },
     "jaw": { "hinge": [925, 281], "shut": 11, "breath": 6 },

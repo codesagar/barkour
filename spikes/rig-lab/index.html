@@ -11,7 +11,7 @@
   main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 28px; }
   h1 { font-size: 20px; margin: 0 0 12px; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 12px; }
-  .group { display: flex; gap: 4px; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; }
   button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid #B9AC90; background: #FFFBF2; color: var(--ink); cursor: pointer; }
   button[aria-pressed="true"], button.main { background: var(--ink); color: #FFF8EA; border-color: var(--ink); }
   button:focus-visible, input:focus-visible { outline: 3px solid #D98A2B; outline-offset: 2px; }
@@ -22,6 +22,7 @@
   .about { margin: 0 0 10px; color: var(--soft); }
   canvas { display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
   h2 { font-size: 16px; margin: 14px 0 0; }
+  h2 + .about { margin: 2px 0 8px; }
   #now { min-height: 1.5em; margin: 10px 0 0; color: var(--soft); font-variant-numeric: tabular-nums; }
 </style>
 </head>
@@ -38,6 +39,10 @@
   </div>
   <p class="about">Both dogs run at the same speed and cover the same ground. Buddy's strides are a little longer, so Buddy takes slightly fewer.</p>
   <div class="lanes" id="lanes"></div>
+  <h2 id="eyesTitle">Eyes</h2>
+  <p class="about">Choose a version to put it on both dogs above. Below, the first two rows show the size you see on a phone held upright, and the rest is close up.</p>
+  <div class="controls"><div class="group" id="looks" role="group" aria-labelledby="eyesTitle"></div></div>
+  <div class="lanes"><canvas id="eyes" role="img" aria-label="Both dogs running with each version of the eyes, at phone size and close up"></canvas></div>
   <h2>Leap paths</h2>
   <div class="lanes"><canvas id="paths" role="img" aria-label="The path of each dog's leaps, drawn over one another"></canvas></div>
   <h2>Paws on the ground</h2>
@@ -61,6 +66,9 @@ const K = 512 / CONFIG.CHARACTER.DISPLAY_SIZE, STEP = CONFIG.PHYSICS.FIXED_STEP,
 const PAWS = [['hindFar', 'far hind'], ['hindNear', 'near hind'], ['foreNear', 'near fore'], ['foreFar', 'far fore']], INK = { neet: '#C77416', buddy: '#4A3F52' };
 const STANDARD = CONFIG.PHYSICS.JUMP_VELOCITY ** 2 / 2 / CONFIG.PHYSICS.GRAVITY; // height of the average dog's full leap
 const state = { rate: +(params.get('rate') || 1), playing: !params.has('paused'), speed: +(params.get('speed') || 6), bones: params.has('bones'), t: 0 };
+// The eye versions, as scripts/build-dog-shells.py paints them (row in the strip, name, what it does).
+const LOOKS = [[0, 'As now', ''], [1, 'A', 'bigger shine'], [2, 'B', 'shine and lighter brown'], [3, 'C', 'like B, but larger'], [4, 'D', 'like C, with pale fur around']];
+state.look = +(params.get('eyes') || 0);
 const lanes = ['neet', 'buddy'].map(id => {
   const canvas = document.createElement('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', DOG_SHELL_DATA[id].name + ' running, with the skeleton beside');
   document.getElementById('lanes').append(canvas);
@@ -126,13 +134,33 @@ function draw() {
     for (const x of wide ? [0, beside] : [0]) { ctx.fillStyle = `rgba(36,58,56,${.2 - .12 * far})`; ctx.beginPath(); ctx.ellipse(sx(pose.rootX) + x, floor + 4, spread, 5 - 1.5 * far, 0, 0, 7); ctx.fill(); }
     for (const p of lane.prints) { ctx.fillStyle = p.side === 'near' ? '#D2261C' : '#E9A19C'; ctx.beginPath(); ctx.ellipse(sx(p.x), floor + 5, 4, 2, 0, 0, 7); ctx.fill(); }
     const y = floor + pose.rootY * u;
-    DogShell.draw(ctx, lane.shell, pose, sx(pose.rootX), y, size); if (state.bones) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX), y, size, { alpha: .65 });
+    DogShell.draw(ctx, lane.looks[state.look], pose, sx(pose.rootX), y, size); if (state.bones) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX), y, size, { alpha: .65 });
     if (wide) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX) + beside, y, size);
     ctx.fillStyle = '#243A38'; ctx.font = '600 14px system-ui'; ctx.fillText(lane.shell.name, 12, 24); ctx.font = '13px system-ui'; ctx.fillStyle = '#5B6B66'; ctx.fillText(doing(lane), 12, 42);
     if (!state.slowing) ctx.fillText(`${(state.v / DogRig.stride(state.v, lane.body)).toFixed(2)} strides a second`, 12, 60);
   }
-  drawPaths(); drawStrip();
+  drawPaths(); drawStrip(); drawEyes();
   document.getElementById('now').textContent = lanes.map(l => `${l.shell.name} is ${doing(l)}.`).join(' ');
+}
+// Every version side by side, on the same strides. The game shows 900 world pixels across
+// a phone held upright, about 390 screen pixels, so a dog is drawn 224 * 390 / 900 there.
+function drawEyes() {
+  const box = document.getElementById('eyes'), seen = box.getBoundingClientRect(); if (box.height > 200 && (seen.top > innerHeight || seen.bottom < 0)) return;
+  const cols = box.clientWidth > 700 ? LOOKS.length : 2, rows = Math.ceil(LOOKS.length / cols), tall = 446, [ctx, W] = fit(box, rows * tall), w = W / cols, small = CONFIG.CHARACTER.DISPLAY_SIZE * 390 / 900;
+  LOOKS.forEach(([row, name, what], i) => {
+    const left = i % cols * w, top = Math.floor(i / cols) * tall; ctx.save(); ctx.beginPath(); ctx.rect(left, top, w, tall); ctx.clip();
+    if (row === state.look) { ctx.fillStyle = '#FBEFD6'; ctx.fillRect(left, top, w, tall); }
+    for (const y of [50, 132]) { ctx.fillStyle = '#CFE3E6'; ctx.fillRect(left, top + y, w, 72); ctx.fillStyle = '#8FB98A'; ctx.fillRect(left, top + y + 70, w, 10); }
+    ctx.fillStyle = '#243A38'; ctx.font = '600 14px system-ui'; ctx.fillText(name, left + 12, top + 22); ctx.font = '13px system-ui'; ctx.fillStyle = '#5B6B66'; ctx.fillText(what, left + 12, top + 40);
+    lanes.forEach((lane, n) => {
+      const pose = lane.pose, shell = lane.looks[row];
+      DogShell.draw(ctx, shell, pose, left + w * .45, top + 122 + 82 * n, small);
+      const big = 460, u = big / 512, cy = top + 216 + 115 * n; // close up, held on the head
+      ctx.save(); ctx.beginPath(); ctx.rect(left, cy, w, 113); ctx.clip();
+      DogShell.draw(ctx, shell, pose, left + w * .42 - (pose.head.x - pose.rootX) * u, cy + (n ? 66 : 74) - (pose.head.y - pose.rootY) * u, big); ctx.restore();
+    });
+    ctx.strokeStyle = '#E4DAC4'; ctx.lineWidth = 1; if (i % cols) { ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, top + tall); ctx.stroke(); } ctx.restore();
+  });
 }
 // Both dogs' leaps at the same scale, with the height of each against an average dog's.
 function drawPaths() {
@@ -157,18 +185,34 @@ function drawStrip() {
 }
 
 const $ = id => document.getElementById(id);
-function sync() { $('play').textContent = state.playing ? 'Pause' : 'Play'; for (const b of $('rates').children) b.setAttribute('aria-pressed', String(+b.dataset.rate === state.rate)); }
+function sync() { $('play').textContent = state.playing ? 'Pause' : 'Play'; for (const b of $('rates').children) b.setAttribute('aria-pressed', String(+b.dataset.rate === state.rate)); for (const b of $('looks').children) b.setAttribute('aria-pressed', String(+b.dataset.look === state.look)); }
 for (const [rate, name] of [[1, 'Full speed'], [.5, 'Half'], [.25, 'Quarter'], [.1, 'Tenth']]) { const b = document.createElement('button'); b.textContent = name; b.dataset.rate = rate; b.onclick = () => { state.rate = rate; sync(); }; $('rates').append(b); }
+for (const [row, name, what] of LOOKS) { const b = document.createElement('button'); b.textContent = what ? `${name}: ${what}` : name; b.dataset.look = row; b.onclick = () => { state.look = row; sync(); draw(); }; $('looks').append(b); }
 const next = () => { state.playing = false; advance(2); sync(); draw(); };
 $('again').onclick = () => { restart(); state.playing = true; sync(); }; $('play').onclick = () => { state.playing = !state.playing; sync(); }; $('step').onclick = next;
 $('leap').onclick = () => leap(); $('twice').onclick = () => leap(true); $('halt').onclick = halt;
 $('speed').value = state.speed; $('speedOut').textContent = state.speed; $('speed').oninput = e => { state.speed = +e.target.value; $('speedOut').textContent = e.target.value; restart(); };
 $('bones').checked = state.bones; $('bones').onchange = e => { state.bones = e.target.checked; draw(); };
 addEventListener('keydown', e => { if (e.target.tagName === 'BUTTON' && e.code === 'Space') return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) leap(); } else if (e.code === 'ArrowRight' && e.target.type !== 'range') next(); });
-addEventListener('resize', draw);
+addEventListener('resize', draw); addEventListener('scroll', () => { if (!state.playing) draw(); }, { passive: true });
 
 (async () => {
   await Promise.all(Object.values(DOG_SHELL_DATA).map(shell => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => { DogShell.images.set(shell.id, i); resolve(); }; i.onerror = reject; i.src = (window.SHEETS || {})[shell.id] || '../../' + shell.sheet; })));
+  // Each version is the dog's own sheet with only the eyes swapped, on every face.
+  await Promise.all(lanes.map(lane => new Promise((resolve, reject) => {
+    const strip = new Image(); strip.onerror = reject; strip.src = (window.EYES || {})[lane.id] || `eyes/${lane.id}-eyes.webp`;
+    strip.onload = () => {
+      const shell = lane.shell, sheet = DogShell.images.get(lane.id), [ex, ey, er] = shell.eye, box = shell.parts.head.box, side = er * 2;
+      const spots = [[ex, ey], ...Object.values(shell.faces).map(f => [ex - box[0] + f.at[0], ey - box[1] + f.at[1]])];
+      lane.looks = LOOKS.map(([row]) => {
+        if (!row) return shell;
+        const c = document.createElement('canvas'), look = { ...shell, id: `${lane.id}-${row}` }; [c.width, c.height] = shell.textureSize; const x = c.getContext('2d'); x.drawImage(sheet, 0, 0);
+        spots.forEach(([px, py], n) => { x.clearRect(px - er, py - er, side, side); x.drawImage(strip, n * side, row * side, side, side, px - er, py - er, side, side); });
+        DogShell.images.set(look.id, c); return look;
+      });
+      resolve();
+    };
+  })));
   restart();
   // For review shots: at = seconds, leap / twice = when to press, both from the page's start.
   const press = params.has('twice') ? +params.get('twice') : +(params.get('leap') || 0);
