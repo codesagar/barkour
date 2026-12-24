@@ -74,7 +74,7 @@ test('mountain snowball descent is noncolliding and leaves a grounded ordinary-l
     for(let i=0;i<2400&&game.state==='PLAYING'&&!ball.passed;i++){
       if(ball.state==='descending'){descentTicks++;assert.equal(ball.active,false);assert.equal(game.damage,0);}
       if(ball.active&&landTime===null)landTime=game.playTime;
-      if(ball.active&&!jumped&&!game.character.isJumping&&ball.worldX-game.distance<game.gameSpeed*60*.57){game.jump();jumped=true;}
+      if(ball.active&&!jumped&&!game.character.isJumping&&ball.worldX-game.distance<game.gameSpeed*60*.65){game.jump();jumped=true;}
       game.updatePlaying(1/120);
     }
     assert.ok(descentTicks>100&&landTime!==null&&jumped,`${difficulty}/${dog}`);assert.equal(game.damage,0,`${difficulty}/${dog}`);assert.equal(ball.hit,false,`${difficulty}/${dog}`);

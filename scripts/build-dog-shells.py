@@ -144,6 +144,9 @@ for name, shell in shells.items():
     for part in shell['parts'].values():
         for rule in part.get('fade', []):
             fade(alpha, part['box'], *rule)
+        if 'tint' in part:                                # painted a shade off the coat it grows from
+            x, y, w, h = part['box']
+            colour[y:y + h, x:x + w] = np.clip(colour[y:y + h, x:x + w] * np.array(part['tint'], np.float32), 0, 255)
     head = shell['parts']['head']
     for face in shell['faces'].values():
         dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]

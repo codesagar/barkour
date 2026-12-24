@@ -61,8 +61,8 @@ test('a press plants the dog first, and leaping again straight after landing is 
   const api = runtime();
   for (const id of ['neet', 'buddy']) {
     const c = dogWith(api, api.DOG_BODIES[id]), first = leap(c), again = leap(c);
-    assert.ok(first.plant >= .1 && first.plant <= .13, `${id} plants for ${first.plant}`);
-    assert.ok(again.plant > first.plant && again.plant <= .16, `${id} needs longer without momentum`);
+    assert.ok(first.plant >= .18 && first.plant <= .21, `${id} plants for ${first.plant}`);
+    assert.ok(again.plant > first.plant && again.plant <= .24, `${id} needs longer without momentum`);
     const ratio = again.height / first.height; assert.ok(ratio >= .8 && ratio <= .9, `${id} second leap ${ratio}`);
     assert.ok(again.air < first.air, 'and a shorter flight');
     for (let i = 0; i < 70; i++) c.update(STEP, 6);
@@ -124,10 +124,27 @@ test('both hind paws are planted before every leap, wherever in the stride it is
     for (const n of [1, 2]) {
       const off = steps.findIndex(s => s.leaps === n && s.air); let down = 0;
       for (let i = off - 1; steps[i].push && steps[i].pose.legs.filter(l => l.girdle === 'hind' && l.planted).length === 2; i--) down++;
-      assert.ok(down * STEP >= .045, `${label} leap ${n}: both down for ${(down * STEP * 1000).toFixed(0)} ms`);
+      assert.ok(down * STEP >= .1, `${label} leap ${n}: both down for ${(down * STEP * 1000).toFixed(0)} ms`);
       assert.ok(steps[off - 1].pose.legs.every(l => l.girdle === 'hind' || !l.planted), `${label}: forelegs are up`);
     }
     for (const s of steps) for (const leg of s.pose.legs) if (leg.planted) assert.ok(leg.slip < .02, `${label} ${leg.id} slid ${leg.slip}`);
+  }
+});
+
+test('a dog gathers low over its paws, then rises smoothly into the leap', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy, DogBody.make('tall', { leg: 1.1 })]) for (const speed of [6, 9]) for (let k = 0; k < 14; k++) {
+    const steps = motion(body, speed, k * .04), L = body.leg, stand = DogRig.skeletonFor(body), at = (i, joint) => steps[i].y - steps[i].pose[joint].y;
+    const from = steps.findIndex(s => s.push), off = steps.findIndex(s => s.air), all = [...Array(off - from).keys()].map(i => i + from), label = `${body.id}/${speed}/${k}`;
+    const lowest = joint => all.reduce((a, b) => at(b, joint) < at(a, joint) ? b : a), front = lowest('withers'), back = lowest('hip'), paws = (i, girdle) => steps[i].pose.legs.filter(l => l.planted && (!girdle || l.girdle === girdle)).length;
+    assert.ok(at(front, 'withers') < 175 * L && at(back, 'hip') < 138 * L, `${label} only sinks to ${at(front, 'withers').toFixed(0)} and ${at(back, 'hip').toFixed(0)}`);
+    assert.ok(front < back, `${label}: the front loads before the hips`);
+    assert.ok(paws(front, 'fore') === 2 && paws(back, 'hind') === 2, `${label}: each end sinks onto planted paws`);
+    assert.ok(all.filter(i => paws(i) >= 3).length * STEP >= .03, `${label}: the paws share the weight`);
+    const span = i => steps[i].pose.withers.x - steps[i].pose.hip.x; assert.ok(Math.min(...all.map(span)) < stand.span * .86, `${label}: the body draws together`);
+    // The push itself brings the body up to speed: nothing is added as the paws leave.
+    const middle = i => -(steps[i].pose.hip.y + steps[i].pose.withers.y) / 2, rise = i => (middle(i) - middle(i - 1)) / STEP;
+    for (let i = back + 1; i <= off + 3; i++) assert.ok(Math.abs(rise(i) - rise(i - 1)) < 520, `${label}: at ${i - off} the body jumps from ${rise(i - 1).toFixed(0)} to ${rise(i).toFixed(0)}`);
+    assert.ok(rise(off - 1) > rise(off + 1) * .8, `${label}: leaves the ground at ${rise(off - 1).toFixed(0)} and flies at ${rise(off + 1).toFixed(0)}`);
   }
 });
 
@@ -159,7 +176,7 @@ test('no paw curls further than its joints allow, running, planting or leaping',
         assert.ok(inside(j[1], j[2], j[3]) >= 54, `${label} elbow ${inside(j[1], j[2], j[3])}`);
       } else {
         assert.ok(inside(j[1], j[2], j[3]) >= 90, `${label} hock ${inside(j[1], j[2], j[3])}`);
-        assert.ok(inside(j[0], j[1], j[2]) >= 44, `${label} stifle ${inside(j[0], j[1], j[2])}`);
+        assert.ok(inside(j[0], j[1], j[2]) >= 47, `${label} stifle ${inside(j[0], j[1], j[2])}`);
       }
     }
 });
@@ -230,7 +247,12 @@ test("a feathered tail is fullest at its base and tapers to the tip", () => {
   }
   const [base, middle, end] = thirds.map(list => list.reduce((sum, d) => sum + d, 0) / list.length);
   assert.ok(base > middle && middle > end * 1.2 && end > 2, `hair stands ${[base, middle, end].map(d => d.toFixed(0))} off the tail from base to tip`);
-  const girth = shell.parts.tail.girth; for (let i = 1; i < girth.length; i++) assert.ok(girth[i] < girth[i - 1]);
+});
+
+test('a dog with only a stub has no tail on its skeleton', () => {
+  const lines = id => { let n = 0; const ctx = new Proxy({}, { get: (_, name) => name === 'stroke' ? () => n++ : () => {}, set: () => true }), rig = new DogRig(DOG_SHELL_DATA[id].material, DOG_BODIES[id]);
+    DogShell.bones(ctx, DOG_SHELL_DATA[id], rig.step(STEP, { x: 0, y: 0, speed: 0 }), 0, 0, 224); return n; };
+  assert.equal(lines('buddy') - lines('neet'), 1);
 });
 
 test('nothing of a dog falls outside the frame it is drawn in', () => {

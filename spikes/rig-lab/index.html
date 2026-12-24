@@ -108,7 +108,7 @@ function fit(canvas, height) {
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(height * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(height * dpr); canvas.style.height = height + 'px'; }
   const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, height); return [ctx, w];
 }
-const doing = lane => ({ idle: 'standing', start: 'starting (plays once)', gallop: state.slowing ? 'slowing down' : 'galloping', push: 'planting its hind legs', air: 'leaping' }[lane.pose.mode]);
+const doing = lane => ({ idle: 'standing', start: 'starting (plays once)', gallop: state.slowing ? 'slowing down' : 'galloping', push: 'gathering to leap', air: 'leaping' }[lane.pose.mode]);
 // The ground stays put and the frame is tall enough for the highest leap, so the gap
 // between the paws, the shadow and the ground is always there to see.
 const CLEAR = STANDARD * 1.14 * K, TALLEST = 390;
@@ -126,8 +126,8 @@ function draw() {
     for (const x of wide ? [0, beside] : [0]) { ctx.fillStyle = `rgba(36,58,56,${.2 - .12 * far})`; ctx.beginPath(); ctx.ellipse(sx(pose.rootX) + x, floor + 4, spread, 5 - 1.5 * far, 0, 0, 7); ctx.fill(); }
     for (const p of lane.prints) { ctx.fillStyle = p.side === 'near' ? '#D2261C' : '#E9A19C'; ctx.beginPath(); ctx.ellipse(sx(p.x), floor + 5, 4, 2, 0, 0, 7); ctx.fill(); }
     const y = floor + pose.rootY * u;
-    DogShell.draw(ctx, lane.shell, pose, sx(pose.rootX), y, size); if (state.bones) DogShell.bones(ctx, pose, sx(pose.rootX), y, size, { alpha: .65 });
-    if (wide) DogShell.bones(ctx, pose, sx(pose.rootX) + beside, y, size);
+    DogShell.draw(ctx, lane.shell, pose, sx(pose.rootX), y, size); if (state.bones) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX), y, size, { alpha: .65 });
+    if (wide) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX) + beside, y, size);
     ctx.fillStyle = '#243A38'; ctx.font = '600 14px system-ui'; ctx.fillText(lane.shell.name, 12, 24); ctx.font = '13px system-ui'; ctx.fillStyle = '#5B6B66'; ctx.fillText(doing(lane), 12, 42);
     if (!state.slowing) ctx.fillText(`${(state.v / DogRig.stride(state.v, lane.body)).toFixed(2)} strides a second`, 12, 60);
   }

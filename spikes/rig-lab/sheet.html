@@ -71,8 +71,8 @@ function sheet() {
       const cx = x + W * +get('at', .52), high = f.pose.mode === 'air', cy = high ? floor - 16 : floor + f.pose.rootY * size / 512;
       ctx.fillStyle = f.group.startsWith('start') ? '#FFF7E3' : '#fff'; ctx.fillRect(x, y, W, H);
       if (!high) { ctx.fillStyle = '#E6F0E8'; ctx.fillRect(x, floor, W, 40); ctx.fillStyle = '#2F8F57'; ctx.fillRect(x, floor, W, 1.5); }
-      if (set.id === 'bones') DogShell.bones(ctx, f.pose, cx, cy, size);
-      else { DogShell.draw(ctx, DOG_SHELL_DATA[set.id], f.pose, cx, cy, size); if (get('over')) DogShell.bones(ctx, f.pose, cx, cy, size, { alpha: .6 }); }
+      if (set.id === 'bones') DogShell.bones(ctx, DOG_SHELL_DATA[set.dog || 'buddy'], f.pose, cx, cy, size);
+      else { DogShell.draw(ctx, DOG_SHELL_DATA[set.id], f.pose, cx, cy, size); if (get('over')) DogShell.bones(ctx, DOG_SHELL_DATA[set.id], f.pose, cx, cy, size, { alpha: .6 }); }
       for (const leg of f.pose.legs) if (leg.planted && f.pose.mode !== 'air') { ctx.fillStyle = leg.side === 'near' ? '#D2261C' : '#E58A84'; ctx.beginPath(); ctx.arc(cx + (leg.plant.x - f.pose.rootX) * size / 512, floor + 3, 3.4, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#243A38'; ctx.font = '700 14px system-ui'; ctx.fillText(f.label, x + 9, y + 20); ctx.font = '11px system-ui'; ctx.fillStyle = '#6b7a74'; ctx.fillText(f.group, x + 32, y + 19);
       const down = f.pose.legs.filter(l => l.planted).map(l => NAMES[l.id]).join(' + ') || (high ? `leaping, paws ${Math.round(-f.pose.rootY / 208 * 100)}% of dog height up` : 'all paws off the ground');

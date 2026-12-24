@@ -10,10 +10,14 @@
 // `bend` is how gradually the coat folds at each inner joint. `fade` melts a part
 // into the one beneath it: gone at the first point, whole from the second, softness
 // (a list: every entry applies).
-// `girth` slims a part across its bones: one number, or one per joint. `chest` is where the body stops following the neck,
+// `girth` slims a part across its bones: one number, or several spread evenly from the
+// first joint to the last. `chest` is where the body stops following the neck,
 // measured down from the neck joint: from the first distance, wholly past the second.
-// `farTint` darkens the far-side legs. `scale` turns sheet pixels into skeleton units.
+// `tint` corrects a part painted a shade off the coat it grows from. `farTint` darkens the
+// far-side legs. `scale` turns sheet pixels into skeleton units.
 // An ear's `base` is the edge that stays on the head, front to back, and `tip` its far end.
+// `tail.points` is how much of the skeleton's tail the painted one follows, `tail.bones` how
+// many tail bones the dog has: none for a dog with only a stub.
 // `ears.size` scales both ears about their roots. `coat` is how far long hair streams at a
 // run, and a part's `fur` is how far from the bone that starts and is complete (sheet px).
 // `hair` is loose hair along the tail: `boxes` on the sheet hold drawn locks (coloured from
@@ -40,7 +44,7 @@ const DOG_SHELL_DATA = /* data */{
     "textureSize": [1536, 1304], "eye": [896, 212, 46],
     "faces": { "blink": { "source": "neet-head-blink.png", "at": [16, 1034] } },
     "ears": { "near": -6, "far": 8, "size": 0.8 },
-    "tail": { "points": 3 },
+    "tail": { "points": 3, "bones": 0 },
     "material": { "ear": { "hang": -87, "stiffness": 330, "damping": 14, "weight": 60, "air": 24, "limit": [-0.4, 0.25] },
       "tail": { "rest": [46, 0, 0, 0, 0, 0, 0, 0], "run": [74, 4, 4, 0, 0, 0, 0, 0], "stiffness": 200, "damping": 11, "weight": 34, "air": 3, "wag": 0.3, "runSway": 0.06 } }
   },
@@ -54,7 +58,7 @@ const DOG_SHELL_DATA = /* data */{
       "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "girth": [0.8, 0.8, 0.94], "base": [[1385, 158], [1440, 178]], "tip": [1436, 312], "fur": [24, 60] },
       "hind": { "box": [178, 472, 266, 502], "joints": [[334, 546], [352, 694], [234, 794], [230, 929], [278, 950]], "bend": [50, 32, 24], "fade": [[[344, 510], [336, 660], 16]] },
       "fore": { "box": [664, 454, 200, 520], "joints": [[788, 500], [810, 596], [734, 686], [738, 866], [754, 929], [802, 950]], "bend": [48, 44, 40, 24], "fade": [[[780, 478], [776, 630], 16]] },
-      "tail": { "box": [1032, 606, 346, 186], "joints": [[1344, 646], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [1.4, 1, 0.68, 0.48, 0.42] }
+      "tail": { "box": [1032, 606, 346, 186], "joints": [[1330, 664], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [1.06, 0.97, 0.92, 0.89, 0.85, 0.83, 0.81, 0.77, 0.72, 0.69, 0.67, 0.66, 0.66, 0.65, 0.67, 0.67, 0.56], "tint": [1.14, 1.29, 1.26] }
     },
     "head": { "joint": [838, 262], "earNear": [846, 150], "earFar": [902, 132] },
     "textureSize": [1536, 1304], "eye": [940, 192, 38],
@@ -63,9 +67,9 @@ const DOG_SHELL_DATA = /* data */{
     "jaw": { "hinge": [925, 281], "shut": 11, "breath": 6 },
     "ears": { "near": 4, "far": -10, "size": 1 },
     "coat": 2.6,
-    "hair": { "boxes": [[1168, 1040, 352, 52], [1168, 1104, 352, 52], [1168, 1168, 352, 52], [1168, 1232, 352, 52]], "strands": 25, "root": [58, 45, 44], "tip": [190, 168, 150], "over": [104, 84, 79],
+    "hair": { "boxes": [[1168, 1040, 352, 52], [1168, 1104, 352, 52], [1168, 1168, 352, 52], [1168, 1232, 352, 52]], "strands": 25, "root": [60, 51, 45], "tip": [190, 168, 150], "over": [106, 89, 78],
       "locks": 120, "steps": 6, "from": 0.03, "above": 0.3, "length": [128, 50], "width": 46, "lay": 32, "wave": 0.55, "beat": 7 },
-    "tail": { "points": 9 },
+    "tail": { "points": 9, "bones": 8 },
     "material": { "ear": { "hang": 92, "stiffness": 34, "damping": 5, "weight": 66, "air": 28, "limit": [-0.35, 1.2] },
       "tail": { "rest": [-10, -7, -4, 0, 4, 6, 6, 5], "run": [6, 2, 3, 6, 9, 12, 13, 13], "stiffness": 150, "damping": 9, "weight": 15, "air": 1.1, "wag": 0.24, "runSway": 0.05 } }
   }

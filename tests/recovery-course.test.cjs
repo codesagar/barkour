@@ -96,7 +96,7 @@ test('wind-brush power cluster has a fair single-leap fallback and a distinct rh
 
 test('real accelerated Game trace clears missed-power Texas fallback across timing and difficulty', () => {
     const api = runtime();
-    for (const difficulty of [0,1,2]) for (const lead of [.5,.58,.65,.73,.8]) { // .08 s earlier than for the old instant leap: the plant
+    for (const difficulty of [0,1,2]) for (const lead of [.58,.66,.73,.81,.88]) { // earlier than for the old instant leap: the dog gathers for .2 s first
         const game = driveMissedPower(gameFor(api, difficulty), lead);
         assert.equal(game.state, 'COMPLETE', `${difficulty}/${lead} must finish`);
         assert.equal(game.damage, 0, `${difficulty}/${lead} must clear all recovery hazards`);

@@ -60,7 +60,7 @@ class Character {
             return;
         }
         if (this.planting > 0) return;
-        // The dog first plants its hind legs. Whole physics steps, so every frame rate agrees.
+        // The dog first gathers itself over its paws. Whole physics steps, so every frame rate agrees.
         const step = CONFIG.PHYSICS.FIXED_STEP, ticks = this.body.fixed ? 0 : Math.round(DogBody.plantTime(this.body, this.momentum) / step);
         this.jumpBuffer = 0;
         if (ticks > 0) { this.planting = this.plantTime = ticks * step; this.plantMode = mode; }

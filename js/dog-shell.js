@@ -57,8 +57,8 @@ const DogShell = {
             let ox = x - J[bone][0], oy = y - J[bone][1];
             if (part.girth) { // across the bone (blended over a fold), before any posing
                 const run = ox * bones[bone].x + oy * bones[bone].y, last = bones[Math.max(0, bone - 1)];
-                const at = Math.max(0, Math.min(bones.length, bone + (run >= 0 || !bone ? run / bones[bone].length : (ox * last.x + oy * last.y) / last.length))), k = Math.min(bones.length - 1, Math.floor(at));
-                const girth = Array.isArray(part.girth) ? part.girth[k] + (part.girth[k + 1] - part.girth[k]) * (at - k) : part.girth;
+                const at = Math.max(0, Math.min(bones.length, bone + (run >= 0 || !bone ? run / bones[bone].length : (ox * last.x + oy * last.y) / last.length)));
+                const g = Array.isArray(part.girth) ? part.girth : [part.girth, part.girth], along = at / bones.length * (g.length - 1), k = Math.min(g.length - 2, Math.floor(along)), girth = g[k] + (g[k + 1] - g[k]) * (along - k);
                 const p = bones[Math.max(0, bone - 1)], n = bones[bone], w = bone ? weight : 1, dx = p.x * (1 - w) + n.x * w, dy = p.y * (1 - w) + n.y * w, l = Math.hypot(dx, dy) || 1;
                 const across = (-ox * dy + oy * dx) / l * (girth - 1); ox -= dy / l * across; oy += dx / l * across;
             }
@@ -292,12 +292,12 @@ const DogShell = {
     },
 
     // The bare skeleton, for the lab and for review sheets.
-    bones(ctx, pose, x, y, size, options = {}) {
+    bones(ctx, shell, pose, x, y, size, options = {}) {
         const k = size / 512, at = p => [x + (p.x - pose.rootX) * k, y + (p.y - pose.rootY) * k];
         const line = (points, colour, width) => { ctx.strokeStyle = colour; ctx.lineWidth = width * k; ctx.beginPath(); points.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...at(p))); ctx.stroke(); };
         ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; if (options.alpha) ctx.globalAlpha = options.alpha;
         for (const leg of pose.legs) if (leg.side === 'far') line(leg.joints, '#8FB0D6', 6);
-        line(pose.tail, '#8a8a8a', 4); line([pose.hip, pose.spineMid, pose.neckBase, pose.head], '#26302f', 8);
+        if (shell.tail.bones) line(pose.tail.slice(0, shell.tail.bones + 1), '#8a8a8a', 4); line([pose.hip, pose.spineMid, pose.neckBase, pose.head], '#26302f', 8);
         ctx.fillStyle = '#26302f'; ctx.beginPath(); ctx.arc(...at(pose.head), 15 * k, 0, 7); ctx.fill();
         line([pose.head, { x: pose.head.x + Math.cos(pose.head.angle) * 44, y: pose.head.y + 6 + Math.sin(pose.head.angle) * 44 }], '#26302f', 9);
         for (const leg of pose.legs) if (leg.side === 'near') line(leg.joints, leg.girdle === 'hind' ? '#C2571A' : '#1D5FA8', 7);
