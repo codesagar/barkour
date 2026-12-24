@@ -13,11 +13,13 @@
 // `girth` slims a part across its bones: one number, or one per joint. `chest` is where the body stops following the neck,
 // measured down from the neck joint: from the first distance, wholly past the second.
 // `farTint` darkens the far-side legs. `scale` turns sheet pixels into skeleton units.
+// An ear's `base` is the edge that stays on the head, front to back, and `tip` its far end.
 // `ears.size` scales both ears about their roots. `coat` is how far long hair streams at a
 // run, and a part's `fur` is how far from the bone that starts and is complete (sheet px).
 // `hair` is loose hair along the tail: `boxes` on the sheet hold drawn locks (coloured from
-// `root` to `tip`), which grow `from` that far along the tail, a share of them `above` it,
-// up to `length` by `width` sheet px, standing off it by `lay` degrees.
+// `root` to `tip`, the last one to `over` for hair lying on top), which grow `from` that far along the tail, a share of them `above` it,
+// `length` long at the base and at the tip, `width` wide (sheet px), standing off it by
+// `lay` degrees.
 // `faces` are the same head repainted (eye shut, mouth open), each moved to `at` on the
 // texture; `eye` is centre and radius of what a blink changes. `jaw` opens the panting mouth.
 // The block between the markers is strict JSON: scripts/build-dog-shells.py reads it.
@@ -28,8 +30,8 @@ const DOG_SHELL_DATA = /* data */{
     "parts": {
       "body": { "box": [80, 56, 536, 330], "joints": [[166, 230], [320, 208], [498, 210], [564, 100]], "bend": [90, 62], "chest": [-120, 60] },
       "head": { "box": [704, 116, 304, 250], "joints": [[800, 262], [980, 262]], "bend": [], "fade": [[[772, 344], [822, 236], 12], [[862, 338], [848, 274], 12]] },
-      "earNear": { "box": [1106, 98, 144, 240], "joints": [[1172, 304], [1182, 112]], "bend": [] },
-      "earFar": { "box": [1320, 128, 138, 190], "joints": [[1372, 292], [1440, 142]], "bend": [] },
+      "earNear": { "box": [1106, 98, 144, 240], "joints": [[1172, 304], [1182, 112]], "bend": [], "base": [[1124, 290], [1212, 284]], "tip": [1182, 110] },
+      "earFar": { "box": [1320, 128, 138, 190], "joints": [[1372, 292], [1440, 142]], "bend": [], "base": [[1336, 282], [1396, 298]], "tip": [1440, 140] },
       "hind": { "box": [196, 474, 236, 492], "joints": [[330, 546], [350, 690], [236, 794], [238, 920], [276, 940]], "bend": [48, 30, 22], "fade": [[[338, 516], [330, 690], 16]] },
       "fore": { "box": [692, 464, 172, 508], "joints": [[788, 502], [812, 594], [742, 684], [742, 868], [758, 926], [798, 944]], "bend": [46, 42, 38, 22], "fade": [[[780, 484], [778, 630], 14]] },
       "tail": { "box": [1116, 632, 84, 76], "joints": [[1154, 668], [1132, 646]], "bend": [] }
@@ -48,11 +50,11 @@ const DOG_SHELL_DATA = /* data */{
     "parts": {
       "body": { "box": [64, 40, 606, 376], "joints": [[150, 236], [355, 214], [576, 216], [622, 104]], "bend": [90, 66], "girth": 0.86, "chest": [-120, 60], "fur": [84, 158] },
       "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "fade": [[[806, 338], [862, 232], 14]] },
-      "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1240, 246], [1236, 336]], "bend": [44], "girth": [0.8, 0.8, 0.94], "fur": [30, 80] },
-      "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "girth": [0.8, 0.8, 0.94], "fur": [24, 60] },
+      "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1240, 246], [1236, 336]], "bend": [44], "girth": [0.8, 0.8, 0.94], "base": [[1266, 160], [1184, 198]], "tip": [1238, 340], "fur": [30, 80] },
+      "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "girth": [0.8, 0.8, 0.94], "base": [[1385, 158], [1440, 178]], "tip": [1436, 312], "fur": [24, 60] },
       "hind": { "box": [178, 472, 266, 502], "joints": [[334, 546], [352, 694], [234, 794], [230, 929], [278, 950]], "bend": [50, 32, 24], "fade": [[[344, 510], [336, 660], 16]] },
       "fore": { "box": [664, 454, 200, 520], "joints": [[788, 500], [810, 596], [734, 686], [738, 866], [754, 929], [802, 950]], "bend": [48, 44, 40, 24], "fade": [[[780, 478], [776, 630], 16]] },
-      "tail": { "box": [1032, 606, 346, 186], "joints": [[1344, 646], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [0.86, 0.6, 0.46, 0.44, 0.5] }
+      "tail": { "box": [1032, 606, 346, 186], "joints": [[1344, 646], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [1.4, 1, 0.68, 0.48, 0.42] }
     },
     "head": { "joint": [838, 262], "earNear": [846, 150], "earFar": [902, 132] },
     "textureSize": [1536, 1304], "eye": [940, 192, 38],
@@ -61,8 +63,8 @@ const DOG_SHELL_DATA = /* data */{
     "jaw": { "hinge": [925, 281], "shut": 11, "breath": 6 },
     "ears": { "near": 4, "far": -10, "size": 1 },
     "coat": 2.6,
-    "hair": { "boxes": [[1168, 1040, 352, 52], [1168, 1104, 352, 52], [1168, 1168, 352, 52], [1168, 1232, 352, 52]], "strands": 25, "root": [58, 45, 44], "tip": [190, 168, 150],
-      "locks": 96, "steps": 6, "from": 0.14, "above": 0.24, "length": 142, "width": 46, "lay": 32, "wave": 0.55, "beat": 7 },
+    "hair": { "boxes": [[1168, 1040, 352, 52], [1168, 1104, 352, 52], [1168, 1168, 352, 52], [1168, 1232, 352, 52]], "strands": 25, "root": [58, 45, 44], "tip": [190, 168, 150], "over": [104, 84, 79],
+      "locks": 120, "steps": 6, "from": 0.03, "above": 0.3, "length": [128, 50], "width": 46, "lay": 32, "wave": 0.55, "beat": 7 },
     "tail": { "points": 9 },
     "material": { "ear": { "hang": 92, "stiffness": 34, "damping": 5, "weight": 66, "air": 28, "limit": [-0.35, 1.2] },
       "tail": { "rest": [-10, -7, -4, 0, 4, 6, 6, 5], "run": [6, 2, 3, 6, 9, 12, 13, 13], "stiffness": 150, "damping": 9, "weight": 15, "air": 1.1, "wag": 0.24, "runSway": 0.05 } }

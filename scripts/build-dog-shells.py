@@ -108,8 +108,10 @@ def draw_locks(colour, alpha, hair):
     """Fill the hair boxes with locks: fine strands that leave the skin together (left) and
     thin out toward their tips (right), with gaps you can see through."""
     dice, fine = np.random.default_rng(7), 4
-    root_ink, tip_ink = (np.array(hair[k], np.float32) for k in ('root', 'tip'))
-    for x, y, w, h in hair['boxes']:
+    root_ink = np.array(hair['root'], np.float32)
+    for n_box, (x, y, w, h) in enumerate(hair['boxes']):
+        # The last box is for hair that lies over the core, so it stays close to its colour.
+        tip_ink = np.array(hair['over' if n_box == len(hair['boxes']) - 1 else 'tip'], np.float32)
         W, H = w * fine, h * fine
         ink, cover = np.tile((root_ink + tip_ink) / 2, (H, W, 1)).astype(np.float32), np.zeros((H, W), np.float32)
         rows = np.arange(H, dtype=np.float32)[:, None]

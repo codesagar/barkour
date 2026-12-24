@@ -206,6 +206,33 @@ test("tail hair blows about more than the tail's core, without jerking, and lies
   assert.ok(DogShell.mesh(DOG_SHELL_DATA.buddy).parts.hairBehind.locks.length > 40);
 });
 
+test('an ear stays on the head along its whole base and bends gradually to its tip', () => {
+  for (const id of ['neet', 'buddy']) for (const slot of ['earNear', 'earFar']) {
+    const part = DogShell.mesh(DOG_SHELL_DATA[id]).parts[slot], at = ear => { const out = []; DogShell.flop(out, 0, part, { x: 0, y: 0 }, 0, ear, 1, 1, null); return out; };
+    const still = at({ base: 0, tip: 0 }), bent = at({ base: .7, tip: .3 }), long = Math.hypot(part.flap.dx, part.flap.dy);
+    const moved = (from, to) => part.points.flatMap((p, i) => p.down >= from && p.down <= to ? [Math.hypot(bent[i * 5] - still[i * 5], bent[i * 5 + 1] - still[i * 5 + 1]) / long] : []);
+    const mean = list => list.reduce((sum, v) => sum + v, 0) / list.length, bands = [[-.05, .08], [.2, .3], [.45, .55], [.7, .8], [.92, 1.05]].map(([a, b]) => mean(moved(a, b)));
+    assert.ok(Math.max(...moved(-.05, .05)) < .08, `${id} ${slot}: the base shifts ${(Math.max(...moved(-.05, .05)) * 100).toFixed(0)}% of the ear`);
+    assert.ok(bands[4] > .4, `${id} ${slot}: the tip only moves ${(bands[4] * 100).toFixed(0)}%`);
+    for (let i = 1; i < bands.length; i++) assert.ok(bands[i] > bands[i - 1], `${id} ${slot}: ${bands.map(v => v.toFixed(2))}`);
+    // A hinge would turn the whole ear at once: halfway down it has done well under half the travel.
+    assert.ok(bands[2] < bands[4] * .45, `${id} ${slot}: it swings like a hinge, ${bands.map(v => v.toFixed(2))}`);
+  }
+});
+
+test("a feathered tail is fullest at its base and tapers to the tip", () => {
+  const shell = DOG_SHELL_DATA.buddy, per = (shell.hair.steps + 1) * 2;
+  const away = (p, line) => Math.min(...line.slice(1).map((b, i) => { const a = line[i], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y); }));
+  const thirds = [[], [], []];
+  for (const { pose } of motion(DOG_BODIES.buddy, 6, 1, shell.material).slice(240).filter((_, i) => i % 12 === 0)) {
+    const mesh = DogShell.vertices(shell, pose), v = mesh.vertices, core = DogShell.along(pose.tail.slice(0, shell.tail.points), mesh.parts.tail.bones, shell.scale);
+    mesh.parts.hairBehind.locks.forEach((lock, n) => { let far = 0; for (let i = n * per; i < (n + 1) * per; i++) far = Math.max(far, away({ x: v[i * 5], y: v[i * 5 + 1] }, core)); thirds[Math.min(2, Math.floor(lock.t * 3))].push(far); });
+  }
+  const [base, middle, end] = thirds.map(list => list.reduce((sum, d) => sum + d, 0) / list.length);
+  assert.ok(base > middle && middle > end * 1.2 && end > 2, `hair stands ${[base, middle, end].map(d => d.toFixed(0))} off the tail from base to tip`);
+  const girth = shell.parts.tail.girth; for (let i = 1; i < girth.length; i++) assert.ok(girth[i] < girth[i - 1]);
+});
+
 test('nothing of a dog falls outside the frame it is drawn in', () => {
   const F = DogShell.frame;
   for (const id of ['neet', 'buddy']) for (const speed of [6, 9]) for (const wait of [0, .3]) for (const { pose } of motion(DOG_BODIES[id], speed, wait, DOG_SHELL_DATA[id].material).filter((s, i) => i % 3 === 0)) {
