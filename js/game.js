@@ -95,16 +95,19 @@ class Game {
         // Legacy dispatch is for historical deterministic regression playback, never a UI mode.
         this.forgivingExplorer = !legacyRules && this.selectedSpeedIndex === 0;
         const resultVersion = legacyRules ? this.course.version : 4;
+        // Each dog leaps with its own build. Runs replayed under older rules keep the equal body.
+        const ownBodies = !legacyRules && !historicalDynamic && typeof DogBody !== 'undefined';
         const rulesId = legacyRules ? null : this.forgivingExplorer ? 'explorer-recovery-v1' : 'heart-challenge-v1';
         this.runContext = Object.freeze({ resultVersion, rulesId, kind: practice ? 'practice' : 'full', trackId: this.course.track.id,
             courseVersion: this.course.version, courseLayoutId: this.course.layoutId, difficulty: this.speedOptions[this.selectedSpeedIndex],
-            control: 'fixed', capabilityProfile: typeof EQUAL_PET_GAMEPLAY_BODY_ID === 'string' ? EQUAL_PET_GAMEPLAY_BODY_ID : 'equal-pet-v1', practiceId: practice?.id || null,
+            control: 'fixed', capabilityProfile: ownBodies ? DOG_BODY_PROFILE_ID : typeof EQUAL_PET_GAMEPLAY_BODY_ID === 'string' ? EQUAL_PET_GAMEPLAY_BODY_ID : 'equal-pet-v1', practiceId: practice?.id || null,
             startX: practice?.entryX || 0, endX: practice?.exitX || this.course.length });
         this.practice = practice || null;
         this.background.track = this.course.track;
         this.background.reset();
         this.character.groundY = CONFIG.GROUND.Y_POSITION;
         this.character.setAsset(this.dogSprites[this.selectedCharacterIndex]);
+        this.character.setBody(ownBodies ? DogBody.of(this.character.asset.assetId) : null);
         this.distance = this.runContext.startX; this.background.distance = this.distance; this.playTime = 0; this.wallTime = 0; this.score = 0; this.treats = 0;
         this.mainTreats = 0; this.souvenirs = 0; this.smashes = 0; this.jumps = 0;
         this.sectionScores = []; this.sectionIndex = this.course.sectionAt(this.distance).index; this.sectionStartScore = 0;
@@ -141,7 +144,7 @@ class Game {
     }
     jump() {
         if (this.state !== 'PLAYING') return;
-        if (!this.character.isJumping) {
+        if (!this.character.isJumping && !(this.character.planting > 0)) {
             this.audio.play('jump'); this.jumps++;
             this.lastTakeoff = { distance: this.distance, beatId: this.course?.beatAt?.(this.distance)?.beatId || null, playTime: this.playTime };
         }
@@ -229,8 +232,12 @@ class Game {
         // Grounded paws follow a slope; only a real drop (ledge end, cut bank) becomes a fall.
         const follows = !support && supportY - this.character.groundY <= CONFIG.PHYSICS.TERRAIN_FOLLOW;
         if (!this.character.isJumping && supportY > this.character.groundY + 1 && !follows) {
-            this.character.groundY = supportY; this.character.isJumping = true; this.character.velocityY = 0;
-            this.character.automaticLaunch = true; this.character.setState('fall');
+            this.character.groundY = supportY;
+            if (this.character.planting > 0) this.character.leap(); // already pushing off as the edge went by
+            else {
+                this.character.isJumping = true; this.character.velocityY = 0;
+                this.character.automaticLaunch = true; this.character.setState('fall');
+            }
         } else this.character.groundY = supportY;
         if (this.character.motion) this.character.motion.slope = support ? 0
             : Math.atan(ramp ? ramp.slope + (this.course.slopeAt?.(this.distance) || 0) : (this.course.slopeAt?.(this.distance) || 0));
@@ -244,7 +251,7 @@ class Game {
             const lipX = surface.worldX + surface.width / 2;
             const triggered = surface.climb ? this.distance >= lipX - 1 && this.distance < lipX + 40 : Math.abs(surface.worldX - this.distance) < triggerRadius;
             if (!surface.used && triggered && !this.character.isJumping) {
-                this.course.triggerSurface?.(surface, this.playTime); surface.used = true; surface.triggeredAt = this.playTime; this.character.react?.('launch'); this.character.jump(); this.character.velocityY = surface.velocity; this.character.automaticLaunch = true;
+                this.course.triggerSurface?.(surface, this.playTime); surface.used = true; surface.triggeredAt = this.playTime; this.character.react?.('launch'); this.character.launch(surface.velocity);
                 this.audio.play(this.course.dynamic ? 'spring' : 'jump');
                 if (surface.kind === 'photo') this.notify('Photo spring! Break the finish tape beneath GOOD DOG.');
                 else if (surface.kind === 'pipeline') this.notify('Pipeline flyover! Run the first pipe, then leap the gap.');
@@ -366,8 +373,8 @@ class Game {
         if (this.powers.star > 0 || this.powers.shield > 0) return;
         let diagnosis = 'no-jump', contact = 'ground', message = 'That obstacle needs a jump. Watch its approach marker.';
         if (this.course.recovery) message = 'Leap over the next obstacle.';
-        if (this.character.isJumping) {
-            if (this.character.velocityY < 0) { diagnosis = 'late-takeoff'; contact = 'rising'; message = 'You met it while rising. Take off sooner.'; }
+        if (this.character.isJumping || this.character.planting > 0) {
+            if (this.character.planting > 0 || this.character.velocityY < 0) { diagnosis = 'late-takeoff'; contact = 'rising'; message = 'You met it while rising. Take off sooner.'; }
             else { diagnosis = 'early-takeoff'; contact = 'landing'; message = 'You landed on it. Take off a little closer.'; }
         }
         const practice = this.course?.practiceForDistance?.(this.distance);

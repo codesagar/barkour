@@ -8,7 +8,7 @@ function runtime() {
     const saved = new Map();
     const context = vm.createContext({console, window:{addEventListener(){}}, document:{},
         localStorage:{getItem:key=>saved.get(key) ?? null, setItem:(key,value)=>saved.set(key,value)}});
-    for (const file of ['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
         vm.runInContext(fs.readFileSync(path.join(root,'js',file+'.js'),'utf8'), context);
     return vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,OBSTACLE_TYPES,Course,Background,Collision,FinishPhoto,Game,GameUI,Art,PetManifest,EQUAL_PET_GAMEPLAY_BODY,EQUAL_PET_GAMEPLAY_BODY_ID,DEV_SILHOUETTE_FIXTURES,courseVersionForTrack,TEXAS_V3_MANIFEST,validateCourseManifest,localStorage})', context);
 }

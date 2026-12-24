@@ -9,7 +9,7 @@ function runtime() {
   const saved = new Map();
   const context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: {},
     localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } });
-  for (const file of ['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+  for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
     vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
   return vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game})', context);
 }
@@ -80,7 +80,9 @@ function drive(game, options = {}) {
 test('recovery full runs tolerate an imperfect timing range after acceleration with power deliberately missed', () => {
   const api = runtime(), failures = [];
   for (let track = 0; track < 5; track++) for (let difficulty = 0; difficulty < 3; difficulty++) for (let dog = 0; dog < 2; dog++) {
-    for (const lead of [.42, .57, .72]) {
+    // Measured from the press. The dog plants for .12 s before it leaves the ground, so the
+    // same 150 ms either side of centre sits a little earlier than it did for an instant leap.
+    for (const lead of [.50, .65, .80]) {
       const game = gameFor(api, track, difficulty, dog);
       const trace = drive(game, { lead, missPower: true });
       if (game.state !== 'COMPLETE' || game.damage || game.smashes) failures.push({ track: api.TRACKS[track].id, difficulty, dog, lead,
@@ -156,21 +158,23 @@ test('actual elevated recovery supports keep an ordinary leap below the HUD with
   const ctx = new Proxy({ measureText: text => ({ width: String(text).length * 8 }), createLinearGradient: () => ({ addColorStop: noop }),
     createRadialGradient: () => ({ addColorStop: noop }) }, { get: (target, key) => key in target ? target[key] : noop,
     set: (target, key, value) => (target[key] = value, true) });
-  for (let track = 0; track < 5; track++) for (const [width, height] of [[1024,768],[1280,720],[1366,1024],[1920,1080],[768,1024]]) {
-    const game = gameFor(api, track, 0, 0), supports = game.course.platforms || [];
+  for (let track = 0; track < 5; track++) for (let dog = 0; dog < 2; dog++) for (const [width, height] of [[1024,768],[1280,720],[1366,1024],[1920,1080],[768,1024]]) {
+    const game = gameFor(api, track, 0, dog), supports = game.course.platforms || [];
     if (!supports.length) continue;
     game.ctx = ctx; game.canvas.getBoundingClientRect = () => ({ width, height });
     game.canvas.clientWidth = width; game.canvas.clientHeight = height; game.render();
     const camera = JSON.stringify(game.camera), highest = Math.min(...supports.map(item => item.y));
     game.character.groundY = highest; game.character.reset(); game.character.jump();
-    let top = Infinity;
-    for (let step = 0; step < 180 && game.character.isJumping; step++) {
+    let top = Infinity, airborne = 0;
+    for (let step = 0; step < 200 && (game.character.isJumping || game.character.planting > 0); step++) {
+      airborne += Number(game.character.isJumping);
       game.character.update(api.CONFIG.PHYSICS.FIXED_STEP, game.gameSpeed); game.render();
       assert.equal(JSON.stringify(game.camera), camera, `${api.TRACKS[track].id}/${width}×${height}`);
       const bounds = game.character.getVisualBounds();
       top = Math.min(top, (bounds.y + game.camera.viewHeight * game.camera.groundFraction - 600) * game.camera.scale);
     }
-    assert.ok(top >= 70, `${api.TRACKS[track].id}/${width}×${height}: top ${top.toFixed(2)}px`);
+    assert.ok(airborne > 100, 'the leap really happened');
+    assert.ok(top >= 70, `${api.TRACKS[track].id}/${dog}/${width}×${height}: top ${top.toFixed(2)}px`);
   }
 });
 

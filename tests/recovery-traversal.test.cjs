@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 function runtime() {
   const context = vm.createContext({ console, window: { addEventListener() {} }, document: {}, localStorage: { getItem() { return null; }, setItem() {} } });
-  for (const file of ['config','pet-manifest','storage','character-assets','character','tracks'])
+  for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks'])
     vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
   return vm.runInContext('({CONFIG,TRACKS,Course,Character,CHARACTER_ASSETS,RECOVERY_2_MANIFESTS,RECOVERY_MANIFESTS})', context);
 }

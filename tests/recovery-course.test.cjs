@@ -6,7 +6,7 @@ const vm = require('node:vm');
 function runtime() {
     const context = vm.createContext({ console, window: { addEventListener() {} }, document: {},
         localStorage: { getItem() { return null; }, setItem() {} } });
-    for (const file of ['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
         vm.runInContext(fs.readFileSync(`js/${file}.js`, 'utf8'), context);
     return vm.runInContext('({CONFIG,Course,TRACKS,V3_MANIFESTS,DYNAMIC_MANIFESTS,RECOVERY_1_MANIFESTS,RECOVERY_2_MANIFESTS,RECOVERY_MANIFESTS,CHARACTER_ASSETS,Character,Background,Game})', context);
 }
@@ -156,7 +156,7 @@ test('final optional souvenir is physically collectible and photographs an airbo
         const target = finalPhrase.pickups.at(-1);
         let jumped = false;
         for (let step = 0; step < 20000 && game.state === 'PLAYING'; step++) {
-            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .55) {
+            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .66) { // .12 s of it is the plant
                 game.jump(); jumped = true;
             }
             game.updatePlaying(1 / 120);

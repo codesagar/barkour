@@ -12,7 +12,7 @@ Barkour is for casual players and dog lovers taking a short break. iPad and desk
 
 ## Product Purpose
 
-Barkour — The Great Pawventure is a welcoming, one-button dog adventure with natural environmental interactions. Choose Buddy or Neet and any of five open destinations. A deliberate press makes one predictable full leap; the trail supplies anticipation, movement, variation, and breathing room. The exact crossing pose becomes a downloadable finish keepsake.
+Barkour — The Great Pawventure is a welcoming, one-button dog adventure with natural environmental interactions. Choose Buddy or Neet and any of five open destinations. A deliberate press makes one full leap: the dog plants its hind legs, then goes; the trail supplies anticipation, movement, variation, and breathing room. The exact crossing pose becomes a downloadable finish keepsake.
 
 ## Positioning
 
@@ -32,16 +32,16 @@ Five authored, deterministic trails each have a distinct dynamic identity. Texas
 ## Capabilities and Constraints
 
 - Static HTML5 Canvas, CSS, vanilla JavaScript. Deterministic fixed 120 Hz simulation. No engine migration or third-party runtime requests.
-- Shared gravity 1650 px/s² and full ordinary leap −960 px/s. Equal collision bodies and capabilities for both dogs.
+- Shared gravity 1650 px/s². The ordinary leap is −960 px/s for an average dog, adjusted by each dog's build and momentum (owner decision, December 2026). Differences stay subtle, 10 to 20%, and every trail must be fair for every dog. The numbers are in `js/dog-body.js`; the rules are in GAME_DESIGN.md.
 - All five trails use `<track>-v3-recovery-4`: rolling terrain, drop-offs and ramps the dog climbs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2, recovery-1, recovery-2 and recovery-3 manifests and fixture inputs remain available unchanged.
 - Comparisons require matching layout, course, rules, capability, difficulty and input category. Incompatible record replacement must archive successfully first. Historical awards are never recomputed.
 - Current finish photos have an independent recovery-4 bucket. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
 
 ## Brand Commitments
 
-Buddy and Neet remain identifiable through their original raster art. Buddy keeps his dark markings, floppy ears, long tail and integrated pant. Neet keeps his tan coat, pointed ears, short tail and alert closed muzzle. The rejected vector tongue overlay is removed. Original sheets, frame order, paw pivots and equal gameplay bodies remain intact. Quiet procedural scenery supports the dogs; industrial machinery and decorative false platforms do not belong in the current game.
+Buddy and Neet remain identifiable through their original raster art. Buddy keeps his dark markings, floppy ears, long tail and integrated pant. Neet keeps his tan coat, pointed ears, short tail and alert closed muzzle. The rejected vector tongue overlay is removed. Original sheets, frame order and paw pivots remain intact. Quiet procedural scenery supports the dogs; industrial machinery and decorative false platforms do not belong in the current game.
 
-Buddy and Neet are both male. They stand about the same height, so they share one display size. Buddy is the sturdier, more solidly built dog; Neet is lean and light. Their art and motion keep those builds: same height, different mass. Motion follows build and temperament (Neet quick and springy, Buddy longer-striding and heavier on landing), never a size difference.
+Buddy and Neet are both male. They stand about the same height, so they share one display size. Buddy is the sturdier, more solidly built dog; Neet is lean and light. Buddy's torso is also longer, about 18% on his own art. Their art, skeletons and leaps keep those builds: same standing height, different length and mass. Neet is quick and springy and leaps a little higher; Buddy is longer-striding, heavier on landing and leaps a little lower.
 
 ## Future Direction: Your Own Dog
 

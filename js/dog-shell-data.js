@@ -1,6 +1,6 @@
 // One entry per dog: where each painted part sits on its sheet, and where the shared
 // skeleton's joints fall inside that part. Adding a dog means adding a part sheet and an
-// entry here; the skeleton and the motion stay the same for every dog.
+// entry here, and its build in js/dog-body.js; the motion rules stay the same for every dog.
 //
 // All points are pixels on the part sheet. `joints` run from the body outward:
 //   body  hip, middle of the back, base of the neck, top of the neck
@@ -39,7 +39,7 @@ const DOG_SHELL_DATA = /* data */{
     "id": "buddy", "name": "Buddy", "source": "buddy-parts.png", "sheet": "assets/dogs/buddy.webp",
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.76, 0.71, 0.68],
     "parts": {
-      "body": { "box": [64, 40, 606, 376], "joints": [[182, 236], [346, 214], [516, 212], [606, 104]], "bend": [90, 66], "girth": 0.86 },
+      "body": { "box": [64, 40, 606, 376], "joints": [[156, 236], [350, 214], [552, 214], [610, 104]], "bend": [90, 66], "girth": 0.86 },
       "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "fade": [[[806, 338], [862, 232], 14]] },
       "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1236, 336]], "bend": [] },
       "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1438, 308]], "bend": [] },

@@ -1,7 +1,7 @@
 // Draws a painted dog over the shared skeleton in js/dog-rig.js. The art is one sheet of
 // separate parts per dog (js/dog-shell-data.js says where the joints fall on it). Every
-// part is a small mesh that folds at the skeleton's joints, so the coat follows the bones
-// exactly: the motion cannot differ between dogs, and no pose is ever painted twice.
+// part is a small mesh that folds at that dog's own joints, so the coat follows the bones
+// exactly: every dog moves by the same rules, and no pose is ever painted twice.
 //
 // Rendering uses one small WebGL2 canvas that is then drawn into the game's 2D canvas.
 // Without WebGL2 `draw` returns false and the caller keeps the older sprite frames.
@@ -9,7 +9,7 @@
 const DogShell = {
     order: ['tail', 'foreFar', 'hindFar', 'body', 'hindNear', 'foreNear', 'earFar', 'head', 'earNear'],
     // Area around the paw root that a dog can cover in any pose, in skeleton units.
-    frame: { x: -330, y: -420, w: 640, h: 510 },
+    frame: { x: -360, y: -440, w: 710, h: 540 },
     meshes: new Map(), textures: new Map(), images: new Map(), gl: null, failed: false,
 
     // ---- Mesh: where each point of the art hangs on the bones ---------------------

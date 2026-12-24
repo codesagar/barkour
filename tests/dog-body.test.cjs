@@ -1,0 +1,146 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const { DogRig, DOG_SKELETON } = require('../js/dog-rig.js');
+const { DOG_BODIES, DogBody } = require('../js/dog-body.js');
+
+function runtime() {
+  const saved = new Map();
+  const context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: {},
+    localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } });
+  for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+    vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
+  return vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,DOG_BODIES,DogBody})', context);
+}
+function gameFor(api, track, dog, options) {
+  const game = Object.create(api.Game.prototype);
+  Object.assign(game, { canvas: { width: 1600, height: 800 }, selectedTrackIndex: track, selectedSpeedIndex: 0, selectedCharacterIndex: dog,
+    speedOptions: ['EASY','MEDIUM','HARD'], dogSprites: api.CHARACTER_ASSETS, character: new api.Character(api.CHARACTER_ASSETS[dog], 260),
+    background: new api.Background({ width: 1600, height: 800 }), audio: { unlock() {}, play() {}, stop() {}, pause() {}, update() {} }, uiTime: 0, reducedMotion: true });
+  game.startGame(options); game.state = 'PLAYING'; game.character.setState('run');
+  return game;
+}
+const STEP = 1 / 120;
+function dogWith(api, body) { const c = new api.Character(api.CHARACTER_ASSETS[1], 260); c.setBody(body); c.setState('run'); return c; }
+// Press now, then follow the leap to the ground.
+function leap(c) {
+  let ticks = 0, top = 0; c.jump(); const x = [];
+  while (c.planting > 0) { c.update(STEP, 6); ticks++; }
+  let air = 0; while (c.isJumping) { c.update(STEP, 6); top = Math.max(top, c.groundY - c.y); air++; }
+  return { plant: (ticks - 1) * STEP, height: top, air: air * STEP };
+}
+
+test('weight and leg length change the leap, by a subtle amount', () => {
+  const api = runtime(), height = body => leap(dogWith(api, body)).height;
+  const equal = height(api.DOG_BODIES.equal), neet = height(api.DOG_BODIES.neet), buddy = height(api.DOG_BODIES.buddy);
+  assert.ok(neet > equal && equal > buddy, `${neet} ${equal} ${buddy}`);
+  assert.ok(neet / buddy > 1.1 && neet / buddy < 1.2, `lighter dog leaps ${(neet / buddy).toFixed(3)} times as high`);
+  // A taller dog of the same weight leaps higher, and its belly clears more besides.
+  const make = leg => api.DogBody.make('tall', { leg }), belly = body => { const b = dogWith(api, body).getBounds(); return 600 - b.y - b.height; };
+  assert.ok(height(make(1.1)) > height(make(1)) * 1.05);
+  assert.ok(belly(make(1.1)) > belly(make(1)));
+  // However extreme the numbers, a body stays within limits that keep a trail fair.
+  for (const wild of [{ mass: 9, leg: .1 }, { mass: .01, leg: 9 }, { mass: NaN, trunk: Infinity }]) {
+    const ratio = height(api.DogBody.make('wild', wild)) / equal; assert.ok(ratio >= .87 && ratio <= 1.15, `${JSON.stringify(wild)} ${ratio}`);
+  }
+});
+
+test('a longer dog has a longer body to clear, at the same standing height', () => {
+  const api = runtime(), box = body => dogWith(api, body).getBounds(), a = box(api.DOG_BODIES.neet), b = box(api.DOG_BODIES.buddy);
+  assert.ok(b.width / a.width > 1.08 && b.width / a.width < 1.2);
+  assert.equal(b.y, a.y); assert.equal(b.height, a.height);
+  assert.ok(Math.abs((a.x + a.width / 2) - (b.x + b.width / 2)) < 1e-9);
+});
+
+test('a press plants the dog first, and leaping again straight after landing is weaker', () => {
+  const api = runtime();
+  for (const id of ['neet', 'buddy']) {
+    const c = dogWith(api, api.DOG_BODIES[id]), first = leap(c), again = leap(c);
+    assert.ok(first.plant >= .1 && first.plant <= .13, `${id} plants for ${first.plant}`);
+    assert.ok(again.plant > first.plant && again.plant <= .16, `${id} needs longer without momentum`);
+    const ratio = again.height / first.height; assert.ok(ratio >= .8 && ratio <= .9, `${id} second leap ${ratio}`);
+    assert.ok(again.air < first.air, 'and a shorter flight');
+    for (let i = 0; i < 70; i++) c.update(STEP, 6);
+    assert.ok(Math.abs(leap(c).height / first.height - 1) < 1e-6, `${id} has its full leap back after a stride`);
+  }
+});
+
+test('pressing again while planting does nothing, and an edge or a launcher ends the plant', () => {
+  const api = runtime(), c = dogWith(api, api.DOG_BODIES.neet);
+  c.jump(); c.update(STEP, 6); const left = c.planting; c.jump(); assert.equal(c.planting, left);
+  c.launch(-1240); assert.equal(c.velocityY, -1240); assert.equal(c.planting, 0); assert.equal(c.automaticLaunch, true);
+  const game = gameFor(api, 0, 1), ledge = game.course.platforms[0];
+  for (const item of [...game.course.obstacles, ...game.course.surfaces]) { item.passed = item.used = item.hit = true; }
+  game.distance = ledge.worldEnd - 12; game.character.groundY = game.character.y = ledge.y; game.jump();
+  let left2 = false; for (let i = 0; i < 12; i++) { game.updatePlaying(STEP); left2 ||= game.character.isJumping; }
+  assert.ok(left2 && game.character.velocityY < -700, 'the dog leaps from the edge instead of dropping off it');
+});
+
+test('launchers throw every dog on the same flight', () => {
+  const api = runtime(), flight = id => { const c = dogWith(api, api.DOG_BODIES[id]); c.launch(-1240); let top = 0; while (c.isJumping) { c.update(STEP, 6); top = Math.max(top, c.groundY - c.y); } return top; };
+  assert.equal(flight('neet'), flight('buddy'));
+});
+
+test('leaps agree at every frame rate', () => {
+  const api = runtime();
+  const shots = [30, 60, 120, 144].map(hz => { const game = gameFor(api, 0, 0); game.jump(); for (let i = 0; i < hz * 6; i++) game.update(1000 / hz); return JSON.stringify([game.distance, game.character.y, game.character.velocityY, game.damage]); });
+  for (const shot of shots) assert.equal(shot, shots[0]);
+});
+
+test('runs with real bodies are recorded apart from the equal-body ones, which stay readable', () => {
+  const api = runtime(), now = gameFor(api, 0, 0), old = gameFor(api, 0, 0, { historicalDynamic: true });
+  assert.equal(now.runContext.capabilityProfile, 'dog-bodies-v1'); assert.equal(now.character.body.id, 'buddy');
+  assert.equal(old.runContext.capabilityProfile, 'equal-pet-v1'); assert.equal(old.character.body.fixed, true);
+  const S = api.Storage, record = { ...now.runContext, version: 4 };
+  assert.equal(S.recordsComparable(record, now.runContext), true);
+  const before = { ...record, capabilityProfile: 'equal-pet-v1' };
+  assert.equal(S.validV4Provenance(before), true); assert.equal(S.recordsComparable(before, now.runContext), false);
+});
+
+// ---- The skeleton ---------------------------------------------------------------
+const K = 512 / 224;
+// Run, leap at `wait` seconds into the gallop, and return every step.
+function motion(body, speed, wait) {
+  const v = speed * 60 * K, start = DogRig.startProfile(v), rig = new DogRig({}, body), out = []; rig.reset(-start.distance, 0); rig.start(v);
+  let y = 0, vy = 0, air = false, leaps = 0, push = 0, time = 0, since = 9; const at = start.duration + .8 + wait;
+  for (let i = 1; i * STEP < 4.6; i++) {
+    const t = i * STEP; since += STEP;
+    if (!air && !push && ((!leaps && t >= at) || leaps === 1)) { time = Math.round(DogBody.plantTime(body, DogBody.momentum(body, since)) / STEP) * STEP; push = 1e-9; }
+    if (push && (push += STEP) >= time - 1e-6) { push = 0; air = true; leaps++; vy = -960 * K * DogBody.leap(body, DogBody.momentum(body, since)); }
+    if (air) { const a = vy; vy += 1650 * K * STEP; y += (a + vy) / 2 * STEP; if (y >= 0) { y = vy = 0; air = false; since = 0; } }
+    out.push({ air, push: push > 0, leaps, y, pose: rig.step(STEP, { x: -start.distance + start.x(t), y, vy, airborne: air, speed: t >= start.duration ? v : 0, push: push ? push / time : 0, pushTime: time }) });
+  }
+  return out;
+}
+
+test('both hind paws are planted before every leap, wherever in the stride it is asked for', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy, DogBody.make('tall', { leg: 1.1 }), DogBody.make('short', { leg: .9, trunk: 1.2 })]) for (const speed of [6, 9]) for (let k = 0; k < 14; k++) {
+    const steps = motion(body, speed, k * .04), label = `${body.id}/${speed}/${k}`;
+    for (const n of [1, 2]) {
+      const off = steps.findIndex(s => s.leaps === n && s.air); let down = 0;
+      for (let i = off - 1; steps[i].push && steps[i].pose.legs.filter(l => l.girdle === 'hind' && l.planted).length === 2; i--) down++;
+      assert.ok(down * STEP >= .045, `${label} leap ${n}: both down for ${(down * STEP * 1000).toFixed(0)} ms`);
+      assert.ok(steps[off - 1].pose.legs.every(l => l.girdle === 'hind' || !l.planted), `${label}: forelegs are up`);
+    }
+    for (const s of steps) for (const leg of s.pose.legs) if (leg.planted) assert.ok(leg.slip < .02, `${label} ${leg.id} slid ${leg.slip}`);
+  }
+});
+
+test('the drawn body stays with the leap and a forepaw is down as it lands', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy]) for (let k = 0; k < 6; k++) {
+    const steps = motion(body, 6, k * .09);
+    for (const s of steps) if (s.air) assert.ok(Math.abs(s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2) < 24, `${body.id} body is ${s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2} from the leap`);
+    const land = steps.findIndex((s, i) => i && steps[i - 1].air && !s.air && s.leaps === 2);
+    assert.ok(steps.slice(land, land + 6).some(s => s.pose.legs.some(l => l.girdle === 'fore' && l.planted)), `${body.id}/${k} lands on its forepaws`);
+  }
+});
+
+test('each dog runs on its own proportions', () => {
+  const neet = DogRig.skeletonFor(DOG_BODIES.neet), buddy = DogRig.skeletonFor(DOG_BODIES.buddy);
+  assert.equal(neet.span, DOG_SKELETON.span); assert.ok(buddy.span / neet.span > 1.15 && buddy.span / neet.span < 1.3);
+  assert.equal(buddy.withers.y, neet.withers.y); // they stand the same height
+  assert.ok(buddy.stand.foreNear - buddy.stand.hindNear > neet.stand.foreNear - neet.stand.hindNear + 20, 'and the legs stand further apart');
+});

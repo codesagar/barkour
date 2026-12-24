@@ -36,7 +36,7 @@ Missing Super Paws leaves ordinary-leap solutions. Optional high rewards are saf
 
 ## Dogs, power and framing
 
-Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle. The rejected Canvas tongue overlay is removed. Original source sheets, manifests, pivots and equal gameplay bodies are preserved.
+Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle. The rejected Canvas tongue overlay is removed. Original source sheets, manifests and pivots are preserved.
 
 Super Paws lasts six seconds with an eased 20% speed boost. Contact produces material-specific fragments and harmless aftermath. The dog stays visible and the camera stays steady. Reduced effects retain the essential contact response; the ring, timer and expiry cue also work without sound.
 
@@ -74,7 +74,8 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 |---|---|
 | `js/tracks.js` | Historical and current manifests, moving collision geometry, branch support |
 | `js/game.js` | Fixed-step integration, collisions, effects and steady camera |
-| `js/character.js` | Equal-body physics, original sprite selection and local reactions |
+| `js/dog-body.js` | Each dog's build, and what it does to the skeleton and the leap |
+| `js/character.js` | Leap physics, original sprite selection and local reactions |
 | `js/art.js`, `js/background.js` | Natural materials, contact fragments and scenery |
 | `js/game-ui.js`, `css/style.css` | Menus, overlays, results, records and album |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |

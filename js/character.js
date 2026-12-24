@@ -15,9 +15,17 @@ class Character {
         this.groundY = groundY;
         this.size = CONFIG.CHARACTER.DISPLAY_SIZE;
         this.motionEnabled = true;
+        this.body = Character.bodies().equal;
         this.createMotion();
         this.reset();
     }
+
+    // How this dog is built (js/dog-body.js). Without that file every dog has the one
+    // equal body, which leaps the instant it is asked to.
+    static bodies() { return typeof DOG_BODIES !== 'undefined' ? DOG_BODIES : { equal: { id: 'equal', trunk: 1, leg: 1, mass: 1, fixed: true } }; }
+    setBody(body) { this.body = body || Character.bodies().equal; }
+    // 0 the moment a leap lands, back to 1 after about a stride of running.
+    get momentum() { return this.body.fixed ? 1 : DogBody.momentum(this.body, this.sinceLanding); }
 
     // Presentation-only motion layer (js/dog-motion.js). Absent in isolated harnesses.
     createMotion() {
@@ -51,12 +59,31 @@ class Character {
             this.bufferMode = mode;
             return;
         }
-        this.velocityY = mode === 'hop' ? -640 : CONFIG.PHYSICS.JUMP_VELOCITY;
+        if (this.planting > 0) return;
+        // The dog first plants its hind legs. Whole physics steps, so every frame rate agrees.
+        const step = CONFIG.PHYSICS.FIXED_STEP, ticks = this.body.fixed ? 0 : Math.round(DogBody.plantTime(this.body, this.momentum) / step);
+        this.jumpBuffer = 0;
+        if (ticks > 0) { this.planting = this.plantTime = ticks * step; this.plantMode = mode; }
+        else this.leap(mode);
+    }
+
+    // Leave the ground now.
+    leap(mode = this.plantMode) {
+        const power = this.body.fixed ? 1 : DogBody.leap(this.body, this.momentum);
+        this.planting = 0;
+        this.velocityY = mode === 'hop' ? -640 : CONFIG.PHYSICS.JUMP_VELOCITY * power;
         this.released = mode === 'hop'; this.automaticLaunch = false;
         this.isJumping = true;
         this.jumpBuffer = 0;
         this.setState('takeoff');
         if (this.motion) this.motion.pendingTakeoff = true;
+    }
+
+    // A ramp, mushroom or other launcher throws the dog. It needs no push of its own, and
+    // every dog gets the same flight, because the ledges ahead were built for that arc.
+    launch(velocity) {
+        this.leap('full');
+        this.velocityY = velocity; this.automaticLaunch = true;
     }
 
     releaseJump() {
@@ -78,6 +105,8 @@ class Character {
         this.animationTime += dt * 1000 * (this.animationState === 'run'
             ? Math.max(0.8, Math.min(1.65, gameSpeed / 6 * (this.powered ? 1.12 : 1))) : 1);
         this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+        this.sinceLanding += dt;
+        if (this.planting > 0 && (this.planting -= dt) < 1e-6) this.leap();
         this.dust = this.dust.filter(particle => {
             particle.life -= dt;
             particle.x -= gameSpeed * 60 * dt * 0.6;
@@ -95,7 +124,7 @@ class Character {
                 const impact = this.velocityY;
                 this.y = this.groundY;
                 this.velocityY = 0;
-                this.isJumping = false;
+                this.isJumping = false; this.sinceLanding = 0;
                 this.setState('land');
                 if (this.motion) this.motion.land(impact);
                 const heavy = this.motion && impact > 1100 ? [-46, 52] : [];
@@ -212,10 +241,10 @@ class Character {
     }
 
     getBounds() {
-        // Collision and reach are permanently tied to the canonical equal-pet
-        // body. No visual scale, crop, ears, tail, or fluff can alter physics.
+        // Collision and reach come from the dog's build (js/dog-body.js), never from the
+        // art. No visual scale, crop, ears, tail, or fluff can alter physics.
         const body = characterContract(), scale = this.size / body.frameSize.w;
-        const box = body.bounds;
+        const box = this.body.fixed ? body.bounds : DogBody.bounds(this.body, body.bounds);
         return {
             x: this.x + (box.x - body.pawRoot.x) * scale,
             y: this.y + (box.y - body.pawRoot.y) * scale,
@@ -253,6 +282,7 @@ class Character {
         this.velocityY = 0;
         this.isJumping = false;
         this.jumpBuffer = 0; this.bufferMode = 'full'; this.released = false;
+        this.planting = 0; this.plantTime = 0; this.plantMode = 'full'; this.sinceLanding = Infinity;
         this.reaction = ''; this.reactionTime = 0; this.powered = false;
         this.animationState = 'idle';
         this.animationTime = 0;

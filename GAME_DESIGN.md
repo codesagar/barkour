@@ -8,7 +8,18 @@ Owner feedback rejected the prior Neet tongue and Texas machinery. Those decisio
 
 ## Leap, ownership and recovery
 
-The ordinary leap is immediate −960 px/s under shared 1650 px/s² gravity (about 279 px high and 1.16 seconds airborne). Holding never changes or repeats it. Intentional 160 ms buffering, concurrent-source ownership and automatic-surface ownership remain. Grounded paws trigger timber ramps, powder lips or mushroom launches at −1240 px/s (about 466 px high and 1.50 seconds airborne); jumping before them bypasses them. Both dogs have identical collision bodies and abilities.
+An average dog's full leap is −960 px/s under shared 1650 px/s² gravity (about 279 px high and 1.16 seconds airborne). Holding never changes or repeats it. Intentional 160 ms buffering, concurrent-source ownership and automatic-surface ownership remain. Grounded paws trigger timber ramps, powder lips or mushroom launches at −1240 px/s (about 466 px high and 1.50 seconds airborne); jumping before them bypasses them.
+
+What a leap depends on (`js/dog-body.js`), kept to subtle differences:
+
+- **Planting.** A press starts a 0.12 s plant: both hind paws come down under the body and push, then the dog leaves the ground. Pressing again meanwhile does nothing. If the ground ends first, at a ledge or cut bank, the dog leaps from the edge. A ramp, lip or mushroom reached during the plant takes over.
+- **Build.** Each dog has a trunk length, leg length and mass around 1. Lighter and longer-legged dogs leap higher. Neet reaches about 106% of the average height and Buddy 94%. A longer dog has a longer collision body, and a taller one carries its belly higher. Any numbers are clamped so a trail stays fair.
+- **Momentum.** It is gone on landing and back after 0.5 s of running, about one stride. A leap asked for before landing plants for 0.15 s and reaches about 13% less height, so it is also shorter.
+- **Launchers** throw every dog on the same arc, because the ledges ahead are built for it.
+
+Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 572 ms for Neet and 492 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy on Coast Explorer, 360 ms. The range sits about 0.1 s earlier than before.
+
+Replays under older rules (`legacyRules`, `historicalDynamic`) keep the equal body and the instant leap.
 
 Explorer continues through bumps with 1.6 seconds of immunity. Damage still counts against the clean-run award. Adventurer and Trailblazer retain three/two hearts and optional section practice. Practice saves no records or photos. All five trails remain open.
 
@@ -54,7 +65,7 @@ Audio is local synthesis, gesture-unlocked, optional and suspended on pause. Coo
 
 ## Keepsakes and history
 
-Version-4 results carry explicit Explorer/challenge rules, course layout and equal-body capability. Comparisons require matching provenance. Replacement must archive the exact incompatible record successfully first. Historical stars and values are read as recorded.
+Version-4 results carry explicit Explorer/challenge rules, course layout and body capability: `dog-bodies-v1` now, `equal-pet-v1` for runs from before the dogs had their own builds. Comparisons require matching provenance. Replacement must archive the exact incompatible record successfully first. Historical stars and values are read as recorded.
 
 Current photos use `barkour_finish_photos_v4_recovery_4`, independently capped at 24; earlier recovery-3 and recovery-2 photos appear together as earlier trail memories. Every earlier bucket and reader remains available. A photo freezes the actual animation frame and normalized height at crossing, plus, when present, the motion layer's drawn pose (frame, pitch, squash); malformed motion data is dropped and the sprite frame renders instead. The static composition adds headroom for a high pose without changing its recorded height or live camera. Export is 1200×1000 PNG and remains available when persistence is blocked.
 

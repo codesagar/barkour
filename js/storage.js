@@ -31,7 +31,7 @@ const Storage = {
     knownRulesId(value) { return value === 'explorer-recovery-v1' || value === 'heart-challenge-v1'; },
     knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-4$/.test(value); },
     layoutMatchesTrack(trackId, layoutId) { return this.knownCourseLayoutId(layoutId) && layoutId.startsWith(`${trackId}-v3-`); },
-    knownCapabilityProfile(value) { return value === 'equal-pet-v1'; },
+    knownCapabilityProfile(value) { return value === 'equal-pet-v1' || value === 'dog-bodies-v1'; },
     rulesMatchDifficulty(rulesId, difficulty) {
         return (difficulty === 'EASY' && rulesId === 'explorer-recovery-v1')
             || ((difficulty === 'MEDIUM' || difficulty === 'HARD') && rulesId === 'heart-challenge-v1');
