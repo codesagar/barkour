@@ -76,13 +76,12 @@ const DogShell = {
         return ready;
     },
 
-    // An ear is a flap on a wide base. The whole base edge stays on the head, giving only a
-    // little; from there the bend builds up gradually, so the tip has turned the furthest
-    // and no single point acts as a hinge. `root` is where the ear sits on the head and
-    // `turn` how it sits; `ear` is the bend from js/dog-rig.js.
+    // An ear is a flap on a wide base. The whole base edge stays on the head and gives a
+    // little with the ear; from there it follows the links of js/dog-rig.js in one smooth
+    // curve, so no single point acts as a hinge. `root` is where the ear sits on the head,
+    // `turn` how it sits, and `ear` how far each link has turned.
     flop(out, at, part, root, turn, ear, size, shade, flow) {
-        const F = part.flap, rows = 14, line = [], give = .1;
-        const bend = s => { const t = Math.max(0, Math.min(1, s)); return ear.base * (give + (1 - give) * t * (1.35 - .35 * t)) + ear.tip * t * t; };
+        const F = part.flap, rows = 14, line = [], bend = s => this.earTurn(ear, s);
         let x = 0, y = 0;
         for (let i = 0; i <= rows; i++) {
             line.push({ x, y, a: bend(i / rows) });
@@ -96,6 +95,13 @@ const DogShell = {
             out[at++] = root.x + X * tc - Y * ts + sway.x; out[at++] = root.y + X * ts + Y * tc + sway.y; out[at++] = p.u; out[at++] = p.v; out[at++] = shade;
         }
         return at;
+    },
+    // How far the ear has turned at `s` along it (0 base, 1 tip): a smooth curve through its
+    // links, already giving a little at the base and running out straight at the tip.
+    earTurn(links, s, give = .3) {
+        const n = links.length, at = i => i < 0 ? (2 * give - 1) * links[0] : links[Math.min(n - 1, i)];
+        const u = Math.max(0, Math.min(1, s)) * n, i = Math.floor(u), f = u - i, g = 1 - f, b = at(i);
+        return g * g * (at(i - 1) + b) / 2 + 2 * f * g * b + f * f * (b + at(i + 1)) / 2;
     },
     // One slow swell along the outline of a long coat, never a ripple.
     sway(p, flow) {

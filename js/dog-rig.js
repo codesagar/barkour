@@ -52,8 +52,9 @@ const DOG_SKELETON = Object.freeze({
     stand: Object.freeze({ hindFar: -92, hindNear: -120, foreNear: 52, foreFar: 70 })
 });
 
-// The tightest inside angle each joint may fold to (180 = straight). A moving dog stays
-// well short of what its joints allow when someone else folds them.
+// The tightest inside angle each joint may fold to (180 = straight). The knee may tuck a
+// little further than it does when someone folds a dog's leg by hand (about 58), because a
+// hind leg this short needs it to pass under the body at a gallop.
 const DOG_JOINTS = Object.freeze({ elbow: 60, wrist: 78, stifle: 48, toes: 152 });
 
 // The gallop, as data. Phases are fractions of one stride; lengths are source px.
@@ -141,9 +142,14 @@ const DOG_AIR = Object.freeze({
 // and falling. How much is a property of the shell's material: a soft drop ear swings
 // more than a stiff upright one. These are neutral defaults.
 const DOG_RIG_DEFAULT_MATERIAL = Object.freeze({
-    // hang: which way the ear points at rest, in degrees (90 down, -90 up). weight: how
-    // hard gravity swings it. air: how hard the wind does at the slowest run.
-    ear: Object.freeze({ hang: 90, stiffness: 60, damping: 7, weight: 50, air: 26, limit: Object.freeze([-.6, 1.3]) }),
+    // An ear is a strip of four links, wide and firm at the head, thin and soft at the tip.
+    // hang: which way it points at rest, in degrees (90 down, -90 up). weight: how hard
+    // gravity swings it. stiff: how firmly each link follows the one before it. soft: the
+    // bend, in radians, past which it firms up. inner, drag: how fast a swing dies in the ear
+    // and in the air. air: how hard wind lifts it. back: degrees it is carried back at a run.
+    // most, ease: the hardest jolt it feels (in g) and over how many seconds. at: where the
+    // near and the far ear sit, from the head joint.
+    ear: Object.freeze({ hang: 90, weight: 130, stiff: Object.freeze([1200, 420, 160, 60]), soft: .7, inner: .04, drag: 6, air: 70, back: 6, most: 1.6, ease: .03, at: Object.freeze([Object.freeze([0, -50]), Object.freeze([30, -56])]) }),
     // rest: the tail's curve standing still, run: at full gallop. Degrees added per joint,
     // + is up.
     tail: Object.freeze({ rest: Object.freeze([4, 2, 2, 2, 2, 2, 2, 2]), run: Object.freeze([20, 8, 6, 6, 6, 6, 6, 6]), stiffness: 190, damping: 12, weight: 5, air: 1.2, wag: .22, runSway: .06 }),
@@ -151,6 +157,9 @@ const DOG_RIG_DEFAULT_MATERIAL = Object.freeze({
     // lag: how much it stays behind when the tail turns.
     hair: Object.freeze({ lay: 45, stiffness: 46, damping: 7, weight: 26, air: 15, lag: .7, limit: Object.freeze([-.95, .8]) })
 });
+
+// How much of the ear hangs from each of its links, head to tip.
+const EAR_LOAD = Object.freeze([1, .6, .3, .1]);
 
 const RigMath = {
     clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
@@ -254,7 +263,7 @@ class DogRig {
         this.kick = new RigChannel(0); this.headAngle = new RigChannel(0); this.headY = null; this.headVy = 0;
         this.groundHip = new RigChannel(ground); this.groundWithers = new RigChannel(ground); this.lastGround = null;
         this.hip = this.withers = null;
-        this.ears = [0, 1].map(() => ({ x: 0, v: 0, tip: 0, tipV: 0 })); this.feel = {}; this.wind = 0; this.carriage = 0;
+        this.ears = [0, 1].map(() => ({ line: null })); this.feel = {}; this.wind = 0; this.carriage = 0;
         this.tail = this.material.tail.rest.slice(0, k.tail.segments).map(a => ({ x: a * RIG_DEG, v: 0 }));
         this.hair = this.tail.map(() => ({ x: 0, v: 0, line: null })); this.travel = 0;
         this.legs = DOG_GALLOP.legs.map(def => ({ ...def, planted: true, plant: { x: x + k.stand[def.id], y: ground },
@@ -271,8 +280,8 @@ class DogRig {
 
     react(kind) {
         this.reaction = kind; this.reactionTime = { bump: .3, impact: .16, launch: .15, finish: 1.2 }[kind] || .18;
-        if (kind === 'bump') { this.kick.velocity -= 3.4; this.withersH.velocity -= 170; for (const e of this.ears) e.v += 9; }
-        else if (kind === 'impact') { this.kick.velocity += 1.4; for (const e of this.ears) e.v += 5; }
+        if (kind === 'bump') { this.kick.velocity -= 3.4; this.withersH.velocity -= 170; }
+        else if (kind === 'impact') this.kick.velocity += 1.4;
     }
 
     // One fixed step. s = { x, y, vy, airborne, speed, ground(x), push, pushTime } in source
@@ -546,7 +555,6 @@ class DogRig {
         this.setMode('gallop'); this.phase = DOG_GALLOP.legs[2].down; // forepaws first, hinds follow under the body
         const sink = RigMath.clamp((Math.max(0, impact) - 500) / 2600, 0, 1);
         this.events.push({ type: 'land', severity: sink });
-        for (const e of this.ears) e.v += 6 * sink;
         const weight = this.body.mass; // a heavier dog gives more at the knees
         this.withersH.velocity = -(120 + 420 * sink) * weight; this.hipH.velocity = -(60 + 240 * sink) * weight;
     }
@@ -563,17 +571,10 @@ class DogRig {
         this.headY = RigMath.clamp(this.headY, rest.y - 12, rest.y + 12);
         const head = { x: rest.x, y: this.headY, angle: this.headAngle.follow(goal.look, dt, 12, 1, this.changed) + this.bodyAngle * .25 + this.kick.value * .5 };
         this.wind += (RigMath.clamp(this.travel / dt / 823, 0, 2) - this.wind) * Math.min(1, dt * 14);
-        const atHead = this.felt('head', head, dt), e = m.ear;
-        for (const [i, ear] of this.ears.entries()) {
-            const hang = e.hang * RIG_DEG, base = hang + head.angle, still = DogRig.sway(e, hang, { weight: 1, surge: 0, x: 0, y: 0 });
-            // The far ear is a touch slower, so the two never move as one.
-            const slow = i ? .86 : 1, pull = DogRig.sway(e, base + ear.x, atHead) - still, was = ear.v;
-            ear.v += (-e.stiffness * ear.x - e.damping * ear.v + pull) * slow * dt; ear.x += ear.v * dt;
-            if (ear.x < e.limit[0] || ear.x > e.limit[1]) { ear.x = RigMath.clamp(ear.x, e.limit[0], e.limit[1]); ear.v *= -.2; }
-            // The tip hangs from the upper half and lags behind it.
-            ear.tipV += (-(e.stiffness * 1.6 + e.weight) * ear.tip - e.damping * 1.1 * ear.tipV + (DogRig.sway(e, base + ear.x + ear.tip, atHead) - still) * .5) * slow * dt - (ear.v - was) * .8;
-            ear.tip = RigMath.clamp(ear.tip + ear.tipV * dt, -.7, .7);
-        }
+        // The ears are moved only by the head they grow on and the air, so a landing, a stop or
+        // a nod all reach them the same way. The far one is a touch slacker: they never move as one.
+        const E = m.ear, aim = E.hang * RIG_DEG + head.angle;
+        for (const [i, ear] of this.ears.entries()) DogRig.swingEar(ear, E, i ? .88 : 1, DogRig.local(head, { x: E.at[i][0], y: E.at[i][1] }, head.angle), aim - E.back * this.wind * RIG_DEG, this.wind, dt);
         const tailBase = DogRig.local(this.hip, k.tailBase, this.bodyAngle), atHip = this.felt('hip', this.hip, dt);
         const cheer = this.reaction === 'finish' && this.reactionTime > 0, tm = m.tail;
         const rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = cheer ? 2.2 : moving ? tm.runSway : tm.wag;
@@ -598,7 +599,7 @@ class DogRig {
         const spineMid = { x: mx + (this.withers.y - this.hip.y) / len * arch, y: my - (this.withers.x - this.hip.x) / len * arch };
         this.pose = { rootX: this.x, rootY: this.y, mode: this.mode, phase: this.phase, speed: this.speed, hip: this.hip, withers: this.withers,
             bodyAngle: this.bodyAngle, flex, spineMid, neckBase: base, neckAngle: Math.atan2(head.x - base.x, base.y - head.y), head,
-            ears: this.ears.map(ear => ({ base: ear.x, tip: ear.tip })), tail, tailHair: this.hair.map(h => h.x), legs, time: this.time, wind: this.wind, blink: RigMath.frac(this.time / 3.7) < .035 ? 1 : 0, running: this.running };
+            ears: this.ears.map(ear => ear.line.map(a => a - aim)), tail, tailHair: this.hair.map(h => h.x), legs, time: this.time, wind: this.wind, blink: RigMath.frac(this.time / 3.7) < .035 ? 1 : 0, running: this.running };
     }
 
     // A leg as a two-bone problem. Hind: thigh, then shin and foot as one bent piece set
@@ -648,6 +649,41 @@ class DogRig {
         f.vx += ((x - f.x) / dt - f.vx) * ease; f.v += ((p.y - f.y) / dt - f.v) * ease; f.x = x; f.y = p.y;
         return { weight: RigMath.clamp(1 - (f.v - v) / dt / G, -2, 4), surge: RigMath.clamp((vx - f.vx) / dt / G, -2, 2),
             x: -this.wind, y: RigMath.clamp(-f.v / 823, -1.7, 1.7) };
+    }
+    // One step of an ear: four links in a row, the first held by the head. Each carries the
+    // ones after it, so a movement of the head reaches the root first and the tip last, and
+    // the tip, with nothing hanging from it, stays the straightest part. `at` is where the
+    // ear grows, `aim` the way it points at rest. The equations of the four joints are
+    // solved together with their stiffness and damping, which keeps any ear stable.
+    static swingEar(ear, m, slack, at, aim, wind, dt) {
+        const load = EAR_LOAD, n = load.length;
+        if (!ear.line) Object.assign(ear, { line: load.map(() => aim), turn: load.map(() => 0), x: at.x, y: at.y, vx: null, vy: 0, aim });
+        const vx = (at.x - ear.x) / dt, vy = (at.y - ear.y) / dt, nod = (aim - ear.aim) / dt;
+        ear.x = at.x; ear.y = at.y; ear.aim = aim;
+        if (ear.vx === null) { ear.vx = vx; ear.vy = vy; }
+        // What the ear feels: the head speeding up (gently limited) and the wind of its movement.
+        const ease = Math.min(1, dt / m.ease), dvx = (vx - ear.vx) * ease, dvy = (vy - ear.vy) * ease, limit = g => g / Math.sqrt(1 + (g / m.most) ** 2);
+        ear.vx += dvx; ear.vy += dvy;
+        const weight = m.weight * slack, up = -ear.vy / 823, speed = Math.hypot(wind, up), air = m.air * speed / (1 + speed), drag = m.drag * (1 + speed / 2);
+        const fx = -weight * limit(dvx / dt / 3771) - air * wind, fy = weight * (1 - limit(dvy / dt / 3771)) + air * up, still = weight * Math.cos(m.hang * RIG_DEG);
+        const { line, turn } = ear, pull = [], hold = [], A = [], b = [];
+        for (let i = 0; i < n; i++) {
+            const bend = line[i] - (i ? line[i - 1] : aim), firm = (bend / m.soft) ** 2, stiff = m.stiff[i] * slack;
+            pull[i] = stiff * bend * (1 + firm); hold[i] = dt * dt * stiff * (1 + 3 * firm) + dt * m.inner * stiff;
+        }
+        for (let i = 0; i < n; i++) {
+            A[i] = []; b[i] = dt * (load[i] * (Math.cos(line[i]) * fy - Math.sin(line[i]) * fx - still) - pull[i] + (pull[i + 1] || 0));
+            for (let j = 0; j < n; j++) {
+                const share = load[Math.max(i, j)], q = line[i] - line[j];
+                A[i][j] = share * Math.cos(q) * (1 + dt * drag); b[i] += share * turn[j] * (Math.cos(q) - dt * turn[j] * Math.sin(q));
+            }
+            A[i][i] += hold[i] + (hold[i + 1] || 0);
+            if (i) A[i][i - 1] -= hold[i]; else b[0] += hold[0] * nod;
+            if (i + 1 < n) A[i][i + 1] -= hold[i + 1];
+        }
+        for (let p = 0; p < n; p++) for (let i = p + 1; i < n; i++) { const f = A[i][p] / A[p][p]; for (let j = p; j < n; j++) A[i][j] -= f * A[p][j]; b[i] -= f * b[p]; }
+        for (let i = n - 1; i >= 0; i--) { for (let j = i + 1; j < n; j++) b[i] -= A[i][j] * turn[j]; turn[i] = b[i] / A[i][i]; }
+        for (let i = 0; i < n; i++) line[i] += turn[i] * dt;
     }
     // The turn that weight and wind give a part pointing along `angle`.
     static sway(part, angle, felt) {

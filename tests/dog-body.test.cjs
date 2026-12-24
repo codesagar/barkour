@@ -194,7 +194,7 @@ test("a tail lifts and curls at a run and settles as the dog slows; soft ears fl
   const range = {};
   for (const id of ['neet', 'buddy']) {
     const steps = motion(DOG_BODIES[id], 6, 1, DOG_SHELL_DATA[id].material), run = steps.filter((s, i) => i * STEP > 1.6 && !s.leaps && !s.push), air = steps.filter(s => s.air);
-    range[id] = { run: spread(run.map(s => s.pose.ears[0].base * degrees)), air: spread(air.map(s => s.pose.ears[0].base * degrees)) };
+    range[id] = { run: spread(run.map(s => DogShell.earTurn(s.pose.ears[0], 1) * degrees)), air: spread(air.map(s => DogShell.earTurn(s.pose.ears[0], 1) * degrees)) };
     if (id === 'buddy') assert.ok(run.every(s => tip(s.pose) > 20), 'his tail tip stays up at a run');
   }
   assert.ok(range.buddy.run > 18 && range.buddy.air > 45, JSON.stringify(range)); assert.ok(range.neet.run > 2 && range.neet.air < 25, JSON.stringify(range));
@@ -226,7 +226,7 @@ test("tail hair blows about more than the tail's core, without jerking, and lies
 test('an ear stays on the head along its whole base and bends gradually to its tip', () => {
   for (const id of ['neet', 'buddy']) for (const slot of ['earNear', 'earFar']) {
     const part = DogShell.mesh(DOG_SHELL_DATA[id]).parts[slot], at = ear => { const out = []; DogShell.flop(out, 0, part, { x: 0, y: 0 }, 0, ear, 1, 1, null); return out; };
-    const still = at({ base: 0, tip: 0 }), bent = at({ base: .7, tip: .3 }), long = Math.hypot(part.flap.dx, part.flap.dy);
+    const still = at([0, 0, 0, 0]), bent = at([.2, .5, .8, 1]), long = Math.hypot(part.flap.dx, part.flap.dy);
     const moved = (from, to) => part.points.flatMap((p, i) => p.down >= from && p.down <= to ? [Math.hypot(bent[i * 5] - still[i * 5], bent[i * 5 + 1] - still[i * 5 + 1]) / long] : []);
     const mean = list => list.reduce((sum, v) => sum + v, 0) / list.length, bands = [[-.05, .08], [.2, .3], [.45, .55], [.7, .8], [.92, 1.05]].map(([a, b]) => mean(moved(a, b)));
     assert.ok(Math.max(...moved(-.05, .05)) < .08, `${id} ${slot}: the base shifts ${(Math.max(...moved(-.05, .05)) * 100).toFixed(0)}% of the ear`);
@@ -234,6 +234,26 @@ test('an ear stays on the head along its whole base and bends gradually to its t
     for (let i = 1; i < bands.length; i++) assert.ok(bands[i] > bands[i - 1], `${id} ${slot}: ${bands.map(v => v.toFixed(2))}`);
     // A hinge would turn the whole ear at once: halfway down it has done well under half the travel.
     assert.ok(bands[2] < bands[4] * .45, `${id} ${slot}: it swings like a hinge, ${bands.map(v => v.toFixed(2))}`);
+  }
+});
+
+test("an ear follows the head root first and tip last, without jolts or a hooked end", () => {
+  for (const id of ['neet', 'buddy']) for (const speed of [6, 9]) {
+    const label = `${id} at ${speed}`, steps = motion(DOG_BODIES[id], speed, 1, DOG_SHELL_DATA[id].material).slice(120);
+    const turn = (s, along) => DogShell.earTurn(s.pose.ears[0], along) * degrees, tips = steps.map(s => turn(s, 1));
+    assert.ok(tips.every(Number.isFinite), label);
+    let jolt = 0; for (let i = 2; i < tips.length; i++) jolt = Math.max(jolt, Math.abs(tips[i] - 2 * tips[i - 1] + tips[i - 2]) / STEP);
+    assert.ok(jolt < 230, `${label}: the tip changes speed by ${jolt.toFixed(0)} degrees a second in one step`);
+    for (const s of steps) { // nothing hangs from the tip, so the last fifth is never the sharpest bend
+      const fifths = [0, .2, .4, .6, .8].map(a => Math.abs(turn(s, a + .2) - turn(s, a))), most = Math.max(...fifths);
+      if (most > 8) assert.ok(fifths[4] < most * .7, `${label}: ${fifths.map(v => v.toFixed(0))}`);
+    }
+    if (id !== 'buddy') continue;
+    const run = steps.filter(s => !s.leaps && !s.push), root = run.map(s => turn(s, .2)), end = run.map(s => turn(s, 1)), mean = l => l.reduce((a, b) => a + b, 0) / l.length, mr = mean(root), me = mean(end);
+    const match = lag => { let sum = 0; for (let i = 0; i + lag < root.length; i++) sum += (root[i] - mr) * (end[i + lag] - me); return sum / (root.length - lag); };
+    let late = 0; for (let lag = 1; lag < 25; lag++) if (match(lag) > match(late)) late = lag;
+    assert.ok(late * STEP > .03, `${label}: the tip trails the root by only ${(late * STEP * 1000).toFixed(0)} ms`);
+    assert.ok(spread(end) < 45, `${label}: the tip swings ${spread(end).toFixed(0)} degrees at a run`);
   }
 });
 
