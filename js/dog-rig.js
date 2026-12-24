@@ -1,81 +1,168 @@
 // One shared dog: a skeleton and the motion that drives it. Every dog in the game
 // (Buddy, Neet, and later a dog made from a player's photo) runs on this same
-// frame. Only the shell (js/dog-shell.js) changes: coat, build, ears, tail,
-// face. The rig is presentation only. It reads the physics body and never
-// writes to it, so collision, timing and records are untouched.
+// frame. Only the shell (js/dog-shell.js) changes. The rig is presentation only:
+// it reads the physics body and never writes to it, so collision, timing and
+// records are untouched.
 //
 // Units are source pixels of the 512 px character frame, y down. World x is
-// distance travelled, so a paw that is planted keeps the same world x until it
-// lifts: planted paws cannot slide.
+// distance travelled, so a planted paw keeps the same world x until it lifts.
 //
-// The gait is a rotary gallop, the gait dogs use at speed. Footfalls go round
-// the body: far hind, near hind, near fore, far fore, then a gathered
-// suspension with all four paws off the ground. Each paw is placed by inverse
-// kinematics, and the body height and spine flex follow the paws.
+// Motion, in the order a player sees it:
+//   idle    four paws down, breathing.
+//   start   weight goes back and all four legs flex, the forelegs lift, both hind
+//           legs push, and the dog leaves the ground stretched out. Plays once.
+//   gallop  a loop that never replays the start. Each paw reaches, touches down,
+//           carries the dog and lifts, in rotary order: far hind, near hind,
+//           stretched flight, near fore, far fore, gathered flight.
+//   air     a leap: push-off, tuck, reach for the landing. Lands into the gallop
+//           at the near forepaw's touch-down.
+//
+// Sources for the numbers (dogs at the gallop, used as targets):
+//   Maes et al. 2008, J Exp Biol 211:138      hind lag 15-18 %, fore lag 18-21 %
+//   Williams et al. 2009, PMC2726852          hock 140 > 105 (at 40 % of stance) > 155 deg
+//   Walter, Carrier & Kim, SICB abstract      standing start: forelegs unweighted,
+//                                             all limbs flex, then hindlimb push-off
 
 const RIG_DEG = Math.PI / 180;
 
 const DOG_SKELETON = Object.freeze({
-    schemaVersion: 1,
-    // Joint positions at rest, relative to the paw root on level ground.
-    hip: Object.freeze({ x: -84, y: -166 }),
-    shoulder: Object.freeze({ x: 72, y: -152 }),
-    // Hind leg: femur, tibia, metatarsus. The metatarsus runs nearly parallel to
-    // the femur (the pantograph of a dog's hind leg), offset by `metaBend`.
-    hind: Object.freeze({ upper: 70, middle: 76, lower: 52, lowerBend: 26 * RIG_DEG, neutral: -6, lift: 50, bend: -1 }),
-    // Foreleg: humerus, radius/ulna, pastern. The elbow points back; the pastern
-    // folds back hard during the swing.
-    fore: Object.freeze({ upper: 60, middle: 84, lower: 26, lowerBend: -14 * RIG_DEG, swingFold: 128 * RIG_DEG, neutral: 6, lift: 66, bend: 1 }),
-    neckBase: Object.freeze({ x: 16, y: -46 }),  // from the shoulder, in the body frame
-    neck: Object.freeze({ x: 36, y: -34 }),      // neck base to the head joint at rest
-    neckRun: Object.freeze({ x: 48, y: -22 }),   // stretched forward at the gallop
-    gallopCrouch: Object.freeze({ hind: 14, fore: 12 }), // girdles sink this much at full gallop
-    tailBase: Object.freeze({ x: -30, y: -26 }), // from the hip, in the body frame
-    tail: Object.freeze({ segments: 7, length: 17 }),
-    spanAtRest: 156
+    schemaVersion: 2,
+    // Standing joints, relative to the paw root on level ground.
+    hip: Object.freeze({ x: -84, y: -192 }),
+    withers: Object.freeze({ x: 64, y: -208 }),   // top of the shoulder blade
+    span: 148,                                    // hip to withers at rest
+    hind: Object.freeze({ femur: 70, tibia: 76, foot: 57 }),
+    fore: Object.freeze({ scapula: 44, humerus: 56, radius: 86, foot: 29 }),
+    pawHeight: 15,                                // paw joint above the ground when flat
+    toe: Object.freeze({ x: 18, y: 9 }),          // from the paw joint, paw flat
+    neckBase: Object.freeze({ x: 12, y: 10 }),    // from the withers, in the body frame
+    neck: 57,
+    tailBase: Object.freeze({ x: -24, y: -10 }),  // from the hip, in the body frame
+    tail: Object.freeze({ segments: 8, length: 18 }),
+    standAnkle: Object.freeze({ hind: 129, fore: 4 }),
+    // Where the paws stand when the dog is still, relative to the paw root.
+    stand: Object.freeze({ hindFar: -92, hindNear: -120, foreNear: 52, foreFar: 70 })
 });
 
-// Legs in gait order. Far is the dog's right side (away from the camera).
-const DOG_GAIT_LEGS = Object.freeze([
-    Object.freeze({ id: 'hindFar', girdle: 'hind', side: 'far', offset: 0 }),
-    Object.freeze({ id: 'hindNear', girdle: 'hind', side: 'near', offset: .09 }),
-    Object.freeze({ id: 'foreNear', girdle: 'fore', side: 'near', offset: .42 }),
-    Object.freeze({ id: 'foreFar', girdle: 'fore', side: 'far', offset: .52 })
-]);
+// The gallop, as data. Phases are fractions of one stride; lengths are source px.
+// Paw x is relative to the paw root and height is above the ground. `ankle` is what the
+// lowest joint does: for a hind leg the angle at the hock (180 = straight, never past
+// it), for a foreleg the angle of the pastern (0 = straight down, + = paw ahead of the
+// wrist). `blade` is the angle of the shoulder blade from straight down. Swing keys run
+// from lift (0) to the next touch-down (1).
+const DOG_GALLOP = Object.freeze({
+    legs: Object.freeze([
+        Object.freeze({ id: 'hindFar', girdle: 'hind', side: 'far', down: 0 }),
+        Object.freeze({ id: 'hindNear', girdle: 'hind', side: 'near', down: .13 }),
+        Object.freeze({ id: 'foreNear', girdle: 'fore', side: 'near', down: .47 }),
+        Object.freeze({ id: 'foreFar', girdle: 'fore', side: 'far', down: .63 })
+    ]),
+    duty: .25,
+    // Middle of the ground contact for each girdle.
+    centre: Object.freeze({ hind: -112, fore: 74 }),
+    hind: Object.freeze({
+        stanceAnkle: [[0, 141], [.2, 120], [.4, 107], [.7, 128], [1, 155]],
+        swingX: [[.13, -202], [.3, -168], [.5, -92], [.7, -32], [.87, -20]],
+        swingHeight: [[.13, 25], [.3, 58], [.5, 60], [.7, 38], [.87, 13]],
+        swingAnkle: [[0, 155], [.13, 142], [.3, 112], [.5, 95], [.7, 104], [.87, 130], [1, 141]]
+    }),
+    fore: Object.freeze({
+        stanceAnkle: [[0, 30], [.3, 32], [.65, 12], [1, -26]],
+        swingX: [[.12, -8], [.28, 0], [.48, 62], [.66, 126], [.84, 158]],
+        swingHeight: [[.12, 24], [.28, 62], [.48, 82], [.66, 68], [.84, 32]],
+        swingAnkle: [[0, -26], [.12, -68], [.28, -98], [.48, -90], [.66, -40], [.84, 14], [1, 30]],
+        stanceBlade: [[0, 42], [.5, 27], [1, 12]],
+        swingBlade: [[0, 12], [.25, 10], [.55, 26], [.84, 45], [1, 42]]
+    }),
+    // Heights above the ground through the stride. Hips sink as the hind legs load and
+    // rise as they push; the withers do the same half a stride later.
+    hipHeight: [[0, 191], [.12, 184], [.24, 184], [.38, 193], [.5, 197], [.65, 198], [.8, 198], [.92, 195]],
+    withersHeight: [[0, 205], [.12, 208], [.25, 213], [.38, 214], [.5, 208], [.62, 199], [.75, 197], [.88, 202]],
+    flexPeak: .94                                 // back most rounded, legs gathered
+});
 
-// Secondary motion is a property of the shell's material (a soft drop ear swings
-// more than a stiff upright one). The engine is shared; these are neutral defaults.
+// The standing start, as data. Keys are fractions of the whole start.
+const DOG_START = Object.freeze({
+    crouch: .18, drive: .40,                      // seconds: weight back, then push
+    hipHeight: [[0, 192], [.16, 178], [.31, 162], [.45, 162], [.62, 174], [.82, 191], [1, 196]],
+    withersHeight: [[0, 208], [.14, 198], [.28, 194], [.42, 204], [.58, 218], [.8, 218], [1, 210]],
+    flex: [[0, 0], [.3, .75], [.5, .35], [.7, -.45], [.86, -.95], [1, -.98]],
+    lean: [[0, 0], [.18, -9], [.31, -11], [.5, -4], [.7, 0], [1, 0]],
+    // Hind paws: the near one steps up beside the far one, then both push together.
+    hindStep: Object.freeze({ from: .03, to: .27, x: -80, height: 13 }),
+    hindLift: Object.freeze({ far: -178, near: -184 }),
+    foreLift: Object.freeze({ far: .17, near: .26 }),
+    foreSwingFrom: Object.freeze({ far: .42, near: .40 })
+});
+
+// A leap, keyed by vertical speed over take-off speed: -1 leaving, 0 at the top, +1
+// landing. Hind paws are relative to the hip, forepaws to the withers, y down.
+const DOG_AIR = Object.freeze({
+    pitch: [[-1, -17], [-.5, -13], [0, 1], [.5, 9], [1, 10]],
+    flex: [[-1, -.9], [-.55, -.5], [0, .85], [.5, .1], [1, -.45]],
+    hind: Object.freeze({ x: [[-1, -104], [-.6, -100], [0, 16], [.5, -50], [1, -92]], y: [[-1, 162], [-.6, 140], [0, 102], [.5, 118], [1, 134]], ankle: [[-1, 155], [-.6, 146], [0, 86], [.5, 112], [1, 136]] }),
+    fore: Object.freeze({ x: [[-1, 40], [-.55, 44], [0, 32], [.5, 80], [1, 84]], y: [[-1, 118], [-.55, 112], [0, 116], [.5, 150], [1, 184]], ankle: [[-1, -84], [-.55, -92], [0, -96], [.5, -14], [1, 26]], blade: [[-1, 34], [-.55, 36], [0, 24], [.5, 42], [1, 44]] })
+});
+
+// Secondary motion is a property of the shell's material (a soft drop ear swings more
+// than a stiff upright one). These are neutral defaults.
 const DOG_RIG_DEFAULT_MATERIAL = Object.freeze({
-    ear: Object.freeze({ stiffness: 260, damping: 14, inertia: .0016, limit: [-.9, 1.1] }),
-    tail: Object.freeze({ rest: Object.freeze([28, 10, 6, 2, -2, -4, -6]), stiffness: 220, damping: 13, inertia: .0011, wag: .22, runSway: .1 })
+    ear: Object.freeze({ stiffness: 260, damping: 14, inertia: .0016, limit: Object.freeze([-.9, 1.1]) }),
+    tail: Object.freeze({ rest: Object.freeze([28, 10, 6, 2, -2, -4, -6, -6]), stiffness: 220, damping: 13, inertia: .0011, wag: .22, runSway: .1 })
 });
 
 const RigMath = {
     clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
     lerp: (a, b, t) => a + (b - a) * t,
-    smooth: t => t * t * (3 - 2 * t),
+    smooth: t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); },
     frac: v => v - Math.floor(v),
     rot: (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return { x: x * c - y * s, y: x * s + y * c }; },
-    // Two-bone IK in the plane. Returns the middle joint for bones a, b from
-    // origin o to target t. bend = +1 puts the joint on the clockwise side.
-    twoBone(o, t, a, b, bend) {
-        let dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy);
-        const max = a + b - 1e-3, min = Math.abs(a - b) + 1e-3;
-        const reach = RigMath.clamp(d, min, max);
-        if (d < 1e-6) { dx = 0; dy = 1; d = 1; }
-        const base = Math.atan2(dy, dx);
-        const cosA = RigMath.clamp((a * a + reach * reach - b * b) / (2 * a * reach), -1, 1);
-        const angle = base + bend * Math.acos(cosA);
-        const joint = { x: o.x + Math.cos(angle) * a, y: o.y + Math.sin(angle) * a };
-        const end = { x: o.x + dx / d * reach, y: o.y + dy / d * reach };
-        return { joint, end, angle, reached: d <= max + 1e-6 };
+    hermite(a, b, ma, mb, t) {
+        const h = b[0] - a[0], u = (t - a[0]) / h, u2 = u * u, u3 = u2 * u;
+        return (2 * u3 - 3 * u2 + 1) * a[1] + (u3 - 2 * u2 + u) * h * ma + (-2 * u3 + 3 * u2) * b[1] + (u3 - u2) * h * mb;
     },
-    spring(s, target, omega, zeta, dt) {
-        // Critically damped (or tuned) spring, semi-implicit Euler at 120 Hz.
-        s.v += (-omega * omega * (s.x - target) - 2 * zeta * omega * s.v) * dt;
-        s.x += s.v * dt;
+    // Smooth curve through [t, value] keys, with optional slopes at the two ends.
+    curve(keys, t, slope0 = null, slope1 = null) {
+        const n = keys.length;
+        if (t <= keys[0][0]) return keys[0][1];
+        if (t >= keys[n - 1][0]) return keys[n - 1][1];
+        let i = 0; while (t > keys[i + 1][0]) i++;
+        const tangent = k => {
+            if (k === 0) return slope0 ?? (keys[1][1] - keys[0][1]) / (keys[1][0] - keys[0][0]);
+            if (k === n - 1) return slope1 ?? (keys[n - 1][1] - keys[n - 2][1]) / (keys[n - 1][0] - keys[n - 2][0]);
+            return (keys[k + 1][1] - keys[k - 1][1]) / (keys[k + 1][0] - keys[k - 1][0]);
+        };
+        return RigMath.hermite(keys[i], keys[i + 1], tangent(i), tangent(i + 1), t);
+    },
+    // The same for a repeating value: keys cover [0, 1) and wrap.
+    cycle(keys, t) {
+        const n = keys.length; t = RigMath.frac(t);
+        const at = k => { const w = Math.floor(k / n), key = keys[k - w * n]; return [key[0] + w, key[1]]; };
+        let i = n - 1; while (i >= 0 && keys[i][0] > t) i--;
+        const tangent = k => { const a = at(k - 1), b = at(k + 1); return (b[1] - a[1]) / (b[0] - a[0]); };
+        return RigMath.hermite(at(i), at(i + 1), tangent(i), tangent(i + 1), t);
+    },
+    // Two bones a, b from o toward t. bend +1 puts the joint on the clockwise side.
+    twoBone(o, t, a, b, bend) {
+        const dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy) || 1e-6;
+        const reach = RigMath.clamp(d, Math.abs(a - b) + 1e-3, a + b - 1e-3);
+        const angle = Math.atan2(dy, dx) + bend * Math.acos(RigMath.clamp((a * a + reach * reach - b * b) / (2 * a * reach), -1, 1));
+        return { joint: { x: o.x + Math.cos(angle) * a, y: o.y + Math.sin(angle) * a }, end: { x: o.x + dx / d * reach, y: o.y + dy / d * reach } };
     }
 };
+
+// A value that follows its target exactly, except just after the target jumps (gallop
+// to leap and back): the jump becomes an offset that dies away, so nothing pops.
+class RigChannel {
+    constructor(value = 0) { this.value = value; this.offset = 0; this.velocity = 0; }
+    set(value) { this.value = value; this.offset = 0; this.velocity = 0; return value; }
+    follow(target, dt, omega, zeta = 1, changed = false) {
+        if (changed) this.offset = this.value - target;
+        this.velocity += (-omega * omega * this.offset - 2 * zeta * omega * this.velocity) * dt;
+        this.offset += this.velocity * dt;
+        return this.value = target + this.offset;
+    }
+}
 
 class DogRig {
     constructor(material = {}) {
@@ -87,310 +174,314 @@ class DogRig {
         this.reset();
     }
 
+    static stride(speed) { return RigMath.clamp(440 + .22 * (speed - 823), 400, 540); }
+
+    // The start at a given running speed: how long it takes and how far the dog
+    // travels from a standstill until it is galloping at that speed. The caller moves
+    // the dog along x(t); the paws are planted on that same ground.
+    static startProfile(speed) {
+        const { crouch, drive } = DOG_START, duration = crouch + drive, distance = speed * drive / 2;
+        return { duration, distance, x: t => { const u = RigMath.clamp((t - crouch) / drive, 0, 1); return distance * u * u + Math.max(0, t - duration) * speed; } };
+    }
+
     reset(x = 0, ground = 0) {
         const k = this.skeleton;
-        this.x = x; this.y = ground; this.time = 0; this.phase = 0; this.speed = 0;
-        this.airborne = false; this.airTime = 0; this.landTime = -1; this.vy = 0; this.takeoffVy = 960;
-        this.hipY = { x: ground + k.hip.y, v: 0 }; this.shoulderY = { x: ground + k.shoulder.y, v: 0 };
-        this.flex = { x: 0, v: 0 }; this.surge = { x: 0, v: 0 }; this.pitchKick = { x: 0, v: 0 };
-        this.headY = { x: ground - 232, v: 0 }; this.headAngle = { x: 0, v: 0 }; this.headVy = 0; this.headAy = 0;
-        this.stumble = 0; this.reaction = ''; this.reactionTime = 0;
+        this.x = x; this.y = ground; this.time = 0; this.phase = 0; this.speed = 0; this.vy = 0;
+        this.mode = 'idle'; this.modeTime = 0; this.changed = false; this.takeoffVy = 2194; this.startSpeed = 0; this.running = 0;
+        this.reaction = ''; this.reactionTime = 0;
+        this.hipH = new RigChannel(-k.hip.y); this.withersH = new RigChannel(-k.withers.y);
+        this.flex = new RigChannel(0); this.lean = new RigChannel(0); this.neckAngle = new RigChannel(34 * RIG_DEG);
+        this.kick = new RigChannel(0); this.headAngle = new RigChannel(0); this.headY = null; this.headVy = 0;
+        this.groundHip = new RigChannel(ground); this.groundWithers = new RigChannel(ground); this.lastGround = null;
         this.ears = [{ x: 0, v: 0 }, { x: 0, v: 0 }];
-        this.tail = this.material.tail.rest.map(a => ({ x: a * RIG_DEG, v: 0 }));
-        this.legs = DOG_GAIT_LEGS.map(def => {
-            const g = this.skeleton[def.girdle], attach = def.girdle === 'hind' ? k.hip : k.shoulder;
-            const px = x + attach.x + g.neutral;
-            return { ...def, planted: true, paw: { x: px, y: ground }, plant: { x: px, y: ground }, off: { x: 0, y: 0 },
-                swingFrom: { x: px - x, y: ground }, want: true, skip: false, goalKind: null };
-        });
+        this.tail = this.material.tail.rest.slice(0, k.tail.segments).map(a => ({ x: a * RIG_DEG, v: 0 }));
+        this.hipVy = 0; this.lastHipY = null;
+        this.legs = DOG_GALLOP.legs.map(def => ({ ...def, planted: true, plant: { x: x + k.stand[def.id], y: ground },
+            stepped: false, waiting: false, liftU: 0, swing: 0, x: new RigChannel(k.stand[def.id]), h: new RigChannel(0),
+            ankle: new RigChannel(k.standAnkle[def.girdle] * RIG_DEG), blade: new RigChannel(27 * RIG_DEG), curl: new RigChannel(0) }));
         this.events = [];
         this.pose = null;
     }
 
-    stride(speed) { return RigMath.clamp(400 + .12 * (speed - 820), 380, 470); }
-    duty(speed) { return .36 - .06 * RigMath.clamp((speed - 820) / 420, 0, 1); }
+    // Leave a standstill. `speed` is the running speed the start ends at.
+    start(speed) { this.setMode('start'); this.startSpeed = speed; for (const leg of this.legs) leg.stepped = false; }
 
-    // Physics events. `react` mirrors Character.react; none of this alters physics.
+    setMode(mode) { if (this.mode === mode) return; this.mode = mode; this.modeTime = 0; this.changed = true; }
+
     react(kind) {
         this.reaction = kind; this.reactionTime = { bump: .3, impact: .16, launch: .15, finish: 1.2 }[kind] || .18;
-        if (kind === 'bump') { this.stumble = .4; this.surge.v -= 260; this.pitchKick.v -= 3.2; for (const e of this.ears) e.v += 9; }
-        else if (kind === 'impact') { this.pitchKick.v += 1.6; for (const e of this.ears) e.v += 5; }
-        else if (kind === 'launch') { this.flex.v -= 4; }
+        if (kind === 'bump') { this.kick.velocity -= 3.4; this.withersH.velocity -= 170; for (const e of this.ears) e.v += 9; }
+        else if (kind === 'impact') { this.kick.velocity += 1.4; for (const e of this.ears) e.v += 5; }
     }
 
-    // One fixed step. s = { x, y, vy, airborne, speed, ground(x) } in source units:
+    // One fixed step. s = { x, y, vy, airborne, speed, ground(x) } in source px:
     // x is distance travelled, y the physics root, ground(x) the floor at world x.
     step(dt, s) {
-        const k = this.skeleton, m = this.material;
-        const dx = s.x - this.x;
-        this.time += dt; this.x = s.x; this.y = s.y; this.vy = s.vy || 0; this.speed = s.speed || 0;
+        const dx = s.x - this.x, ground = s.ground || (() => 0), impact = this.vy;
+        this.time += dt; this.modeTime += dt;
+        this.x = s.x; this.y = s.y || 0; this.speed = s.speed || 0; this.vy = s.vy || 0;
         this.reactionTime = Math.max(0, this.reactionTime - dt);
-        this.stumble = Math.max(0, this.stumble - dt);
-        const ground = s.ground || (() => 0);
-        const moving = this.speed > 1;
 
-        if (s.airborne && !this.airborne) this.beginAir(s);
-        else if (!s.airborne && this.airborne) this.beginLand(s);
-        this.airborne = !!s.airborne;
-        if (this.airborne) this.airTime += dt;
-        if (this.landTime >= 0) { this.landTime += dt; if (this.landTime > .5) this.landTime = -1; }
-
-        const stride = this.stride(this.speed), duty = this.duty(this.speed);
-        const legDuty = girdle => girdle === 'fore' ? duty - .04 : duty;
-        if (!this.airborne && moving) this.phase = RigMath.frac(this.phase + dx / stride * (this.stumble > 0 ? .8 : 1));
-
-        // ---- Body: flex, girdle heights, pitch --------------------------------
-        const ramp = RigMath.clamp(this.speed / 820, 0, 1.3);
-        let flexTarget = 0;
-        if (this.airborne) {
-            const u = this.vy / this.takeoffVy;                 // -1 leaving, 0 apex, +1 falling
-            flexTarget = u < -.35 ? -.7 : u < .35 ? .9 : -.5;   // stretch, tuck over the top, reach
-        } else if (moving) flexTarget = .95 * ramp * Math.cos(2 * Math.PI * (this.phase - .9));
-        RigMath.spring(this.flex, flexTarget, this.airborne ? 16 : 30, .85, dt);
-        RigMath.spring(this.surge, 0, 14, .8, dt);
-        RigMath.spring(this.pitchKick, 0, 11, .55, dt);
-        const flex = this.flex.x, span = k.spanAtRest * (1 - .11 * flex);
-        const cx = this.x - 6 + this.surge.x * .1;
-        let hipTarget, shoulderTarget, hx = cx - span / 2, sx = cx + span / 2;
-        if (this.airborne) {
-            const angle = RigMath.clamp(Math.atan2(this.vy, Math.max(600, this.speed)) * .42, -.36, .36);
-            const cy = this.y - 159 - (this.airTime < .08 ? 0 : 0);
-            hx = cx - Math.cos(angle) * span / 2; sx = cx + Math.cos(angle) * span / 2;
-            hipTarget = cy - Math.sin(angle) * span / 2; shoulderTarget = cy + Math.sin(angle) * span / 2;
-        } else {
-            const load = girdle => {
-                let best = 0;
-                for (const leg of this.legs) if (leg.girdle === girdle) {
-                    const lp = RigMath.frac(this.phase - leg.offset);
-                    if (moving && lp < legDuty(girdle)) best = Math.max(best, Math.sin(Math.PI * lp / legDuty(girdle)));
-                }
-                return best;
-            };
-            const bob = moving ? ramp : 0, breathe = moving ? 0 : Math.sin(this.time * 2.1) * 1.2;
-            const crouch = Math.min(1, ramp);
-            hipTarget = ground(hx) + k.hip.y + crouch * k.gallopCrouch.hind + bob * (6 * load('hind') - 4);
-            shoulderTarget = ground(sx) + k.shoulder.y + crouch * k.gallopCrouch.fore + bob * (7 * load('fore') - 4) + breathe;
+        if (s.airborne && this.mode !== 'air') { this.setMode('air'); this.takeoffVy = Math.max(1400, Math.abs(this.vy)); }
+        else if (!s.airborne && this.mode === 'air') this.land(impact);
+        else if (this.mode === 'start') {
+            if (this.modeTime >= DOG_START.crouch + DOG_START.drive - 1e-9) { this.setMode('gallop'); this.phase = DOG_GALLOP.legs[2].down; }
+        } else if (this.mode === 'idle' && this.speed > 1) { this.setMode('gallop'); this.phase = .38; }
+        else if (this.mode === 'gallop') {
+            if (this.speed > 1) this.phase = RigMath.frac(this.phase + dx / DogRig.stride(this.speed));
+            else this.setMode('idle');
         }
-        const omega = this.airborne ? 26 : 34;
-        RigMath.spring(this.hipY, hipTarget, omega, .8, dt);
-        RigMath.spring(this.shoulderY, shoulderTarget, omega, .8, dt);
-
-        // A planted paw holds its girdle within reach: the body sinks rather than the paw sliding.
-        const reachOf = g => { const L = k[g]; return Math.hypot(L.upper + L.lower * Math.cos(L.lowerBend), L.lower * Math.sin(L.lowerBend)) + L.middle; };
-        const girdlePoint = g => g === 'hind' ? { x: hx, y: this.hipY.x } : { x: sx, y: this.shoulderY.x };
-        for (const leg of this.legs) {
-            if (!leg.planted) continue;
-            const R = reachOf(leg.girdle) * .965, a = girdlePoint(leg.girdle), ddx = leg.plant.x - a.x;
-            if (Math.abs(ddx) >= R) continue;
-            const minY = leg.plant.y - Math.sqrt(R * R - ddx * ddx);
-            const spring = leg.girdle === 'hind' ? this.hipY : this.shoulderY;
-            if (spring.x < minY && !(this.airborne && leg.girdle === 'hind')) { spring.x = minY; spring.v = Math.max(0, spring.v); }
-        }
-        const hip = { x: hx, y: this.hipY.x }, shoulder = { x: sx, y: this.shoulderY.x };
-        let bodyAngle = Math.atan2(shoulder.y - hip.y, shoulder.x - hip.x) + this.pitchKick.x * .1;
-
-        // ---- Legs ----------------------------------------------------------------
-        const airGoal = leg => {
-            const u = RigMath.clamp(this.vy / this.takeoffVy, -1, 1.2), far = leg.side === 'far' ? 1 : 0;
-            const toGround = DogRig.timeToGround(this.y, this.vy, s.groundY ?? ground(this.x));
-            const keys = leg.girdle === 'fore'
-                ? [[-1, 26, 92], [0, 44, 96], [.6, 70, 140], [1.2, 64, 150]]
-                : [[-1, -96, 136], [0, 20, 112], [.6, 8, 128], [1.2, 18, 140]];
-            let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
-            const t = RigMath.smooth(RigMath.clamp((u - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1));
-            let gx = RigMath.lerp(keys[i][1], keys[i + 1][1], t) - far * 10, gy = RigMath.lerp(keys[i][2], keys[i + 1][2], t) - far * 4;
-            if (leg.girdle === 'fore' && this.vy > 0 && toGround < .12) { gx = 62 - far * 14; gy = 152; }
-            const a = girdlePoint(leg.girdle), r = RigMath.rot(gx, gy, bodyAngle);
-            return { x: a.x + r.x, y: a.y + r.y };
-        };
-        for (const leg of this.legs) {
-            const g = k[leg.girdle], a = girdlePoint(leg.girdle);
-            const lp = RigMath.frac(this.phase - leg.offset), d = legDuty(leg.girdle);
-            const want = this.airborne ? false : moving ? lp < d : true;
-            const reach = d * stride / 2;
-            const tdLocal = a.x - this.x + g.neutral + reach;
-            if (this.airborne) {
-                if (leg.planted) {
-                    const over = Math.hypot(leg.plant.x - a.x, leg.plant.y - a.y) > reachOf(leg.girdle) * .99;
-                    if (leg.girdle === 'fore' || over || this.airTime > .11) this.lift(leg);
-                }
-                if (!leg.planted) this.follow(leg, airGoal(leg), dt, 16, 'air');
-            } else if (!moving) {
-                if (!leg.planted) {
-                    const goal = { x: a.x + g.neutral + (leg.side === 'far' ? 8 : 0), y: ground(a.x + g.neutral) };
-                    const lift = Math.min(28, Math.hypot(leg.off.x, leg.off.y) * .6);
-                    this.follow(leg, { x: goal.x, y: goal.y - lift }, dt, 12, 'idle');
-                    if (Math.hypot(leg.off.x, leg.off.y) < 2) this.plantAt(leg, leg.paw.x, ground);
-                }
-            } else {
-                if (leg.planted && !want) this.lift(leg);
-                else if (leg.planted && (Math.abs(leg.plant.x - (a.x + g.neutral)) > reach * 1.3 + 8)) { this.lift(leg); leg.skip = true; }
-                if (!leg.planted) {
-                    if (want) {
-                        // In its stance window but not yet down (just landed): reach for the
-                        // touchdown spot and plant as soon as the paw meets the ground. A paw
-                        // that had to lift early (overstretched) waits for its next stride.
-                        const gx = this.x + tdLocal, clearance = leg.skip ? 22 : 0;
-                        this.follow(leg, { x: gx, y: ground(gx) - clearance - Math.min(24, Math.abs(leg.off.x) * .4) }, dt, 22, 'reach');
-                        if (!leg.skip && leg.paw.y >= ground(leg.paw.x) - 12) this.plantAt(leg, leg.paw.x, ground);
-                    } else {
-                        leg.skip = false;
-                        if (leg.want) { leg.swingFrom = { x: leg.paw.x - this.x, y: leg.paw.y }; leg.goalKind = null; } // window ended unplanted
-                        const sw = RigMath.clamp((lp - d) / (1 - d), 0, 1), e = RigMath.smooth(sw);
-                        // Hinds follow through backward before they fold forward; fores reach past
-                        // the touchdown spot and pull back onto it (swing retraction).
-                        const shape = leg.girdle === 'hind'
-                            ? -34 * ramp * Math.sin(Math.PI * Math.min(1, sw * 2.2)) * (1 - sw)
-                            : 34 * ramp * Math.sin(Math.PI * sw) * sw;
-                        const lx = RigMath.lerp(leg.swingFrom.x, tdLocal, e) + shape, wx = this.x + lx;
-                        const height = g.lift * (.55 + .45 * ramp) * Math.pow(Math.sin(Math.PI * Math.min(1, sw * (leg.girdle === 'fore' ? 1.12 : 1))), .85);
-                        this.follow(leg, { x: wx, y: ground(wx) - height }, dt, 18, 'swing');
-                    }
-                }
-            }
-            leg.want = want;
-            if (leg.planted) { leg.paw.x = leg.plant.x; leg.paw.y = leg.plant.y; }
-            else { const floor = ground(leg.paw.x); if (leg.paw.y > floor) leg.paw.y = floor; }
-        }
-
-        // ---- Head, ears, tail ------------------------------------------------------
-        const neckBase = DogRig.local(shoulder, k.neckBase, bodyAngle);
-        const run = RigMath.clamp(this.speed / 820, 0, 1), neckVec = { x: RigMath.lerp(k.neck.x, k.neckRun.x, run), y: RigMath.lerp(k.neck.y, k.neckRun.y, run) };
-        const headRest = DogRig.local(neckBase, neckVec, bodyAngle * .35);
-        const prevHeadVy = this.headVy;
-        RigMath.spring(this.headY, headRest.y, this.airborne ? 18 : 13, .9, dt);
-        this.headVy = this.headY.v; this.headAy = (this.headVy - prevHeadVy) / dt;
-        let lookTarget = bodyAngle * .28 + (this.airborne ? RigMath.clamp(this.vy / 2600, -.18, .3) : 0);
-        if (!moving && !this.airborne) lookTarget += Math.sin(this.time * .7) * .05;
-        RigMath.spring(this.headAngle, lookTarget, 12, .85, dt);
-        const head = { x: headRest.x, y: this.headY.x, angle: this.headAngle.x };
-        const accel = RigMath.clamp(this.headAy, -9000, 9000);
-        for (const [i, ear] of this.ears.entries()) {
-            const e = m.ear;
-            ear.v += (-e.stiffness * ear.x - e.damping * ear.v + accel * e.inertia * (i ? .85 : 1)) * dt;
-            ear.x += ear.v * dt; ear.x = RigMath.clamp(ear.x, e.limit[0], e.limit[1]);
-        }
-        const tailBase = DogRig.local(hip, k.tailBase, bodyAngle);
-        const baseAy = this.hipY.v; this._hipVPrev ??= baseAy; const hipAy = (baseAy - this._hipVPrev) / dt; this._hipVPrev = baseAy;
-        const tm = m.tail, wagRate = this.reaction === 'finish' && this.reactionTime > 0 ? 11 : moving ? 6.5 : 4.2;
-        const wagAmp = (this.reaction === 'finish' && this.reactionTime > 0 ? 2.2 : moving ? tm.runSway : tm.wag);
-        const tailPoints = [tailBase];
-        let worldAngle = bodyAngle + Math.PI;
-        for (const [i, seg] of this.tail.entries()) {
-            const rest = (tm.rest[i] ?? 0) * RIG_DEG * (1 - .55 * run) + Math.sin(this.time * wagRate - i * .55) * wagAmp * (i + 1) / this.tail.length;
-            seg.v += (-tm.stiffness * (seg.x - rest) - tm.damping * seg.v + RigMath.clamp(hipAy, -9000, 9000) * tm.inertia * Math.cos(worldAngle)) * dt;
-            seg.x += seg.v * dt;
-            worldAngle += seg.x; // positive lift raises the tail
-            const p = tailPoints[i];
-            tailPoints.push({ x: p.x + Math.cos(worldAngle) * k.tail.length, y: p.y + Math.sin(worldAngle) * k.tail.length });
-        }
-
-        // ---- Solve the legs and publish the pose ---------------------------------
-        const legs = this.legs.map(leg => this.solveLeg(leg, girdlePoint(leg.girdle), bodyAngle, stride, legDuty(leg.girdle)));
-        const mouth = this.airborne ? .18 : moving ? .32 + .3 * RigMath.clamp((this.speed - 700) / 600, 0, 1) : .14 + .06 * Math.sin(this.time * 6);
-        const blinkClock = RigMath.frac(this.time / 3.7);
-        this.pose = {
-            rootX: this.x, rootY: this.y, hip, shoulder, bodyAngle, flex,
-            spineMid: DogRig.spineMid(hip, shoulder, flex), neckBase, head, mouth,
-            blink: blinkClock < .035 ? 1 : 0,
-            ears: this.ears.map(e => e.x), tail: tailPoints, legs,
-            airborne: this.airborne, phase: this.phase, speed: this.speed
-        };
+        const goal = this.goals(DogRig.stride(this.mode === 'start' ? this.startSpeed : this.speed));
+        this.moveBody(dt, goal, ground);
+        for (const leg of this.legs) this.moveLeg(dt, leg, goal, ground);
+        this.settle(); // again, for a paw that has just landed
+        this.publish(dt, goal, ground);
+        this.changed = false;
         return this.pose;
     }
 
-    static local(origin, offset, angle) { const r = RigMath.rot(offset.x, offset.y, angle); return { x: origin.x + r.x, y: origin.y + r.y }; }
-    // The spine bows up when the dog gathers and flattens when it extends.
-    static spineMid(hip, shoulder, flex) {
-        const mx = (hip.x + shoulder.x) / 2, my = (hip.y + shoulder.y) / 2;
-        const dx = shoulder.x - hip.x, dy = shoulder.y - hip.y, len = Math.hypot(dx, dy) || 1;
-        const arch = 5 + 16 * flex;
-        return { x: mx + dy / len * arch, y: my - dx / len * arch };
+    // ---- What the whole body aims for right now --------------------------------
+    goals(stride) {
+        const C = RigMath.curve;
+        if (this.mode === 'gallop') {
+            const p = this.phase, ramp = RigMath.clamp(this.speed / 823, .6, 1.1);
+            return { stride, hip: RigMath.cycle(DOG_GALLOP.hipHeight, p), withers: RigMath.cycle(DOG_GALLOP.withersHeight, p),
+                flex: ramp * Math.cos(2 * Math.PI * (p - DOG_GALLOP.flexPeak)), lean: 0,
+                neck: (54 + 4 * Math.cos(2 * Math.PI * (p - .7))) * RIG_DEG, look: 3 * RIG_DEG };
+        }
+        if (this.mode === 'start') {
+            const u = this.modeTime / (DOG_START.crouch + DOG_START.drive), D = DOG_START;
+            return { stride, u, hip: C(D.hipHeight, u, 0), withers: C(D.withersHeight, u, 0), flex: C(D.flex, u, 0), lean: C(D.lean, u, 0, 0),
+                neck: RigMath.lerp(34, 55, RigMath.smooth(u / .6)) * RIG_DEG, look: 0 };
+        }
+        if (this.mode === 'air') {
+            const u = RigMath.clamp(this.vy / this.takeoffVy, -1, 1), pitch = C(DOG_AIR.pitch, u) * RIG_DEG;
+            const rise = 198, tilt = Math.sin(pitch) * this.skeleton.span / 2;
+            return { stride, u, hip: rise + tilt - 8, withers: rise - tilt + 8, flex: C(DOG_AIR.flex, u), lean: 0,
+                neck: (50 + 8 * u) * RIG_DEG, look: pitch * .45 };
+        }
+        const breath = Math.sin(this.time * 2.1);
+        return { stride, hip: 192, withers: 208 + breath * 1.1, flex: 0, lean: 0, neck: (34 + breath * .5) * RIG_DEG,
+            look: Math.sin(this.time * .7) * 2.4 * RIG_DEG };
     }
 
-    beginAir(s) {
-        this.airTime = 0; this.takeoffVy = Math.max(640, Math.abs(s.vy) || 960); this.landTime = -1;
-        if ((s.vy || 0) < 0) this.flex.v -= 3;
+    moveBody(dt, goal, ground) {
+        const k = this.skeleton, air = this.mode === 'air', omega = air ? 20 : 17;
+        this.flex.follow(goal.flex, dt, omega, 1, this.changed);
+        this.lean.follow(goal.lean, dt, 17, 1, this.changed);
+        this.kick.follow(0, dt, 13, .55);
+        const span = k.span * (1 - .11 * this.flex.value), centre = this.x + (k.hip.x + k.withers.x) / 2 + this.lean.value;
+        const hx = centre - span / 2, wx = centre + span / 2;
+        // The body rides on the ground under each girdle. A sudden step in the ground
+        // (a ledge) fades in; in the air the physics root is the floor.
+        const under = x => air ? this.y : (ground(x - 30) + 2 * ground(x) + ground(x + 30)) / 4;
+        const gh = under(hx), gw = under(wx), last = this.lastGround;
+        const jump = Boolean(last) && (this.changed || Math.abs(gh - last.gh) > 7 || Math.abs(gw - last.gw) > 7);
+        this.groundHip.follow(gh, dt, 15, 1, jump); this.groundWithers.follow(gw, dt, 15, 1, jump);
+        this.lastGround = { gh, gw };
+        this.hipH.follow(goal.hip, dt, omega, .8, this.changed);
+        this.withersH.follow(goal.withers, dt, omega, .8, this.changed);
+        this.hip = { x: hx, y: this.groundHip.value - this.hipH.value };
+        this.withers = { x: wx, y: this.groundWithers.value - this.withersH.value + this.kick.value * 50 };
+        this.settle();
     }
 
-    beginLand(s) {
-        const impact = Math.max(0, this.vy);
-        this.landTime = 0; this.airTime = 0;
-        this.phase = .425; // the leading forepaw plants first, the hinds follow under the body
-        const sink = RigMath.clamp((impact - 300) / 1100, 0, 1);
-        this.shoulderY.v += 260 * sink + 60; this.hipY.v += 150 * sink + 30;
-        this.pitchKick.v += .8 * sink;
-        for (const e of this.ears) e.v += 6 * sink;
-        this.events.push({ type: 'land', severity: sink });
+    // A planted paw holds its girdle within reach: the body sinks, the paw never slides.
+    settle() {
+        const k = this.skeleton;
+        for (const leg of this.legs) {
+            if (!leg.planted || this.mode === 'air') continue;
+            const hind = leg.girdle === 'hind', a = hind ? this.hip : this.withers, chain = DogRig.chain(k, leg);
+            const R = chain.reach * .985, ddx = leg.plant.x - chain.foot.x - (a.x + chain.top.x);
+            if (Math.abs(ddx) < R) a.y = Math.max(a.y, leg.plant.y - k.pawHeight - chain.foot.y - Math.sqrt(R * R - ddx * ddx) - chain.top.y);
+        }
+        this.bodyAngle = Math.atan2(this.withers.y - this.hip.y, this.withers.x - this.hip.x) - Math.atan2(k.withers.y - k.hip.y, k.withers.x - k.hip.x);
     }
 
-    lift(leg) {
-        leg.planted = false; leg.goalKind = null;
-        leg.swingFrom = { x: leg.paw.x - this.x, y: leg.paw.y };
+    // ---- One leg: where its paw is, and whether it carries weight -----------------
+    // The paw's path through the air, q from lift (0) to touch-down (1). At both ends it
+    // moves back at the speed of the ground, so contact starts and ends without a skid.
+    swingAt(leg, q, stride) {
+        const G = DOG_GALLOP, g = G[leg.girdle], C = RigMath.curve, half = G.duty * stride / 2, slope = -(1 - G.duty) * stride;
+        return { x: C([[0, G.centre[leg.girdle] - half], ...g.swingX, [1, G.centre[leg.girdle] + half]], q, slope, slope),
+            h: C([[0, 0], ...g.swingHeight, [1, 0]], q, 150, -110), ankle: C(g.swingAnkle, q) * RIG_DEG,
+            blade: g.swingBlade ? C(g.swingBlade, q) * RIG_DEG : 0, curl: RigMath.smooth(q / .16) * RigMath.smooth((1 - q) / .22) };
     }
-
-    plantAt(leg, x, ground) {
-        leg.planted = true; leg.off = { x: 0, y: 0 }; leg.goalKind = null;
-        leg.plant = { x, y: ground(x) }; leg.paw = { ...leg.plant };
+    stanceAt(leg, q) {
+        const g = DOG_GALLOP[leg.girdle];
+        return { ankle: RigMath.curve(g.stanceAnkle, q) * RIG_DEG, blade: g.stanceBlade ? RigMath.curve(g.stanceBlade, q) * RIG_DEG : 0 };
+    }
+    // Paw off the ground, following t.
+    swing(dt, leg, t, changed, omega = 22) {
+        leg.planted = false;
+        leg.x.follow(t.x, dt, omega, 1, changed); leg.h.follow(t.h, dt, omega, 1, changed);
+        if (leg.h.value < 0 && this.mode !== 'air') { leg.h.value = 0; leg.h.offset = -t.h; leg.h.velocity = Math.max(0, leg.h.velocity); }
+        leg.ankle.follow(t.ankle, dt, omega, 1, changed); leg.blade.follow(t.blade, dt, omega, 1, changed);
+        leg.curl.follow(t.curl || 0, dt, omega, 1, changed);
+    }
+    // Paw planted: its world position does not move.
+    hold(dt, leg, t, changed) {
+        leg.x.set(leg.plant.x - this.x); leg.h.set(0); leg.swing = 0;
+        leg.ankle.follow(t.ankle, dt, 24, 1, changed); leg.blade.follow(t.blade, dt, 24, 1, changed); leg.curl.follow(0, dt, 45, 1, changed);
+    }
+    plant(leg, ground) {
+        // It lands where the leg really reaches, which after a hard landing can be a
+        // little short of the spot it was swinging for.
+        const k = this.skeleton, a = leg.girdle === 'hind' ? this.hip : this.withers, c = DogRig.chain(k, leg);
+        const root = a.x + c.top.x + c.foot.x, rise = ground(this.x + leg.x.value) - k.pawHeight - c.foot.y - a.y - c.top.y;
+        const span = Math.sqrt(Math.max(0, (c.reach * .985) ** 2 - rise * rise));
+        const x = RigMath.clamp(this.x + leg.x.value, root - span, root + span); leg.x.set(x - this.x);
+        leg.planted = true; leg.plant = { x, y: ground(x) }; leg.h.set(0);
         this.events.push({ type: 'footfall', x, y: leg.plant.y, girdle: leg.girdle, side: leg.side });
     }
 
-    // A swinging paw tracks its goal; any jump in goal (gait to air and back)
-    // becomes an offset that fades out instead of a pop.
-    follow(leg, goal, dt, rate, kind) {
-        if (leg.goalKind !== kind) { leg.goalKind = kind; leg.off = { x: leg.paw.x - goal.x, y: leg.paw.y - goal.y }; }
-        const decay = Math.exp(-rate * dt);
-        leg.off.x *= decay; leg.off.y *= decay;
-        leg.paw = { x: goal.x + leg.off.x, y: goal.y + leg.off.y };
+    moveLeg(dt, leg, goal, ground) {
+        if (this.mode === 'gallop') return this.gallopLeg(dt, leg, goal, ground);
+        if (this.mode === 'start') return this.startLeg(dt, leg, goal, ground);
+        if (this.mode === 'air') return this.airLeg(dt, leg, goal);
+        // Standing: any paw that is not on its spot steps there.
+        const spot = this.skeleton.stand[leg.id], rest = { ankle: this.skeleton.standAnkle[leg.girdle] * RIG_DEG, blade: 27 * RIG_DEG };
+        if (leg.planted && Math.abs(leg.plant.x - this.x - spot) < 40) return this.hold(dt, leg, rest, this.changed);
+        this.swing(dt, leg, { x: spot, h: Math.min(16, Math.abs(leg.x.offset) * .4), ...rest }, leg.planted || this.changed, 14);
+        if (Math.abs(leg.x.offset) < 2) this.plant(leg, ground);
     }
 
-    solveLeg(leg, a, bodyAngle, stride, duty) {
-        const L = this.skeleton[leg.girdle];
-        let lowerBend = L.lowerBend, swing = 0;
-        if (!leg.planted) {
-            const lp = RigMath.frac(this.phase - leg.offset);
-            swing = this.airborne ? .7 : Math.sin(Math.PI * RigMath.clamp((lp - duty) / (1 - duty), 0, 1));
-            if (leg.girdle === 'fore') lowerBend = RigMath.lerp(L.lowerBend, L.swingFold, swing);
-            else lowerBend = L.lowerBend + .35 * swing;
+    gallopLeg(dt, leg, goal, ground) {
+        const G = DOG_GALLOP, half = G.duty * goal.stride / 2, down = G.centre[leg.girdle] + half, lift = down - 2 * half;
+        const p = RigMath.frac(this.phase - leg.down + 1e-9);
+        if (p >= G.duty) {
+            leg.swing = (p - G.duty) / (1 - G.duty); leg.waiting = false;
+            return this.swing(dt, leg, this.swingAt(leg, leg.swing, goal.stride), leg.planted || this.changed);
         }
-        const target = leg.paw;
-        let upper, middle, lower;
+        const q = p / G.duty, pose = this.stanceAt(leg, q), along = RigMath.lerp(down, lift, q);
+        if (leg.planted) {
+            const at = leg.plant.x - this.x;
+            if (at > lift - 46 && at < down + 60) return this.hold(dt, leg, pose, this.changed);
+            leg.waiting = true; // overstretched (a speed change or a ledge): lift early, wait a stride
+            return this.swing(dt, leg, { x: along, h: 26, ...pose }, true, 34);
+        }
+        // The swing has normally just brought the paw to the ground here. Right after a
+        // landing it may still be on its way down.
+        if (!leg.waiting && leg.h.value < 8 && q < .8) { this.plant(leg, ground); return this.hold(dt, leg, pose, true); }
+        this.swing(dt, leg, { x: along, h: leg.waiting ? 26 : 0, ...pose }, this.changed, 34);
+    }
+
+    startLeg(dt, leg, goal, ground) {
+        const D = DOG_START, G = DOG_GALLOP, u = goal.u, far = leg.side === 'far', spot = this.skeleton.stand[leg.id];
+        const crouched = { ankle: (leg.girdle === 'hind' ? RigMath.lerp(129, 106, RigMath.smooth(u / .3)) : 10) * RIG_DEG, blade: 24 * RIG_DEG };
+        // How far through its swing this leg is when the gallop takes over.
+        const join = leg.id === 'foreNear' ? 1 : (RigMath.frac(G.legs[2].down - leg.down) - G.duty) / (1 - G.duty);
+        if (leg.girdle === 'fore') {
+            const liftU = far ? D.foreLift.far : D.foreLift.near, from = far ? D.foreSwingFrom.far : D.foreSwingFrom.near;
+            if (u < liftU) return this.hold(dt, leg, crouched, this.changed);
+            leg.swing = RigMath.lerp(from, join, RigMath.clamp((u - liftU) / (1 - liftU), 0, 1));
+            return this.swing(dt, leg, this.swingAt(leg, leg.swing, goal.stride), leg.planted, 13);
+        }
+        const step = D.hindStep;
+        if (!far && !leg.stepped) {
+            if (u < step.from) return this.hold(dt, leg, crouched, this.changed);
+            const q = RigMath.smooth((u - step.from) / (step.to - step.from));
+            this.swing(dt, leg, { x: RigMath.lerp(spot, step.x, q), h: step.height * Math.sin(Math.PI * q), ...crouched }, leg.planted, 30);
+            if (u >= step.to) { leg.stepped = true; this.plant(leg, ground); }
+            return;
+        }
+        const back = leg.plant.x - this.x, limit = far ? D.hindLift.far : D.hindLift.near, from = far ? spot : step.x;
+        if (leg.planted && back > limit) {
+            const q = RigMath.clamp((from - back) / (from - limit), 0, 1);
+            return this.hold(dt, leg, { ankle: RigMath.lerp(106, 158, RigMath.smooth(q)) * RIG_DEG, blade: 0 }, this.changed);
+        }
+        const lifted = leg.planted; if (lifted) leg.liftU = u;
+        leg.swing = join * RigMath.clamp((u - leg.liftU) / Math.max(.02, 1 - leg.liftU), 0, 1);
+        this.swing(dt, leg, this.swingAt(leg, leg.swing, goal.stride), lifted);
+    }
+
+    airLeg(dt, leg, goal) {
+        const air = DOG_AIR[leg.girdle], u = goal.u, far = leg.side === 'far' ? 1 : 0, C = RigMath.curve;
+        const a = leg.girdle === 'hind' ? this.hip : this.withers;
+        const r = RigMath.rot(C(air.x, u) + far * (leg.girdle === 'fore' ? -24 : 22), C(air.y, u) - far * 7, this.bodyAngle * .7);
+        this.swing(dt, leg, { x: a.x + r.x - this.x, h: this.y - (a.y + r.y) - this.skeleton.pawHeight, ankle: C(air.ankle, u) * RIG_DEG,
+            blade: air.blade ? C(air.blade, u) * RIG_DEG : 0, curl: 1 - RigMath.smooth((u - .5) / .5) }, leg.planted || this.changed, 20);
+    }
+
+    land(impact) {
+        this.setMode('gallop'); this.phase = DOG_GALLOP.legs[2].down; // forepaws first, hinds follow under the body
+        const sink = RigMath.clamp((Math.max(0, impact) - 500) / 2600, 0, 1);
+        this.events.push({ type: 'land', severity: sink });
+        for (const e of this.ears) e.v += 6 * sink;
+        this.withersH.velocity = -(120 + 420 * sink); this.hipH.velocity = -(60 + 240 * sink);
+    }
+
+    // ---- Head, ears, tail, then solve every joint ----------------------------------
+    publish(dt, goal, ground) {
+        const k = this.skeleton, m = this.material, moving = this.mode !== 'idle';
+        const base = DogRig.local(this.withers, k.neckBase, this.bodyAngle);
+        const neck = this.neckAngle.follow(goal.neck, dt, 14, 1, this.changed) + this.bodyAngle * .4;
+        const rest = { x: base.x + Math.sin(neck) * k.neck, y: base.y - Math.cos(neck) * k.neck };
+        // The head is steadied: it takes up only part of the body's bounce.
+        this.headY ??= rest.y; const before = this.headVy, w = this.mode === 'air' ? 26 : 15;
+        this.headVy += (w * w * (rest.y - this.headY) - 2 * w * this.headVy) * dt; this.headY += this.headVy * dt;
+        this.headY = RigMath.clamp(this.headY, rest.y - 12, rest.y + 12);
+        const head = { x: rest.x, y: this.headY, angle: this.headAngle.follow(goal.look, dt, 12, 1, this.changed) + this.bodyAngle * .25 + this.kick.value * .5 };
+        const accel = RigMath.clamp((this.headVy - before) / dt, -9000, 9000);
+        for (const [i, ear] of this.ears.entries()) {
+            const e = m.ear; ear.v += (-e.stiffness * ear.x - e.damping * ear.v + accel * e.inertia * (i ? .85 : 1)) * dt;
+            ear.x = RigMath.clamp(ear.x + ear.v * dt, e.limit[0], e.limit[1]);
+        }
+        const tailBase = DogRig.local(this.hip, k.tailBase, this.bodyAngle), hipVy = this.lastHipY === null ? 0 : (this.hip.y - this.lastHipY) / dt;
+        const hipAy = RigMath.clamp((hipVy - this.hipVy) / dt, -9000, 9000); this.lastHipY = this.hip.y; this.hipVy = hipVy;
+        const cheer = this.reaction === 'finish' && this.reactionTime > 0, tm = m.tail;
+        const rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = cheer ? 2.2 : moving ? tm.runSway : tm.wag;
+        this.running = RigMath.clamp(this.running + (moving ? dt : -dt) * 3, 0, 1);
+        const tail = [tailBase]; let angle = this.bodyAngle + Math.PI;
+        for (const [i, seg] of this.tail.entries()) {
+            const want = (tm.rest[i] ?? 0) * RIG_DEG * (1 - .5 * this.running) + Math.sin(this.time * rate - i * .55) * amp * (i + 1) / this.tail.length;
+            seg.v += (-tm.stiffness * (seg.x - want) - tm.damping * seg.v + hipAy * tm.inertia * Math.cos(angle)) * dt;
+            seg.x += seg.v * dt; angle += seg.x;
+            tail.push({ x: tail[i].x + Math.cos(angle) * k.tail.length, y: tail[i].y + Math.sin(angle) * k.tail.length });
+        }
+        const legs = this.legs.map(leg => this.solveLeg(leg, ground));
+        const flex = this.flex.value, mx = (this.hip.x + this.withers.x) / 2, my = (this.hip.y + this.withers.y) / 2;
+        const len = Math.hypot(this.withers.x - this.hip.x, this.withers.y - this.hip.y) || 1, arch = 13 * flex;
+        const spineMid = { x: mx + (this.withers.y - this.hip.y) / len * arch, y: my - (this.withers.x - this.hip.x) / len * arch };
+        this.pose = { rootX: this.x, rootY: this.y, mode: this.mode, phase: this.phase, speed: this.speed, hip: this.hip, withers: this.withers,
+            bodyAngle: this.bodyAngle, flex, spineMid, neckBase: base, neckAngle: Math.atan2(head.x - base.x, base.y - head.y), head,
+            ears: this.ears.map(e => e.x), tail, legs, blink: RigMath.frac(this.time / 3.7) < .035 ? 1 : 0, running: this.running };
+    }
+
+    // A leg as a two-bone problem. Hind: thigh, then shin and foot as one bent piece set
+    // by the hock angle. Fore: upper arm and forearm, hung from the shoulder blade and
+    // reaching for the wrist.
+    static chain(k, leg) {
+        const L = k[leg.girdle], a = leg.ankle.value;
         if (leg.girdle === 'hind') {
-            // Pantograph: femur and metatarsus move together, so solve a two-bone
-            // chain whose first bone is femur + metatarsus.
-            const cx = L.upper + L.lower * Math.cos(lowerBend), cy = L.lower * Math.sin(lowerBend);
-            const combined = Math.hypot(cx, cy), phi = Math.atan2(cy, cx);
-            const ik = RigMath.twoBone(a, target, combined, L.middle, L.bend);
-            const femurAngle = ik.angle - phi;
-            const stifle = { x: a.x + Math.cos(femurAngle) * L.upper, y: a.y + Math.sin(femurAngle) * L.upper };
-            const tibiaAngle = Math.atan2(ik.end.y - (a.y + Math.sin(ik.angle) * combined), ik.end.x - (a.x + Math.cos(ik.angle) * combined));
-            const hock = { x: stifle.x + Math.cos(tibiaAngle) * L.middle, y: stifle.y + Math.sin(tibiaAngle) * L.middle };
-            const paw = { x: hock.x + Math.cos(femurAngle + lowerBend) * L.lower, y: hock.y + Math.sin(femurAngle + lowerBend) * L.lower };
-            upper = stifle; middle = hock; lower = paw;
-        } else {
-            const cx = L.middle + L.lower * Math.cos(lowerBend), cy = L.lower * Math.sin(lowerBend);
-            const combined = Math.hypot(cx, cy), psi = Math.atan2(cy, cx);
-            const ik = RigMath.twoBone(a, target, L.upper, combined, L.bend);
-            const elbow = ik.joint;
-            const forearmAngle = Math.atan2(ik.end.y - elbow.y, ik.end.x - elbow.x) - psi;
-            const wrist = { x: elbow.x + Math.cos(forearmAngle) * L.middle, y: elbow.y + Math.sin(forearmAngle) * L.middle };
-            const paw = { x: wrist.x + Math.cos(forearmAngle + lowerBend) * L.lower, y: wrist.y + Math.sin(forearmAngle + lowerBend) * L.lower };
-            upper = elbow; middle = wrist; lower = paw;
+            const shank = Math.sqrt(L.tibia * L.tibia + L.foot * L.foot - 2 * L.tibia * L.foot * Math.cos(a));
+            return { upper: L.femur, lower: shank, reach: L.femur + shank, top: { x: 0, y: 0 }, foot: { x: 0, y: 0 },
+                bend: Math.acos(RigMath.clamp((L.tibia * L.tibia + shank * shank - L.foot * L.foot) / (2 * L.tibia * shank), -1, 1)) };
         }
-        // Toes lie flat on the ground when planted and curl with the swing.
-        const lowerAngle = Math.atan2(lower.y - middle.y, lower.x - middle.x);
-        const toeAngle = leg.planted ? 0 : RigMath.lerp(0, lowerAngle - Math.PI / 2, .55 + .3 * swing);
-        return { id: leg.id, girdle: leg.girdle, side: leg.side, planted: leg.planted,
-            joints: [a, upper, middle, lower], toeAngle, plant: leg.planted ? { ...leg.plant } : null };
+        const b = leg.blade.value;
+        return { upper: L.humerus, lower: L.radius, reach: L.humerus + L.radius, top: { x: Math.sin(b) * L.scapula, y: Math.cos(b) * L.scapula },
+            foot: { x: Math.sin(a) * L.foot, y: Math.cos(a) * L.foot }, bend: 0 };
     }
 
-    static timeToGround(y, v, groundY) {
-        const g = 1650 * (512 / 224), gap = groundY - y;
-        if (gap <= 0) return 0;
-        return (-v + Math.sqrt(Math.max(0, v * v + 2 * g * gap))) / g;
+    solveLeg(leg, ground) {
+        const k = this.skeleton, hind = leg.girdle === 'hind', a = hind ? this.hip : this.withers, c = DogRig.chain(k, leg);
+        const wx = leg.planted ? leg.plant.x : this.x + leg.x.value;
+        const floor = this.mode === 'air' ? this.y : leg.planted ? leg.plant.y : ground(wx);
+        const aim = { x: wx - c.foot.x, y: floor - leg.h.value - k.pawHeight - c.foot.y }, top = { x: a.x + c.top.x, y: a.y + c.top.y };
+        const ik = RigMath.twoBone(top, aim, c.upper, c.lower, hind ? -1 : 1), end = ik.end, knee = ik.joint;
+        // Beyond reach the paw comes with the leg. Tests hold this at zero for planted paws.
+        const slip = Math.hypot(end.x - aim.x, end.y - aim.y), paw = { x: end.x + c.foot.x, y: end.y + c.foot.y };
+        let ankle = end;
+        if (hind) { const d = Math.atan2(end.y - knee.y, end.x - knee.x) + c.bend; ankle = { x: knee.x + Math.cos(d) * k.hind.tibia, y: knee.y + Math.sin(d) * k.hind.tibia }; }
+        // Toes lie flat under load and hang from the foot in the air.
+        const t = (4 * RIG_DEG - Math.atan2(paw.x - ankle.x, paw.y - ankle.y)) * 1.2 * leg.curl.value;
+        const tip = RigMath.rot(k.toe.x, k.toe.y, t), toe = { x: paw.x + tip.x, y: paw.y + tip.y };
+        return { id: leg.id, girdle: leg.girdle, side: leg.side, planted: leg.planted, height: leg.planted ? 0 : Math.max(0, leg.h.value), swing: leg.swing,
+            joints: hind ? [a, knee, ankle, paw, toe] : [a, top, knee, ankle, paw, toe], toeAngle: t, slip, plant: leg.planted ? { ...leg.plant } : null };
     }
 
+    static local(origin, offset, angle) { const r = RigMath.rot(offset.x, offset.y, angle); return { x: origin.x + r.x, y: origin.y + r.y }; }
     drainEvents() { const e = this.events; this.events = []; return e; }
 }
 
-if (typeof module !== 'undefined') module.exports = { DogRig, DOG_SKELETON, DOG_GAIT_LEGS, DOG_RIG_DEFAULT_MATERIAL, RigMath };
+if (typeof module !== 'undefined') module.exports = { DogRig, DOG_SKELETON, DOG_GALLOP, DOG_START, DOG_AIR, DOG_RIG_DEFAULT_MATERIAL, RigMath };

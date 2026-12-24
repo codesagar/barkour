@@ -1,0 +1,140 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow", "numpy"]
+# ///
+"""Turn the painted part sheets into the textures js/dog-shell.js bends over the skeleton.
+
+    uv run scripts/build-dog-shells.py            # writes assets/dogs/<dog>.webp
+    uv run scripts/build-dog-shells.py --check D  # also writes joint overlays into folder D
+
+Each sheet in new-assets/dog-rig/ holds one dog as separate parts on flat magenta. This
+removes the magenta (keeping soft fur edges and unmixing the colour from them) and melts
+the tops of the legs and the back of the head into the body they move over.
+Part boxes and joints live in js/dog-shell-data.js, next to the code that uses them.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+root = Path(__file__).resolve().parents[1]
+text = (root / 'js' / 'dog-shell-data.js').read_text()
+shells = json.loads(re.search(r'/\* data \*/(.*?)/\* end \*/', text, re.S).group(1))
+
+
+def key(image):
+    rgb = np.asarray(image.convert('RGB')).astype(np.float32)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    magenta = np.minimum(r, b) - g                       # 255 on the backdrop, about 0 on any dog coat
+    alpha = 1 - np.clip((magenta - 14) / (232 - 14), 0, 1)
+    backdrop = np.array([255, 0, 255], np.float32)
+    colour = (rgb - (1 - alpha[..., None]) * backdrop) / np.maximum(alpha[..., None], 1e-3)
+    # No coat is magenta, so whatever is left of it is backdrop.
+    # (Only near the outline: a tongue is allowed to be pink.)
+    near = np.clip(blur((alpha < .5).astype(np.float32), 5) * 12, 0, 1)
+    spill = near * np.clip(np.minimum(colour[..., 0], colour[..., 2]) - colour[..., 1], 0, None)
+    colour[..., 0] -= spill
+    colour[..., 2] -= spill
+    alpha = np.clip((alpha - .18) / .82, 0, 1)            # pull the outline just inside the fringe
+    return np.clip(colour, 0, 255), alpha
+
+
+def blur(field, radius):
+    reach = int(radius * 3)
+    kernel = np.exp(-np.arange(-reach, reach + 1) ** 2 / (2 * radius * radius)).astype(np.float32)
+    kernel /= kernel.sum()
+    for axis in (0, 1):
+        pad = [(reach, reach) if i == axis else (0, 0) for i in (0, 1)]
+        padded = np.pad(field, pad, mode='edge')
+        field = sum(k * np.take(padded, range(i, i + field.shape[axis]), axis) for i, k in enumerate(kernel))
+    return field
+
+
+def clean_edges(colour, alpha):
+    """Give the outline the hue of the coat just inside it, keeping its light and dark."""
+    core = (blur(alpha, 3) > .97).astype(np.float32)
+    weight = blur(core, 5) + 1e-4
+    inner = np.dstack([blur(colour[..., i] * core, 5) / weight for i in range(3)])
+    light = np.array([.3, .59, .11], np.float32)
+    tone = (colour @ light + 4) / (inner @ light + 4)
+    edge = ((1 - core) * np.clip(weight * 40, 0, 1))[..., None]
+    return colour * (1 - edge) + np.clip(inner * np.clip(tone, .35, 1.35)[..., None], 0, 255) * edge
+
+
+def fade(alpha, box, start, end, soft):
+    """Melt a part away toward `start`: soft outline near it, whole again from `end` on."""
+    x, y, w, h = box
+    part = alpha[y:y + h, x:x + w]
+    pad = soft * 3
+    inside = np.clip((blur(np.pad(part, pad), soft)[pad:-pad, pad:-pad] - .5) * 2.2, 0, 1)
+    ax, ay = end[0] - start[0], end[1] - start[1]
+    yy, xx = np.mgrid[y:y + h, x:x + w]
+    along = np.clip(((xx - start[0]) * ax + (yy - start[1]) * ay) / (ax * ax + ay * ay), 0, 1)
+    along = along * along * (3 - 2 * along)
+    part *= (inside * inside * (3 - 2 * inside) * np.clip(along * 3.4 - .35, 0, 1)) * (1 - along) + along
+
+
+def with_faces(sheet, shell):
+    """Add the repainted heads below the parts. They were painted at three times the size,
+    centred on a square, so they drop back onto exactly the same pixels as the plain head."""
+    x, y, w, h = shell['parts']['head']['box']
+    wide = Image.new('RGB', shell['textureSize'], (255, 0, 255))
+    wide.paste(sheet, (0, 0))
+    ex, ey, er = shell['eye']
+    yy, xx = np.mgrid[0:h, 0:w]
+    lid = np.clip((er - np.hypot(xx - (ex - x), yy - (ey - y))) / 8, 0, 1)
+    lid = Image.fromarray((lid * 255).astype(np.uint8))
+    heads = {'plain': sheet.crop((x, y, x + w, y + h))}
+    for name, face in shell['faces'].items():
+        if 'source' not in face:
+            continue
+        big = Image.open(root / 'new-assets' / 'dog-rig' / face['source']).convert('RGB')
+        left, top = (big.width - w * 3) // 2, (big.height - h * 3) // 2
+        heads[name] = big.crop((left, top, left + w * 3, top + h * 3)).resize((w, h), Image.LANCZOS)
+    # A blink changes the eye and nothing else, so the coat cannot flicker with it.
+    for name, base in (('blink', 'plain'), ('pantBlink', 'pant')):
+        if name in shell['faces']:
+            heads[name] = Image.composite(heads['blink'], heads[base], lid)
+    for name, face in shell['faces'].items():
+        wide.paste(heads[name], tuple(face['at']))
+    return wide
+
+
+check = Path(sys.argv[sys.argv.index('--check') + 1]) if '--check' in sys.argv else None
+(root / 'assets' / 'dogs').mkdir(parents=True, exist_ok=True)
+for name, shell in shells.items():
+    sheet = Image.open(root / 'new-assets' / 'dog-rig' / shell['source'])
+    assert list(sheet.size) == shell['sheetSize'], f'{name}: sheet is {sheet.size}'
+    sheet = with_faces(sheet.convert('RGB'), shell)
+    colour, alpha = key(sheet)
+    colour = clean_edges(colour, alpha)
+    for part in shell['parts'].values():
+        for rule in part.get('fade', []):
+            fade(alpha, part['box'], *rule)
+    head = shell['parts']['head']
+    for face in shell['faces'].values():
+        dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]
+        for start, end, soft in head['fade']:
+            fade(alpha, [*face['at'], *head['box'][2:]], (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), soft)
+    out = Image.fromarray(np.dstack([colour, alpha * 255]).round().astype(np.uint8), 'RGBA')
+    target = root / 'assets' / 'dogs' / f'{name}.webp'
+    out.save(target, quality=90, alpha_quality=95, method=6)
+    print(name, out.size, target.stat().st_size // 1024, 'KB')
+    if check:
+        view = Image.new('RGBA', out.size, (120, 170, 200, 255))
+        view.alpha_composite(out)
+        draw = ImageDraw.Draw(view)
+        for part in shell['parts'].values():
+            x, y, w, h = part['box']
+            draw.rectangle([x, y, x + w, y + h], outline=(255, 255, 255, 255))
+            joints = [tuple(j) for j in part['joints']]
+            draw.line(joints, fill=(220, 30, 30, 255), width=3)
+            for j in joints:
+                draw.ellipse([j[0] - 6, j[1] - 6, j[0] + 6, j[1] + 6], fill=(255, 255, 0, 255), outline=(0, 0, 0, 255))
+        for point in shell['head'].values():
+            if isinstance(point, list):
+                draw.ellipse([point[0] - 5, point[1] - 5, point[0] + 5, point[1] + 5], fill=(0, 220, 255, 255), outline=(0, 0, 0, 255))
+        view.convert('RGB').save(check / f'{name}-joints.png')
