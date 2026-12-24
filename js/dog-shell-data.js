@@ -10,7 +10,11 @@
 // `bend` is how gradually the coat folds at each inner joint. `fade` melts a part
 // into the one beneath it: gone at the first point, whole from the second, softness
 // (a list: every entry applies).
-// `girth` slims a part across its bones. `farTint` darkens the far-side legs. `scale` turns sheet pixels into skeleton units.
+// `girth` slims a part across its bones. `chest` is where the body stops following the neck,
+// measured down from the neck joint: from the first distance, wholly past the second.
+// `farTint` darkens the far-side legs. `scale` turns sheet pixels into skeleton units.
+// `ears.size` scales both ears about their roots. `coat` is how far long hair streams at a
+// run, and a part's `fur` is how far from the bone that starts and is complete (sheet px).
 // `faces` are the same head repainted (eye shut, mouth open), each moved to `at` on the
 // texture; `eye` is centre and radius of what a blink changes. `jaw` opens the panting mouth.
 // The block between the markers is strict JSON: scripts/build-dog-shells.py reads it.
@@ -19,7 +23,7 @@ const DOG_SHELL_DATA = /* data */{
     "id": "neet", "name": "Neet", "source": "neet-parts.png", "sheet": "assets/dogs/neet.webp",
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.83, 0.75, 0.68],
     "parts": {
-      "body": { "box": [80, 56, 536, 330], "joints": [[166, 230], [320, 208], [498, 210], [564, 100]], "bend": [90, 62] },
+      "body": { "box": [80, 56, 536, 330], "joints": [[166, 230], [320, 208], [498, 210], [564, 100]], "bend": [90, 62], "chest": [-120, 60] },
       "head": { "box": [704, 116, 304, 250], "joints": [[800, 262], [980, 262]], "bend": [], "fade": [[[772, 344], [822, 236], 12], [[862, 338], [848, 274], 12]] },
       "earNear": { "box": [1106, 98, 144, 240], "joints": [[1172, 304], [1182, 112]], "bend": [] },
       "earFar": { "box": [1320, 128, 138, 190], "joints": [[1372, 292], [1440, 142]], "bend": [] },
@@ -30,32 +34,33 @@ const DOG_SHELL_DATA = /* data */{
     "head": { "joint": [800, 262], "earNear": [784, 184], "earFar": [866, 160] },
     "textureSize": [1536, 1304], "eye": [896, 212, 46],
     "faces": { "blink": { "source": "neet-head-blink.png", "at": [16, 1034] } },
-    "ears": { "near": -6, "far": 8, "swing": 0.45 },
+    "ears": { "near": -6, "far": 8, "size": 0.8 },
     "tail": { "points": 3 },
-    "material": { "ear": { "stiffness": 420, "damping": 16, "inertia": 0.0007, "limit": [-0.35, 0.35] },
-      "tail": { "rest": [62, 0, 0, 0, 0, 0, 0, 0], "stiffness": 280, "damping": 14, "inertia": 0.0008, "wag": 0.3, "runSway": 0.1 } }
+    "material": { "ear": { "hang": -87, "stiffness": 330, "damping": 14, "weight": 60, "air": 24, "limit": [-0.4, 0.25] },
+      "tail": { "rest": [46, 0, 0, 0, 0, 0, 0, 0], "run": [74, 4, 4, 0, 0, 0, 0, 0], "stiffness": 200, "damping": 11, "weight": 34, "air": 3, "wag": 0.3, "runSway": 0.06 } }
   },
   "buddy": {
     "id": "buddy", "name": "Buddy", "source": "buddy-parts.png", "sheet": "assets/dogs/buddy.webp",
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.76, 0.71, 0.68],
     "parts": {
-      "body": { "box": [64, 40, 606, 376], "joints": [[156, 236], [350, 214], [552, 214], [610, 104]], "bend": [90, 66], "girth": 0.86 },
+      "body": { "box": [64, 40, 606, 376], "joints": [[150, 236], [355, 214], [576, 216], [622, 104]], "bend": [90, 66], "girth": 0.86, "chest": [-120, 60], "fur": [84, 158] },
       "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "fade": [[[806, 338], [862, 232], 14]] },
-      "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1236, 336]], "bend": [] },
-      "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1438, 308]], "bend": [] },
+      "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1240, 246], [1236, 336]], "bend": [44], "fur": [30, 80] },
+      "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "fur": [24, 60] },
       "hind": { "box": [178, 472, 266, 502], "joints": [[334, 546], [352, 694], [234, 794], [230, 929], [278, 950]], "bend": [50, 32, 24], "fade": [[[344, 510], [336, 660], 16]] },
       "fore": { "box": [664, 454, 200, 520], "joints": [[788, 500], [810, 596], [734, 686], [738, 866], [754, 929], [802, 950]], "bend": [48, 44, 40, 24], "fade": [[[780, 478], [776, 630], 16]] },
-      "tail": { "box": [1032, 606, 346, 186], "joints": [[1344, 646], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40] }
+      "tail": { "box": [1032, 606, 346, 186], "joints": [[1344, 646], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "fur": [12, 52] }
     },
     "head": { "joint": [838, 262], "earNear": [846, 150], "earFar": [902, 132] },
     "textureSize": [1536, 1304], "eye": [940, 192, 38],
     "faces": { "blink": { "source": "buddy-head-blink.png", "at": [16, 1034] }, "pant": { "source": "buddy-head-pant.png", "at": [376, 1034] },
       "pantBlink": { "at": [736, 1034] } },
     "jaw": { "hinge": [925, 281], "shut": 11, "breath": 6 },
-    "ears": { "near": 4, "far": -10, "swing": 1 },
+    "ears": { "near": 4, "far": -10, "size": 1 },
+    "coat": 6,
     "tail": { "points": 9 },
-    "material": { "ear": { "stiffness": 150, "damping": 9, "inertia": 0.0026, "limit": [-0.7, 1.25] },
-      "tail": { "rest": [-18, -8, -6, 0, 8, 12, 10, 8], "stiffness": 170, "damping": 10, "inertia": 0.0014, "wag": 0.26, "runSway": 0.14 } }
+    "material": { "ear": { "hang": 92, "stiffness": 34, "damping": 5, "weight": 66, "air": 28, "limit": [-0.35, 1.2] },
+      "tail": { "rest": [-10, -7, -4, 0, 4, 6, 6, 5], "run": [6, 2, 3, 6, 9, 12, 13, 13], "stiffness": 150, "damping": 9, "weight": 15, "air": 1.1, "wag": 0.24, "runSway": 0.05 } }
   }
 }/* end */;
 

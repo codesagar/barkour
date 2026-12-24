@@ -17,7 +17,7 @@ What a leap depends on (`js/dog-body.js`), kept to subtle differences:
 - **Momentum.** It is gone on landing and back after 0.5 s of running, about one stride. A leap asked for before landing plants for 0.15 s and reaches about 13% less height, so it is also shorter.
 - **Launchers** throw every dog on the same arc, because the ledges ahead are built for it.
 
-Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 572 ms for Neet and 492 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy on Coast Explorer, 360 ms. The range sits about 0.1 s earlier than before.
+Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 572 ms for Neet and 473 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy on Coast Explorer, 340 ms. The range sits about 0.1 s earlier than before.
 
 Replays under older rules (`legacyRules`, `historicalDynamic`) keep the equal body and the instant leap.
 

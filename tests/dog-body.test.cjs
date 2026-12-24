@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const { DogRig, DOG_SKELETON } = require('../js/dog-rig.js');
+const { DogRig, DOG_SKELETON, DOG_JOINTS } = require('../js/dog-rig.js');
+const { DogShell } = require('../js/dog-shell.js');
+const { DOG_SHELL_DATA } = require('../js/dog-shell-data.js');
 const { DOG_BODIES, DogBody } = require('../js/dog-body.js');
 
 function runtime() {
@@ -50,7 +52,7 @@ test('weight and leg length change the leap, by a subtle amount', () => {
 
 test('a longer dog has a longer body to clear, at the same standing height', () => {
   const api = runtime(), box = body => dogWith(api, body).getBounds(), a = box(api.DOG_BODIES.neet), b = box(api.DOG_BODIES.buddy);
-  assert.ok(b.width / a.width > 1.08 && b.width / a.width < 1.2);
+  assert.ok(b.width / a.width > 1.12 && b.width / a.width < 1.32);
   assert.equal(b.y, a.y); assert.equal(b.height, a.height);
   assert.ok(Math.abs((a.x + a.width / 2) - (b.x + b.width / 2)) < 1e-9);
 });
@@ -103,8 +105,8 @@ test('runs with real bodies are recorded apart from the equal-body ones, which s
 // ---- The skeleton ---------------------------------------------------------------
 const K = 512 / 224;
 // Run, leap at `wait` seconds into the gallop, and return every step.
-function motion(body, speed, wait) {
-  const v = speed * 60 * K, start = DogRig.startProfile(v), rig = new DogRig({}, body), out = []; rig.reset(-start.distance, 0); rig.start(v);
+function motion(body, speed, wait, material = {}) {
+  const v = speed * 60 * K, start = DogRig.startProfile(v), rig = new DogRig(material, body), out = []; rig.reset(-start.distance, 0); rig.start(v);
   let y = 0, vy = 0, air = false, leaps = 0, push = 0, time = 0, since = 9; const at = start.duration + .8 + wait;
   for (let i = 1; i * STEP < 4.6; i++) {
     const t = i * STEP; since += STEP;
@@ -140,7 +142,65 @@ test('the drawn body stays with the leap and a forepaw is down as it lands', () 
 
 test('each dog runs on its own proportions', () => {
   const neet = DogRig.skeletonFor(DOG_BODIES.neet), buddy = DogRig.skeletonFor(DOG_BODIES.buddy);
-  assert.equal(neet.span, DOG_SKELETON.span); assert.ok(buddy.span / neet.span > 1.15 && buddy.span / neet.span < 1.3);
+  assert.equal(neet.span, DOG_SKELETON.span); assert.ok(buddy.span / neet.span > 1.25 && buddy.span / neet.span < 1.35);
   assert.equal(buddy.withers.y, neet.withers.y); // they stand the same height
   assert.ok(buddy.stand.foreNear - buddy.stand.hindNear > neet.stand.foreNear - neet.stand.hindNear + 20, 'and the legs stand further apart');
+});
+
+const degrees = 180 / Math.PI, spread = list => Math.max(...list) - Math.min(...list);
+const inside = (a, b, c) => { const p = Math.atan2(a.y - b.y, a.x - b.x), q = Math.atan2(c.y - b.y, c.x - b.x), d = Math.abs(p - q) * degrees; return d > 180 ? 360 - d : d; };
+
+test('no paw curls further than its joints allow, running, planting or leaping', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy, DogBody.make('tall', { leg: 1.1 })]) for (const speed of [6, 9]) for (let k = 0; k < 6; k++)
+    for (const s of motion(body, speed, k * .09)) for (const leg of s.pose.legs) {
+      const j = leg.joints, label = `${body.id} ${leg.id} ${s.pose.mode}`;
+      if (leg.girdle === 'fore') {
+        assert.ok(inside(j[2], j[3], j[4]) >= DOG_JOINTS.wrist - .5, `${label} wrist ${inside(j[2], j[3], j[4])}`);
+        assert.ok(inside(j[1], j[2], j[3]) >= 54, `${label} elbow ${inside(j[1], j[2], j[3])}`);
+      } else {
+        assert.ok(inside(j[1], j[2], j[3]) >= 90, `${label} hock ${inside(j[1], j[2], j[3])}`);
+        assert.ok(inside(j[0], j[1], j[2]) >= 44, `${label} stifle ${inside(j[0], j[1], j[2])}`);
+      }
+    }
+});
+
+test('the dogs turn their legs over at nearly the same rate and cover the same ground', () => {
+  for (const speed of [6, 7.5, 9]) {
+    const v = speed * 60 * K, rate = body => v / DogRig.stride(v, body), gap = rate(DOG_BODIES.neet) / rate(DOG_BODIES.buddy);
+    assert.ok(gap > 1.01 && gap < 1.06, `at ${speed} Neet takes ${gap.toFixed(3)} strides to each of Buddy's`);
+  }
+});
+
+// Degrees above level at the tip of the tail, which points back.
+const tip = pose => { const [a, b] = pose.tail.slice(-2); return Math.atan2(a.y - b.y, a.x - b.x) * degrees; };
+test("a tail lifts and curls at a run and settles as the dog slows; soft ears flop, stiff ones barely move", () => {
+  const range = {};
+  for (const id of ['neet', 'buddy']) {
+    const steps = motion(DOG_BODIES[id], 6, 1, DOG_SHELL_DATA[id].material), run = steps.filter((s, i) => i * STEP > 1.6 && !s.leaps && !s.push), air = steps.filter(s => s.air);
+    range[id] = { run: spread(run.map(s => s.pose.ears[0].base * degrees)), air: spread(air.map(s => s.pose.ears[0].base * degrees)) };
+    if (id === 'buddy') assert.ok(run.every(s => tip(s.pose) > 20), 'his tail tip stays up at a run');
+  }
+  assert.ok(range.buddy.run > 18 && range.buddy.air > 45, JSON.stringify(range)); assert.ok(range.neet.run > 2 && range.neet.air < 25, JSON.stringify(range));
+
+  const v = 6 * 60 * K, rig = new DogRig(DOG_SHELL_DATA.buddy.material, DOG_BODIES.buddy); rig.reset(0, 0);
+  // Averaged over one wag, which takes a second and a half.
+  let x = 0, pose; const settled = () => { let sum = 0; for (let i = 0; i < 180; i++) sum += tip(pose = rig.step(STEP, { x, y: 0, speed: 0 })); return sum / 180; };
+  settled(); const still = settled(); let top;
+  for (let i = 0; i < 360; i++) pose = rig.step(STEP, { x: x += v * STEP, y: 0, speed: v });
+  top = tip(pose);
+  for (let i = 0; i < 180; i++) { const now = v * (1 - (i + 1) / 180); pose = rig.step(STEP, { x: x += now * STEP, y: 0, speed: now }); }
+  const slowed = tip(pose); settled(); const after = settled();
+  assert.ok(top > still + 25 && top > slowed && Math.abs(after - still) < 6, `running ${top}, slowed ${slowed}, standing ${after} against ${still}`);
+  assert.ok(pose.legs.every(l => l.planted), 'and it ends up standing on all four paws');
+});
+
+test('nothing of a dog falls outside the frame it is drawn in', () => {
+  const F = DogShell.frame;
+  for (const id of ['neet', 'buddy']) for (const speed of [6, 9]) for (const wait of [0, .3]) for (const { pose } of motion(DOG_BODIES[id], speed, wait, DOG_SHELL_DATA[id].material).filter((s, i) => i % 3 === 0)) {
+    const shell = DOG_SHELL_DATA[id], mesh = DogShell.mesh(shell), v = DogShell.vertices(shell, pose).vertices; assert.equal(v.length, mesh.count * 5);
+    for (let i = 0; i < v.length; i += 5) {
+      const x = v[i] - pose.rootX, y = v[i + 1] - pose.rootY;
+      assert.ok(x >= F.x && x <= F.x + F.w && y >= F.y && y <= F.y + F.h, `${id} ${pose.mode} reaches ${x.toFixed(0)}, ${y.toFixed(0)}`);
+    }
+  }
 });

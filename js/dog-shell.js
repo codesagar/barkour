@@ -51,12 +51,16 @@ const DogShell = {
                 bone = k + 1; const t = Math.min(1, (s + 1) / 2); weight = t * t * (3 - 2 * t);
                 if (weight < 1) break;
             }
+            // The lower chest belongs to the ribs: a turning neck leaves it where it is.
+            if (part.chest && bone === bones.length - 1) { const t = Math.max(0, Math.min(1, (y - J[bone][1] - part.chest[0]) / (part.chest[1] - part.chest[0]))); weight *= 1 - t * t * (3 - 2 * t); }
             let ox = x - J[bone][0], oy = y - J[bone][1];
             if (part.girth) { // across the bone (blended over a fold), before any posing
                 const p = bones[Math.max(0, bone - 1)], n = bones[bone], w = bone ? weight : 1, dx = p.x * (1 - w) + n.x * w, dy = p.y * (1 - w) + n.y * w, l = Math.hypot(dx, dy) || 1;
                 const across = (-ox * dy + oy * dx) / l * (part.girth - 1); ox -= dy / l * across; oy += dx / l * across;
             }
-            points.push({ u: x, v: y, x: ox, y: oy, bone, weight });
+            // Long hair is loose at the outline and still over the body.
+            const b = bones[bone], out = Math.abs(ox * b.y - oy * b.x), t = part.fur ? Math.max(0, Math.min(1, (out - part.fur[0]) / (part.fur[1] - part.fur[0]))) : 0;
+            points.push({ u: x, v: y, x: ox, y: oy, bone, weight, fur: t * t * (3 - 2 * t) });
         }
         for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) { const i = r * (nx + 1) + c; index.push(i, i + 1, i + nx + 1, i + 1, i + nx + 2, i + nx + 1); }
         return { points, index, bones };
@@ -85,7 +89,8 @@ const DogShell = {
     // smoothly between the two bones about the joint itself, which keeps the limb's
     // thickness; along a bone the art stretches by the few percent the pose asks for.
     // `girth` slims or fills a part across the bone without moving any joint.
-    pour(out, at, part, target, scale, shade, face = null) {
+    // `flow` streams long hair: `amount` in skeleton units, `beat` in radians.
+    pour(out, at, part, target, scale, shade, face = null, flow = null) {
         const turn = [], stretch = [];
         part.bones.forEach((bone, i) => {
             const dx = target[i + 1].x - target[i].x, dy = target[i + 1].y - target[i].y;
@@ -105,7 +110,9 @@ const DogShell = {
                 x = (p.x + q.x * m) * (1 - w) + x * w; y = (p.y + q.y * m) * (1 - w) + y * w; a = turn[i] * (1 - w) + a * w;
             }
             const c = Math.cos(a) * scale, s = Math.sin(a) * scale, o = target[p.bone];
-            out[at++] = o.x + x * c - y * s; out[at++] = o.y + x * s + y * c; out[at++] = u; out[at++] = v; out[at++] = shade;
+            let hx = 0, hy = 0;
+            if (flow && p.fur) { const wave = p.u * .055 + p.v * .03 + flow.beat, k = flow.amount * p.fur; hx = -k * (.7 + .5 * Math.sin(wave)); hy = k * .8 * Math.sin(wave + 1.2); }
+            out[at++] = o.x + x * c - y * s + hx; out[at++] = o.y + x * s + y * c + hy; out[at++] = u; out[at++] = v; out[at++] = shade;
         }
         return at;
     },
@@ -114,20 +121,22 @@ const DogShell = {
     vertices(shell, pose) {
         const mesh = this.mesh(shell), out = mesh.vertices, scale = shell.scale; let at = 0;
         const legs = Object.fromEntries(pose.legs.map(leg => [leg.id, leg.joints]));
+        const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 21 } : null;
         const head = pose.head, joint = shell.head.joint, c = Math.cos(head.angle), s = Math.sin(head.angle);
         const onHead = p => { const x = (p[0] - joint[0]) * scale, y = (p[1] - joint[1]) * scale; return { x: head.x + x * c - y * s, y: head.y + x * s + y * c }; };
         // A part with two joints is carried whole: its root sits at `root`, turned by `angle`.
         const carried = (part, root, angle) => { const b = part.bones[0], l = b.length * scale; return [root, { x: root.x + Math.cos(b.angle + angle) * l, y: root.y + Math.sin(b.angle + angle) * l }]; };
         for (const slot of this.order) {
-            const part = mesh.parts[this.partFor(slot)]; let target, shade = 1;
+            const part = mesh.parts[this.partFor(slot)]; let target, shade = 1, size = scale;
             if (slot === 'body') target = [pose.hip, pose.spineMid, pose.neckBase, head];
             else if (slot === 'head') target = carried(part, onHead(joint), head.angle);
             else if (slot === 'earNear' || slot === 'earFar') {
-                const near = slot === 'earNear', swing = pose.ears[near ? 0 : 1] * shell.ears.swing;
-                target = carried(part, onHead(shell.head[slot]), head.angle + (near ? shell.ears.near : shell.ears.far) * Math.PI / 180 + swing); shade = near ? 1 : .6;
+                const near = slot === 'earNear', ear = pose.ears[near ? 0 : 1]; size = scale * shell.ears.size;
+                let turn = head.angle + (near ? shell.ears.near : shell.ears.far) * Math.PI / 180 + ear.base; target = [onHead(shell.head[slot])]; shade = near ? 1 : .6;
+                for (const b of part.bones) { const from = target.at(-1); target.push({ x: from.x + Math.cos(b.angle + turn) * b.length * size, y: from.y + Math.sin(b.angle + turn) * b.length * size }); turn += ear.tip; }
             } else if (slot === 'tail') target = this.along(pose.tail.slice(0, shell.tail.points), part.bones, scale);
             else { target = legs[slot]; if (slot.endsWith('Far')) shade = 0; }
-            at = this.pour(out, at, part, target, scale, shade, slot === 'head' ? this.face(shell, pose) : null);
+            at = this.pour(out, at, part, target, size, shade, slot === 'head' ? this.face(shell, pose) : null, flow);
         }
         return mesh;
     },

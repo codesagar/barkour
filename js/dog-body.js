@@ -17,12 +17,12 @@ const DOG_BODY_PROFILE_ID = 'dog-bodies-v1';
 const DOG_BODIES = Object.freeze({
     equal: Object.freeze({ id: 'equal', trunk: 1, leg: 1, mass: 1, fixed: true }),
     neet: Object.freeze({ id: 'neet', trunk: 1, leg: 1, mass: .9 }),        // lean and light
-    buddy: Object.freeze({ id: 'buddy', trunk: 1.18, leg: 1, mass: 1.12 })  // same height, longer, sturdier
+    buddy: Object.freeze({ id: 'buddy', trunk: 1.3, leg: 1, mass: 1.12 })  // same height, longer, sturdier
 });
 
 const DogBody = {
     // How far a body may be from average, whatever numbers it is given.
-    LIMITS: Object.freeze({ trunk: [.85, 1.25], leg: [.88, 1.12], mass: [.82, 1.2] }),
+    LIMITS: Object.freeze({ trunk: [.85, 1.35], leg: [.88, 1.12], mass: [.82, 1.2] }),
     LEAP: Object.freeze({
         massPower: .55,             // heavier dogs leap lower
         range: [.88, 1.14],         // leap height against the average dog, from build alone

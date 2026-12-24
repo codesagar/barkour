@@ -41,7 +41,7 @@ Five authored, deterministic trails each have a distinct dynamic identity. Texas
 
 Buddy and Neet remain identifiable through their original raster art. Buddy keeps his dark markings, floppy ears, long tail and integrated pant. Neet keeps his tan coat, pointed ears, short tail and alert closed muzzle. The rejected vector tongue overlay is removed. Original sheets, frame order and paw pivots remain intact. Quiet procedural scenery supports the dogs; industrial machinery and decorative false platforms do not belong in the current game.
 
-Buddy and Neet are both male. They stand about the same height, so they share one display size. Buddy is the sturdier, more solidly built dog; Neet is lean and light. Buddy's torso is also longer, about 18% on his own art. Their art, skeletons and leaps keep those builds: same standing height, different length and mass. Neet is quick and springy and leaps a little higher; Buddy is longer-striding, heavier on landing and leaps a little lower.
+Buddy and Neet are both male. They stand about the same height, so they share one display size. Buddy is the sturdier, more solidly built dog; Neet is lean and light. Buddy's torso is also 30% longer (owner decision, December 2026). Their art, skeletons and leaps keep those builds: same standing height, different length and mass. Neet is quick and springy and leaps a little higher; Buddy is longer-striding, heavier on landing and leaps a little lower.
 
 ## Future Direction: Your Own Dog
 
