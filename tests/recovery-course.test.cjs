@@ -96,7 +96,7 @@ test('wind-brush power cluster has a fair single-leap fallback and a distinct rh
 
 test('real accelerated Game trace clears missed-power Texas fallback across timing and difficulty', () => {
     const api = runtime();
-    for (const difficulty of [0,1,2]) for (const lead of [.58,.66,.73,.81,.88]) { // earlier than for the old instant leap: the dog gathers for .2 s first
+    for (const difficulty of [0,1,2]) for (const lead of [.64,.72,.79,.87,.94]) { // earlier than for the old instant leap: the dog takes .26 s to leave the ground
         const game = driveMissedPower(gameFor(api, difficulty), lead);
         assert.equal(game.state, 'COMPLETE', `${difficulty}/${lead} must finish`);
         assert.equal(game.damage, 0, `${difficulty}/${lead} must clear all recovery hazards`);
@@ -156,7 +156,7 @@ test('final optional souvenir is physically collectible and photographs an airbo
         const target = finalPhrase.pickups.at(-1);
         let jumped = false;
         for (let step = 0; step < 20000 && game.state === 'PLAYING'; step++) {
-            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .66) { // .12 s of it is the plant
+            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .72) { // .26 s of it is the take-off
                 game.jump(); jumped = true;
             }
             game.updatePlaying(1 / 120);

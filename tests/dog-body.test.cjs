@@ -61,8 +61,8 @@ test('a press plants the dog first, and leaping again straight after landing is 
   const api = runtime();
   for (const id of ['neet', 'buddy']) {
     const c = dogWith(api, api.DOG_BODIES[id]), first = leap(c), again = leap(c);
-    assert.ok(first.plant >= .18 && first.plant <= .21, `${id} plants for ${first.plant}`);
-    assert.ok(again.plant > first.plant && again.plant <= .24, `${id} needs longer without momentum`);
+    assert.ok(first.plant >= .24 && first.plant <= .27, `${id} plants for ${first.plant}`);
+    assert.ok(again.plant > first.plant && again.plant <= .3, `${id} needs longer without momentum`);
     const ratio = again.height / first.height; assert.ok(ratio >= .8 && ratio <= .9, `${id} second leap ${ratio}`);
     assert.ok(again.air < first.air, 'and a shorter flight');
     for (let i = 0; i < 70; i++) c.update(STEP, 6);
@@ -108,7 +108,7 @@ const K = 512 / 224;
 function motion(body, speed, wait, material = {}) {
   const v = speed * 60 * K, start = DogRig.startProfile(v), rig = new DogRig(material, body), out = []; rig.reset(-start.distance, 0); rig.start(v);
   let y = 0, vy = 0, air = false, leaps = 0, push = 0, time = 0, since = 9; const at = start.duration + .8 + wait;
-  for (let i = 1; i * STEP < 4.6; i++) {
+  for (let i = 1; i * STEP < 5; i++) {
     const t = i * STEP; since += STEP;
     if (!air && !push && ((!leaps && t >= at) || leaps === 1)) { time = Math.round(DogBody.plantTime(body, DogBody.momentum(body, since)) / STEP) * STEP; push = 1e-9; }
     if (push && (push += STEP) >= time - 1e-6) { push = 0; air = true; leaps++; vy = -960 * K * DogBody.leap(body, DogBody.momentum(body, since)); }
@@ -138,8 +138,8 @@ test('a dog gathers low over its paws, then rises smoothly into the leap', () =>
     const lowest = joint => all.reduce((a, b) => at(b, joint) < at(a, joint) ? b : a), front = lowest('withers'), back = lowest('hip'), paws = (i, girdle) => steps[i].pose.legs.filter(l => l.planted && (!girdle || l.girdle === girdle)).length;
     assert.ok(at(front, 'withers') < 175 * L && at(back, 'hip') < 138 * L, `${label} only sinks to ${at(front, 'withers').toFixed(0)} and ${at(back, 'hip').toFixed(0)}`);
     assert.ok(front < back, `${label}: the front loads before the hips`);
-    assert.ok(paws(front, 'fore') === 2 && paws(back, 'hind') === 2, `${label}: each end sinks onto planted paws`);
-    assert.ok(all.filter(i => paws(i) >= 3).length * STEP >= .03, `${label}: the paws share the weight`);
+    assert.equal(paws(back, 'hind'), 2, `${label}: the hips sink onto both hind paws`);
+    assert.ok(all.filter(i => paws(i, 'fore')).length * STEP >= .05, `${label}: a forepaw takes weight on the way in`);
     const span = i => steps[i].pose.withers.x - steps[i].pose.hip.x; assert.ok(Math.min(...all.map(span)) < stand.span * .86, `${label}: the body draws together`);
     // The push itself brings the body up to speed: nothing is added as the paws leave.
     const middle = i => -(steps[i].pose.hip.y + steps[i].pose.withers.y) / 2, rise = i => (middle(i) - middle(i - 1)) / STEP;
@@ -148,10 +148,40 @@ test('a dog gathers low over its paws, then rises smoothly into the leap', () =>
   }
 });
 
+test('a leap grows out of the stride, at whatever point in it the press comes', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy]) for (const speed of [6, 9]) for (let k = 0; k < 16; k++) {
+    const steps = motion(body, speed, k * .04), from = steps.findIndex(s => s.push), off = steps.findIndex(s => s.air), label = `${body.id}/${speed}/${k}`;
+    const parts = { hips: s => s.pose.hip.y, withers: s => s.pose.withers.y, head: s => s.pose.head.y }, change = (f, i) => Math.abs(f(steps[i + 1]) - 2 * f(steps[i]) + f(steps[i - 1])) / STEP;
+    // Nothing gives the press away: the body goes on exactly as the stride was carrying it.
+    for (const [name, f] of Object.entries(parts)) for (let i = from - 1; i < from + 5; i++) assert.ok(change(f, i) < 150, `${label}: the ${name} jump by ${change(f, i).toFixed(0)} at the press`);
+    // The rest of the stride is hurried, not skipped: no paw darts to its place.
+    for (let n = 0; n < 4; n++) for (let i = from - 1; i < off - 1; i++) {
+      const [a, b] = [steps[i], steps[i + 1]].map(s => s.pose.legs[n]), paw = l => l.joints.at(-2), far = Math.hypot(paw(b).x - paw(a).x, paw(b).y - paw(a).y) / STEP;
+      assert.ok(far < 4000, `${label}: ${a.id} moves at ${far.toFixed(0)}`);
+      if (a.planted && !b.planted) assert.ok(b.height < 30, `${label}: ${a.id} leaves the ground without a jump`);
+    }
+  }
+});
+
+test('the body climbs nose up, tips over at the top and lands nose down', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy, DogBody.make('tall', { leg: 1.1 })]) for (const speed of [6, 9]) {
+    const steps = motion(body, speed, .2), off = steps.findIndex(s => s.air), land = steps.findIndex((s, i) => i > off && !s.air), up = i => -steps[i].pose.bodyAngle * degrees, label = `${body.id}/${speed}`;
+    const flight = [...Array(land - off).keys()].map(i => i + off), top = flight.reduce((a, b) => steps[b].y < steps[a].y ? b : a);
+    assert.ok(up(off) > 24 && up(off) < 34, `${label}: leaves at ${up(off).toFixed(0)}`); assert.ok(Math.abs(up(top)) < 10, `${label}: level at the top, ${up(top).toFixed(0)}`);
+    assert.ok(up(land - 1) < -20 && up(land - 1) > -32, `${label}: lands at ${up(land - 1).toFixed(0)}`);
+    const steepest = flight.reduce((a, b) => up(b) > up(a) ? b : a); assert.ok(steepest - off < 24, `${label}: steepest early`);
+    for (let i = steepest + 1; i < land; i++) assert.ok(up(i) <= up(i - 1) + 1e-6, `${label}: never tips back up`);
+    // It keeps its length as it tilts.
+    const long = i => Math.hypot(steps[i].pose.withers.x - steps[i].pose.hip.x, steps[i].pose.withers.y - steps[i].pose.hip.y), rest = DogRig.skeletonFor(body).span;
+    for (const i of flight) assert.ok(long(i) > rest * .86 && long(i) < rest * 1.16, `${label}: the trunk is ${(long(i) / rest).toFixed(2)} of its length`);
+    assert.ok(Math.abs(up(Math.min(steps.length - 1, land + 1))) < 32 && steps[land].pose.legs.some(l => l.girdle === 'fore' && l.planted), `${label}: the forepaws take the landing`);
+  }
+});
+
 test('the drawn body stays with the leap and a forepaw is down as it lands', () => {
   for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy]) for (let k = 0; k < 6; k++) {
     const steps = motion(body, 6, k * .09);
-    for (const s of steps) if (s.air) assert.ok(Math.abs(s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2) < 24, `${body.id} body is ${s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2} from the leap`);
+    for (const s of steps) if (s.air) assert.ok(Math.abs(s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2) < 45, `${body.id} body is ${s.y - 200 - (s.pose.hip.y + s.pose.withers.y) / 2} from the leap`);
     const land = steps.findIndex((s, i) => i && steps[i - 1].air && !s.air && s.leaps === 2);
     assert.ok(steps.slice(land, land + 6).some(s => s.pose.legs.some(l => l.girdle === 'fore' && l.planted)), `${body.id}/${k} lands on its forepaws`);
   }
@@ -243,7 +273,7 @@ test("an ear follows the head root first and tip last, without jolts or a hooked
     const turn = (s, along) => DogShell.earTurn(s.pose.ears[0], along) * degrees, tips = steps.map(s => turn(s, 1));
     assert.ok(tips.every(Number.isFinite), label);
     let jolt = 0; for (let i = 2; i < tips.length; i++) jolt = Math.max(jolt, Math.abs(tips[i] - 2 * tips[i - 1] + tips[i - 2]) / STEP);
-    assert.ok(jolt < 230, `${label}: the tip changes speed by ${jolt.toFixed(0)} degrees a second in one step`);
+    assert.ok(jolt < 360, `${label}: the tip changes speed by ${jolt.toFixed(0)} degrees a second in one step`);
     for (const s of steps) { // nothing hangs from the tip, so the last fifth is never the sharpest bend
       const fifths = [0, .2, .4, .6, .8].map(a => Math.abs(turn(s, a + .2) - turn(s, a))), most = Math.max(...fifths);
       if (most > 8) assert.ok(fifths[4] < most * .7, `${label}: ${fifths.map(v => v.toFixed(0))}`);
@@ -251,9 +281,13 @@ test("an ear follows the head root first and tip last, without jolts or a hooked
     if (id !== 'buddy') continue;
     const run = steps.filter(s => !s.leaps && !s.push), root = run.map(s => turn(s, .2)), end = run.map(s => turn(s, 1)), mean = l => l.reduce((a, b) => a + b, 0) / l.length, mr = mean(root), me = mean(end);
     const match = lag => { let sum = 0; for (let i = 0; i + lag < root.length; i++) sum += (root[i] - mr) * (end[i + lag] - me); return sum / (root.length - lag); };
-    let late = 0; for (let lag = 1; lag < 25; lag++) if (match(lag) > match(late)) late = lag;
-    assert.ok(late * STEP > .03, `${label}: the tip trails the root by only ${(late * STEP * 1000).toFixed(0)} ms`);
-    assert.ok(spread(end) < 45, `${label}: the tip swings ${spread(end).toFixed(0)} degrees at a run`);
+    let late = 0; for (let lag = 1; lag < 36; lag++) if (match(lag) > match(late)) late = lag;
+    assert.ok(late * STEP > .08, `${label}: the tip trails the root by only ${(late * STEP * 1000).toFixed(0)} ms`);
+    // A soft ear in the wind: it swings freely, and ripples run down it, bending it both ways at once.
+    assert.ok(spread(end) > 55 && spread(end) < 115, `${label}: the tip swings ${spread(end).toFixed(0)} degrees at a run`);
+    const waves = run.filter(s => { const bends = [0, .25, .5, .75].map(a => turn(s, a + .25) - turn(s, a)); return Math.min(...bends) < -2.5 && Math.max(...bends) > 2.5; });
+    assert.ok(waves.length > run.length * .25, `${label}: it ripples only ${(waves.length / run.length * 100).toFixed(0)}% of the time`);
+    const fall = steps.filter(s => s.air && s.leaps === 1).slice(-40); assert.ok(Math.max(...fall.map(s => turn(s, 1))) > 75, `${label}: it floats up as the dog falls`);
   }
 });
 

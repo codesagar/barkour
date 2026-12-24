@@ -12,12 +12,12 @@ An average dog's full leap is −960 px/s under shared 1650 px/s² gravity (abou
 
 What a leap depends on (`js/dog-body.js`), kept to subtle differences:
 
-- **Gathering.** A press starts a 0.2 s take-off, and the dog moves at once: the forepaws take the weight and the front sinks, both hind paws plant close behind under a rounded back, the body gathers low, and the hind legs push it up to the speed it leaves with. Pressing again meanwhile does nothing. If the ground ends first, at a ledge or cut bank, the dog leaps from the edge. A ramp, lip or mushroom reached meanwhile takes over.
+- **Gathering.** A press starts a 0.26 s take-off that grows out of the running stride. The dog hurries the rest of that stride along to the next landing of its hind paws, gathers low over them while the front already rises, and springs nose up. The body tips over at the top of the leap and comes down nose first. The wait is the same wherever in the stride the press comes: if it changed with the stride, some take-off moments could not be reached at all. Pressing again meanwhile does nothing. If the ground ends first, at a ledge or cut bank, the dog leaps from the edge. A ramp, lip or mushroom reached meanwhile takes over.
 - **Build.** Each dog has a trunk length, leg length and mass around 1. Lighter and longer-legged dogs leap higher. Neet reaches about 106% of the average height and Buddy 94%. A longer dog has a longer collision body, and a taller one carries its belly higher. Any numbers are clamped so a trail stays fair.
-- **Momentum.** It is gone on landing and back after 0.5 s of running, about one stride. A leap asked for before landing gathers for 0.23 s and reaches about 13% less height, so it is also shorter.
+- **Momentum.** It is gone on landing and back after 0.62 s of running, about one stride. A leap asked for before landing takes 0.29 s to leave the ground and reaches about 13% less height, so it is also shorter.
 - **Launchers** throw every dog on the same arc, because the ledges ahead are built for it.
 
-Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 573 ms for Neet and 459 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy at the first patrolling crab on Coast Explorer, 280 ms. The press comes about 0.2 s earlier than for an instant leap.
+Measured on recovery-4 with Super Paws missed and one fixed press timing per run, the unbroken range of clean timings averages 565 ms for Neet and 447 ms for Buddy, against 561 ms with the old equal, instant leap. The tightest is Buddy at the first patrolling crab on Coast Explorer, 280 ms. The press comes about 0.26 s earlier than for an instant leap.
 
 Replays under older rules (`legacyRules`, `historicalDynamic`) keep the equal body and the instant leap.
 

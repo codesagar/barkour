@@ -50,7 +50,7 @@ function nextTarget(game, { lead, missPower, collectSouvenirs, collectPhrase }) 
 }
 
 function drive(game, options = {}) {
-  const settings = { lead: .72, missPower: false, collectSouvenirs: false, elapsedPattern: null, ...options };
+  const settings = { lead: .78, missPower: false, collectSouvenirs: false, elapsedPattern: null, ...options };
   const trace = [];
   const hitObstacle = game.hitObstacle;
   game.hitObstacle = function (obstacle) {
@@ -80,10 +80,10 @@ function drive(game, options = {}) {
 test('recovery full runs tolerate an imperfect timing range after acceleration with power deliberately missed', () => {
   const api = runtime(), failures = [];
   for (let track = 0; track < 5; track++) for (let difficulty = 0; difficulty < 3; difficulty++) for (let dog = 0; dog < 2; dog++) {
-    // Measured from the press. The dog gathers for .2 s before it leaves the ground, so the
-    // presses sit that much earlier than for an instant leap: 140 ms either side of centre,
+    // Measured from the press. The dog takes .26 s to leave the ground, so the
+    // presses sit that much earlier than for an instant leap: 130 ms either side of centre,
     // set by Buddy at the first patrolling crab on Coast Easy. Everywhere else has more.
-    for (const lead of [.60, .74, .88]) {
+    for (const lead of [.68, .81, .94]) {
       const game = gameFor(api, track, difficulty, dog);
       const trace = drive(game, { lead, missPower: true });
       if (game.state !== 'COMPLETE' || game.damage || game.smashes) failures.push({ track: api.TRACKS[track].id, difficulty, dog, lead,
@@ -148,7 +148,7 @@ test('Coast foam pearls are a physically optional clean leap', () => {
     });
     assert.ok(attempts.some(item => item.game.state === 'COMPLETE' && item.game.damage === 0 && item.phrase.pickups.every(pickup => pickup.collected)),
       `coast/${difficulty}/${dog} foam pearls`);
-    const missed = gameFor(api, 2, difficulty, dog); drive(missed, { lead: .72 });
+    const missed = gameFor(api, 2, difficulty, dog); drive(missed, { lead: .78 });
     assert.equal(missed.state, 'COMPLETE'); assert.equal(missed.damage, 0);
     assert.equal(missed.course.phrases['foam-pearls'].pickups.every(item => item.collected), false);
   }
@@ -184,7 +184,7 @@ test('capped long frames preserve a clean full-run outcome and clear transient r
   for (let track = 0; track < 5; track++) for (let dog = 0; dog < 2; dog++) {
     const game = gameFor(api, track, 0, dog);
     // A long frame can take a press up to .1 s late, so this driver asks a little earlier.
-    const trace = drive(game, { lead: .8, elapsedPattern: [1000 / 120, 1000 / 60, 150] });
+    const trace = drive(game, { lead: .86, elapsedPattern: [1000 / 120, 1000 / 60, 150] });
     assert.equal(game.state, 'COMPLETE', `${api.TRACKS[track].id}/${dog}`);
     assert.equal(game.damage, 0, `${api.TRACKS[track].id}/${dog}: ${JSON.stringify(trace.filter(item => item.event === 'damage'))}`);
     game.updateEffects(2);

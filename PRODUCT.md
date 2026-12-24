@@ -12,7 +12,7 @@ Barkour is for casual players and dog lovers taking a short break. iPad and desk
 
 ## Product Purpose
 
-Barkour — The Great Pawventure is a welcoming, one-button dog adventure with natural environmental interactions. Choose Buddy or Neet and any of five open destinations. A deliberate press makes one full leap: the dog plants its paws, gathers itself low, then springs; the trail supplies anticipation, movement, variation, and breathing room. The exact crossing pose becomes a downloadable finish keepsake.
+Barkour — The Great Pawventure is a welcoming, one-button dog adventure with natural environmental interactions. Choose Buddy or Neet and any of five open destinations. A deliberate press makes one full leap: the dog hurries its stride to plant its hind paws, gathers low, then springs; the trail supplies anticipation, movement, variation, and breathing room. The exact crossing pose becomes a downloadable finish keepsake.
 
 ## Positioning
 

@@ -70,7 +70,7 @@ const DOG_SHELL_DATA = /* data */{
     "hair": { "boxes": [[1168, 1040, 352, 52], [1168, 1104, 352, 52], [1168, 1168, 352, 52], [1168, 1232, 352, 52]], "strands": 25, "root": [60, 51, 45], "tip": [190, 168, 150], "over": [106, 89, 78],
       "locks": 120, "steps": 6, "from": 0.03, "above": 0.3, "length": [128, 50], "width": 46, "lay": 32, "wave": 0.55, "beat": 7 },
     "tail": { "points": 9, "bones": 8 },
-    "material": { "ear": { "hang": 92, "weight": 160, "stiff": [650, 220, 80, 30], "soft": 0.8, "inner": 0.05, "drag": 5.5, "air": 100, "back": 6, "most": 1.6, "ease": 0.03, "at": [[3.8, -52.6], [30.1, -61.1]] },
+    "material": { "ear": { "hang": 92, "weight": 170, "stiff": [420, 130, 50, 22], "soft": 0.85, "inner": 0.05, "drag": 5.5, "air": 125, "back": 6, "flutter": 75, "beat": 3, "most": 1.6, "ease": 0.03, "at": [[3.8, -52.6], [30.1, -61.1]] },
       "tail": { "rest": [-10, -7, -4, 0, 4, 6, 6, 5], "run": [6, 2, 3, 6, 9, 12, 13, 13], "stiffness": 150, "damping": 9, "weight": 15, "air": 1.1, "wag": 0.24, "runSway": 0.05 } }
   }
 }/* end */;

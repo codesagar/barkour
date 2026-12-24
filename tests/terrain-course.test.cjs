@@ -24,7 +24,7 @@ function gameFor(api, track, difficulty, dog) {
   return game;
 }
 // A bot that leaps every hazard at a fixed lead and records how the dog meets the ground.
-function run(game, lead = .65) {
+function run(game, lead = .71) {
   const log = { falls: 0, landings: [], lowest: 0 };
   let wasJumping = false;
   for (let step = 0; step < 40000 && game.state === 'PLAYING'; step++) {

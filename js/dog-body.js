@@ -27,8 +27,8 @@ const DogBody = {
         massPower: .55,             // heavier dogs leap lower
         range: [.88, 1.14],         // leap height against the average dog, from build alone
         tired: .23,                 // height lost with no momentum; an immediate second leap loses 13%
-        recover: .5,                // seconds of running that bring it all back (about a stride)
-        plant: .2, plantTired: .23  // seconds from the press to leaving the ground
+        recover: .62,               // seconds of running that bring it all back (about a stride)
+        plant: .26, plantTired: .29 // seconds from the press to leaving the ground
     }),
 
     of(id) { return DOG_BODIES[id] || DogBody.average; },
