@@ -256,7 +256,11 @@ const DogShell = {
                 void main() { uv = art / sheet; shade = light; gl_Position = vec4((at - view.xy) * view.zw * vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`));
             gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `#version 300 es
                 precision mediump float; in vec2 uv; in float shade; uniform sampler2D coat; uniform vec3 far; out vec4 colour;
-                void main() { vec4 c = texture(coat, uv, -.6); colour = vec4(c.rgb * mix(far, vec3(1.), shade), c.a); }`));
+                void main() { vec4 c = texture(coat, uv, -.6);
+                    // A far leg starts behind the body: where its melted top shows past the rump it is
+                    // cut to a clean edge, never seen through.
+                    if (shade < .01) { float a = clamp((c.a - .5) * 2.4 + .5, 0., 1.); c *= a / max(c.a, .001); }
+                    colour = vec4(c.rgb * mix(far, vec3(1.), shade), c.a); }`));
             gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
             gl.useProgram(program);
             gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());

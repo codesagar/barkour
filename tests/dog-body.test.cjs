@@ -211,6 +211,23 @@ test('no paw curls further than its joints allow, running, planting or leaping',
     }
 });
 
+// Where a real dog carries its chest: straight above the front of the foreleg when standing,
+// with the elbow close under the ribs, never far behind them.
+test('the forelegs stand under the front of the chest, and the upper arm never folds back flat at a run', () => {
+  for (const body of [DOG_BODIES.neet, DOG_BODIES.buddy]) {
+    const rig = new DogRig({}, body); rig.reset(0, 0);
+    const still = rig.step(STEP, { x: 0, y: 0, vy: 0, airborne: false, speed: 0 }), chest = still.neckBase.x;
+    for (const leg of still.legs.filter(l => l.girdle === 'fore')) {
+      assert.ok(leg.joints[1].x - chest > 15, `${body.id} ${leg.id} shoulder sits ${(leg.joints[1].x - chest).toFixed(0)} ahead`);
+      assert.ok(leg.joints[2].x - chest > -25, `${body.id} ${leg.id} elbow sits ${(leg.joints[2].x - chest).toFixed(0)} ahead`);
+    }
+    for (const { pose, leaps } of motion(body, 7.5, 0)) if (!leaps && pose.mode === 'gallop') for (const leg of pose.legs.filter(l => l.girdle === 'fore')) {
+      const [, shoulder, elbow] = leg.joints, back = Math.atan2(shoulder.x - elbow.x, elbow.y - shoulder.y) * degrees;
+      assert.ok(back < 80, `${body.id} ${leg.id} upper arm ${back.toFixed(0)} degrees back`);
+    }
+  }
+});
+
 test('the dogs turn their legs over at nearly the same rate and cover the same ground', () => {
   for (const speed of [6, 7.5, 9]) {
     const v = speed * 60 * K, rate = body => v / DogRig.stride(v, body), gap = rate(DOG_BODIES.neet) / rate(DOG_BODIES.buddy);

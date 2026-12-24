@@ -122,6 +122,19 @@ test('dynamic simulation is equivalent across frame partitions and caps a stalle
   }
 });
 
+test('the picture is as sharp as the screen up to 4K, and far scenery is never see-through', () => {
+  const api = runtime(), noop = () => {}, faint = [];
+  const ctx = new Proxy({ measureText: text => ({ width: String(text).length * 8 }), createLinearGradient: () => ({ addColorStop: noop }), createRadialGradient: () => ({ addColorStop: noop }) },
+    { get: (target, key) => key in target ? target[key] : noop, set: (target, key, value) => { if (key === 'globalAlpha') faint.push(value); target[key] = value; return true; } });
+  const game = gameFor(api, 0, 0, 0); game.ctx = ctx;
+  for (const [width, height, low, expected] of [[1512, 860, false, 1512], [3024, 1720, false, 3024], [5120, 2880, false, 3840], [3024, 1720, true, 1000], [390, 844, false, 640]]) {
+    game.canvas.getBoundingClientRect = () => ({ width, height }); game.lowQuality = low; game.render();
+    assert.equal(game.canvas.width, expected, `${width}x${height}${low ? ' with fewer effects' : ''}`);
+    assert.equal(game.canvas.height, Math.round(expected * height / width));
+  }
+  for (const track of api.TRACKS) { faint.length = 0; new api.Background({ width: 1600, height: 800 }).draw(ctx, track, 500, 1); assert.ok(faint.every(alpha => alpha > .3), `${track.id} ${faint}`); }
+});
+
 test('camera transform remains stable through leaps, launches, boosts, contact and finish at primary viewports', () => {
   const api = runtime();
   const noop = () => {};

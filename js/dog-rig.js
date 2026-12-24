@@ -41,7 +41,7 @@ const DOG_SKELETON = Object.freeze({
     withers: Object.freeze({ x: 64, y: -208 }),   // top of the shoulder blade
     span: 148,                                    // hip to withers at rest
     hind: Object.freeze({ femur: 70, tibia: 76, foot: 57 }),
-    fore: Object.freeze({ scapula: 44, humerus: 56, radius: 86, foot: 29 }),
+    fore: Object.freeze({ scapula: 62, humerus: 52, radius: 80, foot: 29 }),
     pawHeight: 15,                                // paw joint above the ground when flat
     toe: Object.freeze({ x: 18, y: 9 }),          // from the paw joint, paw flat
     neckBase: Object.freeze({ x: 12, y: 10 }),    // from the withers, in the body frame
@@ -49,8 +49,9 @@ const DOG_SKELETON = Object.freeze({
     tailBase: Object.freeze({ x: -24, y: -10 }),  // from the hip, in the body frame
     tail: Object.freeze({ segments: 8, length: 18 }),
     standAnkle: Object.freeze({ hind: 129, fore: 4 }),
+    standBlade: 34,                               // leans the shoulder forward to the front of the chest
     // Where the paws stand when the dog is still, relative to the paw root.
-    stand: Object.freeze({ hindFar: -92, hindNear: -120, foreNear: 52, foreFar: 70 })
+    stand: Object.freeze({ hindFar: -92, hindNear: -120, foreNear: 74, foreFar: 90 })
 });
 
 // The tightest inside angle each joint may fold to (180 = straight). The knee may tuck a
@@ -73,7 +74,7 @@ const DOG_GALLOP = Object.freeze({
     ]),
     duty: .25,
     // Middle of the ground contact for each girdle.
-    centre: Object.freeze({ hind: -112, fore: 74 }),
+    centre: Object.freeze({ hind: -112, fore: 94 }),
     hind: Object.freeze({
         stanceAnkle: [[0, 141], [.2, 120], [.4, 107], [.7, 128], [1, 155]],
         swingX: [[.13, -202], [.3, -168], [.5, -92], [.7, -32], [.87, -20]],
@@ -82,11 +83,11 @@ const DOG_GALLOP = Object.freeze({
     }),
     fore: Object.freeze({
         stanceAnkle: [[0, 30], [.3, 32], [.65, 12], [1, -26]],
-        swingX: [[.12, -8], [.28, 0], [.48, 62], [.66, 126], [.84, 158]],
-        swingHeight: [[.12, 20], [.28, 48], [.48, 64], [.66, 58], [.84, 30]],
+        swingX: [[.12, 23], [.28, 46], [.48, 98], [.66, 150], [.84, 177]],
+        swingHeight: [[.12, 15], [.28, 36], [.48, 54], [.66, 54], [.84, 30]],
         swingAnkle: [[0, -26], [.12, -52], [.28, -66], [.48, -52], [.66, -20], [.84, 16], [1, 30]],
-        stanceBlade: [[0, 42], [.5, 27], [1, 12]],
-        swingBlade: [[0, 12], [.25, 10], [.55, 26], [.84, 45], [1, 42]]
+        stanceBlade: [[0, 43], [.5, 35], [1, 28]],
+        swingBlade: [[0, 28], [.25, 30], [.55, 37], [.84, 45], [1, 43]]
     }),
     // Heights above the ground through the stride. Hips sink as the hind legs load and
     // rise as they push; the withers do the same half a stride later.
@@ -128,7 +129,7 @@ const DOG_PUSH = Object.freeze({
     hind: Object.freeze({ contact: [.105, .16], swing: 1450, apart: .018, leave: Object.freeze({ far: -66, near: -84 }), ahead: 66, behind: -99, ankle: [[0, 132], [.3, 110], [.55, 104], [1, 158]] }),
     // Forepaws: how much of its natural time a landing may be cut to, the least time between
     // it and the hind paws', and when the last one leaves.
-    fore: Object.freeze({ hurry: .55, most: .32, before: .02, leave: .072, reach: 48, behind: -52, ankle: [[0, 26], [.5, 30], [1, -18]], blade: [[0, 40], [.5, 32], [1, 16]] }),
+    fore: Object.freeze({ hurry: .55, most: .32, before: .02, leave: .072, reach: 80, behind: -20, ankle: [[0, 26], [.5, 44], [1, -10]], blade: [[0, 41], [.5, 34], [1, 26]] }),
     early: .07,                                    // hind legs that run out of length may leave this long before take-off
     trail: .06                                     // hind paws may still be pushing this long after take-off
 });
@@ -142,7 +143,7 @@ const DOG_AIR = Object.freeze({
     landing: 188,                                  // height of the withers as the forepaws touch
     flex: [[-1, -.75], [-.8, -.8], [-.5, -.3], [0, .8], [.5, .1], [1, -.45]],
     hind: Object.freeze({ x: [[-1, -84], [-.85, -118], [-.5, -98], [0, -26], [.5, -48], [1, -88]], y: [[-1, 166], [-.85, 146], [-.5, 122], [0, 112], [.5, 128], [1, 152]], ankle: [[-1, 158], [-.6, 140], [0, 102], [.5, 116], [1, 136]] }),
-    fore: Object.freeze({ x: [[-1, 74], [-.6, 60], [0, 56], [.5, 92], [1, 74]], y: [[-1, 116], [-.6, 110], [0, 122], [.5, 148], [1, 172]], ankle: [[-1, -34], [-.55, -44], [0, -30], [.5, 4], [1, 26]], blade: [[-1, 38], [-.55, 38], [0, 28], [.5, 42], [1, 44]] })
+    fore: Object.freeze({ x: [[-1, 88], [-.6, 76], [0, 72], [.5, 108], [1, 94]], y: [[-1, 116], [-.6, 110], [0, 122], [.5, 148], [1, 172]], ankle: [[-1, -34], [-.55, -44], [0, -30], [.5, 4], [1, 26]], blade: [[-1, 40], [-.55, 40], [0, 34], [.5, 42], [1, 44]] })
 });
 
 // Ears and tail are loose parts with weight, in moving air. They swing under the weight
@@ -278,7 +279,7 @@ class DogRig {
         this.hair = this.tail.map(() => ({ x: 0, v: 0, line: null })); this.travel = 0;
         this.legs = DOG_GALLOP.legs.map(def => ({ ...def, planted: true, plant: { x: x + k.stand[def.id], y: ground },
             stepped: false, waiting: false, pushed: false, pull: 0, stays: false, skips: false, touch: 0, leave: 1, spot: 0, was: null, vx: 0, vh: 0, liftU: 0, swing: 0, x: new RigChannel(k.stand[def.id]), h: new RigChannel(0),
-            ankle: new RigChannel(k.standAnkle[def.girdle] * RIG_DEG), blade: new RigChannel(27 * RIG_DEG), curl: new RigChannel(0) }));
+            ankle: new RigChannel(k.standAnkle[def.girdle] * RIG_DEG), blade: new RigChannel(k.standBlade * RIG_DEG), curl: new RigChannel(0) }));
         this.events = [];
         this.pose = null;
     }
@@ -492,7 +493,7 @@ class DogRig {
         if (this.mode === 'push') return this.pushLeg(dt, leg, goal, ground);
         if (this.mode === 'air') return this.airLeg(dt, leg, goal);
         // Standing: any paw that is not on its spot steps there.
-        const spot = this.skeleton.stand[leg.id], rest = { ankle: this.skeleton.standAnkle[leg.girdle] * RIG_DEG, blade: 27 * RIG_DEG };
+        const spot = this.skeleton.stand[leg.id], rest = { ankle: this.skeleton.standAnkle[leg.girdle] * RIG_DEG, blade: this.skeleton.standBlade * RIG_DEG };
         if (leg.planted && Math.abs(leg.plant.x - this.x - spot) < 40) return this.hold(dt, leg, rest, this.changed);
         this.swing(dt, leg, { x: spot, h: Math.min(16, Math.abs(leg.x.offset) * .4), ...rest }, leg.planted || this.changed, 14);
         if (Math.abs(leg.x.offset) < 2) this.plant(leg, ground);
@@ -528,7 +529,7 @@ class DogRig {
 
     startLeg(dt, leg, goal, ground) {
         const D = DOG_START, G = DOG_GALLOP, u = goal.u, far = leg.side === 'far', spot = this.skeleton.stand[leg.id], by = this.skeleton.shift.hind;
-        const crouched = { ankle: (leg.girdle === 'hind' ? RigMath.lerp(129, 106, RigMath.smooth(u / .3)) : 10) * RIG_DEG, blade: 24 * RIG_DEG };
+        const crouched = { ankle: (leg.girdle === 'hind' ? RigMath.lerp(129, 106, RigMath.smooth(u / .3)) : 10) * RIG_DEG, blade: 32 * RIG_DEG };
         // How far through its swing this leg is when the gallop takes over.
         const join = leg.id === 'foreNear' ? 1 : (RigMath.frac(G.legs[2].down - leg.down) - G.duty) / (1 - G.duty);
         if (leg.girdle === 'fore') {

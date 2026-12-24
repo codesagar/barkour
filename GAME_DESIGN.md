@@ -4,6 +4,8 @@
 
 Choose a companion, discover a place, make satisfying leaps and bring home a photograph. The dogs are the emotional center. Quiet procedural scenery, natural material silhouettes and a restrained cream/forest interface support them. Remove an unconvincing addition instead of compensating with more labels, particles or mechanisms. Clean must still have anticipation, action, consequence and rest.
 
+The picture is drawn at the screen's own sharpness, up to 3840 pixels wide (1000 with Fewer effects). Far scenery is solid and flat: no pale veil over the hills, nothing see-through behind the trail, and sunbeams stay behind the trees.
+
 Owner feedback rejected the prior Neet tongue and Texas machinery. Those decisions and the favorable older reports are superseded. The current game uses original dog expressions and removes the industrial Texas interaction entirely.
 
 ## Leap, ownership and recovery
@@ -22,6 +24,8 @@ Measured on recovery-4 with Super Paws missed and one fixed press timing per run
 ### The dog you see
 
 The physics moves one point. A skeleton (`js/dog-rig.js`) follows that point and the shape of the trail, and the dog's painted parts are stretched over it (`js/dog-shell.js`). It never feeds back: with it or without it, a run is the same to the last digit, and a test holds that.
+
+The forelegs hang where a real dog's do: the point of the shoulder sits at the front of the chest, a still dog's forepaws stand under it, and the elbow stays close to the ribs. The upper arm folds back as the legs gather but doesn't reach level at a run.
 
 - Paws stay where they land until they leave the ground. They land on trail only. Past the end of a ledge or ramp a leg reaches out into the drop.
 - The last half second of the countdown is the dog's start. It waits about 70 px behind the line, crouches, pushes off and crosses the line at full speed as play begins. The clock, trail and records start at the line as before.

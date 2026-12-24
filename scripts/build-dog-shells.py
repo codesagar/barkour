@@ -154,8 +154,8 @@ def draw_locks(colour, alpha, hair):
             spread, curl, phase = start * dice.uniform(.6, 2.1), dice.uniform(-.07, .07), dice.uniform(0, 6.3)
             t = along / reach
             middle = H * (.5 + start + (spread - start) * t + curl * (np.sin(phase + t * 2.6) - np.sin(phase)))
-            half = fine * dice.uniform(.65, 1.3) * np.clip(1 - t, 0, 1) ** .5
-            body = np.clip((half - np.abs(rows - middle)) / fine + .5, 0, 1) * (t < 1) * np.clip(along / .24, 0, 1) * np.clip((1 - t) / .45, 0, 1)
+            half = fine * dice.uniform(2.2, 4) * np.clip(1 - t, 0, 1) ** .5   # any finer and they blur together at game size
+            body = np.clip((half - np.abs(rows - middle)) / fine + .5, 0, 1) * (t < 1) * np.clip(along / .24, 0, 1) * np.clip((1 - t) / .2, 0, 1)
             light = dice.uniform(.72, 1.22)
             tone = (root_ink + (tip_ink - root_ink) * np.clip((t - .08) / .55, 0, 1)[..., None]) * light
             ink = ink * (1 - body[..., None]) + tone * body[..., None]
