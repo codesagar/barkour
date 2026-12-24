@@ -137,7 +137,10 @@ const DOG_RIG_DEFAULT_MATERIAL = Object.freeze({
     ear: Object.freeze({ hang: 90, stiffness: 60, damping: 7, weight: 50, air: 26, limit: Object.freeze([-.6, 1.3]) }),
     // rest: the tail's curve standing still, run: at full gallop. Degrees added per joint,
     // + is up.
-    tail: Object.freeze({ rest: Object.freeze([4, 2, 2, 2, 2, 2, 2, 2]), run: Object.freeze([20, 8, 6, 6, 6, 6, 6, 6]), stiffness: 190, damping: 12, weight: 5, air: 1.2, wag: .22, runSway: .06 })
+    tail: Object.freeze({ rest: Object.freeze([4, 2, 2, 2, 2, 2, 2, 2]), run: Object.freeze([20, 8, 6, 6, 6, 6, 6, 6]), stiffness: 190, damping: 12, weight: 5, air: 1.2, wag: .22, runSway: .06 }),
+    // Loose hair along the tail. lay: how far it stands off the core at rest, in degrees.
+    // lag: how much it stays behind when the tail turns.
+    hair: Object.freeze({ lay: 45, stiffness: 46, damping: 7, weight: 26, air: 15, lag: .7, limit: Object.freeze([-.95, .8]) })
 });
 
 const RigMath = {
@@ -200,7 +203,8 @@ class DogRig {
         this.skeleton = DogRig.skeletonFor(this.body);
         this.material = {
             ear: { ...DOG_RIG_DEFAULT_MATERIAL.ear, ...(material.ear || {}) },
-            tail: { ...DOG_RIG_DEFAULT_MATERIAL.tail, ...(material.tail || {}) }
+            tail: { ...DOG_RIG_DEFAULT_MATERIAL.tail, ...(material.tail || {}) },
+            hair: { ...DOG_RIG_DEFAULT_MATERIAL.hair, ...(material.hair || {}) }
         };
         this.reset();
     }
@@ -240,7 +244,7 @@ class DogRig {
         this.groundHip = new RigChannel(ground); this.groundWithers = new RigChannel(ground); this.lastGround = null;
         this.ears = [0, 1].map(() => ({ x: 0, v: 0, tip: 0, tipV: 0 })); this.feel = {}; this.wind = 0; this.carriage = 0;
         this.tail = this.material.tail.rest.slice(0, k.tail.segments).map(a => ({ x: a * RIG_DEG, v: 0 }));
-        this.travel = 0;
+        this.hair = this.tail.map(() => ({ x: 0, v: 0, line: null })); this.travel = 0;
         this.legs = DOG_GALLOP.legs.map(def => ({ ...def, planted: true, plant: { x: x + k.stand[def.id], y: ground },
             stepped: false, waiting: false, pushed: false, was: null, vx: 0, vh: 0, liftU: 0, swing: 0, x: new RigChannel(k.stand[def.id]), h: new RigChannel(0),
             ankle: new RigChannel(k.standAnkle[def.girdle] * RIG_DEG), blade: new RigChannel(27 * RIG_DEG), curl: new RigChannel(0) }));
@@ -558,6 +562,9 @@ class DogRig {
             const want = RigMath.lerp(tm.rest[i] ?? 0, tm.run[i] ?? 0, this.carriage) * RIG_DEG + Math.sin(this.time * rate - i * .55) * amp * (i + 1) / this.tail.length;
             seg.v += (-tm.stiffness * (seg.x - want) - tm.damping * seg.v + DogRig.sway(tm, angle, soft)) * dt;
             seg.x = RigMath.clamp(seg.x + seg.v * dt, -.6, .6 + Math.max(0, want)); angle += seg.x;
+            // Its hair is softer still: it hangs, streams, and follows the core late.
+            const h = this.hair[i], hm = m.hair, at = angle - hm.lay * RIG_DEG + h.x; h.x -= h.line === null ? 0 : (angle - h.line) * hm.lag; h.line = angle;
+            h.v += (-hm.stiffness * h.x - hm.damping * h.v + DogRig.sway(hm, at, atHip)) * dt; h.x = RigMath.clamp(h.x + h.v * dt, hm.limit[0], hm.limit[1]);
             tail.push({ x: tail[i].x + Math.cos(angle) * k.tail.length, y: tail[i].y + Math.sin(angle) * k.tail.length });
         }
         const legs = this.legs.map(leg => this.solveLeg(leg, ground));
@@ -566,7 +573,7 @@ class DogRig {
         const spineMid = { x: mx + (this.withers.y - this.hip.y) / len * arch, y: my - (this.withers.x - this.hip.x) / len * arch };
         this.pose = { rootX: this.x, rootY: this.y, mode: this.mode, phase: this.phase, speed: this.speed, hip: this.hip, withers: this.withers,
             bodyAngle: this.bodyAngle, flex, spineMid, neckBase: base, neckAngle: Math.atan2(head.x - base.x, base.y - head.y), head,
-            ears: this.ears.map(ear => ({ base: ear.x, tip: ear.tip })), tail, legs, time: this.time, wind: this.wind, blink: RigMath.frac(this.time / 3.7) < .035 ? 1 : 0, running: this.running };
+            ears: this.ears.map(ear => ({ base: ear.x, tip: ear.tip })), tail, tailHair: this.hair.map(h => h.x), legs, time: this.time, wind: this.wind, blink: RigMath.frac(this.time / 3.7) < .035 ? 1 : 0, running: this.running };
     }
 
     // A leg as a two-bone problem. Hind: thigh, then shin and foot as one bent piece set

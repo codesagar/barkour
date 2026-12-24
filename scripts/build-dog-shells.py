@@ -9,7 +9,8 @@
 
 Each sheet in new-assets/dog-rig/ holds one dog as separate parts on flat magenta. This
 removes the magenta (keeping soft fur edges and unmixing the colour from them) and melts
-the tops of the legs and the back of the head into the body they move over.
+the tops of the legs and the back of the head into the body they move over. Long loose
+hair (`hair` in the shell data) is drawn here, strand by strand, in the coat's colours.
 Part boxes and joints live in js/dog-shell-data.js, next to the code that uses them.
 """
 import json
@@ -103,6 +104,33 @@ def with_faces(sheet, shell):
     return wide
 
 
+def draw_locks(colour, alpha, hair):
+    """Fill the hair boxes with locks: fine strands that leave the skin together (left) and
+    thin out toward their tips (right), with gaps you can see through."""
+    dice, fine = np.random.default_rng(7), 4
+    root_ink, tip_ink = (np.array(hair[k], np.float32) for k in ('root', 'tip'))
+    for x, y, w, h in hair['boxes']:
+        W, H = w * fine, h * fine
+        ink, cover = np.tile((root_ink + tip_ink) / 2, (H, W, 1)).astype(np.float32), np.zeros((H, W), np.float32)
+        rows = np.arange(H, dtype=np.float32)[:, None]
+        along = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+        for n in range(hair['strands']):
+            start, reach = dice.uniform(-.2, .2), dice.uniform(.45, 1) if n % 3 else 1
+            spread, curl, phase = start * dice.uniform(.6, 2.1), dice.uniform(-.07, .07), dice.uniform(0, 6.3)
+            t = along / reach
+            middle = H * (.5 + start + (spread - start) * t + curl * (np.sin(phase + t * 2.6) - np.sin(phase)))
+            half = fine * dice.uniform(.65, 1.3) * np.clip(1 - t, 0, 1) ** .5
+            body = np.clip((half - np.abs(rows - middle)) / fine + .5, 0, 1) * (t < 1) * np.clip(along / .24, 0, 1) * np.clip((1 - t) / .45, 0, 1)
+            light = dice.uniform(.72, 1.22)
+            tone = (root_ink + (tip_ink - root_ink) * np.clip((t - .08) / .55, 0, 1)[..., None]) * light
+            ink = ink * (1 - body[..., None]) + tone * body[..., None]
+            cover = cover + body * (1 - cover) * .92
+        small = lambda a: a.reshape(h, fine, w, fine, -1).mean((1, 3))
+        weight = small(cover[..., None])
+        colour[y:y + h, x:x + w] = np.clip(small(ink * cover[..., None]) / np.maximum(weight, 1e-3) * (weight > .004) + small(ink) * (weight <= .004), 0, 255)
+        alpha[y:y + h, x:x + w] = weight[..., 0]
+
+
 check = Path(sys.argv[sys.argv.index('--check') + 1]) if '--check' in sys.argv else None
 (root / 'assets' / 'dogs').mkdir(parents=True, exist_ok=True)
 for name, shell in shells.items():
@@ -119,6 +147,8 @@ for name, shell in shells.items():
         dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]
         for start, end, soft in head['fade']:
             fade(alpha, [*face['at'], *head['box'][2:]], (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), soft)
+    if 'hair' in shell:
+        draw_locks(colour, alpha, shell['hair'])
     out = Image.fromarray(np.dstack([colour, alpha * 255]).round().astype(np.uint8), 'RGBA')
     target = root / 'assets' / 'dogs' / f'{name}.webp'
     out.save(target, quality=90, alpha_quality=95, method=6)

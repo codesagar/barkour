@@ -194,6 +194,18 @@ test("a tail lifts and curls at a run and settles as the dog slows; soft ears fl
   assert.ok(pose.legs.every(l => l.planted), 'and it ends up standing on all four paws');
 });
 
+test("tail hair blows about more than the tail's core, without jerking, and lies still on a standing dog", () => {
+  const { material } = DOG_SHELL_DATA.buddy, steps = motion(DOG_BODIES.buddy, 6, 1, material), hair = steps.map(s => s.pose.tailHair[6] * degrees);
+  assert.ok(spread(hair.slice(240)) > 15, `it only moves ${spread(hair.slice(240)).toFixed(0)} degrees`);
+  for (let i = 1; i < hair.length; i++) assert.ok(Math.abs(hair[i] - hair[i - 1]) < 9, `it jumps ${(hair[i] - hair[i - 1]).toFixed(1)} degrees in one step`);
+  const rig = new DogRig(material, DOG_BODIES.buddy); rig.reset(0, 0); const still = [];
+  for (let i = 0; i < 600; i++) { const p = rig.step(STEP, { x: 0, y: 0, speed: 0 }); if (i > 240) still.push(p.tailHair[6] * degrees); }
+  assert.ok(spread(still) < 45, `standing, it swings ${spread(still).toFixed(0)} degrees`);
+  // Only a dog with loose hair gets any, and the core keeps its place underneath it.
+  assert.equal(DogShell.mesh(DOG_SHELL_DATA.neet).parts.hairBehind.points.length, 0);
+  assert.ok(DogShell.mesh(DOG_SHELL_DATA.buddy).parts.hairBehind.locks.length > 40);
+});
+
 test('nothing of a dog falls outside the frame it is drawn in', () => {
   const F = DogShell.frame;
   for (const id of ['neet', 'buddy']) for (const speed of [6, 9]) for (const wait of [0, .3]) for (const { pose } of motion(DOG_BODIES[id], speed, wait, DOG_SHELL_DATA[id].material).filter((s, i) => i % 3 === 0)) {

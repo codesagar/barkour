@@ -7,7 +7,7 @@
 // Without WebGL2 `draw` returns false and the caller keeps the older sprite frames.
 
 const DogShell = {
-    order: ['tail', 'foreFar', 'hindFar', 'body', 'hindNear', 'foreNear', 'earFar', 'head', 'earNear'],
+    order: ['hairBehind', 'tail', 'hairOver', 'foreFar', 'hindFar', 'body', 'hindNear', 'foreNear', 'earFar', 'head', 'earNear'],
     // Area around the paw root that a dog can cover in any pose, in skeleton units.
     frame: { x: -360, y: -440, w: 710, h: 540 },
     meshes: new Map(), textures: new Map(), images: new Map(), gl: null, failed: false,
@@ -18,6 +18,7 @@ const DogShell = {
         const parts = {};
         for (const [name, part] of Object.entries(shell.parts)) parts[name] = this.partMesh(part, { body: 20, fore: 6, hind: 8 }[name] || 11);
         if (shell.jaw) this.hangJaw(parts.head, shell.jaw.hinge);
+        for (const slot of ['hairBehind', 'hairOver']) parts[slot] = this.lockMesh(shell.hair, slot === 'hairOver');
         const index = [], ranges = {}; let count = 0;
         for (const slot of this.order) {
             const part = parts[this.partFor(slot, shell)]; ranges[slot] = count;
@@ -55,8 +56,11 @@ const DogShell = {
             if (part.chest && bone === bones.length - 1) { const t = Math.max(0, Math.min(1, (y - J[bone][1] - part.chest[0]) / (part.chest[1] - part.chest[0]))); weight *= 1 - t * t * (3 - 2 * t); }
             let ox = x - J[bone][0], oy = y - J[bone][1];
             if (part.girth) { // across the bone (blended over a fold), before any posing
+                const run = ox * bones[bone].x + oy * bones[bone].y, last = bones[Math.max(0, bone - 1)];
+                const at = Math.max(0, Math.min(bones.length, bone + (run >= 0 || !bone ? run / bones[bone].length : (ox * last.x + oy * last.y) / last.length))), k = Math.min(bones.length - 1, Math.floor(at));
+                const girth = Array.isArray(part.girth) ? part.girth[k] + (part.girth[k + 1] - part.girth[k]) * (at - k) : part.girth;
                 const p = bones[Math.max(0, bone - 1)], n = bones[bone], w = bone ? weight : 1, dx = p.x * (1 - w) + n.x * w, dy = p.y * (1 - w) + n.y * w, l = Math.hypot(dx, dy) || 1;
-                const across = (-ox * dy + oy * dx) / l * (part.girth - 1); ox -= dy / l * across; oy += dx / l * across;
+                const across = (-ox * dy + oy * dx) / l * (girth - 1); ox -= dy / l * across; oy += dx / l * across;
             }
             // Long hair is loose at the outline and still over the body.
             const b = bones[bone], out = Math.abs(ox * b.y - oy * b.x), t = part.fur ? Math.max(0, Math.min(1, (out - part.fur[0]) / (part.fur[1] - part.fur[0]))) : 0;
@@ -64,6 +68,46 @@ const DogShell = {
         }
         for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) { const i = r * (nx + 1) + c; index.push(i, i + 1, i + nx + 1, i + 1, i + nx + 2, i + nx + 1); }
         return { points, index, bones };
+    },
+
+    // Loose hair: locks rooted along the tail's core, each a thin strip of the hair art.
+    // They are laid out once, evenly but never regularly. `t` runs from tail root to tip.
+    lockMesh(hair, over) {
+        const part = { points: [], index: [], locks: [] }; if (!hair) return part;
+        const chance = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+        const ease = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+        for (let n = 0; n < hair.locks; n++) {
+            if ((n % 4 === 3) !== over) continue;
+            const t = hair.from + (1 - hair.from) * (n + .8 * chance(n)) / hair.locks, top = chance(n + 50) < hair.above;
+            const box = hair.boxes[Math.floor(chance(n + 90) * hair.boxes.length)], at = part.points.length;
+            // Short near the body, fullest past the middle, drawn in to a point at the end.
+            const length = hair.length * (.3 + .7 * ease(hair.from, .6, t)) * (1 - .5 * ease(.66, 1, t)) * (.72 + .4 * chance(n + 20)) * (top ? .5 : 1) * (over ? .8 : 1);
+            part.locks.push({ t, side: top ? -1 : 1, length, width: hair.width * (.8 + .5 * chance(n + 30)), turn: (chance(n + 40) - .5) * .45, beat: chance(n + 60) * 6.3, close: ease(.6, 1, t), shade: over ? 1 : .25 + .75 * chance(n + 70) });
+            for (let s = 0; s <= hair.steps; s++) for (const edge of [0, 1]) part.points.push({ u: box[0] + 1 + (box[2] - 2) * s / hair.steps, v: box[1] + box[3] * edge });
+            for (let s = 0; s < hair.steps; s++) { const i = at + s * 2; part.index.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+        }
+        return part;
+    },
+    // Comb the locks over this pose. `core` is the line of the tail, `swing` how far the
+    // hair along it has blown or fallen from where it lies at rest (js/dog-rig.js).
+    comb(out, at, part, hair, core, swing, scale, pose) {
+        const turn = i => Math.atan2(core[i + 1].y - core[i].y, core[i + 1].x - core[i].x), bones = core.length - 1, gust = Math.min(1.4, pose.wind); let n = 0;
+        for (const lock of part.locks) {
+            const along = lock.t * bones, i = Math.min(bones - 1, Math.floor(along)), f = along - i, a = core[i], b = core[i + 1];
+            // The core's direction, eased across its joints, always turning the short way.
+            const j = Math.max(0, Math.min(bones - 1, f < .5 ? i - 1 : i + 1)), here = turn(i); let bend = turn(j) - here; bend = Math.atan2(Math.sin(bend), Math.cos(bend));
+            const line = here + bend * Math.abs(f - .5), s = Math.min(swing.length - 1.001, lock.t * (swing.length - 1)), k = Math.floor(s), blown = swing[k] + (swing[k + 1] - swing[k]) * (s - k);
+            const lay = hair.lay * Math.PI / 180 * (1 - .9 * lock.close), step = lock.length * scale / hair.steps;
+            let angle = line - lock.side * lay + lock.turn * (1 - .5 * lock.close) + blown * (lock.side > 0 ? 1 : .6) * (1 - .7 * lock.close), x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+            for (let q = 0; q <= hair.steps; q++) {
+                const u = q / hair.steps, w = lock.width * scale * (1 - .3 * u) / 2, nx = -Math.sin(angle) * w, ny = Math.cos(angle) * w;
+                for (const edge of [-1, 1]) { const p = part.points[n++]; out[at++] = x + nx * edge; out[at++] = y + ny * edge; out[at++] = p.u; out[at++] = p.v; out[at++] = lock.shade; }
+                x += Math.cos(angle) * step; y += Math.sin(angle) * step;
+                // Each lock curves back along the tail, and a slow wave runs out to its tip.
+                angle += lock.side * lay * .5 / hair.steps + (hair.wave * (.25 + gust) * Math.sin(pose.time * hair.beat - u * 2.6 - lock.t * 4 + lock.beat * .35) * u + blown * .35 * (1 - .5 * lock.close)) / hair.steps;
+            }
+        }
+        return at;
     },
 
     // How much each point of the head swings with the lower jaw: none above the lips or
@@ -89,7 +133,8 @@ const DogShell = {
     // smoothly between the two bones about the joint itself, which keeps the limb's
     // thickness; along a bone the art stretches by the few percent the pose asks for.
     // `girth` slims or fills a part across the bone without moving any joint.
-    // `flow` streams long hair: `amount` in skeleton units, `beat` in radians.
+    // `flow` stirs a long coat: one slow swell along the outline, never a ripple. `amount`
+    // is in skeleton units, `beat` in radians.
     pour(out, at, part, target, scale, shade, face = null, flow = null) {
         const turn = [], stretch = [];
         part.bones.forEach((bone, i) => {
@@ -111,7 +156,7 @@ const DogShell = {
             }
             const c = Math.cos(a) * scale, s = Math.sin(a) * scale, o = target[p.bone];
             let hx = 0, hy = 0;
-            if (flow && p.fur) { const wave = p.u * .055 + p.v * .03 + flow.beat, k = flow.amount * p.fur; hx = -k * (.7 + .5 * Math.sin(wave)); hy = k * .8 * Math.sin(wave + 1.2); }
+            if (flow && p.fur) { const wave = p.u * .014 + p.v * .008 + flow.beat, k = flow.amount * p.fur; hx = -k * (.8 + .4 * Math.sin(wave)); hy = k * .45 * Math.sin(wave + 1.2); }
             out[at++] = o.x + x * c - y * s + hx; out[at++] = o.y + x * s + y * c + hy; out[at++] = u; out[at++] = v; out[at++] = shade;
         }
         return at;
@@ -121,20 +166,22 @@ const DogShell = {
     vertices(shell, pose) {
         const mesh = this.mesh(shell), out = mesh.vertices, scale = shell.scale; let at = 0;
         const legs = Object.fromEntries(pose.legs.map(leg => [leg.id, leg.joints]));
-        const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 21 } : null;
+        const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 8 } : null;
         const head = pose.head, joint = shell.head.joint, c = Math.cos(head.angle), s = Math.sin(head.angle);
         const onHead = p => { const x = (p[0] - joint[0]) * scale, y = (p[1] - joint[1]) * scale; return { x: head.x + x * c - y * s, y: head.y + x * s + y * c }; };
         // A part with two joints is carried whole: its root sits at `root`, turned by `angle`.
         const carried = (part, root, angle) => { const b = part.bones[0], l = b.length * scale; return [root, { x: root.x + Math.cos(b.angle + angle) * l, y: root.y + Math.sin(b.angle + angle) * l }]; };
+        const core = this.along(pose.tail.slice(0, shell.tail.points), mesh.parts.tail.bones, scale);
         for (const slot of this.order) {
             const part = mesh.parts[this.partFor(slot)]; let target, shade = 1, size = scale;
+            if (slot.startsWith('hair')) { if (part.locks.length) at = this.comb(out, at, part, shell.hair, core, pose.tailHair, scale, pose); continue; }
             if (slot === 'body') target = [pose.hip, pose.spineMid, pose.neckBase, head];
             else if (slot === 'head') target = carried(part, onHead(joint), head.angle);
             else if (slot === 'earNear' || slot === 'earFar') {
                 const near = slot === 'earNear', ear = pose.ears[near ? 0 : 1]; size = scale * shell.ears.size;
                 let turn = head.angle + (near ? shell.ears.near : shell.ears.far) * Math.PI / 180 + ear.base; target = [onHead(shell.head[slot])]; shade = near ? 1 : .6;
                 for (const b of part.bones) { const from = target.at(-1); target.push({ x: from.x + Math.cos(b.angle + turn) * b.length * size, y: from.y + Math.sin(b.angle + turn) * b.length * size }); turn += ear.tip; }
-            } else if (slot === 'tail') target = this.along(pose.tail.slice(0, shell.tail.points), part.bones, scale);
+            } else if (slot === 'tail') target = core;
             else { target = legs[slot]; if (slot.endsWith('Far')) shade = 0; }
             at = this.pour(out, at, part, target, size, shade, slot === 'head' ? this.face(shell, pose) : null, flow);
         }
