@@ -82,6 +82,15 @@ def fade(alpha, box, start, end, soft):
     part *= (inside * inside * (3 - 2 * inside) * np.clip(along * 3.4 - .35, 0, 1)) * (1 - along) + along
 
 
+def crisp(alpha, box, soft=2):
+    """Where a melted edge shows past the neck, give it an outline instead of a haze."""
+    x0, y0, x1, y1 = box
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    inside = np.clip(np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy)) / 12, 0, 1)
+    part = alpha[y0:y1, x0:x1]
+    part += (np.clip((blur(part, soft) - .5) * 5 + .5, 0, 1) - part) * inside
+
+
 def paint_eye(head, shell):
     """Give an open eye a lighter, warmer iris and a clear shine, so it can be found from
     afar. The painted eyes are dark, and at game size they shrink to one dot."""
@@ -142,6 +151,68 @@ def match_coat(colour, part):
     pale = np.clip((tone - 70) / 80, 0, 1)
     dark = art + (tone * np.array(coat['dark'], np.float32) - art) * coat['hold']
     colour[y:y + h, x:x + w] = np.clip(dark * (1 - pale) + art * np.array(coat['light'], np.float32) * pale, 0, 255)
+
+
+def ease(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def dye(colour, alpha, shell):
+    """Give the finished painting the dog's own coat (`palette` in the shell data). Light and
+    shade stay as painted; the irises are left alone. All parts and faces are done together,
+    so the coat is one coat everywhere."""
+    paint, tone = shell['palette'], (colour @ np.array([.3, .59, .11], np.float32))[..., None]
+    r, g, b = (colour[..., i:i + 1] for i in range(3))
+    if 'dark' in paint:                                   # dark hair to one hue, pale hair a little quieter
+        near = (blur(tone[..., 0] * alpha, 9) / (blur(alpha, 9) + 1e-3))[..., None]
+        pale = ease((tone * .5 + near * .5 - paint['from'][0]) / (paint['from'][1] - paint['from'][0]))
+        pink = ease((r - g - 48) / 24) * ease((b - g + 30) / 24)          # tongue and lips
+        new = tone * np.array(paint['dark'], np.float32) * (1 - pale) + (tone + (colour - tone) * paint['pale']) * pale
+        new = new * (1 - pink) + colour * pink
+    else:
+        warm = ease((g - b - 12) / 36)                    # the coat, not the pink of an ear
+        new = colour + (tone + (colour - tone) * paint['mute'] - colour) * warm
+        new = new * (1 + (np.array(paint['tint'], np.float32) - 1) * warm)
+    if 'ear' in paint:                                    # slate ears, silver toward the ends of the hair
+        rule = paint['ear']
+        for name in ('earNear', 'earFar'):
+            x, y, w, h = shell['parts'][name]['box']
+            spot = np.s_[y:y + h, x:x + w]
+            (ax, ay), (bx, by) = np.mean(shell['parts'][name]['base'], 0), shell['parts'][name]['tip']
+            yy, xx = np.mgrid[y:y + h, x:x + w]
+            down = ((xx - ax) * (bx - ax) + (yy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)
+            rim = 1 - ease((blur(alpha[spot], 7) - .55) / .4)
+            silver = np.clip(ease((down - .62) / .5) * .75 + rim * .55, 0, 1)[..., None]
+            old = tone[spot]
+            middle = np.median(old[alpha[spot] > .9])
+            new[spot] = (old / middle) ** rule['depth'] * (rule['tone'] * (1 - silver) + rule['end'] * silver) * np.array(paint['dark'], np.float32)
+    if 'sable' in paint:                                  # darker hair along the back, thinning down the sides
+        amount, deep, (full, none) = paint['sable']
+        x, y, w, h = shell['parts']['body']['box']
+        first = np.argmax(alpha[y:y + h, x:x + w] > .5, 0).astype(np.float32)
+        first[(alpha[y:y + h, x:x + w] > .5).sum(0) == 0] = h
+        (ox, oy), zoom = shell['parts']['body']['cut']['at'], shell['parts']['body']['cut']['zoom']
+        for name in ('body', 'hind', 'fore'):             # all three are cut from the same standing dog
+            px, py, pw, ph = shell['parts'][name]['box']
+            (qx, qy) = shell['parts'][name]['cut']['at']
+            yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
+            bx, by = xx + (qx - ox) * zoom, yy + (qy - oy) * zoom
+            top = np.interp(bx, np.arange(w), blur(first[None, :], 6)[0])
+            back = 1 - ease((by - top) / deep)
+            back *= 1 - ease((bx + x - full) / (none - full))
+            spot = np.s_[py:py + ph, px:px + pw]
+            grain = tone[spot] / (blur(tone[spot][..., 0], 7)[..., None] + 1)       # hairs, not a wash
+            new[spot] *= 1 - np.array(amount, np.float32) * back[..., None] * np.clip(1 + (1 - grain) * 6, .3, 1.9)
+    keep = np.zeros(alpha.shape, np.float32)
+    ex, ey, er = shell['iris']
+    x, y, _, _ = shell['parts']['head']['box']
+    yy, xx = np.mgrid[0:alpha.shape[0], 0:alpha.shape[1]]
+    for name, at in [('plain', (x, y))] + [(n, f['at']) for n, f in shell['faces'].items()]:
+        if 'link' not in name.lower():
+            keep = np.maximum(keep, 1 - ease((np.hypot(xx - ex - at[0] + x, yy - ey - at[1] + y) - er * 1.12) / (er * .3)))
+    keep = keep[..., None]
+    return np.clip(new * (1 - keep) + colour * keep, 0, 255)
 
 
 def with_faces(sheet, shell):
@@ -219,11 +290,16 @@ def build(name, shell):
             colour[y:y + h, x:x + w] = np.clip(colour[y:y + h, x:x + w] * np.array(part['tint'], np.float32), 0, 255)
         if 'coat' in part:
             match_coat(colour, part)
+    colour = dye(colour, alpha, shell)
     head = shell['parts']['head']
     for face in shell['faces'].values():
         dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]
         for start, end, soft in head['fade']:
             fade(alpha, [*face['at'], *head['box'][2:]], (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), soft)
+    for x0, y0, x1, y1 in head.get('crisp', []):
+        for at in [head['box'][:2]] + [face['at'] for face in shell['faces'].values()]:
+            dx, dy = at[0] - head['box'][0], at[1] - head['box'][1]
+            crisp(alpha, (x0 + dx, y0 + dy, x1 + dx, y1 + dy))
     if 'hair' in shell:
         draw_locks(colour, alpha, shell['hair'])
     return Image.fromarray(np.dstack([colour, alpha * 255]).round().astype(np.uint8), 'RGBA')

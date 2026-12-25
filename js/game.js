@@ -547,8 +547,8 @@ class Game {
         const menu = this.state === 'START';
         const viewWidth = menu ? 1600 : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
         const viewHeight = viewWidth / aspect;
-        // As sharp as the screen itself, up to 4K. A smaller picture stretched to fit looks hazy.
-        const backingWidth = Math.min(this.lowQuality ? 1000 : 3840,Math.max(640,Math.round(rect.width*(window.devicePixelRatio||1))));
+        // As sharp as the screen itself, up to 5K. A smaller picture stretched to fit looks hazy.
+        const backingWidth = Math.min(this.lowQuality ? 1000 : 5120,Math.max(640,Math.round(rect.width*(window.devicePixelRatio||1))));
         const backingHeight = Math.round(backingWidth * rect.height / Math.max(1, rect.width));
         if (this.canvas.width !== backingWidth) this.canvas.width = backingWidth;
         if (this.canvas.height !== backingHeight) this.canvas.height = backingHeight;

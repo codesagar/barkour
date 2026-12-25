@@ -240,7 +240,8 @@ test('the top of every leg stays sewn to the body, running, planting and leaping
       for (const slot of ['foreNear', 'foreFar', 'hindNear', 'hindFar']) {
         const part = mesh.parts[slot.slice(0, 4)], from = mesh.ranges[slot], at = i => ({ x: v[(from + i) * 5], y: v[(from + i) * 5 + 1] }), label = `${id} ${slot} ${pose.mode}`;
         let held = 0;
-        part.points.forEach((p, i) => { if (p.grip === 0) { held++; DogShell.put(p.base, bones, pull, trunk, scale, flow, 0, 0); assert.ok(Math.hypot(DogShell.spot.x - at(i).x, DogShell.spot.y - at(i).y) < .01, `${label} has come off the body`); } });
+        // Coat on a web leaves the ribs with it, and only past the point where the web does.
+        part.points.forEach((p, i) => { if (p.grip === 0 && !(p.webs || []).some(web => web.on > 0)) { held++; DogShell.put(p.base, bones, pull, trunk, scale, flow, 0, 0); assert.ok(Math.hypot(DogShell.spot.x - at(i).x, DogShell.spot.y - at(i).y) < .01, `${label} has come off the body`); } });
         assert.ok(held > 40, `${label} hangs on the body by ${held} points`);
         const { cut, box } = shell.parts[slot.slice(0, 4)], painted = p => within(cut.keep, (p.u - box[0]) / cut.zoom + cut.at[0], (p.v - box[1]) / cut.zoom + cut.at[1]);
         for (let k = 0; k < part.index.length; k += 3) {

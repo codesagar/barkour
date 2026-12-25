@@ -4,7 +4,7 @@
 
 Choose a companion, discover a place, make satisfying leaps and bring home a photograph. The dogs are the emotional center. Quiet procedural scenery, natural material silhouettes and a restrained cream/forest interface support them. Remove an unconvincing addition instead of compensating with more labels, particles or mechanisms. Clean must still have anticipation, action, consequence and rest.
 
-The picture is drawn at the screen's own sharpness, up to 3840 pixels wide (1000 with Fewer effects). Far scenery is solid and flat: no pale veil over the hills, nothing see-through behind the trail, and sunbeams stay behind the trees.
+The picture is drawn at the screen's own sharpness, up to 5120 pixels wide (1000 with Fewer effects). Far scenery is solid and flat: no pale veil over the hills, nothing see-through behind the trail, and sunbeams stay behind the trees.
 
 Owner feedback rejected the prior Neet tongue and Texas machinery. Those decisions and the favorable older reports are superseded. The current game uses original dog expressions and removes the industrial Texas interaction entirely.
 
