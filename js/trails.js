@@ -67,7 +67,11 @@ const TRAIL_SCATTER = Object.freeze({
     alpine: [[-.27, 44], [-.09, 62], [.09, 80], [.27, 98]], // a slope
     coast: [[-.32, 58], [-.16, 86], [0, 58], [.16, 86], [.32, 58]], // waves
     forest: [[-.24, 52], [-.08, 92], [.08, 52], [.24, 92]], // hops
-    ember: [[-.3, 60], [-.16, 60], [.1, 60], [.24, 60]] // two and two, on the beat
+    ember: [[-.3, 60], [-.16, 60], [.1, 60], [.24, 60]], // two and two, on the beat
+    waves: [[-.3, 46], [-.18, 70], [-.06, 46], [.06, 46], [.18, 70], [.3, 46]],
+    hops: [[-.28, 48], [-.18, 104], [-.08, 48], [.08, 48], [.18, 104], [.28, 48]],
+    gusts: [[-.3, 52], [-.2, 66], [-.1, 58], [.08, 92], [.18, 106], [.28, 98]], // two gusts of wind
+    stars: [[-.24, 52], [-.12, 100], [0, 70], [.12, 100], [.24, 52]]
 });
 
 // The scores. An act is a place on the trail, with one line for each mode. `ledges` says how
@@ -213,10 +217,10 @@ const FittedCourse = {
     // Distance reached after t seconds of undisturbed running, and back.
     distanceAt(t) { const [from, to] = this.mode.speed, k = 60 * (to - from) / this.length; return 60 * from / k * (Math.exp(k * t) - 1); },
 
-    buildFitted(track, difficulty, body = null) {
+    buildFitted(track, difficulty, body = null, day = 1) {
         const key = Object.keys(CONFIG.DIFFICULTY).find(name => CONFIG.DIFFICULTY[name] === difficulty) || 'EASY';
-        const score = TRAIL_SCORES[track.id], skin = TRAIL_SKINS[track.id], mode = TRAIL_MODES[key];
-        Object.assign(this, { track, fitted: true, modeKey: key, mode, skin, body, score, version: 3, layoutId: `${track.id}-v3-recovery-${TRAIL_LAYOUT_REVISION}`,
+        const score = typeof TrailDays === 'undefined' ? TRAIL_SCORES[track.id] : TrailDays.of(track.id, day), skin = TRAIL_SKINS[track.id], mode = TRAIL_MODES[key];
+        Object.assign(this, { track, fitted: true, modeKey: key, mode, skin, body, score, day, version: 3, layoutId: `${track.id}-v3-recovery-${TRAIL_LAYOUT_REVISION}${day > 1 ? `-day-${day}` : ''}`,
             journey: { ...JOURNEYS[track.id], signature: score.signature, souvenir: score.souvenir }, unit: difficulty.INITIAL_SPEED * 60,
             obstacles: [], pickups: [], surfaces: [], platforms: [], landmarks: [], routeGates: [], recoveryZones: [], warnings: [], powerMoments: [],
             bowls: [], phrases: {}, activeRoute: 'main', routeHistory: [], events: [], lastDynamicDistance: 0, lastDynamicTime: 0 });
@@ -360,7 +364,7 @@ const FittedCourse = {
             for (const at of tops) if (!prize || at) path(high, high / 1650 + at);
             if (prize) rosette(from + high / 1650, 600 - base - high * high / 3300 - 52);
         };
-        const base = this.liftAt(x(t)), jumps = !['forest', 'ember'].includes(this.track.id); // ramps on three trails, mushrooms and vents on two
+        const base = this.liftAt(x(t)), jumps = this.score.jumps ?? !['forest', 'ember'].includes(this.track.id); // ramps on three trails, mushrooms and vents on two
         // Only paws get wet, and the water is drawn a little wider than it bites. `quick` is how much faster than written the dog comes.
         const gap = (at, room, quick = 1) => {
             const pace = speed * quick, bite = Math.max(120, pace * (LeapRoom.above(dog.rise, 12) - room - .01)), from = x(at) - bite / 2, air = pace * LeapRoom.above(dog.rise, 0), push = pace * dog.plant;
@@ -391,7 +395,7 @@ const FittedCourse = {
         }
         case 'o': arc(t, base, 5, .17, { optional: true, bonus: true }); break;
         case '*': arc(t, base, 4, .2, { optional: true, bonus: true }); break;
-        case '-': for (const [dt, up] of TRAIL_SCATTER[this.track.id]) treat(t + dt, up, { bonus: true }); break;
+        case '-': for (const [dt, up] of TRAIL_SCATTER[this.score.scatter || this.track.id]) treat(t + dt, up, { bonus: true }); break;
         case '/': line(t + .02, 3); break;
         case '\\': line(t - .3, 4); break;
         case '|': {

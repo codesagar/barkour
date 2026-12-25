@@ -763,13 +763,13 @@ function validateCourseManifest(manifest) {
 }
 
 class Course {
-    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4, body = null } = {}) {
+    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4, body = null, day = 1 } = {}) {
         if (recovery && ![1,2,3,4,5].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
         this.recovery = recovery;
         this.recoveryRevision = recovery ? recoveryRevision : null;
         this.dynamic = dynamic || recovery;
         // Revision 5 is written as scores and fitted to the leap (js/trails.js).
-        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty, body); return; }
+        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty, body, day); return; }
         this.track = track; this.version = courseVersionForTrack(track); this.layoutId = `${track.id}-v${this.version}-elevation-1`;
         const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : recoveryRevision === 3 ? RECOVERY_MANIFESTS : TERRAIN_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
         const manifest = this.version === 3 ? manifests[track.id] : null;

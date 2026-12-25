@@ -11,7 +11,7 @@ function runtime() {
     const saved = new Map(), clock = { now: 1000 };
     const context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: { addEventListener() {} }, performance: { now: () => clock.now },
         setTimeout: () => 0, clearTimeout() {}, localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } });
-    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','art','background','collision','homecoming','finish-photo','game-ui','game'])
+    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','trail-days','trail-light','art','background','collision','homecoming','finish-photo','game-ui','game'])
         vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
     const api = vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,GameUI,Homecoming,TREAT_STAR,TRAIL_LESSONS})', context);
     return Object.assign(api, { saved, clock, context });

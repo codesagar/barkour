@@ -34,7 +34,7 @@ const TrailEffects = {
             g.turn = vx; g.spin = vx > 0 ? 9 : -9;
             return g;
         },
-        hourLight() { return Daylight.at(this.course.track.id, this.distance / this.course.length); },
+        hourLight() { return Daylight.at(this.course.track.id, this.distance / this.course.length, this.course.day); },
         calmGround() { return this.reducedMotion || this.lowQuality || !this.course?.fitted; },
         // Paws leave the trail ('off') or meet it ('down'). A longer fall throws up more.
         puff(way, speed) {

@@ -57,7 +57,7 @@ const TrailArt = {
     },
     // Snow takes the colour of the sky. js/background.js keeps the light last shown on a trail;
     // this is how far into the evening Alpine is, 0 by day and 1 at the end of a run.
-    dusk() { return typeof Daylight === 'undefined' ? 0 : Math.max(0, ((Daylight.made.alpine?.step || 0) / Daylight.STEPS - .52) / .48); },
+    dusk() { return typeof Daylight === 'undefined' ? 0 : Daylight.made.alpine?.dusk ?? Math.max(0, ((Daylight.made.alpine?.step || 0) / Daylight.STEPS - .52) / .48); },
     // A stamp of snow or ice: the same thing, warmed to the hour.
     frost(ctx, key, left, top, w, h, paint, zoom = 1) { TrailArt.stamp(ctx, key, left, top, w, h, paint, zoom, TrailArt.dusk()); },
     // Colour a finished stamp by that light: rosy where the sun is, lilac low down. The colour is

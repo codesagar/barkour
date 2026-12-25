@@ -16,6 +16,7 @@ const FINISH_PHOTOS_TERRAIN_KEY = 'barkour_finish_photos_v4_recovery_4';
 const FINISH_PHOTOS_FITTED_KEY = 'barkour_finish_photos_v4_recovery_5';
 const TRAIL_ROSETTES_KEY = 'barkour_trail_rosettes_v1';
 const TRAIL_LESSONS_KEY = 'barkour_trail_lessons_v1';
+const TRAIL_DAYS_KEY = 'barkour_trail_days_v1';
 const FINISH_HEIGHT_RANGE = 400;
 const knownPetAssetIds = () => typeof PetManifest !== 'undefined' ? PetManifest.knownAssetIds : [];
 const petDisplayName = assetId => typeof PetManifest !== 'undefined' ? PetManifest.presentationFor({ assetId }).displayName : assetId;
@@ -30,9 +31,11 @@ const Storage = {
     // dedicated accessors so old callers cannot silently start comparing it.
     recordVersion(courseVersion = (typeof COURSE_VERSION === 'number' ? COURSE_VERSION : 2)) { return [2, 3].includes(courseVersion) ? courseVersion : null; },
     recordsKey(courseVersion) { const version = this.recordVersion(courseVersion); return version ? this.RECORD_KEYS[`v${version}`] : null; },
-    recordKey(trackId, difficulty, control = 'fixed') { return `${trackId}:${difficulty}:${control}`; },
+    // Each of a trail's four days has records of its own. The first keeps the key it always had.
+    recordKey(trackId, difficulty, control = 'fixed', day = 1) { return `${trackId}:${difficulty}:${control}${day > 1 ? `:day-${day}` : ''}`; },
+    layoutDay(layoutId) { return Number(/-day-([2-4])$/.exec(layoutId || '')?.[1] || 1); },
     knownRulesId(value) { return value === 'explorer-recovery-v1' || value === 'heart-challenge-v1'; },
-    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-[45]$/.test(value); },
+    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-(4|5(-day-[2-4])?)$/.test(value); },
     layoutMatchesTrack(trackId, layoutId) { return this.knownCourseLayoutId(layoutId) && layoutId.startsWith(`${trackId}-v3-`); },
     knownCapabilityProfile(value) { return value === 'equal-pet-v1' || value === 'dog-bodies-v1'; },
     rulesMatchDifficulty(rulesId, difficulty) {
@@ -84,15 +87,15 @@ const Storage = {
     getArchivedV4Records() {
         const source = this.read(ADVENTURE_RECORDS_V4_ARCHIVE_KEY, []);
         if (!Array.isArray(source)) return [];
-        return source.filter(entry => entry && /^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):(fixed|variable)$/.test(entry.key) && entry.record?.version === 4)
+        return source.filter(entry => entry && /^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):(fixed|variable)(:day-[2-4])?$/.test(entry.key) && entry.record?.version === 4)
             .slice(0, 48).map(entry => ({ key: entry.key, archivedAt: this.number(entry.archivedAt), reason: String(entry.reason || 'incompatible').slice(0, 40), record: entry.record }));
     },
     getV4Records() {
         const source = this.read(ADVENTURE_RECORDS_V4_KEY, {}), result = {};
         if (!source || typeof source !== 'object' || Array.isArray(source)) return result;
         for (const [key, value] of Object.entries(source)) {
-            if (!/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):fixed$/.test(key) || value?.version !== 4 || !this.validV4Provenance(value)
-                || !this.rulesMatchDifficulty(value.rulesId, key.split(':')[1]) || !this.layoutMatchesTrack(key.split(':')[0], value.courseLayoutId)) continue;
+            if (!/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):fixed(:day-[2-4])?$/.test(key) || value?.version !== 4 || !this.validV4Provenance(value)
+                || !this.rulesMatchDifficulty(value.rulesId, key.split(':')[1]) || !this.layoutMatchesTrack(key.split(':')[0], value.courseLayoutId) || this.recordKey(...key.split(':', 3), this.layoutDay(value.courseLayoutId)) !== key) continue;
             result[key] = { version: 4, rulesId: value.rulesId, courseVersion: value.courseVersion, courseLayoutId: value.courseLayoutId,
                 capabilityProfile: value.capabilityProfile, score: this.number(value.score), stars: Math.floor(this.number(value.stars, 3)),
                 time: this.number(value.time), souvenirs: Math.floor(this.number(value.souvenirs, 3)), completions: this.number(value.completions),
@@ -101,15 +104,16 @@ const Storage = {
         return result;
     },
     // Records on the trails as they are laid out today, and everything run on earlier ones.
-    todaysLayout(trackId) { return typeof TRAIL_LAYOUT_REVISION === 'number' ? `${trackId}-v3-recovery-${TRAIL_LAYOUT_REVISION}` : null; },
-    getTodaysRecords() { return Object.fromEntries(Object.entries(this.getV4Records()).filter(([key, record]) => record.courseLayoutId === this.todaysLayout(key.split(':')[0]))); },
+    todaysLayout(trackId, day = 1) { return typeof TRAIL_LAYOUT_REVISION === 'number' ? `${trackId}-v3-recovery-${TRAIL_LAYOUT_REVISION}${day > 1 ? `-day-${day}` : ''}` : null; },
+    isTodays(trackId, layoutId) { return layoutId === this.todaysLayout(trackId, this.layoutDay(layoutId)); },
+    getTodaysRecords() { return Object.fromEntries(Object.entries(this.getV4Records()).filter(([key, record]) => this.isTodays(key.split(':')[0], record.courseLayoutId))); },
     // One plain list, newest rules first: a run stays readable however often the trails have changed since.
     getEarlierRecords() {
         const list = [], add = (key, record) => {
             const [track, difficulty, control = 'fixed'] = key.split(':');
-            if (/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD)(:(fixed|variable))?$/.test(key) && record && typeof record === 'object') list.push({ track, difficulty, control, stars: Math.floor(this.number(record.stars, 3)), score: Math.floor(this.number(record.score)), time: this.number(record.time), souvenirs: Math.floor(this.number(record.souvenirs, 3)) });
+            if (/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD)(:(fixed|variable)(:day-[2-4])?)?$/.test(key) && record && typeof record === 'object') list.push({ track, difficulty, control, stars: Math.floor(this.number(record.stars, 3)), score: Math.floor(this.number(record.score)), time: this.number(record.time), souvenirs: Math.floor(this.number(record.souvenirs, 3)) });
         };
-        for (const [key, record] of Object.entries(this.getV4Records())) if (record.courseLayoutId !== this.todaysLayout(key.split(':')[0])) add(key, record);
+        for (const [key, record] of Object.entries(this.getV4Records())) if (!this.isTodays(key.split(':')[0], record.courseLayoutId)) add(key, record);
         for (const { key, record } of [...this.getArchivedV4Records()].sort((a, b) => b.archivedAt - a.archivedAt)) add(key, record);
         for (const [key, record] of Object.entries(this.getRecords(3))) add(key, record);
         for (const { key, record } of this.getArchivedV3Records()) add(key, record);
@@ -148,8 +152,8 @@ const Storage = {
     },
     saveV4Course(trackId, difficulty, result) {
         if ((result.control && result.control !== 'fixed') || !this.validV4Provenance(result) || !this.rulesMatchDifficulty(result.rulesId, difficulty) || !this.layoutMatchesTrack(trackId, result.courseLayoutId)) return null;
-        const key = this.recordKey(trackId, difficulty, result.control || 'fixed');
-        if (!/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):(fixed|variable)$/.test(key)) return null;
+        const key = this.recordKey(trackId, difficulty, result.control || 'fixed', this.layoutDay(result.courseLayoutId));
+        if (!/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD):(fixed|variable)(:day-[2-4])?$/.test(key)) return null;
         const source = this.read(ADVENTURE_RECORDS_V4_KEY, {});
         const records = source && typeof source === 'object' && !Array.isArray(source) ? source : {};
         const old = records[key];
@@ -180,10 +184,11 @@ const Storage = {
         const nextRecords = { ...records, [key]: record };
         return { saved: this.write(ADVENTURE_RECORDS_V4_KEY, nextRecords), record, archived };
     },
-    // Which of a trail's three rosettes have ever been brought home, for each mode. Kept apart
+    dayKey(trackId, difficulty, layoutId) { const day = this.layoutDay(layoutId); return `${trackId}:${difficulty}${day > 1 ? `:day-${day}` : ''}`; },
+    // Which of a day's three rosettes have ever been brought home, for each mode. Kept apart
     // from the records, which only know how many one run found.
     getRosettes(trackId, difficulty, layoutId) {
-        const entry = this.read(TRAIL_ROSETTES_KEY, {})?.[`${trackId}:${difficulty}`];
+        const entry = this.read(TRAIL_ROSETTES_KEY, {})?.[this.dayKey(trackId, difficulty, layoutId)];
         const found = entry && entry.layout === layoutId && Array.isArray(entry.found) ? entry.found : [];
         return [0, 1, 2].map(slot => found.includes(slot));
     },
@@ -191,8 +196,21 @@ const Storage = {
     saveRosettes(trackId, difficulty, layoutId, slots) {
         const before = this.getRosettes(trackId, difficulty, layoutId), found = [0, 1, 2].filter(slot => before[slot] || slots.includes(slot));
         const all = this.read(TRAIL_ROSETTES_KEY, {}), kept = all && typeof all === 'object' && !Array.isArray(all) ? all : {};
-        if (this.layoutMatchesTrack(trackId, layoutId)) this.write(TRAIL_ROSETTES_KEY, { ...kept, [`${trackId}:${difficulty}`]: { layout: layoutId, found } });
+        if (this.layoutMatchesTrack(trackId, layoutId)) this.write(TRAIL_ROSETTES_KEY, { ...kept, [this.dayKey(trackId, difficulty, layoutId)]: { layout: layoutId, found } });
         return before;
+    },
+    // Where a player is with a trail's four days, for each mode: which day is up, how often each has
+    // been brought home, how many of its wishes have come true, and the best stretch run on it.
+    getDays(trackId, difficulty) {
+        const saved = this.read(TRAIL_DAYS_KEY, {})?.[`${trackId}:${difficulty}`], four = (list, max) => [0, 1, 2, 3].map(i => Math.floor(this.number(Array.isArray(list) ? list[i] : 0, max)));
+        const home = four(saved?.home, 9999), before = saved ? 0 : this.isTodays(trackId, this.getV4Records()[this.recordKey(trackId, difficulty)]?.courseLayoutId) ? 1 : 0;
+        if (before) home[0] = 1; // came home here before there were days
+        const open = Math.min(4, 1 + home.findIndex((n, i) => !n || i === 3)), up = Math.floor(this.number(saved?.up, 4)) || 1 + before;
+        return { home, open, up: Math.min(up, open), wishes: four(saved?.wishes, 2), best: four(saved?.best, 1e6) };
+    },
+    saveDays(trackId, difficulty, days) {
+        const all = this.read(TRAIL_DAYS_KEY, {}), kept = all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+        return this.write(TRAIL_DAYS_KEY, { ...kept, [`${trackId}:${difficulty}`]: { up: days.up, home: days.home, wishes: days.wishes, best: days.best } });
     },
     // How often each thing on a trail has been met, so that its one line of help can stop.
     getLessons() {
@@ -274,7 +292,7 @@ const Storage = {
     },
     getFittedFinishPhotos() {
         const photos = this.read(FINISH_PHOTOS_FITTED_KEY, []);
-        return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && photo.courseLayoutId.endsWith('-recovery-5')).slice(0, 24) : [];
+        return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && /-recovery-5(-day-[2-4])?$/.test(photo.courseLayoutId)).slice(0, 24) : [];
     },
     getPreviousFinishPhotos() {
         const photos = this.read(FINISH_PHOTOS_V2_KEY, []);
@@ -303,7 +321,7 @@ const Storage = {
         const traversal = normalized.courseLayoutId.endsWith('-recovery-3');
         const terrain = normalized.courseLayoutId.endsWith('-recovery-4');
         const dynamic = normalized.courseLayoutId.endsWith('-dynamic-2');
-        const fitted = normalized.courseLayoutId.endsWith('-recovery-5');
+        const fitted = /-recovery-5(-day-[2-4])?$/.test(normalized.courseLayoutId);
         const current = (fitted ? this.getFittedFinishPhotos() : terrain ? this.getTerrainFinishPhotos() : traversal ? this.getTraversalFinishPhotos() : refined ? this.getRefinedFinishPhotos() : recovery ? this.getRecoveryFinishPhotos() : dynamic ? this.getDynamicFinishPhotos() : this.getV4FinishPhotos()).map(item => ({ version: 4, track: item.track, rulesId: item.rulesId, courseVersion: item.courseVersion,
             courseLayoutId: item.courseLayoutId, capabilityProfile: item.capabilityProfile, assetId: item.assetId, petLabel: item.petLabel,
             pose: item.pose, seconds: item.seconds, created: item.created, distance: item.distance, difficulty: item.difficulty, control: item.control }));

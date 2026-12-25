@@ -7,7 +7,7 @@ class FinishPhoto {
     // goes through the gate between the tape and the sign (Art.finishGate: 116 and 332 above the
     // ground), so the sign and the whole dog can both be read. Its ears and tail reach 188 above its paws.
     static view(photo, headroom = 171) {
-        const today = /-recovery-5$/.test(photo.courseLayoutId || ''), recovery = /-recovery-[1-5]$/.test(photo.courseLayoutId || ''), height = this.height(photo);
+        const today = /-recovery-5(-day-\d)?$/.test(photo.courseLayoutId || ''), recovery = /-recovery-([1-4]|5(-day-\d)?)$/.test(photo.courseLayoutId || ''), height = this.height(photo);
         const lift = today ? Math.min(height, 138) : height, world = recovery ? Math.max(700, (Math.max(lift + headroom, today ? 414 : 0) + 24) * 1136 / (720 * .95)) : 900;
         return { lift, world, scale: 1136 / world };
     }
@@ -53,7 +53,7 @@ class FinishPhoto {
         ctx.setTransform(canvas.width/1200,0,0,canvas.height/1000,0,0);
         ctx.fillStyle='#faf7ee';ctx.fillRect(0,0,1200,1000);
         ctx.save();ctx.beginPath();ctx.rect(32,32,1136,720);ctx.clip();ctx.translate(32,32);
-        const recovery=/-recovery-[1-5]$/.test(photo.courseLayoutId || '');
+        const recovery=/-recovery-([1-4]|5(-day-\d)?)$/.test(photo.courseLayoutId || '');
         const sourceScale=CONFIG.CHARACTER.DISPLAY_SIZE/asset.frameSize.w*presentation.presentation.scale;
         const headroom=(presentation.pawRoot.y-presentation.visualBounds.y)*sourceScale;
         // A still photo can frame its captured height; the live camera stays
@@ -63,7 +63,7 @@ class FinishPhoto {
         const background=new Background(canvas);background.lowQuality=true;background.skyTop=600-ground;
         background.recovery=recovery;background.journeyProgress=1;
         // Photos of today's trails show the evening the dog ran home in. Earlier ones keep their light.
-        background.daylight=/-recovery-5$/.test(photo.courseLayoutId || '');background.viewWidth=worldWidth;
+        background.daylight=/-recovery-5(-day-\d)?$/.test(photo.courseLayoutId || '');background.day=Storage.layoutDay(photo.courseLayoutId);background.viewWidth=worldWidth;
         background.draw(ctx,track,photo.distance,0);
         const pawX=worldWidth/2+(presentation.pawRoot.x-presentation.focusPoint.x)*sourceScale;
         // The postcard uses the same GOOD DOG gate as the live crossing. The

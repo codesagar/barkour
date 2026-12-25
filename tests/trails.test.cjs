@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 
 const saved = new Map(), context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: { addEventListener() {} }, performance: { now: () => 0 },
     localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } });
-for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','art','background','collision','homecoming','finish-photo','game-ui','game'])
+for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','trail-days','trail-light','art','background','collision','homecoming','finish-photo','game-ui','game'])
     vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
 const api = vm.runInContext('({CONFIG,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,LeapRoom,DogBody,TRAIL_MODES,TRAIL_KINDS,TRAIL_SKINS})', context);
 const MODES = ['EASY', 'MEDIUM', 'HARD'], STEP = 1 / 120, DOGS = [0, 1], TRACKS = [0, 1, 2, 3, 4];

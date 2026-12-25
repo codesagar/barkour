@@ -98,7 +98,7 @@ const DAYLIGHT = Object.freeze({
 });
 const Daylight = {
     STEPS: 240, // about four small changes a second on a one-minute run, each too small to see
-    made: {},
+    made: {}, days: {},
     // The hour each trail is shown at on its card and behind the title.
     poster: { texas: .8, alpine: .12, coast: .2, forest: .72, ember: .5 },
     mix(a, b, t) {
@@ -109,12 +109,20 @@ const Daylight = {
         for (let i = 1; i < a.length; i += 2) { const p = parseInt(a.substr(i, 2), 16), q = parseInt(b.substr(i, 2), 16); out += Math.round(Math.sqrt(p * p + (q * q - p * p) * t)).toString(16).padStart(2, '0'); }
         return out;
     },
-    at(id, progress) {
-        const step = Math.round(Math.max(0, Math.min(1, progress || 0)) * Daylight.STEPS), last = Daylight.made[id];
-        if (last?.step === step) return last;
-        const keys = DAYLIGHT[id], p = step / Daylight.STEPS;
+    // The moments of a day. After the first day they are written as changes to the first day's.
+    keys(id, day = 1) {
+        const written = typeof TRAIL_LIGHT !== 'undefined' && TRAIL_LIGHT[id]?.[day - 1]; if (!written) return DAYLIGHT[id];
+        return Daylight.days[`${id}:${day}`] ||= written.map(([p, { from, ...own }]) => [p, { stars: 0, moon: [.5, 700, 0], aurora: 0, lanterns: 0, fireflies: 0, leaves: 0, falls: 0, dusk: Math.max(0, (from - .52) / .48), ...Daylight.between(DAYLIGHT[id], from), ...own }]);
+    },
+    between(keys, p) {
         let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
-        const [from, a] = keys[i], [to, b] = keys[i + 1], light = Daylight.mix(a, b, (p - from) / (to - from));
+        const [from, a] = keys[i], [to, b] = keys[i + 1]; return Daylight.mix(a, b, (p - from) / (to - from));
+    },
+    at(id, progress, day = 1) {
+        const step = Math.round(Math.max(0, Math.min(1, progress || 0)) * Daylight.STEPS), last = Daylight.made[id];
+        if (last?.step === step && last.day === day) return last;
+        const keys = Daylight.keys(id, day), p = step / Daylight.STEPS;
+        const light = Daylight.between(keys, p); light.day = day;
         light.step = step; light.place = Object.keys(DAYLIGHT).indexOf(id); light.paint = {}; // gradients, made once for as long as this light lasts
         return Daylight.made[id] = light;
     }
@@ -272,7 +280,7 @@ const Scenery = {
 class Background {
     constructor(canvas) { this.canvas = canvas; this.track = TRACKS[0]; this.recovery = false; this.journeyProgress = 0;
         // The day passes on today's trails, on the cards and behind the title. Earlier layouts and their photos keep their one light.
-        this.daylight = true; this.light = null; this.reset(); }
+        this.daylight = true; this.day = 1; this.light = null; this.reset(); }
     reset() { this.distance = 0; this.time = 0; }
     update(travel, dt = 1 / 120) {
         if (this.reducedMotion) return;
@@ -497,10 +505,10 @@ class Background {
         }
     }
     // The hour now: along a run it follows the trail, on a card or behind the title it is the poster's.
-    hour(track) { return this.recovery ? this.journeyProgress : Daylight.poster[track.id]; }
+    hour(track) { return this.recovery ? this.journeyProgress : typeof TRAIL_LIGHT === 'undefined' ? Daylight.poster[track.id] : TRAIL_LIGHT.poster[track.id][this.day - 1]; }
     // The fitted trails, by the light of the hour.
     drawDay(ctx, track, distance, time) {
-        const id = track.id, light = this.light = Daylight.at(id, this.hour(track)), scene = Scenery.of(id), low = Boolean(this.lowQuality);
+        const id = track.id, light = this.light = Daylight.at(id, this.hour(track), this.day), scene = Scenery.of(id), low = Boolean(this.lowQuality);
         const wide = this.viewWidth || 1600, paint = light.paint, grow = this.grow || 1;
         // On an upright phone there is a great deal of sky. The country behind the trail stands
         // taller there, about the skyline, while the trail itself keeps its size.
@@ -513,7 +521,8 @@ class Background {
         }
         // Only as far down as it can be seen: filling the sky is most of the work of a frame.
         ctx.fillStyle = paint.sky; ctx.fillRect(0, top, w, { texas: 500, alpine: 568, coast: 400, forest: 440, ember: 450 }[id] - top);
-        if (id === 'ember') this.nightSky(ctx, light, scene, distance, time, w, top, low);
+        if (id === 'ember' || light.stars > .02) this.nightSky(ctx, light, Scenery.of('ember'), distance, time, w, top, low);
+        if (light.aurora > .02) this.northernLights(ctx, light, time, w, low);
         const [across, sunY, r] = light.sun, sunX = across * w;
         if (sunY < 560) { Art.ellipse(ctx, sunX, sunY, r * 1.95, r * 1.95, light.ring[1]); Art.ellipse(ctx, sunX, sunY, r * 1.42, r * 1.42, light.ring[0]); }
         if (id === 'forest') {
@@ -529,6 +538,9 @@ class Background {
             ctx.save(); ctx.translate(x, y + [[40, 118, 4, 160], [96, 10, 150, 52], [8, 134, 70, 30], [120, 36, 92, 8], [64, 150, 24, 104]][light.place][i] - (row ? 60 : 0)); ctx.scale(size, size); ctx.fillStyle = light.cloud[1]; ctx.fill(cloud.body); ctx.fillStyle = light.cloud[0]; ctx.fill(cloud.top); ctx.restore();
         }
         this[id](ctx, light, scene, distance, time, w, low);
+        if (light.lanterns > .02) this.lanterns(ctx, light, distance, time, w, top, low);
+        if (light.leaves > .02) this.falling(ctx, light, distance, time, w, top, low);
+        if (light.fireflies > .02) this.fireflies(ctx, light, distance, time, w, low);
         if (grow !== 1) ctx.restore();
         ctx.fillStyle = paint.ground; ctx.fillRect(0, 600, wide, 2000);
         const marks = Scenery.marks();
@@ -601,10 +613,11 @@ class Background {
             for (let i = 0; i < (low ? 2 : 3); i++) { ctx.globalAlpha = Math.min(1, light.stars * (.8 + Math.sin(time * 1.3 + i * 2.1) * .2)); Scenery.strip(ctx, scene.stars[i], 1987, distance * .004, w); }
             ctx.globalAlpha = 1;
         }
-        // Twice on the way home a star falls.
-        const p = this.recovery && time && !low ? this.journeyProgress : 0, falls = p > .575 && p < .6 ? (p - .575) / .025 : p > .885 && p < .91 ? (p - .885) / .025 : -1;
+        // On Ember a star falls twice on the way home. On its last night they hardly stop.
+        const p = this.recovery && time && !low ? this.journeyProgress : 0, often = light.falls > .1, turn = p * 26, wide = often ? Math.floor(turn) * .37 % 1 : 0;
+        const falls = !p || light.place !== 4 ? -1 : often ? turn % 1 < .62 && Math.floor(turn) % 5 ? turn % 1 / .62 : -1 : p > .575 && p < .6 ? (p - .575) / .025 : p > .885 && p < .91 ? (p - .885) / .025 : -1;
         if (falls >= 0) {
-            const fx = w * (.92 - falls * .34), fy = -20 + falls * 190, long = 120 * Math.sin(falls * Math.PI);
+            const fx = w * (.92 - wide * .55 - falls * .34), fy = -20 + wide * 60 + falls * 190, long = 120 * Math.sin(falls * Math.PI);
             ctx.fillStyle = '#FFF6DC'; ctx.beginPath(); ctx.moveTo(fx - 2, fy + 3); ctx.lineTo(fx + long, fy - long * .5); ctx.lineTo(fx + 2, fy - 3); ctx.closePath(); ctx.fill(); Art.star(ctx, fx, fy, 7 * Math.min(1, long / 60), '#FFF6DC');
         }
         const [across, y, r] = light.moon, x = across * w;
@@ -612,6 +625,44 @@ class Background {
         ctx.save(); ctx.translate(x, y); ctx.scale(r, r); // No star shines through its dark side.
         const deep = Math.max(0, Math.min(2, (y - top * .62) / (430 - top * .62) * 2)), part = deep > 1 ? 1 : 0;
         Art.ellipse(ctx, 0, 0, .97, .97, light.paint.moon ||= Daylight.mix(light.sky[part], light.sky[part + 1], deep - part)); ctx.fillStyle = '#FFF3CF'; ctx.fill(scene.moon); ctx.restore();
+    }
+    // Three ribbons over the peaks, plain colours one behind the other, swaying slowly.
+    northernLights(ctx, light, time, w, low) {
+        const sway = low ? 0 : time;
+        for (const [i, color] of [[0, '#3A6CC4'], [1, '#2EB4A4'], [2, '#7CECB0']]) {
+            const y = x => 196 - i * 26 + Math.sin(x * .0042 + i * .9 + sway * .16) * 46 + Math.sin(x * .0101 - sway * .11 + i) * 18, tall = x => (92 - i * 27) * light.aurora * (.66 + .34 * Math.sin(x * .0067 + sway * .22 + i * 1.7));
+            ctx.fillStyle = Daylight.mix(light.sky[1], color, Math.min(1, light.aurora)); ctx.beginPath(); ctx.moveTo(-10, y(-10));
+            for (let x = 10; x <= w + 20; x += 20) ctx.lineTo(x, y(x));
+            for (let x = w + 20; x >= -10; x -= 20) ctx.lineTo(x, y(x) - tall(x));
+            ctx.closePath(); ctx.fill();
+        }
+    }
+    // Paper lanterns let go from the beach, near ones and far ones.
+    lanterns(ctx, light, distance, time, w, top, low) {
+        const n = low ? 8 : 16, tall = 380 - top * .5, across = w + 120;
+        for (let i = 0; i < n; i++) {
+            const near = i % 3 === 0, size = near ? 13 : 6 + i % 2 * 2, rise = ((i * 127 + time * (near ? 15 : 8)) % tall + tall) % tall, x = (((i * 331 - distance * (near ? .05 : .02) + Math.sin(time * .5 + i) * 12) % across) + across) % across - 60, y = 372 - rise;
+            const k = size * Math.min(1, light.lanterns) * Math.min(1, rise / 40); if (k < 1) continue;
+            ctx.fillStyle = '#FF9A4C'; ctx.beginPath(); ctx.moveTo(x - k * .72, y - k); ctx.quadraticCurveTo(x, y - k * 1.5, x + k * .72, y - k); ctx.lineTo(x + k * .5, y + k); ctx.lineTo(x - k * .5, y + k); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#FFE08C'; ctx.beginPath(); ctx.ellipse(x, y + k * .3, k * .36, k * .56, 0, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    // Leaves on the wind, each turning over as it comes down.
+    falling(ctx, light, distance, time, w, top, low) {
+        const n = low ? 10 : 26, tall = 600 - Math.max(-240, top);
+        for (let i = 0; i < n; i++) {
+            const depth = .3 + i % 4 * .12, x = (((i * 211 - time * (46 + i % 5 * 12) - distance * depth) % (w + 60)) + w + 60) % (w + 60) - 30, y = 598 - tall + ((i * 157 + time * (38 + i % 3 * 14)) % tall), turn = time * (1.4 + i % 3 * .5) + i, size = 5 + i % 3 * 2;
+            ctx.fillStyle = light.leaf[i % 3]; ctx.beginPath(); ctx.ellipse(x + Math.sin(turn) * 14, y, size, Math.max(1.2, size * .5 * Math.abs(Math.cos(turn * 1.3))), turn, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    // Small lights between the trees. Each comes on, wanders a little and goes out.
+    fireflies(ctx, light, distance, time, w, low) {
+        const n = low ? 12 : 34;
+        for (let i = 0; i < n; i++) {
+            const on = Math.max(0, Math.sin(time * (.7 + i % 4 * .16) + i * 2.4)) * light.fireflies, r = (1.6 + i % 3 * .9) * on; if (r < .3) continue;
+            const x = (((i * 173 - distance * (.09 + i % 3 * .05) + Math.sin(time * .6 + i * 1.3) * 26) % (w + 40)) + w + 40) % (w + 40) - 20, y = 580 - (i * 67) % 300 + Math.sin(time * .8 + i) * 16;
+            Art.ellipse(ctx, x, y, r * 2.1, r * 2.1, '#C8E86A66'); Art.ellipse(ctx, x, y, r, r, '#FFF7A8');
+        }
     }
     ember(ctx, light, scene, distance, time, w, low) {
         Scenery.layer(ctx, scene.far, light.far, light.rim[0], distance * .02, w);

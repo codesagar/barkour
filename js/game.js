@@ -109,14 +109,16 @@ class Game {
         this.selectedCharacterIndex = selected; Storage.saveSelectedCharacter(selected);
         this.character.setAsset(this.dogSprites[selected]); this.ui?.updateSelection();
     }
-    startGame({ retry = false, practiceId = null, legacyRules = false, historicalDynamic = false, carryOn = null } = {}) {
+    startGame({ retry = false, practiceId = null, legacyRules = false, historicalDynamic = false, carryOn = null, day = null } = {}) {
         this.assisted = true;
         this.audio.stop?.(); this.audio.unlock();
         this.currentSpeedProfile = CONFIG.getDifficulty(this.speedOptions[this.selectedSpeedIndex]);
         // Each dog leaps with its own build. Runs replayed under older rules keep the equal body.
         const ownBodies = !legacyRules && !historicalDynamic && typeof DogBody !== 'undefined', body = ownBodies ? DogBody.of(this.dogSprites[this.selectedCharacterIndex].assetId) : null;
+        // The day that is up on this trail, unless a particular one is asked for.
+        const days = legacyRules || historicalDynamic || typeof TrailDays === 'undefined' ? null : Storage.getDays(TRACKS[this.selectedTrackIndex].id, this.speedOptions[this.selectedSpeedIndex]);
         this.course = new Course(TRACKS[this.selectedTrackIndex], this.currentSpeedProfile,
-            { dynamic: !legacyRules, recovery: !legacyRules && !historicalDynamic, body, ...(typeof TRAIL_SCORES !== 'undefined' ? { recoveryRevision: TRAIL_LAYOUT_REVISION } : {}) });
+            { dynamic: !legacyRules, recovery: !legacyRules && !historicalDynamic, body, day: day || days?.up || 1, ...(typeof TRAIL_SCORES !== 'undefined' ? { recoveryRevision: TRAIL_LAYOUT_REVISION } : {}) });
         const practice = practiceId ? this.course.practiceSections.find(item => item.id === practiceId) : null;
         // Legacy dispatch is for historical deterministic regression playback, never a UI mode.
         this.forgivingExplorer = !legacyRules && this.selectedSpeedIndex === 0;
@@ -127,7 +129,7 @@ class Game {
             control: 'fixed', capabilityProfile: ownBodies ? DOG_BODY_PROFILE_ID : typeof EQUAL_PET_GAMEPLAY_BODY_ID === 'string' ? EQUAL_PET_GAMEPLAY_BODY_ID : 'equal-pet-v1', practiceId: practice?.id || null,
             startX: practice?.entryX || carryOn?.distance || 0, endX: practice?.exitX || this.course.length });
         this.practice = practice || null;
-        this.background.track = this.course.track;
+        this.background.track = this.course.track; this.background.day = this.course.day || 1;
         this.background.reset();
         this.character.groundY = CONFIG.GROUND.Y_POSITION;
         this.character.setAsset(this.dogSprites[this.selectedCharacterIndex]);
@@ -135,7 +137,7 @@ class Game {
         this.distance = this.runContext.startX; this.background.distance = this.distance; this.playTime = 0; this.wallTime = 0; this.score = 0; this.treats = 0;
         this.mainTreats = 0; this.souvenirs = 0; this.smashes = 0; this.jumps = 0;
         this.sectionScores = []; this.sectionIndex = this.course.sectionAt(this.distance).index; this.sectionStartScore = 0;
-        this.previousRecord = this.runContext.kind === 'full' ? (resultVersion === 4 ? Storage.getV4Records() : Storage.getRecords(resultVersion))[Storage.recordKey(this.course.track.id, this.speedOptions[this.selectedSpeedIndex], this.runContext.control)] : null;
+        this.previousRecord = this.runContext.kind === 'full' ? (resultVersion === 4 ? Storage.getV4Records() : Storage.getRecords(resultVersion))[Storage.recordKey(this.course.track.id, this.speedOptions[this.selectedSpeedIndex], this.runContext.control, this.course.day)] : null;
         if (practice) for (const item of [...this.course.obstacles, ...this.course.pickups, ...this.course.surfaces]) if (item.worldX < practice.entryX - this.course.unit) { item.passed = true; item.used = true; item.collected = true; }
         this.expiryWarned = false; this.firstCleared = Boolean(practice); this.cueSectionIndex = -1; this.lastTakeoff = null; this.lastFailure = null;
         this.inputHandler?.clear(); this.frameSamples = []; this.renderSamples = [];
@@ -147,6 +149,8 @@ class Game {
         this.toast = ''; this.toastTime = 0; this.toastPriority = 0; this.teachingTime = 0; this.effects = []; this.fractures = []; this.grains = null; this.shake = 0; this.milestone = 0; this.cameraGroundFraction = null;
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
         this.knocked = []; this.kickAt = null; this.pressedAt = -Infinity; this.streak = 0; this.bestStreak = 0; this.checkpoint = null; this.carried = 0; this.stunned = 0; this.resumeIn = 0; this.lastBumpFree = false; this.starFor = 1;
+        this.wetPaws = 0; this.bumped = new Set(); this.bumpsAtBowl = null; this.firstBumpAt = null; this.wish = null; this.flag = null; this.stepsTaken = 0; this.days = null;
+        if (this.course.fitted && days && this.runContext.kind === 'full') { this.days = days; this.wish = Wish.next(this, days); this.flag = this.plantFlag(days); }
         if (carryOn) this.restore(carryOn);
         // Everything stands as it does where the dog starts, and has made its noises already.
         if (this.course.fitted) { this.course.moveFitted(this.distance); this.course.drainEvents?.(); }
@@ -157,7 +161,7 @@ class Game {
     // The water bowl keeps a run: a drink gives a heart back, and running out of hearts
     // later means carrying on from here instead of from the gate.
     reachBowl(bowl) {
-        bowl.reached = true;
+        bowl.reached = true; this.bumpsAtBowl ??= this.damage;
         const thirsty = !this.forgivingExplorer && this.hearts < this.maxHearts; if (thirsty) this.hearts++;
         if (!this.forgivingExplorer) this.notify(thirsty ? 'A heart back. Saved here.' : 'Saved here.', { priority: 80, duration: 1.5 });
         this.audio.play('drink'); this.splashes?.(this.character.x + 40, this.character.groundY, 'bowl');
@@ -174,8 +178,31 @@ class Game {
         this.course.pickups.forEach((item, index) => { if (collected.includes(index)) item.collected = true; else if (item.worldX < distance - 60) item.missed = true; });
         this.firstCleared = true;
     }
+    // A small flag stands where the best run so far on this day came to its first bump, or, until
+    // the dog has once come home, where the furthest one ended. It stands on dry, level ground.
+    plantFlag(days) {
+        const best = days.best[this.course.day - 1], { length, obstacles } = this.course; if (best < length * .08 || best > length * .95) return null;
+        let x = best + 40; for (const o of obstacles) if (!o.smash && Math.abs(o.meetX - x) < o.width / 2 + 90) x = o.meetX + o.width / 2 + 90;
+        for (const p of this.course.platforms) if (x > p.worldStart - 60 && x < p.worldEnd + 60) x = p.worldEnd + 60;
+        return x < length * .97 ? { x, home: days.home[this.course.day - 1] > 0, at: null } : null;
+    }
+    // Past the flag: further than ever, or, once the trail has been brought home, further without a bump.
+    passFlag() {
+        const flag = this.flag; if (!flag || flag.at !== null || this.distance < flag.x) return; flag.at = this.playTime;
+        if (!flag.home || !this.damage) { flag.beaten = true; this.audio.play('streak', 5); this.cheer = { words: 'Further than ever!', at: Math.max(this.playTime, this.rosetteAt + 1.8) }; }
+    }
+    // The end of a run on this day, home or not: what it adds to the days, and which day is up next.
+    closeDay(home) {
+        const days = this.days, i = this.course.day - 1; if (!days || this.runContext.kind !== 'full') return;
+        const fresh = home && !days.home[i], clean = this.firstBumpAt ?? this.course.length, reach = home || days.home[i] ? clean : this.distance;
+        const next = { up: days.up, home: [...days.home], wishes: [...days.wishes], best: [...days.best] };
+        next.best[i] = Math.round(fresh ? clean : Math.max(days.best[i], reach));
+        if (home) { next.home[i]++; if (this.wish?.look(this, true) || this.wish?.true) next.wishes[i]++; next.up = this.course.day % TrailDays.COUNT + 1; }
+        const { id } = this.course.track, { difficulty } = this.runContext; Storage.saveDays(id, difficulty, next);
+        this.daysNow = Storage.getDays(id, difficulty); this.daysNow.opened = this.daysNow.open > days.open ? this.daysNow.open : 0;
+    }
     // What was bumped stays bumped: carrying on is a second try at the rest, not a clean run.
-    carryOn() { if (this.state === 'GAME_OVER' && this.checkpoint) this.startGame({ retry: true, carryOn: { ...this.checkpoint, damage: this.damage, carried: this.carried } }); }
+    carryOn() { if (this.state === 'GAME_OVER' && this.checkpoint) this.startGame({ retry: true, day: this.course.day, carryOn: { ...this.checkpoint, damage: this.damage, carried: this.carried, wetPaws: this.wetPaws, bumped: this.bumped, firstBumpAt: this.firstBumpAt, bumpsAtBowl: this.damage } }); }
     returnToMenu() {
         this.audio.stop?.(); this.inputHandler?.clear();
         this.state = 'START'; this.lastTime = null; this.accumulator = 0; this.effects = []; this.fractures = [];
@@ -441,6 +468,9 @@ class Game {
             if (this.state !== 'PLAYING') break;
         }
         for (const bowl of this.course.bowls) if (!bowl.reached && this.distance >= bowl.worldX) this.reachBowl(bowl);
+        if (this.flag) this.passFlag();
+        if (this.wish?.kind === 'ledges' && !dog.isJumping) { const deck = this.course.supportAt(this.distance, dog.y); if (deck) deck.trodden = true; }
+        if (this.wish && this.stepsTaken++ % 30 === 0 && this.wish.look(this)) this.wishTrue();
     }
     // A mound is solid only where it is drawn: high in the middle, nothing at the edges.
     touchesDome(o, x, bounds) {
@@ -457,6 +487,8 @@ class Game {
         if (STREAKS[this.streak]) { this.praise('streak'); if (this.streak >= 10) this.heartBack(); } else if (close) this.praise('whisker');
         if (o.tutorial && !this.firstCleared) { this.firstCleared = true; this.notify('Good dog!', true); }
     }
+    // Said beside the dog the moment it comes true.
+    wishTrue() { this.audio.play('streak', 10); this.cheer = { words: 'Wish come true!', at: Math.max(this.playTime, this.rosetteAt + 1.8) }; }
     // Ten things in a row without a touch bring a lost heart back.
     heartBack() {
         if (this.forgivingExplorer || this.hearts >= this.maxHearts) return;
@@ -490,9 +522,10 @@ class Game {
         this.audio.play(o.gap ? 'splash' : o.over ? 'rustle' : 'hit', o.type);
         if (!o.gap) { const box = dog.getBounds(); this.struck = { worldX: this.distance + box.x + box.width - 12 - CONFIG.CHARACTER.X_POSITION, y: o.over && !o.step ? box.y + 10 : Math.min(box.y + box.height * .6, (o.baseY ?? 600) - 30), at: this.playTime }; }
         this.damage++; if (!this.forgivingExplorer && !free) this.hearts--;
+        this.firstBumpAt ??= this.distance; this.bumped.add(o.type); if (o.gap) this.wetPaws++;
         this.flow.phrase = 0; this.flow.idle = 0; this.combo = 0; this.multiplier = 1; this.comboTime = 0;
         if (o.gap || o.over) this.splashes?.(this.character.x + 20, this.character.groundY, o.gap ? o.type : o.step ? 'edge' : 'leaves');
-        if (this.hearts <= 0) { if (o.gap && !o.crossing) this.hopOut(o); this.audio.stop?.(); this.audio.play('hit'); this.state = this.runContext?.kind === 'practice' ? 'PRACTICE_GAME_OVER' : 'GAME_OVER'; this.ui?.syncState(); }
+        if (this.hearts <= 0) { if (o.gap && !o.crossing) this.hopOut(o); this.audio.stop?.(); this.audio.play('hit'); this.state = this.runContext?.kind === 'practice' ? 'PRACTICE_GAME_OVER' : 'GAME_OVER'; this.closeDay(false); this.ui?.syncState(); }
         else this.notify(this.lastFailure.message, true);
     }
     // Paws that come down a hand's breadth short of a ledge catch it, and the dog hauls itself up.
@@ -685,6 +718,7 @@ class Game {
         this.result = { version: this.runContext.resultVersion, rulesId: this.runContext.rulesId, courseVersion: this.course.version, damage: this.damage, courseLayoutId: this.course.layoutId, capabilityProfile: this.runContext.capabilityProfile, control: 'fixed', souvenirs: this.souvenirs, sections: this.sectionScores, stars: 1 + Number(this.treats >= this.treatTarget) + Number(this.damage === 0), score: Math.floor(this.score), time: this.playTime, wallTime: this.wallTime, proudMoment: this.proudMoment() };
         const recordWrite = Storage.saveCourse(this.course.track.id, this.runContext.difficulty, this.result);
         if (this.course.fitted) this.rosettesBefore = Storage.saveRosettes(this.course.track.id, this.runContext.difficulty, this.course.layoutId, this.rosettesFound);
+        this.closeDay(true);
         this.finishPhoto = FinishPhoto.capture(this);
         this.finishPhotoSaved = Storage.saveFinishPhoto(this.finishPhoto);
         this.persistence = { recordSaved: Boolean(recordWrite?.saved), photoSaved: this.finishPhotoSaved };
@@ -792,7 +826,7 @@ class Game {
         ctx.scale(backingWidth/viewWidth,backingWidth/viewWidth);
         // Taller authored launches get air space from a fixed lower ground line,
         // without shrinking the dog or moving the camera during the leap.
-        const tallTraversal = /-recovery-[345]$/.test(this.course?.layoutId || '');
+        const tallTraversal = /-recovery-([34]|5(-day-\d)?)$/.test(this.course?.layoutId || '');
         const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : fast ? .77 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
