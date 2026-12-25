@@ -610,22 +610,25 @@ Object.assign(TrailArt.kinds, {
 // The trail is seen from a little above, so a creek crosses it toward the player: a cut in
 // the far edge, banks down both sides, water between them all the way out of the picture.
 Object.assign(TrailArt, {
+    // How much of a gap to paint: a wide screen shows a strip under the trail, a tall phone up to
+    // some 700 units of it, and the water has to run right off the bottom of either.
+    depth(ctx) { const t = ctx.getTransform?.(), seen = t ? (ctx.canvas.height - t.f) / t.d : 390; return seen < 160 ? 170 : seen < 380 ? 390 : 870; },
     // The banks' outline, wandering as it comes nearer. `inset` narrows it to the water.
-    creek(c, x0, x1, inset, top, seed, close = 390) {
+    creek(c, x0, x1, inset, top, seed) {
         const s = TrailArt.pick(seed, 1) * 14 - 7;
-        c.beginPath(); c.moveTo(x0 + inset, top); c.bezierCurveTo(x0 + inset - 13, 22, x0 + inset - 26 + s, 40, x0 + inset - 13 + s, 72); c.bezierCurveTo(x0 + inset + 8 + s, 118, x0 + inset - 34, 190, x0 + inset - 60, close);
-        c.lineTo(x1 - inset + 60, close); c.bezierCurveTo(x1 - inset + 20, 200, x1 - inset + 4 + s, 128, x1 - inset + 15 + s, 80); c.bezierCurveTo(x1 - inset + 28 + s, 46, x1 - inset + 6, 24, x1 - inset, top); c.closePath();
+        c.beginPath(); c.moveTo(x0 + inset, top); c.bezierCurveTo(x0 + inset - 13, 22, x0 + inset - 26 + s, 40, x0 + inset - 13 + s, 72); c.bezierCurveTo(x0 + inset + 8 + s, 118, x0 + inset - 34, 190, x0 + inset - 60, 390); c.bezierCurveTo(x0 + inset - 78, 530, x0 + inset - 26, 640, x0 + inset - 52, 880);
+        c.lineTo(x1 - inset + 66, 880); c.bezierCurveTo(x1 - inset + 40, 700, x1 - inset + 82, 540, x1 - inset + 60, 390); c.bezierCurveTo(x1 - inset + 20, 200, x1 - inset + 4 + s, 128, x1 - inset + 15 + s, 80); c.bezierCurveTo(x1 - inset + 28 + s, 46, x1 - inset + 6, 24, x1 - inset, top); c.closePath();
     },
     // The shade the near bank throws on the water: the same bank again, one step in.
-    shade(c, x0, inset, top, seed, color, close = 390) {
+    shade(c, x0, inset, top, seed, color) {
         const s = TrailArt.pick(seed, 1) * 14 - 7, x = x0 + inset; c.fillStyle = color; c.beginPath(); c.moveTo(x, top);
-        c.bezierCurveTo(x - 13, 22, x - 26 + s, 40, x - 13 + s, 72); c.bezierCurveTo(x + 8 + s, 118, x - 34, 190, x - 60, close); c.lineTo(x - 260, close); c.lineTo(x - 260, top); c.closePath(); c.fill();
+        c.bezierCurveTo(x - 13, 22, x - 26 + s, 40, x - 13 + s, 72); c.bezierCurveTo(x + 8 + s, 118, x - 34, 190, x - 60, 390); c.bezierCurveTo(x - 78, 530, x - 26, 640, x - 52, 880); c.lineTo(x - 260, 880); c.lineTo(x - 260, top); c.closePath(); c.fill();
     },
     // Light sliding down the water: a few flat glints, brightest halfway.
-    glints(ctx, x0, x1, o, color) {
-        const w = x1 - x0, n = Math.max(4, Math.min(12, Math.round(w / 42)));
+    glints(ctx, x0, x1, o, color, deep) {
+        const w = x1 - x0, tall = deep > 390 ? 2 : 1, n = Math.max(4, Math.min(12, Math.round(w / 42))) * tall;
         for (let i = 0; i < n; i++) {
-            const p = o.quiet ? (i + .5) / n : (TrailArt.pick(i, 1) + o.time * (.13 + .04 * (i % 3))) % 1, y = 20 + p * 150, long = (9 + 17 * TrailArt.pick(i, 5)) * (.6 + p), shine = Math.min(1, Math.sin(p * Math.PI) * 1.5) * (o.quiet ? 1 : .6 + .4 * Math.sin(o.time * 2.1 + i * 2));
+            const p = o.quiet ? (i + .5) / n : (TrailArt.pick(i, 1) + o.time * (.13 + .04 * (i % 3))) % 1, y = 20 + p * 150 + (i % tall) * 210, long = (9 + 17 * TrailArt.pick(i, 5)) * (.6 + p), shine = Math.min(1, Math.sin(p * Math.PI) * 1.5) * (o.quiet ? 1 : .6 + .4 * Math.sin(o.time * 2.1 + i * 2));
             if (shine > .15) Art.ellipse(ctx, x0 + w * (.13 + .74 * TrailArt.pick(i, 9)), y, long * shine, (.9 + 1.3 * p) * shine, color);
         }
     }
@@ -633,9 +636,8 @@ Object.assign(TrailArt, {
 Object.assign(TrailArt.gaps, {
     // Texas: a creek the color of clay and sky, cut into the trail.
     wash(ctx, x0, x1, ground, o) {
-        const w = Math.round(x1 - x0), l = -w / 2, r = w / 2;
-        ctx.translate((x0 + x1) / 2, ground);
-        TrailArt.stamp(ctx, `wash${w}s${o.seed}`, l - 70, -62, w + 140, 452, c => {
+        const w = Math.round(x1 - x0), l = -w / 2, r = w / 2; ctx.translate((x0 + x1) / 2, ground); const deep = TrailArt.depth(ctx);
+        TrailArt.stamp(ctx, `wash${w}s${o.seed}d${deep}`, l - 90, -62, w + 180, deep + 62, c => {
             TrailArt.creek(c, l - 7, r + 7, 0, -4, o.seed); c.fillStyle = '#F0C68E'; c.fill(); // dry lip
             const wall = c.createLinearGradient(l, 0, r, 0); wall.addColorStop(0, '#6E3F2B'); wall.addColorStop(.5, '#8A5237'); wall.addColorStop(1, '#C07E50');
             TrailArt.creek(c, l, r, 0, -4, o.seed); c.fillStyle = wall; c.fill();
@@ -649,7 +651,7 @@ Object.assign(TrailArt.gaps, {
             for (let i = 0; i < 3; i++) Art.ellipse(c, r - 34 - i * 9, 40 + i * 34, 26 - i * 3, 5 + i * 2, '#8F9A78');
             c.strokeStyle = '#F6D9A6'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const px = l + w * (.3 + .16 * i), y = 16 + i % 2 * 5; c.beginPath(); c.moveTo(px, y); c.lineTo(px + 22, y); c.stroke(); }
             c.restore();
-            for (const [p, y, s] of [[.36, 58, 13], [.7, 84, 17], [.24, 178, 21], [.6, 262, 25]]) { const px = l + w * p; Art.ellipse(c, px + 2, y + 4, s * 1.5, s * .5, '#A9DDD2'); Art.ellipse(c, px, y, s, s * .62, '#7E5340'); Art.ellipse(c, px - s * .15, y - s * .16, s * .78, s * .4, '#C4946C'); }
+            for (const [p, y, s] of [[.36, 58, 13], [.7, 84, 17], [.24, 178, 21], [.6, 262, 25], [.3, 398, 29], [.72, 520, 32], [.34, 668, 35]]) { const px = l + w * p; Art.ellipse(c, px + 2, y + 4, s * 1.5, s * .5, '#A9DDD2'); Art.ellipse(c, px, y, s, s * .62, '#7E5340'); Art.ellipse(c, px - s * .15, y - s * .16, s * .78, s * .4, '#C4946C'); }
             // Reeds stand on the far side at both edges, where to leap and where to land.
             for (const [px, turn] of [[l - 10, -1], [r + 10, 1]]) {
                 TrailArt.tuft(c, px, -1, 40, ['#6F7F43', '#8E9A50', '#5B7040'], 7, o.seed + turn);
@@ -657,13 +659,12 @@ Object.assign(TrailArt.gaps, {
             }
             TrailArt.tuft(c, l - 26, 44, 24, TrailArt.GRASS, 5, o.seed); TrailArt.bluebonnet(c, l - 40, 60, 28, -.1); TrailArt.tuft(c, r + 36, 66, 26, TrailArt.GRASS, 6, o.seed + 3);
         });
-        TrailArt.glints(ctx, l + 20, r - 20, o, '#D9F3E6');
+        TrailArt.glints(ctx, l + 20, r - 20, o, '#D9F3E6', deep);
     },
     // Alpine: blue melt water between shelves of ice and snow.
     melt(ctx, x0, x1, ground, o) {
-        const w = Math.round(x1 - x0), l = -w / 2, r = w / 2;
-        ctx.translate((x0 + x1) / 2, ground);
-        TrailArt.stamp(ctx, `melt${w}s${o.seed}`, l - 70, -40, w + 140, 430, c => {
+        const w = Math.round(x1 - x0), l = -w / 2, r = w / 2; ctx.translate((x0 + x1) / 2, ground); const deep = TrailArt.depth(ctx);
+        TrailArt.stamp(ctx, `melt${w}s${o.seed}d${deep}`, l - 90, -40, w + 180, deep + 40, c => {
             TrailArt.creek(c, l - 9, r + 9, 0, -5, o.seed); c.fillStyle = '#FFFFFF'; c.fill();
             const wall = c.createLinearGradient(l, 0, r, 0); wall.addColorStop(0, '#3F87B4'); wall.addColorStop(.5, '#5AA3CB'); wall.addColorStop(.9, '#A9D6EA'); wall.addColorStop(1, '#D3EDF7');
             TrailArt.creek(c, l, r, 0, -4, o.seed); c.fillStyle = wall; c.fill();
@@ -676,9 +677,9 @@ Object.assign(TrailArt.gaps, {
             c.fillStyle = '#BFE3F2'; for (let i = 0; i * 13 < w - 24; i++) { const px = l + 14 + i * 13, d = 5 + 9 * TrailArt.pick(o.seed, i); c.beginPath(); c.moveTo(px - 4, -2); c.lineTo(px, d); c.lineTo(px + 4, -2); c.fill(); }
             c.strokeStyle = '#FFFFFF'; c.lineWidth = 7; c.beginPath(); c.moveTo(l + 4, -2); c.lineTo(r - 4, -2); c.stroke();
             for (const [side, px] of [[-1, l], [1, r]]) { TrailArt.powder(c, px - 26 + side * 12, 4, px + 26 + side * 12, 4, 15, 5, o.seed + side, '#B9DFEF', 26); }
-            for (const [p, y, s] of [[.3, 52, 22], [.62, 34, 15], [.72, 84, 27], [.26, 166, 32], [.66, 244, 38]]) { const px = l + w * p; c.fillStyle = '#8CCBE6'; c.beginPath(); c.moveTo(px - s, y + 5); c.lineTo(px - s * .4, y - s * .3 + 5); c.lineTo(px + s * .8, y - s * .22 + 5); c.lineTo(px + s, y + s * .2 + 5); c.lineTo(px, y + s * .42 + 5); c.closePath(); c.fill(); c.fillStyle = '#F4FBFE'; c.beginPath(); c.moveTo(px - s, y); c.lineTo(px - s * .4, y - s * .3); c.lineTo(px + s * .8, y - s * .22); c.lineTo(px + s, y + s * .2); c.lineTo(px, y + s * .42); c.closePath(); c.fill(); }
+            for (const [p, y, s] of [[.3, 52, 22], [.62, 34, 15], [.72, 84, 27], [.26, 166, 32], [.66, 244, 38], [.28, 370, 42], [.7, 500, 46], [.32, 650, 50]]) { const px = l + w * p; c.fillStyle = '#8CCBE6'; c.beginPath(); c.moveTo(px - s, y + 5); c.lineTo(px - s * .4, y - s * .3 + 5); c.lineTo(px + s * .8, y - s * .22 + 5); c.lineTo(px + s, y + s * .2 + 5); c.lineTo(px, y + s * .42 + 5); c.closePath(); c.fill(); c.fillStyle = '#F4FBFE'; c.beginPath(); c.moveTo(px - s, y); c.lineTo(px - s * .4, y - s * .3); c.lineTo(px + s * .8, y - s * .22); c.lineTo(px + s, y + s * .2); c.lineTo(px, y + s * .42); c.closePath(); c.fill(); }
         });
-        TrailArt.glints(ctx, l + 20, r - 20, o, '#E3F6FD');
+        TrailArt.glints(ctx, l + 20, r - 20, o, '#E3F6FD', deep);
     }
 });
 Object.assign(TrailArt.steps, {

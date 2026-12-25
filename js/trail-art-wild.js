@@ -408,7 +408,7 @@
             body.fill(body.grad(0, -8, 0, 84, '#6AB8B5', '#2F8798', '#1F6C82'), soft(banks(w, seed + 7, 26, Math.min(96, w * .27), -9)));
             tips.line('#FFF3D0', 3.6, bow(-24, -3, -8, -5, -1, 2)); tips.line('#FFF3D0', 3.6, bow(w + 24, -3, w + 8, -5, w + 1, 2));
             // Foam along one bank; the other is its mirror.
-            const lace = (reach, k0) => { const p = [-6, -6]; p.push(reach - 2, -6); for (let k = 0; k < 38; k++) { const y = 4 + k * 13; p.push(reach + (k % 2 ? 5 : -3) + some(k0, k) * 5 - splay(y), y); } for (let k = 37; k >= 0; k -= 2) p.push(1 - splay(4 + k * 13), 4 + k * 13); return soft(p); };
+            const lace = (reach, k0) => { const p = [-6, -6]; p.push(reach - 2, -6); for (let k = 0; k < 64; k++) { const y = 4 + k * 13; p.push(reach + (k % 2 ? 5 : -3) + some(k0, k) * 5 - splay(y), y); } for (let k = 63; k >= 0; k -= 2) p.push(1 - splay(4 + k * 13), 4 + k * 13); return soft(p); };
             foot.fill('#A6E0D6', lace(19, seed)); foot.fill('#FFFFF6', lace(10, seed + 1));
             for (let k = 0; k < 7; k++) foot.fill('#EAFBF3', oval(21 + some(seed, k + 60) * 14 - k * 3, 6 + k * 17, 3.4 - some(seed, k) * 1.6, 1.8));
         });
@@ -430,7 +430,7 @@
             const parts = Math.max(5, Math.round(w / 34)), shade = [2, 1, w - 2, 1]; for (let i = parts; i >= 0; i--) shade.push(w * i / parts, 8 + some(seed, i + 30) * (i % 2 ? 7 : 2));
             body.fill('#4C7867', poly(1, -9, w - 1, -9, w - 1, 6, 1, 6)); body.fill('#4F4031', soft(shade));
             const turf = [4, 0]; for (let i = 0; i <= parts; i++) turf.push(w * (i + .5) / (parts + 1), 1 + some(seed, i + 50) * 3); turf.push(w - 4, 0); body.line('#557A55', 4, run(turf, false));
-            for (let i = 0; i < 26; i++) { const side = i % 2, y = 18 + i * 9 + Math.max(0, i - 8) * 5, px = (side ? w - 5 + y * .14 - some(seed, i) * 9 : 5 - y * .14 + some(seed, i) * 9) + drift(y, bend), r = 5 + some(seed, i + 9) * 5; body.fill('#6F6A5C', oval(px + 1, y + 2, r, r * .62)); body.fill(i % 3 ? '#B9B097' : '#D4C9AA', oval(px, y, r * .92, r * .52)); }
+            for (let i = 0; i < 54; i++) { const side = i % 2, y = 18 + i * 9 + Math.max(0, i - 8) * 5, px = (side ? w - 5 + y * .14 - some(seed, i) * 9 : 5 - y * .14 + some(seed, i) * 9) + drift(y, bend), r = 5 + some(seed, i + 9) * 5; body.fill('#6F6A5C', oval(px + 1, y + 2, r, r * .62)); body.fill(i % 3 ? '#B9B097' : '#D4C9AA', oval(px, y, r * .92, r * .52)); }
             if (w > 270) { // one lily, for company
                 const lx = w * .62; for (const [dx, dy, r] of [[0, 40, 17], [25, 47, 12], [-22, 50, 10]]) { body.fill('#2F7F6C', oval(lx + dx, dy + 2, r, r * .36)); body.fill('#8FC05E', oval(lx + dx, dy, r, r * .34)); }
                 for (const [dx, dy] of [[-6, -1], [6, -1], [-3, -5], [3, -5], [0, 0]]) body.fill(dy < -2 ? '#FFE3E2' : '#F7B3BE', oval(lx + 2 + dx, 36 + dy, 5, 3.6, dx * .12)); body.fill('#FFD66E', oval(lx + 2, 33, 2.6, 2));
@@ -449,15 +449,15 @@
     TrailArt.gaps.fissure = (ctx, x0, x1, ground, o) => {
         const w = x1 - x0, t = calm(o), seed = o.seed || 0, bend = seed % 2 ? .24 : -.24;
         const made = keep(ctx, 'fissure', w, 0, seed, ({ body, tips }) => {
-            // Shelf under shelf of rock, each one warmer, down to the light. The crack closes to a
-            // point below, which only tall screens see.
-            const LOW = [0, 14, 34, 62, 100, 150, 205, 260, 305, 330], pinch = d => Math.pow(Math.max(0, (d - 90) / 240), 1.4);
+            // Shelf under shelf of rock, each one warmer, down to the light. It runs on toward the
+            // player and off the bottom of the tallest screen, as every other gap does.
+            const LOW = [0, 14, 34, 62, 100, 150, 205, 268, 340, 420, 510, 610, 720, 860], roam = d => Math.max(0, d - 150) * .16 * Math.sin(d * .0085 + seed) * Math.min(1, w / 260);
             const shelf = (k0, inset, top, rough, wild, ...tones) => {
-                const p = [], a = inset * (.7 + some(k0, 60) * .7), b = w - inset * (.7 + some(k0, 61) * .7), n = Math.max(3, Math.round((b - a) / 52)), low = 330 - inset, side = (x, out, i) => { const d = LOW[i], f = Math.min(1, pinch(d + inset * .6)); p.push((x + out * splay(d) + (some(k0, i + (out > 0 ? 20 : 0)) - .5) * wild * (d > 110 ? 2.2 : 1)) * (1 - f) + w / 2 * f + drift(d, bend), Math.min(d, low)); };
+                const p = [], a = inset * (.7 + some(k0, 60) * .7), b = w - inset * (.7 + some(k0, 61) * .7), n = Math.max(3, Math.round((b - a) / 52)), side = (x, out, i) => { const d = LOW[i]; p.push(x + out * splay(d) + (some(k0, i + (out > 0 ? 20 : 0)) - .5) * wild * (d > 110 ? 1.9 : 1) + drift(d, bend) + roam(d), d); };
                 for (let i = 0; i <= n; i++) p.push(a + (b - a) * (i + (i && i < n ? (some(k0, i + 70) - .5) * .7 : 0)) / n, top + (i && i < n ? some(k0, i + 40) * rough : rough));
                 for (let i = 0; i < LOW.length; i++) if (LOW[i] > top + rough + 4) side(b, 1, i);
                 for (let i = LOW.length - 1; i >= 0; i--) if (LOW[i] > top + rough + 4) side(a, -1, i);
-                return [body.grad(0, top, 0, 330, ...tones), run(p, true)];
+                return [body.grad(0, top, 0, 860, ...tones), run(p, true)];
             };
             const d = Math.min(1, w / 300);
             // Hairline cracks run out into the trail on both sides.
@@ -465,10 +465,18 @@
                 const at = side ? w : 0, out = side ? -1 : 1, y = 30 + k * 34 + side * 9 + some(seed, k + side * 5 + 120) * 9, x = at - out * splay(y) + drift(y, bend) + out * 16, far = 40 + some(seed, k + side * 5 + 130) * 34, y1 = y + 7 - some(seed, k + 140) * 12, x1 = x - out * far * .56;
                 body.fill('#3A2E3E', poly(x, y - 6, x - out * far * .4, y1 - 4, x1, y1 - 1, x - out * far, y1 + 5, x1 - out * 2, y1 + 3, x - out * far * .38, y1 + 3, x, y + 6)); body.line('#3A2E3E', 1.8, line(x1, y1, x1 - out * far * .22, y1 - 6)); body.line('#D9764E', 2, line(x, y, x - out * far * .4, y1));
             }
-            body.fill(...shelf(seed, -1, -6, 0, 18, '#2B2333', '#3D2C3D', '#33283A')); body.fill('#474961', poly(1, -9, w - 1, -9, w - 7, 1, w * .7, -1, w * .4, 2, 6, 0));
-            const lit = shelf(seed + 1, 16 * d, 5, 13, 22, '#5A3344', '#7C404A', '#8A464B', '#5F3645'); body.fill(...lit); body.line('#A4565A', 2, lit[1]);
-            const warm = shelf(seed + 2, 38 * d, 13, 19, 32, '#7F3D48', '#EE8D4F', '#FFC272', '#E27C4B', '#8A3F48'); body.fill(...warm); body.line('#D87954', 2.2, warm[1]);
-            body.fill(...shelf(seed + 5, 74 * d, 28, 20, 34, '#B0534A', '#FBAA5E', '#FFD68E', '#F0914F', '#B0534A'));
+            body.fill(...shelf(seed, -1, -6, 0, 18, '#2B2333', '#3D2C3D', '#3D2C3D', '#33283A')); body.fill('#474961', poly(1, -9, w - 1, -9, w - 7, 1, w * .7, -1, w * .4, 2, 6, 0));
+            const lit = shelf(seed + 1, 16 * d, 5, 13, 22, '#5A3344', '#7C404A', '#8A464B', '#7C404A', '#6B3A48', '#5F3645'); body.fill(...lit); body.line('#A4565A', 2, lit[1]);
+            const warm = shelf(seed + 2, 38 * d, 13, 19, 32, '#7F3D48', '#F08F50', '#FFBE6E', '#EE8E50', '#D4704A', '#B45A48', '#964A48', '#7F4048'); body.fill(...warm); body.line('#D87954', 2.2, warm[1]);
+            body.fill(...shelf(seed + 5, 74 * d, 28, 20, 34, '#B0534A', '#FBAA5E', '#FFD68E', '#FBA860', '#E98650', '#CC6A4A', '#AC5648', '#944A49'));
+            // Cooled crust drifts on the glow, larger as it comes nearer.
+            body.within(warm[1]);
+            for (let i = 0; i < 9; i++) {
+                const y = 128 + i * 74 + some(seed, i + 150) * 34, s = (20 + i * 5) * (.7 + some(seed, i + 160) * .6) * Math.min(1.2, .5 + d * .6), px = w / 2 + (some(seed, i + 170) - .5) * w * .66 + drift(y, bend) + roam(y), slab = [], top = [];
+                for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + some(seed, i) * 2, f = .8 + some(seed + i, k + 180) * .4; slab.push(px + Math.cos(a) * s * f, y + Math.sin(a) * s * .42 * f); top.push(px - 1 + Math.cos(a) * s * f * .88, y - s * .1 + Math.sin(a) * s * .36 * f); }
+                body.fill('#FFE3A2', run(slab.map((v, k) => k % 2 ? v + 4 : v + (v - px) * .1), true)); body.fill('#5A3344', run(slab, true)); body.fill('#8A464B', run(top, true)); body.line('#C4675A', 2, line(top[6], top[7], top[8], top[9], top[10], top[11]));
+            }
+            body.out();
             for (const side of [0, 1]) { const out = side ? -1 : 1, y = 30 + some(seed, side + 80) * 14, at = (side ? w : 0) + drift(y, bend) - out * (splay(y) - 5), far = Math.min(58, w * .17) * (.7 + some(seed, side + 84) * .5); body.fill('#3A2A3A', poly(at - out * 6, y - 13, at + out * far * .55, y - 7, at + out * far, y + 2, at + out * far * .6, y + 11, at + out * far * .3, y + 27, at - out * 10, y + 30)); body.line('#E88A5B', 2.4, line(at + out * far * .55, y - 7, at + out * far, y + 2, at + out * far * .6, y + 11, at + out * far * .3, y + 27)); }
             for (const side of [0, 1]) { const at = side ? w : 0, out = side ? -1 : 1, big = side === seed % 2 ? 1 : .62; // broken lips
                 tips.fill('#8E7C8C', poly(at - out * 42 * big, 1, at - out * 26 * big, -3 - 5 * big, at - out * 9, -6, at + out * 3, -3, at - out * 1, 8, at - out * 14, 6, at - out * 26 * big, 9));
@@ -478,7 +486,7 @@
         // Slow bright glints deep down, and a few sparks on their way up.
         const right = Math.min(w, 2600), glow = .5 + .5 * Math.sin(t * 1.3 + seed);
         ctx.strokeStyle = '#FFE3A2'; ctx.lineWidth = 1.4 + glow * 2.4; ctx.beginPath();
-        for (let i = 0; i < 4; i++) { const px = right * (.27 + i * .15), y = 52 + i % 3 * 12, long = 9 + 11 * Math.abs(Math.sin(t * .6 + i * 1.7)); ctx.moveTo(px - long, y + 2); ctx.quadraticCurveTo(px, y - 3, px + long, y + 1); }
+        for (let i = 0; i < 9; i++) { const y = i < 4 ? 52 + i % 3 * 12 : 96 + (i - 4) * 92, px = right * (i < 4 ? .27 + i * .15 : .3 + i * 7 % 5 * .1) + (i < 4 ? 0 : drift(y, bend) + Math.max(0, y - 150) * .16 * Math.sin(y * .0085 + seed) * Math.min(1, w / 260)), long = (9 + 11 * Math.abs(Math.sin(t * .6 + i * 1.7))) * (i < 4 ? 1 : 1.5); ctx.moveTo(px - long, y + 2); ctx.quadraticCurveTo(px, y - 3, px + long, y + 1); }
         ctx.stroke(); made.tips.draw(ctx);
         if (!o.quiet) for (let i = 0; i < 4; i++) { const p = (t * .3 + i * .27) % 1; Art.ellipse(ctx, right * (.24 + i * .17) + Math.sin(t * 2 + i) * 6, 26 - p * 62, 2.6 * (1 - p) + .5, 2.6 * (1 - p) + .5, '#FFCB7D'); }
     };
