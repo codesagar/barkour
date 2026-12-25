@@ -207,6 +207,11 @@ test('the line of help says wait, then now for exactly as long as a press works,
     // A ramp is answered by a kick, which the dog keeps until the top.
     g.course.obstacles = []; seen.lesson = null; g.course.surfaces = [{ climb: true, width: 156, worldX: 622, kind: 'log-ramp', press: [500, 690] }];
     assert.equal(at(300)[0], 'A ramp. Wait for the top…'); assert.deepEqual(at(520), ['Now!', 'now']); g.kickAt = 1; assert.deepEqual(at(530), ['', '']);
+    // Every stone of a crossing is called, and so is the leap back to dry land if the water says when.
+    g.course.surfaces = []; g.kickAt = null; seen.lesson = null; const stone = (i, start) => ({ front: 58, stone: true, segmentIndex: i, worldStart: start, worldEnd: start + 200, y: 542, press: [start - 200, start - 60] });
+    g.course.platforms = [stone(0, 700), stone(1, 1100)]; g.course.obstacles = [{ type: 'tide', gap: true, crossing: true, meetX: 1100, worldX: 1100, width: 900, press: [1250, 1330] }];
+    assert.equal(at(300)[0], 'Stepping stones. Wait for it…'); assert.equal(at(520)[0], 'Now!'); assert.equal(at(735)[0], 'Next stone. Wait for it…'); assert.equal(at(1135)[0], 'Far bank. Wait for it…'); assert.deepEqual(at(1260), ['Now!', 'now']);
+    g.course.platforms = []; g.course.obstacles = [];
     // Where the trail does not say when a press works, the plain line waits for the last second.
     g.course.surfaces = []; g.kickAt = null; seen.lesson = null; g.course.obstacles = [{ type: 'fence', meetX: 1700, worldX: 1700 }];
     assert.deepEqual(at(1200), ['', '']); assert.deepEqual(at(1400), ['Press once to leap', '']);

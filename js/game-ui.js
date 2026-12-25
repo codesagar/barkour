@@ -12,7 +12,7 @@ const TRAIL_LESSONS = Object.freeze({
     leap: { text: 'Press once to leap', wait: 'Wait for it…', times: 4 },
     ramp: { text: 'Press at the top to fly higher', wait: 'Wait for the top…', times: 3 },
     spring: { text: 'Press just before it to bounce higher', wait: 'Wait for it…', times: 3 },
-    step: { text: 'Press to leap up', wait: 'Wait for it…', times: 2 },
+    step: { text: 'Press to leap up', wait: 'Wait for it…', times: 3 },
     bough: { text: 'Stay low', times: 3 },
     bowl: { text: 'A drink wins a heart back', times: 2 },
     star: { text: 'A star. Run right into it', times: 2 }
@@ -21,7 +21,7 @@ const TRAIL_LESSONS = Object.freeze({
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
 const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
-    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', stone: 'stepping stones' });
+    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank' });
 
 class GameUI {
     constructor(game) {
@@ -379,18 +379,21 @@ class GameUI {
     // 'wait' or press 'now', and in run.cuePart how much of the wait is over.
     lessonLine(g, run) {
         const known = kind => (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, speed = g.gameSpeed * 60;
-        const over = item => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || (item.worldEnd ?? item.worldX + (item.climb ? item.width / 2 : 0)) < g.distance - 30;
+        const over = ({ item, x }) => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || x < g.distance - 30;
         run.cue = '';
-        if (run.lesson && over(run.lesson.item)) {
+        if (run.lesson && over(run.lesson)) {
             const { kind, item, bumps } = run.lesson; run.lesson = null;
             this.lessons[kind] = Math.min(99, (this.lessons[kind] || 0) + (item.missed || g.damage > bumps ? .34 : 1)); Storage.saveLessons(this.lessons);
             if (kind === 'star' && item.collected) run.starred = true;
         }
         if (!run.lesson) {
             let next = null; const meet = (kind, item, x) => { const ahead = (x - g.distance) / speed; if (ahead > .1 && ahead < 2 && (!next || x < next.x)) next = { kind, item, x, bumps: g.damage, since: g.distance }; };
-            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.crossing && !o.smash) meet(o.over ? 'bough' : 'leap', o, o.meetX);
+            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.smash) {
+                if (!o.crossing) meet(o.over ? 'bough' : 'leap', o, o.meetX);
+                else if (o.press) meet('step', o, o.meetX + o.width / 2); // the last leap of a crossing, back to dry land
+            }
             for (const s of g.course.surfaces) if (!s.used) meet(s.climb ? 'ramp' : 'spring', s, s.worldX + (s.climb ? s.width / 2 : 0));
-            for (const p of g.course.platforms) if (p.front && !p.segmentIndex) meet('step', p, p.worldStart);
+            for (const p of g.course.platforms) if (p.front) meet('step', p, p.worldStart);
             if (!g.forgivingExplorer) for (const b of g.course.bowls) if (!b.reached) meet('bowl', b, b.worldX);
             for (const p of g.course.pickups) if (p.type === 'star' && !p.collected && !p.missed) meet('star', p, p.worldX);
             if (next && !known(next.kind)) run.lesson = next;
@@ -408,7 +411,7 @@ class GameUI {
         if (g.distance > to) return '';
         if (now >= from) { run.cue = 'now'; return this.lessons.leap >= 1 ? 'Now!' : 'Press now!'; } // the first one says what to do
         run.cue = 'wait'; run.cuePart = Math.max(0, Math.min(1, (now - since) / Math.max(1, from - since)));
-        const thing = TRAIL_THINGS[kind === 'leap' ? item.type : kind === 'step' ? item.stone ? 'stone' : 'step' : kind === 'ramp' ? 'ramp' : item.kind]?.replace('the ', '');
+        const thing = TRAIL_THINGS[kind === 'leap' ? item.type : kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind]?.replace('the ', '');
         return thing ? `${thing[0].toUpperCase()}${thing.slice(1)}. ${lesson.wait}` : lesson.wait;
     }
     // ---- Older layouts keep their own wording and, on an upright phone, their warning box.
