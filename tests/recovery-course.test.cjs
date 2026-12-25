@@ -140,7 +140,7 @@ test('recovery-2 applies only the scoped pacing shifts over frozen recovery-1', 
         .find(item => item.phrase === 'foam-pearls');
     assert.equal(Array.from(foam.heights).join(','), '95,145,215,275');
     assert.equal(foam.offset, 4); assert.equal(foam.optional, true);
-    assert.throws(() => new api.Course(api.TRACKS[0], api.CONFIG.DIFFICULTY.EASY, { recovery: true, recoveryRevision: 5 }),
+    assert.throws(() => new api.Course(api.TRACKS[0], api.CONFIG.DIFFICULTY.EASY, { recovery: true, recoveryRevision: 6 }),
         /Unsupported recovery revision/);
 });
 

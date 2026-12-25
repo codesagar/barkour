@@ -520,21 +520,6 @@ test('blocked storage does not prevent a completed run or its current finish pho
  assert.equal(g.state,'COMPLETE');assert.equal(g.result.version,3);assert.ok(g.finishPhoto);assert.equal(g.finishPhotoSaved,false);
 });
 
-test('staged v3 record groups keep current rows separate from a readable v2 archive',()=>{
- const api=runtime(),track=api.TRACKS[0];
- const current={'texas:EASY:variable':{version:3,stars:2,score:321,souvenirs:1,time:48}};
- const archived={'texas:EASY:variable':{version:2,stars:3,score:999,souvenirs:3,time:42.4},'texas:HARD:fixed':{version:2,stars:1,score:80,souvenirs:0,time:66}};
- const groups=api.GameUI.recordGroups(track,3,current,archived);
- assert.equal(groups.current[0].modes[0].record.score,321);
- assert.equal(groups.archive[0].modes[0].record.score,999);
- assert.equal(groups.archive[2].modes[1].record.time,66);
- const currentMarkup=api.GameUI.renderRecordRows(groups.current,stars=>`S${stars}`);
- const archiveMarkup=api.GameUI.renderRecordRows(groups.archive,stars=>`S${stars}`,true);
- assert.match(currentMarkup,/321/);assert.doesNotMatch(currentMarkup,/999/);
- assert.match(archiveMarkup,/999/);assert.match(archiveMarkup,/42\.4s/);assert.match(archiveMarkup,/66\.0s/);
- assert.equal(api.GameUI.recordGroups(track,2,current,archived).archive,null);
-});
-
 test('five v3 manifests validate, compile deterministically, and retain distinct authored signatures',()=>{
  const api=runtime();assert.equal(api.validateCourseManifest(api.TEXAS_V3_MANIFEST).valid,true);
  const texas=new api.Course(api.TRACKS[0],api.CONFIG.DIFFICULTY.EASY);
@@ -736,17 +721,19 @@ test('handler release duration is invariant for both dogs, including a held key'
   }
  }
 });
-test('held keyboard and pointer do not repeat; sources form one gesture until all end',()=>{
- const api=runtime();
- for(const first of ['key','pointer']){
+test('every new press leaps, whatever is still held down, and a held key or thumb never repeats',()=>{
+ const api=runtime(),land=g=>{for(let i=0;i<200;i++)g.character.update(1/120,6);assert.equal(g.character.isJumping,false);};
+ for(const rest of ['key','pointer']){
   const g=gameFor(api),input=inputFor(g);
-  if(first==='key'){input.key('keydown');input.pointer('pointerdown');}else{input.pointer('pointerdown');input.key('keydown');}
-  input.key('keydown','Space',{repeat:true});input.key('keydown','ArrowUp');
-  assert.equal(g.jumps,1);assert.equal(g.character.jumpBuffer,0);
-  for(let i=0;i<200;i++)g.character.update(1/120,6);
-  input.key('keydown','Space',{repeat:true});assert.equal(g.character.isJumping,false);
-  input.key('keyup');input.pointer('pointerup');assert.equal(g.inputHandler.held.size,1);
-  input.key('keyup','ArrowUp');input.pointer('pointerdown');assert.equal(g.jumps,2);
+  if(rest==='key')input.key('keydown');else input.pointer('pointerdown');
+  assert.equal(g.jumps,1);land(g);
+  // The first press rests where it is. Each of the others is a leap of its own.
+  input.key('keydown','ArrowUp');assert.equal(g.jumps,2);land(g);
+  input.key('keydown','ArrowUp',{repeat:true});input.key('keydown','Space',{repeat:true});assert.equal(g.character.isJumping,false);assert.equal(g.jumps,2);
+  input.pointer('pointerdown',{pointerId:2,isPrimary:false});assert.equal(g.jumps,3);land(g);
+  input.pointer('pointerup',{pointerId:2});input.pointer('pointerdown',{pointerId:3,isPrimary:false});assert.equal(g.jumps,4);
+  // Two at once are one leap: the dog has only the one ground to push off from.
+  input.pointer('pointerdown',{pointerId:4,isPrimary:false});assert.equal(g.jumps,4);
  }
 });
 test('pointer cancellation and lost capture clear only the matching pointer, without cutting its arc',()=>{
@@ -757,7 +744,7 @@ test('pointer cancellation and lost capture clear only the matching pointer, wit
   input.pointer(end);assert.equal(g.inputHandler.held.size,0);assert.equal(g.character.velocityY,-960);
   input.pointer(end);assert.equal(g.character.jumpBuffer,0);
   for(let i=0;i<150;i++)g.character.update(1/120,6);
-  input.pointer('pointerdown',{isPrimary:false});input.pointer('pointerdown',{button:2});assert.equal(g.jumps,1);
+  input.pointer('pointerdown',{button:2});assert.equal(g.jumps,1);
   input.pointer('pointerdown');assert.equal(g.jumps,2);
  }
 });

@@ -649,6 +649,7 @@ class DogRig {
         this.headVy += (w * w * (rest.y - this.headY) - 2 * w * this.headVy) * dt; this.headY += this.headVy * dt;
         // Never more than 12 away, and it eases into that limit rather than hitting it.
         const head = { x: rest.x, y: rest.y + 12 * Math.tanh((this.headY - rest.y) / 12), angle: this.headAngle.follow(goal.look, dt, 12, 1, this.changed) + this.bodyAngle * .25 + this.kick.value * .5 };
+        this.guide?.(head); // someone else leads the head for a moment (the licks in js/homecoming.js)
         this.wind += (RigMath.clamp(this.travel / dt / 823, 0, 2) - this.wind) * Math.min(1, dt * 14);
         // The ears are moved only by the head they grow on and the air, so a landing, a stop or
         // a nod all reach them the same way. The far one is a touch slacker: they never move as one.
@@ -656,11 +657,11 @@ class DogRig {
         for (const [i, ear] of this.ears.entries()) DogRig.swingEar(ear, E, i ? .88 : 1, DogRig.local(head, { x: E.at[i][0], y: E.at[i][1] }, head.angle), aim - E.back * this.wind * RIG_DEG, this.wind, dt);
         const tailBase = DogRig.local(this.hip, k.tailBase, this.bodyAngle), atHip = this.felt('hip', this.hip, dt);
         const cheer = this.reaction === 'finish' && this.reactionTime > 0, tm = m.tail;
-        const rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = cheer ? 2.2 : moving ? tm.runSway : tm.wag;
+        const glad = cheer && this.glad, rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = glad ? glad.amp : cheer ? 2.2 : moving ? tm.runSway : tm.wag;
         this.running = RigMath.clamp(this.running + (moving ? dt : -dt) * 3, 0, 1);
         // A running dog carries its tail up, more the faster it goes, and lets it down again
         // more slowly than it raised it. The base evens out half of the body's pitch.
-        const lift = this.mode === 'air' ? 1.1 : Math.min(1.1, this.wind);
+        const lift = this.mode === 'air' ? 1.1 : glad ? glad.lift : Math.min(1.1, this.wind);
         this.carriage += (lift - this.carriage) * Math.min(1, dt * (lift > this.carriage ? 5 : 2.6));
         const tail = [tailBase], soft = { ...atHip, weight: atHip.weight - 1 }; let angle = this.bodyAngle * .5 + Math.PI;
         for (const [i, seg] of this.tail.entries()) {

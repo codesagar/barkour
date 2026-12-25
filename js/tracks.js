@@ -16,7 +16,7 @@ const TRACKS = [
       description: 'Wander beneath the redwoods, where sunbeams find the trail and the mushrooms grow a little too big.',
       length: 20800, seed: 84, accent: '#53754B', sky: ['#759F92', '#DCE2B0'], ground: ['#B9B17F', '#828964'],
       hills: ['#95AD8C', '#6E967C', '#4C7867'], types: ['log', 'mushroom', 'stump'], icon: '04', courseVersion: 3 },
-    { id: 'ember', name: 'Ember Ridge', region: 'ONE LAST ADVENTURE', tag: 'Obsidian & glowing crystals',
+    { id: 'ember', name: 'Ember Ridge', region: 'WHERE THE GROUND GLOWS', tag: 'Obsidian & glowing crystals',
       description: 'A twilight sprint over ancient volcanic stone. Follow the fireflies and bring this adventure home.',
       length: 22200, seed: 105, accent: '#BD726F', sky: ['#373952', '#BA8787'], ground: ['#706778', '#48495E'],
       hills: ['#817487', '#625B77', '#474961'], types: ['crystal', 'basalt', 'emberstone'], icon: '05', courseVersion: 3 }
@@ -763,11 +763,13 @@ function validateCourseManifest(manifest) {
 }
 
 class Course {
-    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4 } = {}) {
-        if (recovery && ![1,2,3,4].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
+    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4, body = null, day = 1 } = {}) {
+        if (recovery && ![1,2,3,4,5].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
         this.recovery = recovery;
         this.recoveryRevision = recovery ? recoveryRevision : null;
         this.dynamic = dynamic || recovery;
+        // Revision 5 is written as scores and fitted to the leap (js/trails.js).
+        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty, body, day); return; }
         this.track = track; this.version = courseVersionForTrack(track); this.layoutId = `${track.id}-v${this.version}-elevation-1`;
         const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : recoveryRevision === 3 ? RECOVERY_MANIFESTS : TERRAIN_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
         const manifest = this.version === 3 ? manifests[track.id] : null;
@@ -942,9 +944,9 @@ class Course {
     // Rise per unit run (positive uphill) of the terrain alone.
     slopeAt(worldX) { return (this.liftAt(worldX + 4) - this.liftAt(worldX - 4)) / 8; }
     // A climbable ramp carries grounded paws up its face until they leave its lip.
-    rampAt(distance) {
+    rampAt(distance, deck = false) {
         for (const surface of this.surfaces || []) {
-            if (!surface.climb || surface.used) continue;
+            if (!surface.climb || surface.used || Boolean(surface.deck) !== Boolean(deck)) continue;
             const start = surface.worldX - surface.width / 2, t = (distance - start) / surface.width;
             // A short flat table at the lip guarantees the launch on any frame partition.
             if (t > 1 && distance < start + surface.width + 40) return { surface, height: surface.lip, slope: 0, t: 1 };
@@ -979,6 +981,7 @@ class Course {
     sectionAt(distance) { return this.sections.filter(s=>s.x<=distance).at(-1); }
     practiceForDistance(distance) { return this.practiceSections.find(item => distance >= item.entryX && distance < item.exitX) || this.practiceSections.at(-1); }
     update(dt, distance, time) {
+        if (this.fitted) { this.updateFitted(dt, distance, time); return; }
         if (this.dynamic) { this.updateDynamic(dt, distance, time); return; }
         for(const o of this.obstacles) {
             if(o.hit || o.passed) continue;
@@ -1093,6 +1096,8 @@ class Course {
     }
     screenX(worldX, distance) { return CONFIG.CHARACTER.X_POSITION + worldX - distance; }
     bounds(obstacle, distance) {
+        if (obstacle.over) return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 12, y: obstacle.baseY - obstacle.over - obstacle.height, width: obstacle.width - 24, height: obstacle.height };
+        if (this.fitted) { const { soft } = this.mode, top = LeapRoom.grace(obstacle.height, soft), side = LeapRoom.side(obstacle.width, soft); return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + side, y: obstacle.baseY - obstacle.height + top, width: obstacle.width - 2 * side, height: obstacle.height - top - 4 }; }
         return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 9,
             y: (obstacle.baseY ?? CONFIG.GROUND.Y_POSITION) - obstacle.height + 10,
             width: obstacle.width - 18, height: obstacle.height - 14 };

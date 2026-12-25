@@ -29,8 +29,10 @@ CI runs the tests on every pull request. Merging to `main` tests, packages and d
 
 - Work on a branch and open a pull request. Never push to `main` directly.
 - Keep the core contract in PRODUCT.md: one deliberate action, a deterministic 120 Hz simulation, small and bounded differences between the dogs' builds (`js/dog-body.js`) and a steady camera. Changing it is a design decision for the owner.
+- Today's trails are scores in `js/trails.js`: one letter per thing to do, sized from the leap of the dog that runs. Change letters or the numbers in `TRAIL_MODES`, never the size of one obstacle by hand, and run `tests/trails.test.cjs`. The other three days of each trail are in `js/trail-days.js`; run `tests/day-2`, `day-3`, `day-4` and `days.test.cjs` for those. A trail that passes is fair; play it to see whether it is fun.
 - Gameplay changes need tests. Existing record and photo versions stay readable. Add a new layout version instead of silently changing an old one.
 - Keep the game portable to a mobile app shell. Use relative asset URLs only, make no runtime network requests, keep touch, pointer and keyboard on the same input path, and keep all persistence behind `js/storage.js`.
+- On a phone held upright the whole game lies on its side (`js/sideways.js`). So the stylesheet measures the window with `--vw`, `--vh`, `--svh`, `--dvh` and `--safe-*`, never with the units themselves, and scripts measure with `Sideways.box`, never with `getBoundingClientRect` or `innerWidth`. `tests/sideways.test.cjs` checks it.
 - Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.
 - Screenshots, recordings and other review media go under `evidence/`, which Git ignores for media. Commit only text notes. Older media lives outside the repo in `../barkour-archive/`.
 - Keep player-facing text identity-neutral: name the dog or say "your dog", never he/she. The game is heading toward players' own dogs as characters; see "Future Direction" in PRODUCT.md.
