@@ -9,188 +9,188 @@
 const TRAIL_DAYS = Object.freeze({
     texas: [
         { name: 'Clear skies', wishes: [['streak', 8, 10, 12], ['ledges']] },
-        // The creek is out of its banks: stones, then a lake, then the ledges above the flood.
-        { name: 'High water', rosettes: ['P', 'L', 'W'], scatter: 'waves', wishes: [['dry'], ['kicks']],
+        // The creek is out of its banks: up on the ledges first, then down to the stones and a lake.
+        { name: 'High water', tempo: 1.05, pace: .98, room: { HARD: 1.14 }, rosettes: ['P', 'L', 'W'], scatter: 'waves', wishes: [['dry'], ['kicks']],
             ledges: { up: 'ramp', tops: [168, 150, 196], more: [168, 150, 196, 176] },
             rush: { EASY: 'sSGsSsX', MEDIUM: 'sSGsSGsSX', HARD: 'sSGssSGsSSX', beat: [.86, .56] }, acts: [
-            act('ford', 'The ford',             'PP-T-',     'PPP-T-',    'PPP-Tt-'),
-            act('bend', 'River bend',           '/G-T|',     '/GT-G|',    '/GTG-t|'),
-            act('flood', 'The wide water',      'T-LT-',     'Tt-LT-',    'TtT-LG-'),
-            act('bowl', 'High ground',          '@',         '@',         '@'),
-            act('wade', 'Muddy bank',           'R-G-',      'RT-G-',     'D-GT-'),
+            act('wade', 'Muddy bank',           'G-T-G-',    'GT-G-T-',   'GTG-Tt-'),
             act('ledges', 'Above the flood',    '=T',        '=T',        '=T'),
             act('stampede', 'Splash and dash',  '+',         '+',         '+'),
-            act('home', 'Last crossing',        'G-W.T*',    'TG-W.T*',   'GTG.W.Tt*') ] },
-        // Everything rolls, and the stampede runs all the way home.
-        { name: 'Tumbleweed wind', rosettes: ['^', 'S', 'W'], scatter: 'gusts', wishes: [['spare', 'tumbleweed'], ['rosettes']],
+            act('ford', 'The ford',             'PP-T-',     'PPP-T-',    'PPP-Tt-'),
+            act('bowl', 'High ground',          '@',         '@',         '@'),
+            act('bend', 'River bend',           '/R-T|',     '/RT-G|',    '/DT-G|'),
+            act('flood', 'The wide water',      'T-LT-',     'Tt-LT-',    'Tt-LGT-'),
+            act('home', 'Last crossing',        'G-W.T*',    'TG-W.T*',   'TG.W.Tt*') ] },
+        // Everything rolls, fast and in bursts. The harvest mound comes early, and the stampede runs all the way home.
+        { name: 'Tumbleweed wind', tempo: .88, pace: 1.06, rosettes: ['^', 'W', 'S'], scatter: 'gusts', wishes: [['spare', 'tumbleweed'], ['close']],
             rush: { EASY: 'sSsSs.X', MEDIUM: 'sSssSSs.X', HARD: 'sSssSSssS.X', beat: [.8, .5] }, acts: [
-            act('range', 'Open range',          'R-RT-',     'RR-TT-',    'RT-DRT-'),
-            act('jump', 'The jump-off',         '^T-',       '^TT-',      '^TR-'),
-            act('meadow', 'Hay meadow',         '/B-T|',     '/BT-B|',    '/BTB-t|'),
-            act('mesa', 'Mesa steps',           'SS-R-',     'SSS-R-',    'SSS-D-'),
+            act('range', 'Open range',          'RT-R--',    'RTR-RT--',  'RTD-RTt--'),
+            act('jump', 'The jump-off',         '^T-R-',     '^TR-T-',    '^TRT-D-'),
+            act('mound', 'Harvest mound',       'T.WT-',     'Tt.WT-',    'TtT.WTt-'),
             act('bowl', 'Out of the wind',      '@',         '@',         '@'),
-            act('corral', 'The corral',         'T-UT-',     'Tt-URT-',   'TtT-UDT-'),
-            act('mound', 'Harvest mound',       'Tt-WT-',    'TB-WTt-',   'TBt.WTT-'),
+            act('meadow', 'Hay meadow',         '/B-T|',     '/BTB-T|',   '/BTBT-t|'),
+            act('mesa', 'Mesa steps',           'SS-R-',     'SSS-RT-',   'SSS-DT-'),
+            act('corral', 'The corral',         'UT-R-',     'UTR-UT-',   'UTDT-UTt-'),
             act('stampede', 'Stampede home',    '+',         '+',         '+') ] },
-        // By starlight, the high way round: up on the ledges early, and one ramp after another.
-        { name: 'Starlight', rosettes: ['=', '^', 'W'], scatter: 'stars', wishes: [['kicks'], ['treats', .85, .8, .75]],
+        // By starlight, slow and high: up on the ledges early, and one ramp after another.
+        { name: 'Starlight', tempo: 1.12, pace: .94, rosettes: ['=', '^', 'W'], scatter: 'stars', wishes: [['kicks'], ['spare', 'saguaro']],
             ledges: { up: 'ramp', tops: [226, 188, 150, 188], more: [240, 204, 168, 204, 240] },
             rush: { EASY: 'ss.SS.sX', MEDIUM: 'ss.SS.G.sX', HARD: 'sss.SSS.G.sSX', beat: [.7, .52] }, acts: [
-            act('dusk', 'Lights out',           'TtT-',      'TtTt-',     'TtTt-'),
+            act('dusk', 'Lights out',           't.t-',      't.tt-',     't.tt.t-'),
             act('ledges', 'The high road',      '=T-',       '=T-',       '=Tt-'),
-            act('camp', 'Round the campfire',   'B-tB-',     'BT-B-',     'BTB-T-'),
-            act('stampede', 'Moonlit stampede', '+',         '+',         '+'),
-            act('cactus', 'Sleeping cactus',    '/t-tt|',    '/tt-tt|',   '/ttt-tt|'),
-            act('bowl', 'Quiet water',          '@',         '@',         '@'),
+            act('cactus', 'Sleeping cactus',    '/t.tt|',    '/t.tt-t|',  '/t.tt-tt|'),
             act('ramps', 'Two in the air',      '^^T-',      '^^T-',      '^^TG-'),
+            act('bowl', 'Quiet water',          '@',         '@',         '@'),
+            act('stampede', 'Moonlit stampede', '+',         '+',         '+'),
+            act('camp', 'Round the campfire',   'B.B-',      'B.TB-',     'BT.B-'),
             act('home', 'Under the stars',      'U-W.T*',    'UT-W.T*',   'UTR.W.Tt*') ] }
     ],
     alpine: [
         { name: 'Powder day', wishes: [['kicks'], ['ledges']] },
-        // Everything drips: stones over thin ice, meltwater, a jump over the lake before the shelf.
-        { name: 'The big melt', rosettes: ['P', '=', 'W'], scatter: 'waves', wishes: [['dry'], ['half', 'second']],
+        // Everything drips: a jump over the lake early on, the shelf, and thin ice where the snow used to be.
+        { name: 'The big melt', tempo: 1.06, pace: .97, rosettes: ['=', 'P', 'W'], scatter: 'waves', wishes: [['dry'], ['half', 'second']],
             ledges: { up: 'ramp', tops: [150, 190, 150], more: [150, 186, 150, 186] },
             rush: { EASY: 'sSs.SGX', MEDIUM: 'sSsGS.SGX', HARD: 'sSsSGS.SSGX', beat: [.72, .58] }, acts: [
-            act('ice', 'Thin ice',              'PP-T-',     'PPP-T-',    'PPPP-T-'),
             act('drip', 'Meltwater',            '/G-T|',     '/GT-G|',    '/GTG-T|'),
-            act('hill', 'Slushy hill',          'R-B-',      'RB-R-',     'DB-R-'),
             act('lake', 'Lake jump',            'T-LT-',     'TT-LG-',    'TtT-LG-'),
-            act('bowl', 'Sunny hollow',         '@',         '@',         '@'),
             act('shelf', 'Icicle shelf',        '=T',        '=T',        '=T'),
+            act('bowl', 'Sunny hollow',         '@',         '@',         '@'),
+            act('ice', 'Thin ice',              'PP-T-',     'PPP-T-',    'PPPP-T-'),
+            act('hill', 'Slushy hill',          'R-B-',      'RB-R-',     'DB-R-'),
             act('rush', 'Snow slide',           '+',         '+',         '+'),
             act('summit', 'Last of the snow',   'T-W.G*',    'TG-W.G*',   'GTt.W.TG*') ] },
-        // Snowballs one after another, drifts, stairs cut in the snow, and boughs to stay under.
-        { name: 'Snowball fight', rosettes: ['S', '^', 'W'], scatter: 'hops', wishes: [['spare', 'snowball'], ['streak', 9, 12, 15]],
+        // The snow dog first of all, then snowballs one after another, drifts, and stairs cut in the snow.
+        { name: 'Snowball fight', tempo: .9, pace: 1.05, rosettes: ['W', 'S', '^'], scatter: 'hops', wishes: [['spare', 'snowball'], ['streak', 9, 12, 15]],
             rush: { EASY: 's.s.SS.X', MEDIUM: 's.s.SS.SSX', HARD: 's.s.SSS.SSSX', beat: [.62, .5] }, acts: [
-            act('throw', 'First throw',         'R-RT-',     'RR-TR-',    'RD-RT-'),
+            act('dog', 'The snow dog wakes',    'T-WR-',     'TR-WR-',    'TRT-WD-'),
+            act('throw', 'First throw',         'RT-R--',    'RTR-R--',   'RTD-RT--'),
             act('stairs', 'Snow stairs',        'SS-T-',     'SSS-T-',    'SSS-TT-'),
-            act('drifts', 'Deep drifts',        '/B-B|',     '/BT-B|',    '/BTB-B|'),
-            act('boughs', 'Snowy boughs',       'UT-UT-',    'UT-UTt-',   'TUT-UTt-'),
             act('bowl', 'Behind the wall',      '@',         '@',         '@'),
-            act('lip', 'Over the top',          '^RT-',      '^RTt-',     '^DTt-'),
+            act('drifts', 'Deep drifts',        '/B-B|',     '/BTB-B|',   '/BTB-BT|'),
+            act('boughs', 'Snowy boughs',       'UT-U-',     'UT-UTR-',   'UTR-UTt-'),
             act('rush', 'Powder everywhere',    '+',         '+',         '+'),
-            act('summit', 'Last throw',         'R-W.T*',    'TR-W.T*',   'TTD.W.Tt*') ] },
-        // Lip after lip in the dark, the shelf high up, and a lake with the sky in it.
-        { name: 'Northern lights', rosettes: ['^', 'L', 'W'], scatter: 'stars', wishes: [['kicks'], ['clean']],
+            act('summit', 'Last throw',         'RT-^T*',    'RTR-^T*',   'DTRT.^Tt*') ] },
+        // Among the silver trees in the dark, over the mirror lake, and up to the lights.
+        { name: 'Northern lights', tempo: 1.1, pace: .96, rosettes: ['L', '^', 'W'], scatter: 'stars', wishes: [['kicks'], ['spare', 'sapling']],
             ledges: { up: 'ramp', tops: [150, 196, 242], more: [150, 184, 218, 252] },
             rush: { EASY: 'Ss.Ss.SX', MEDIUM: 'Ss.GSs.SSX', HARD: 'Sss.GSss.SSX', beat: [.6, .54] }, acts: [
-            act('lips', 'Twin lips',            '^^T-',      '^^T-',      '^^Tt-'),
-            act('trees', 'Silver trees',        'tt-tt-',    'tt-Tt-',    'ttT-tt-'),
+            act('trees', 'Silver trees',        't.tt-',     't.tt-t-',   'tt.tt.t-'),
             act('lake', 'The mirror lake',      'G-LT-',     'GT-LT-',    'GTG-LT-'),
-            act('bowl', 'Under the glow',       '@',         '@',         '@'),
-            act('shelf', 'Up to the lights',    '=T',        '=T',        '=T'),
             act('rush', 'Sparkling powder',     '+',         '+',         '+'),
-            act('hollow', 'Blue hollow',        '/T-B|',     '/TT-B|',    '/TBT-R|'),
-            act('summit', 'The long flight',    '^W.T*',     'T-^W.T*',   'TG.^W.Tt*') ] }
+            act('shelf', 'Up to the lights',    '=T',        '=T',        '=T'),
+            act('bowl', 'Under the glow',       '@',         '@',         '@'),
+            act('lips', 'Twin lips',            '^^T-',      '^^T-',      '^^Tt-'),
+            act('hollow', 'Blue hollow',        '/t-B|',     '/tt.B|',    '/tBt-R|'),
+            act('summit', 'The long flight',    'T-LW.T*',   'T-LW.T*',   'TG.LW.Tt*') ] }
     ],
     coast: [
         { name: 'Fair tide', wishes: [['dry'], ['spare', 'crabs']] },
-        // The sea has gone out: long rows of rocks, pools, and stairs up the reef.
-        { name: 'Low tide', rosettes: ['P', 'S', 'W'], scatter: 'hops', wishes: [['stones'], ['streak', 9, 12, 15]],
+        // The sea has gone out: the mud flats, stairs up the reef, and the longest row of rocks there is.
+        { name: 'Low tide', tempo: 1.03, room: { HARD: 1.14 }, rosettes: ['S', 'P', 'W'], scatter: 'hops', wishes: [['stones'], ['streak', 9, 12, 15]],
             rush: { EASY: 'sSsS.sX', MEDIUM: 'sSsS.GsSX', HARD: 'sSsSs.GsSSX', beat: [.74, .54] }, acts: [
-            act('pools', 'Rock pools',          'PPP-',      'PPPP-T-',   'PPPPP-T-'),
-            act('flats', 'The mud flats',       'C-T-',      'CT-C-',     'CTC-t-'),
+            act('flats', 'The mud flats',       'C-T-',      'CT.C-',     'CTC-t-'),
             act('reef', 'Up the reef',          'SS-G-',     'SSS-G-',    'SSS-GT-'),
-            act('dunes', 'High dunes',          '/t-T|',     '/tT-t|',    '/TtT-t|'),
-            act('bowl', 'Out of the sun',       '@',         '@',         '@'),
-            act('channel', 'The last channel',  'G-LT-',     'GT-LT-',    'GTG-LT-'),
             act('scatter', 'Washed ashore',     '+',         '+',         '+'),
-            act('sunset', 'Long sands',         'T-W.T*',    'TT-W.C*',   'TtG.W.TC*') ] },
-        // Crabs everywhere, beach balls with them, and the driftwood last of all.
-        { name: 'Crab parade', rosettes: ['^', '=', 'W'], scatter: 'gusts', wishes: [['spare', 'crabs'], ['rosettes']],
+            act('pools', 'Rock pools',          'PPPP-',     'PPPPP-T-',  'PPPPPP-T-'),
+            act('bowl', 'Out of the sun',       '@',         '@',         '@'),
+            act('dunes', 'High dunes',          '/t-T|',     '/tT-t|',    '/Tt-T|'),
+            act('channel', 'The last channel',  'G-LT-',     'GT-LT-',    'GT-LTt-'),
+            act('sunset', 'Long sands',         'T-W.T*',    'TT-W.C*',   'TG.W.TC*') ] },
+        // Crabs everywhere, at a trot. The king's castle comes early, and the driftwood last of all.
+        { name: 'Crab parade', tempo: .88, pace: 1.04, rosettes: ['^', 'W', '='], scatter: 'gusts', wishes: [['spare', 'crabs'], ['close']],
             ledges: { up: 'ramp', tops: [176, 150, 176], more: [176, 150, 176, 150], dive: true },
             rush: { EASY: 'ss.SS.sX', MEDIUM: 'ss.SS.ssSX', HARD: 'ss.SS.ss.SSSX', beat: [.64, .5] }, acts: [
-            act('march', 'The march past',      'C-CT-',     'CC-TC-',    'CCT-C-'),
-            act('balls', 'Beach balls',         'R-TR-',     'RT-R-',     'RC-DT-'),
-            act('jump', 'Sand jump',            '^C-',       '^CT-',      '^CT-'),
-            act('arches', 'Driftwood arches',   '/UT-C|',    '/UT-UC|',   '/TUT-UC|'),
+            act('march', 'The march past',      'CT-C--',    'CTC-T--',   'CTC-TC--'),
+            act('jump', 'Sand jump',            '^C-',       '^CT-',      '^CTC-'),
+            act('castle', 'The king’s castle',  'T.WT-',     'TC.WT-',    'TtC.WT-'),
             act('bowl', 'Ice cream stop',       '@',         '@',         '@'),
+            act('balls', 'Beach balls',         'RT-R-',     'RTR-T-',    'RTD-RT-'),
             act('pier', 'The promenade',        '=C-',       '=C-',       '=CT-'),
-            act('castle', 'The king’s castle',  'T-WT-',     'Tt-WT-',    'TtC.WT-'),
+            act('arches', 'Driftwood arches',   '/UT-C|',    '/UTC-UT|',  '/UTC-UTt|'),
             act('scatter', 'Parade home',       '+',         '+',         '+') ] },
-        // Lanterns on the water: two lagoons to fly over and two dives off the pier.
-        { name: 'Lantern night', rosettes: ['=', 'L', 'W'], scatter: 'stars', wishes: [['kicks'], ['half', 'second']],
+        // Lanterns on the water, and all the time in the world: two lagoons to fly over, a dive off the pier.
+        { name: 'Lantern night', tempo: 1.12, pace: .94, room: { HARD: 1.14 }, rosettes: ['=', 'L', 'W'], scatter: 'stars', wishes: [['kicks'], ['half', 'second']],
             ledges: { up: 'ramp', tops: [150, 190], more: [150, 190, 150], dive: true },
             rush: { EASY: 'sS.sS.sX', MEDIUM: 'sS.sS.G.SX', HARD: 'sS.sSs.G.SSX', beat: [.62, .52] }, acts: [
-            act('pier', 'Lights on the pier',   'T-=',       'TT-=',      'TtT-='),
-            act('sand', 'Cool sand',            'T-CT-',     'TC-t-',     'TCT-t-'),
+            act('pier', 'Lights on the pier',   'T-=',       'T.T-=',     'TtT-='),
             act('lagoon', 'Lantern lagoon',     'G-LT-',     'GT-LT-',    'GTG-LG-'),
-            act('dunes', 'Sleeping dunes',      '/U-T|',     '/UT-T|',    '/UTt-T|'),
+            act('dunes', 'Sleeping dunes',      '/U-T|',     '/UT.T|',    '/UTt-T|'),
             act('bowl', 'Beach fire',           '@',         '@',         '@'),
-            act('deep', 'Moon on the water',    'PP-T-',     'PPP-T-',    'PPP-TT-'),
             act('scatter', 'Midnight dash',     '+',         '+',         '+'),
-            act('sunset', 'Last lantern',       '^W.T*',     'T-^W.T*',   'TC.^W.Tt*') ] }
+            act('sand', 'Cool sand',            'T.C-',      'TC.t-',     'TC.t-'),
+            act('deep', 'Moon on the water',    'T-LG-',     'TT-LG-',    'TG-LT-'),
+            act('sunset', 'Last lantern',       'T-W.T*',    'TC-W.T*',   'TC.W.Tt*') ] }
     ],
     forest: [
         { name: 'Mushroom morning', wishes: [['kicks'], ['streak', 8, 10, 12]] },
-        // The brook is up: stones first, water at every turn, and mushrooms big with rain.
-        { name: 'After the rain', rosettes: ['P', 'M', 'W'], scatter: 'waves', wishes: [['dry'], ['treats', .85, .8, .75]],
+        // The brook is up: puddles first, branches down early, then stones, and a deep pool.
+        { name: 'After the rain', rosettes: ['M', 'P', 'W'], scatter: 'waves', wishes: [['dry'], ['spare', 'rootwall']],
             rush: { EASY: 'sSsG.SsX', MEDIUM: 'sSsG.SSGsX', HARD: 'sSssG.SSsGSX', beat: [.68, .56] }, acts: [
-            act('stones', 'Mossy stones',       'PP-T-',     'PPP-T-',    'PPPP-T-'),
-            act('puddles', 'Puddle path',       'G-M-',      'GT-M-',     'GTG-M-'),
-            act('ferns', 'Dripping ferns',      '/UG-T|',    '/UG-UT|',   '/TUG-UT|'),
-            act('pool', 'The deep pool',        'T-MLT-',    'T-MLT-',    'Tt-MLG-'),
-            act('bowl', 'Fern hollow',          '@',         '@',         '@'),
-            act('logs', 'Slippery logs',        'B-Gt-',     'BG-tG-',    'BGT-GB-'),
+            act('puddles', 'Puddle path',       'G-M-G-',    'GT-M-G-',   'GTG-M-tG-'),
             act('oak', 'Falling branches',      '+',         '+',         '+'),
+            act('ferns', 'Dripping ferns',      '/UG-t|',    '/UG-Ut|',   '/tUG-Ut|'),
+            act('stones', 'Mossy stones',       'PP-t-',     'PPP-t-',    'PPPP-t-'),
+            act('bowl', 'Fern hollow',          '@',         '@',         '@'),
+            act('logs', 'Slippery logs',        'B-G-',      'BG-tG-',    'BGT-GB-'),
+            act('pool', 'The deep pool',        'T-MLT-',    'T-MLT-',    'Tt-MLG-'),
             act('clearing', 'Sun comes out',    'T-MW.G*',   'TG-MW.T*',  'GTt.MW.TG*') ] },
-        // Leaves come down: logs to clear, steps cut in a trunk, ramps instead of mushrooms.
-        { name: 'Falling leaves', rosettes: ['S', '^', 'W'], scatter: 'gusts', jumps: true, wishes: [['half', 'first'], ['rosettes']],
+        // Leaves come down, quick and dry: low branches, ramps instead of mushrooms, steps cut in a trunk, and a storm of leaves to the gate.
+        { name: 'Falling leaves', tempo: .9, pace: 1.05, rosettes: ['^', 'W', 'S'], scatter: 'gusts', jumps: true, wishes: [['half', 'first'], ['close']],
             rush: { EASY: 's.Ss.SSX', MEDIUM: 's.Ss.SSs.SX', HARD: 's.Sss.SSss.SSX', beat: [.6, .52] }, acts: [
-            act('logs', 'Log walk',             'BT-T-',     'BT-Bt-',    'BTB-Tt-'),
-            act('steps', 'Up the old trunk',    'SS-R-',     'SSS-R-',    'SSS-D-'),
-            act('ramp', 'Off the log pile',     '^T-',       '^TB-',      '^TBT-'),
-            act('low', 'Low branches',          '/UTU-|',    '/UT-Ut|',   '/UT-UTt|'),
+            act('low', 'Low branches',          '/UTU-|',    '/UTR-Ut|',  '/UTR-UTt|'),
+            act('ramp', 'Off the log pile',     '^T-R-',     '^TB-R-',    '^TBT-D-'),
+            act('logs', 'Log walk',             'BT-T--',    'BTB-t--',   'BTB-Tt--'),
             act('bowl', 'Acorn corner',         '@',         '@',         '@'),
-            act('wind', 'Windy hollow',         'R-TR-',     'RT-R-',     'DT-RT-'),
-            act('oak', 'Leaf storm',            '+',         '+',         '+'),
-            act('clearing', 'The owl’s tree',   'BT-W.T*',   'BTt-W.T*',  'BTtB.W.Tt*') ] },
-        // Fireflies and long chains: bounce after bounce, then the canopy in the dark.
-        { name: 'Firefly night', rosettes: ['M', '=', 'W'], scatter: 'stars', wishes: [['kicks'], ['clean']],
+            act('tree', 'The owl’s tree',       'T.WT-',     'BT.WT-',    'BTt.WTt-'),
+            act('steps', 'Up the old trunk',    'SS-R-',     'SSS-RT-',   'SSS-DT-'),
+            act('wind', 'Windy hollow',         'RT-R-',     'RTR-T-',    'DTR-TR-'),
+            act('oak', 'Leaf storm',            '+',         '+',         '+') ] },
+        // Fireflies, and long slow bounces: the canopy in the dark, then chain after chain of mushrooms.
+        { name: 'Firefly night', tempo: 1.1, pace: .95, rosettes: ['=', 'M', 'W'], scatter: 'stars', wishes: [['kicks'], ['spare', 'stump']],
             ledges: { up: 'spring', tops: [204, 164, 204, 164], more: [210, 170, 210, 170, 210] },
             rush: { EASY: 'ss.S.ss.SX', MEDIUM: 'ss.S.sG.SSX', HARD: 'ss.S.ssG.SSSX', beat: [.6, .54] }, acts: [
-            act('ring', 'The long ring',        'MMM-T-',    'MMM-T-',    'MMM-TT-'),
-            act('dark', 'Quiet trees',          'Tt-t-',     'Tt-T-',     'TtT-t-'),
+            act('dark', 'Quiet trees',          'T.t-',      'T.tT-',     'T.tT.t-'),
             act('canopy', 'The dark canopy',    '=B-',       '=B-',       '=BT-'),
+            act('brook', 'Glowing brook',       'G-UT-',     'G.T-UG-',   'GT.G-UT-'),
             act('bowl', 'Moon puddle',          '@',         '@',         '@'),
-            act('brook', 'Glowing brook',       'G-UT-',     'GT-UG-',    'GTG-UT-'),
+            act('ring', 'The long ring',        'MMM-T-',    'MMM-T-',    'MMM-TT-'),
             act('oak', 'Fireflies up',          '+',         '+',         '+'),
-            act('bounce', 'Over the pond',      '/T-T|',     '/TT-T|',    '/TBT-T|'),
+            act('bounce', 'Over the pond',      '/T-T|',     '/T.TT|',    '/TB.T|'),
             act('clearing', 'The owl wakes',    'MMW.T*',    'T-MMW.T*',  'TG.MMW.Tt*') ] }
     ],
     ember: [
         { name: 'Crystal dusk', wishes: [['dry'], ['kicks']] },
-        // The glow rises: columns, vents over lakes of it, and barely a dry stretch before the bowl.
-        { name: 'Rising glow', rosettes: ['P', 'L', 'W'], stones: { top: 78, climb: 30 }, scatter: 'waves', wishes: [['stones'], ['streak', 9, 12, 15]],
+        // The glow rises: vents to start with, a lake of it, and columns that climb out of it.
+        { name: 'Rising glow', tempo: 1.06, pace: .97, room: { HARD: 1.14 }, rosettes: ['L', 'P', 'W'], stones: { top: 78, climb: 30 }, scatter: 'waves', wishes: [['stones'], ['streak', 9, 12, 15]],
             rush: { EASY: 'sSsG.sSX', MEDIUM: 'sSsG.sSGSX', HARD: 'sSssG.sSGSSX', beat: [.7, .56] }, acts: [
-            act('stairs', 'First columns',      'PPP-',      'PPP-T-',    'PPPP-T-'),
-            act('cracks', 'Cracks in the ground', 'G-TG-',   'GT-G-',     'GTG-T-'),
-            act('lake', 'The bright lake',      'T-LT-',     'Tt-LT-',    'TtT-LG-'),
-            act('ridge', 'Warm ridge',          '/T-U|',     '/TT-UT|',   '/TtT-UT|'),
-            act('bowl', 'Cool cave',            '@',         '@',         '@'),
             act('vents', 'Two warm breaths',    'MMB-',      'MMT-B-',    'MMT-BG-'),
+            act('cracks', 'Cracks in the ground', 'G-TG-',   'GT-G-T-',   'GTG-Tt-'),
+            act('lake', 'The bright lake',      'T-LT-',     'Tt-LT-',    'TtT-LG-'),
+            act('stairs', 'Columns in the glow', 'PPPP-',    'PPPP-T-',   'PPPPP-T-'),
+            act('bowl', 'Cool cave',            '@',         '@',         '@'),
+            act('ridge', 'Warm ridge',          '/T-U|',     '/TT-UT|',   '/Tt-UT|'),
             act('glow', 'Through the glow',     '+',         '+',         '+'),
-            act('home', 'Edge of the glow',     'G-W.T*',    'TG-W.G*',   'GTG.W.TG*') ] },
-        // The hill shakes itself: rocks roll, cinders pile up, and the crystals break last.
-        { name: 'Rolling rocks', rosettes: ['S', 'M', 'W'], scatter: 'hops', wishes: [['spare', 'lavarock'], ['rosettes']],
+            act('home', 'Edge of the glow',     'G-W.T*',    'TG-W.G*',   'TG.W.TG*') ] },
+        // The hill shakes itself, quick and by daylight: the crystals break first, and the geode stands in the middle.
+        { name: 'Rolling rocks', tempo: .9, pace: 1.05, rosettes: ['M', 'W', 'S'], scatter: 'hops', wishes: [['spare', 'lavarock'], ['half', 'first']],
             rush: { EASY: 'sSs.SS.X', MEDIUM: 'sSs.SSs.SX', HARD: 'sSss.SSs.SSX', beat: [.66, .5] }, acts: [
-            act('shake', 'The first rumble',    'R-TR-',     'RT-R-',     'RT-DTR-'),
-            act('steps', 'Column stairs',       'SS-B-',     'SSS-B-',    'SSS-BT-'),
-            act('vents', 'Puffing vents',       'MT-R-',     'MMT-R-',    'MMT-D-'),
-            act('cinders', 'Cinder heaps',      '/B-B|',     '/BT-B|',    '/BTB-B|'),
+            act('shake', 'The first rumble',    'RT-R--',    'RTR-T--',   'RTD-TR--'),
+            act('glow', 'Crystal stampede',     '+',         '+',         '+'),
+            act('vents', 'Puffing vents',       'MT-R-',     'MMTR-',     'MMTRT-'),
+            act('cinders', 'Cinder heaps',      '/B-B|',     '/BTB-B|',   '/BTB-BT|'),
             act('bowl', 'A quiet spell',        '@',         '@',         '@'),
-            act('arches', 'Stone arches',       'UT-UTt-',   'UTt-UT-',   'UTt-UTT-'),
-            act('geode', 'The great geode',     'R-WT-',     'TR-WT-',    'TD.WTt-'),
-            act('glow', 'Crystal stampede',     '+',         '+',         '+') ] },
+            act('geode', 'The great geode',     'R.WT-',     'TR.WT-',    'TDT.WT-'),
+            act('steps', 'Column stairs',       'SS-B-',     'SSS-BT-',   'SSS-BT-'),
+            act('arches', 'Out from the arches', 'UT-UT*',   'UTR-UTR*',  'UTR-UTTR*') ] },
         // Stars fall all night. Crystals in long rows, and more time in the air than on the ground.
-        { name: 'Shooting stars', rosettes: ['M', 'L', 'W'], scatter: 'stars', wishes: [['kicks'], ['clean']],
+        { name: 'Shooting stars', tempo: 1.06, pace: 1.02, rosettes: ['L', 'M', 'W'], scatter: 'stars', wishes: [['kicks'], ['spare', 'crystal']],
             rush: { EASY: 'S.S.ss.SX', MEDIUM: 'S.S.ssG.SSX', HARD: 'S.SS.sssG.SSX', beat: [.58, .56] }, acts: [
-            act('vents', 'Three warm breaths',  'MMM-T-',    'MMM-T-',    'MMM-TT-'),
             act('row', 'The long row',          'TTT-',      'TTTT-',     'TTTTT-'),
-            act('dark', 'Dark water of light',  'G-LT-',     'GT-LT-',    'GTG-LT-'),
-            act('bowl', 'Star shelf',           '@',         '@',         '@'),
-            act('ridge', 'Night ridge',         '/tT-B|',    '/tTt-B|',   '/TtT-Bt|'),
             act('glow', 'Wish on one',          '+',         '+',         '+'),
+            act('dark', 'Dark water of light',  'G-LT-',     'GT-LT-',    'GTG-LT-'),
+            act('ridge', 'Night ridge',         '/tT.B|',    '/t.Tt|',    '/TtT.B|'),
+            act('bowl', 'Star shelf',           '@',         '@',         '@'),
+            act('vents', 'Three warm breaths',  'MMM-T-',    'MMM-T-',    'MMMM-T-'),
             act('stairs', 'Columns in the dark', 'PP-',      'PPP-',      'PPP-T-'),
             act('home', 'The highest vent',     'T-MMW.T*',  'Tt-MMW.T*', 'TtG.MMW.Tt*') ] }
     ]
@@ -206,35 +206,40 @@ const TrailDays = {
     },
     name(trackId, day) { return TRAIL_DAYS[trackId]?.[day - 1]?.name || ''; }
 };
-// What the dog past the gate is hoping for today. One at a time, never needed, and always about
-// something this day is full of: `ask` finishes the sentence "Neet's wish: ...", `done` says it
-// came true. `now` tells whether it has come true already, `last` whether it has at the gate.
+// What the dog past the gate is hoping for today. Two to a day, one at a time, then always the same
+// last one: a better run than the best. Never needed, and never something the card at the end counts
+// anyway. `ask` finishes the sentence "Neet's wish: ...", `done` says that it came true. `now` tells
+// whether it has come true already, `last` whether it has at the gate, `lost` that it can't any more.
 const WISH_KINDS = Object.freeze({
     streak: { ask: ({ n }) => `clear ${n} things in a row`, done: ({ n }) => `${n} in a row, just as hoped.`, now: (g, { n }) => g.bestStreak >= n },
-    ledges: { ask: () => 'stay up on the ledges to the very end', done: () => 'All the way along the ledges.', now: g => { const up = g.course.platforms.filter(p => !p.front); return up.length > 0 && up.every(p => p.trodden); } },
-    dry: { ask: () => 'dry paws all the way home', done: () => 'Dry paws all the way home.', last: g => !g.wetPaws },
-    stones: { ask: () => 'dry paws on the stepping stones', done: () => 'Over the stones with dry paws.', now: g => { const stones = g.course.obstacles.filter(o => o.crossing); return stones.length > 0 && stones.every(o => o.passed) && !stones.some(o => o.wet) && !g.course.platforms.some(p => p.stone && p.climbed); } },
-    kicks: { ask: g => g.course.surfaces.some(s => !s.climb) ? `a perfect ${g.course.track.id === 'ember' ? 'press at every vent' : 'bounce off every mushroom'}` : 'a perfect press at every ramp', done: () => 'Perfect timing, every time.', last: g => g.course.surfaces.every(s => s.kicked) },
-    spare: { ask: ({ things }) => `get past ${things} without a touch`, done: ({ things }) => `Past ${things} without a touch.`, last: (g, { kind }) => !g.bumped.has(kind) },
-    rosettes: { ask: () => 'all three rosettes in one run', done: () => 'All three rosettes in one run.', now: g => g.souvenirs >= 3 },
-    treats: { ask: ({ n }) => `bring home ${n} treats`, done: ({ n }) => `${n} treats, as promised.`, now: (g, { n }) => g.treats >= n },
+    ledges: { ask: () => 'stay up on the ledges to the very end', done: () => 'All the way along the ledges.', now: g => { const up = g.course.platforms.filter(p => !p.front); return up.length > 0 && up.every(p => p.trodden); },
+        lost: g => { const up = g.course.platforms.filter(p => !p.front); return up.length > 0 && up.at(-1).worldEnd < g.distance && !up.every(p => p.trodden); } },
+    dry: { ask: () => 'dry paws all the way home', done: () => 'Dry paws all the way home.', last: () => true, lost: g => g.wetPaws > 0 },
+    stones: { ask: () => 'dry paws on the stepping stones', done: () => 'Over the stones with dry paws.', now: g => { const stones = g.course.obstacles.filter(o => o.crossing); return stones.length > 0 && stones.every(o => o.passed); },
+        lost: g => g.course.obstacles.some(o => o.crossing && o.wet) || g.course.platforms.some(p => p.stone && p.climbed) },
+    kicks: { ask: g => g.course.surfaces.some(s => !s.climb) ? `a press just before every ${g.course.track.id === 'ember' ? 'vent' : 'mushroom'}` : 'a press at the very top of every ramp', done: () => 'Perfect timing, every time.', last: () => true, lost: g => g.course.surfaces.some(s => s.used && !s.kicked) },
+    spare: { ask: ({ things }) => `get past ${things} without a touch`, done: ({ things }) => `Past ${things} without a touch.`, last: () => true, lost: (g, { kind }) => g.bumped.has(kind) },
+    close: { ask: () => 'one very close call', done: () => 'That was a close one.', now: g => g.closeCalls > 0 },
     half: { ask: ({ part }) => part === 'first' ? 'no bumps before the water bowl' : 'no bumps after the water bowl', done: ({ part }) => part === 'first' ? 'Not one bump before the water bowl.' : 'Not one bump after the water bowl.',
-        now: (g, { part }) => part === 'first' && g.course.bowls[0].reached && g.bumpsAtBowl === 0, last: (g, { part }) => part === 'second' && g.damage === g.bumpsAtBowl },
-    clean: { ask: () => 'not one bump, from the gate to home', done: () => 'Not one bump, from the gate to home.', last: g => !g.damage }
+        now: (g, { part }) => part === 'first' && g.course.bowls[0].reached, last: (g, { part }) => part === 'second',
+        lost: (g, { part }) => part === 'first' ? g.damage > 0 : g.bumpsAtBowl !== null && g.damage > g.bumpsAtBowl },
+    best: { ask: ({ n }) => `beat your best, ${n.toLocaleString('en-US')}`, done: ({ n }) => `The best was ${n.toLocaleString('en-US')} until now.`, last: (g, { n }) => g.score > n }
 });
-const WISH_THINGS = Object.freeze({ tumbleweed: 'the tumbleweeds', snowball: 'the snowballs', crabs: 'the crabs', lavarock: 'the lava rocks', beachball: 'the beach balls' });
+const WISH_THINGS = Object.freeze({ tumbleweed: 'the tumbleweeds', saguaro: 'the tall saguaros', snowball: 'the snowballs', sapling: 'the snowy saplings', crabs: 'the crabs', rootwall: 'the walls of roots', stump: 'the stumps', lavarock: 'the lava rocks', crystal: 'the crystals' });
 class Wish {
     // The next one still open on this day, or none. A trail met for the first time asks for nothing.
     static next(game, days) {
-        const { score, day, mode, totalTreats } = game.course, granted = days.wishes[day - 1], written = score.wishes?.[granted]; if (!written || day === 1 && !days.home[0]) return null;
-        const [kind, ...with_] = written, pick = with_[mode.step - 1] ?? with_[0];
-        return new Wish(kind, { n: kind === 'treats' ? Math.ceil(totalTreats * pick / 5) * 5 : pick, part: with_[0], kind: with_[0], things: WISH_THINGS[with_[0]] });
+        const { score, day, mode } = game.course, written = score.wishes?.[days.wishes[day - 1]], best = Math.floor(game.previousRecord?.score || 0); if (day === 1 && !days.home[0]) return null;
+        if (!written) return best ? new Wish('best', { n: best }) : null;
+        const [kind, ...with_] = written;
+        return new Wish(kind, { n: with_[mode.step - 1] ?? with_[0], part: with_[0], kind: with_[0], things: WISH_THINGS[with_[0]] });
     }
-    constructor(kind, about) { this.kind = kind; this.about = about; this.true = false; }
+    constructor(kind, about) { this.kind = kind; this.about = about; this.true = this.lost = false; }
     text(part, game) { const say = WISH_KINDS[this.kind][part]; return this.kind === 'kicks' && part === 'ask' ? say(game) : say(this.about); }
-    // Looked at a few times a second, and once more at the gate. Only ever turns true.
+    // Looked at a few times a second, and once more at the gate. It comes true or is lost once, and stays so.
     look(game, home = false) {
-        if (this.true) return false; const { now, last } = WISH_KINDS[this.kind];
+        if (this.true || this.lost) return false; const { now, last, lost } = WISH_KINDS[this.kind];
+        if (lost?.(game, this.about)) { this.lost = true; return false; }
         return this.true = Boolean(now?.(game, this.about) || home && last?.(game, this.about));
     }
 }

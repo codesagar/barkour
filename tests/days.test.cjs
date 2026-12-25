@@ -51,22 +51,65 @@ test('every day has a name, a light, words for its wishes and rosettes of its ow
     assert.equal(names.size, 20); assert.throws(() => api.TrailDays.of('texas', 5));
 });
 
-test('the first run on a trail asks for nothing; after that each day has two wishes, one at a time', () => {
+test('the first run on a trail asks for nothing; after that each day has two wishes, one at a time, and then always a better run', () => {
     const api = runtime(); assert.equal(gameFor(api, 3, 0, 0).wish, null);
     const days = wishes => ({ home: [1, 1, 1, 1], open: 4, up: 1, wishes: [wishes, 0, 0, 0], best: [0, 0, 0, 0] });
     for (const [wishes, kind] of [[0, 'kicks'], [1, 'streak'], [2, undefined]]) { api.Storage.saveDays('forest', 'EASY', days(wishes)); assert.equal(gameFor(api, 3, 0, 0).wish?.kind, kind); }
+    const first = idle(gameFor(api, 3, 0, 0, { day: 1 })), beat = () => { api.Storage.saveDays('forest', 'EASY', days(2)); return gameFor(api, 3, 0, 0); }, next = beat();
+    assert.equal(next.wish.kind, 'best'); assert.equal(next.wish.text('ask', next), `beat your best, ${Math.floor(first.score).toLocaleString('en-US')}`);
+    play(next); assert.equal(next.wish.true, true); assert.equal(api.Storage.getDays('forest', 'EASY').wishes[0], 2, 'it can be wished for again and again'); assert.ok(beat().wish.about.n > first.score);
+    assert.equal(idle(beat()).wish.true, false);
 });
 
 test('every wish can come true in a good run, and none does for a dog left to itself', () => {
-    const api = runtime();
+    const api = runtime(), kinds = new Set();
     for (let track = 0; track < 5; track++) for (let day = 1; day <= 4; day++) for (const slot of [0, 1]) for (const mode of day % 2 ? [0, 1] : [1, 2]) {
-        const mine = () => { const key = ['EASY', 'MEDIUM', 'HARD'][mode]; api.Storage.saveDays(ids[track], key, { home: [1, 1, 1, 1], up: day, wishes: [0, 1, 2, 3].map(() => slot), best: [0, 0, 0, 0] }); return gameFor(api, track, mode, (track + day) % 2); };
-        const game = mine(), { wish, course } = game, name = `${ids[track]} day ${day}, ${wish.kind}, mode ${mode}`, pace = 60 * course.paceAt(course.length / 2);
-        const line = `Neet’s wish: ${wish.text('ask', game)}.`, done = wish.text('done', game); assert.ok(line.length < 62, line); assert.ok(done.length < 45, done); assert.doesNotMatch(line + done, /undefined|NaN|\b(he|she|his|her|him)\b/i, name);
-        const also = wish.kind === 'rosettes' || wish.kind === 'ledges' ? [...course.platforms.filter(p => !p.front && (wish.kind === 'ledges' ? mode === 0 : mode === 0 && course.score.rosettes.includes('='))).map(p => p.worldEnd - 120),
-            ...course.pickups.filter(p => p.type === 'souvenir' && course.score.rosettes[p.slot] === 'S').map(p => p.worldX - pace * .78)] : [];
-        play(game, .5, also); assert.equal(game.state, 'COMPLETE', name); assert.equal(wish.true, true, `${name}: ${line}`); assert.equal(api.Storage.getDays(ids[track], ['EASY', 'MEDIUM', 'HARD'][mode]).wishes[day - 1], slot + 1, name);
-        const lazy = idle(mine()); assert.equal(lazy.wish.true, false, `${name}: true without a single press`); assert.equal(api.Storage.getDays(ids[track], ['EASY', 'MEDIUM', 'HARD'][mode]).wishes[day - 1], slot, name);
+        const key = ['EASY', 'MEDIUM', 'HARD'][mode], mine = () => { api.Storage.saveDays(ids[track], key, { home: [1, 1, 1, 1], up: day, wishes: [0, 1, 2, 3].map(() => slot), best: [0, 0, 0, 0] }); return gameFor(api, track, mode, (track + day) % 2); };
+        const game = mine(), { wish, course } = game, name = `${ids[track]} day ${day}, ${wish.kind}, mode ${mode}`; kinds.add(wish.kind);
+        const line = `Neet’s wish: ${wish.text('ask', game)}.`, done = wish.text('done', game); assert.ok(line.length < 66, line); assert.ok(done.length < 46, done); assert.doesNotMatch(line + done, /undefined|NaN|\b(he|she|his|her|him)\b/i, name);
+        // The ledges in Explorer are leapt by choice, and a close call takes a press at the very edge.
+        play(game, wish.kind === 'close' ? .02 : .5, wish.kind === 'ledges' && mode === 0 ? course.platforms.filter(p => !p.front).map(p => p.worldEnd - 120) : []);
+        assert.equal(game.state, 'COMPLETE', name); assert.equal(wish.true, true, `${name}: ${line}`); assert.equal(wish.lost, false, name); assert.equal(api.Storage.getDays(ids[track], key).wishes[day - 1], slot + 1, name);
+        const lazy = idle(mine()); assert.equal(lazy.wish.true, false, `${name}: true without a single press`); assert.equal(api.Storage.getDays(ids[track], key).wishes[day - 1], slot, name);
+        if (lazy.state === 'COMPLETE' && !['streak', 'close'].includes(wish.kind)) assert.equal(lazy.wish.lost, true, `${name}: nobody says that it is lost`);
+    }
+    assert.deepEqual([...kinds].sort(), ['close', 'dry', 'half', 'kicks', 'ledges', 'spare', 'stones', 'streak']);
+});
+
+test('a wish that came true or was lost stays so when the run carries on from the bowl', () => {
+    const api = runtime(), start = (track, day, slot) => { api.Storage.saveDays(ids[track], 'MEDIUM', { home: [1, 1, 1, 1], up: day, wishes: [slot, slot, slot, slot], best: [0, 0, 0, 0] }); return gameFor(api, track, 1, 0); };
+    // Runs with good presses to a little past the bowl, then stops pressing until the hearts are gone, and carries on well.
+    const relay = (game, before = .5) => {
+        const plan = pressed(game.course), bowl = game.course.bowls[0].worldX, at = plan.map(({ press: [a, b] }) => a + (b - a) * before); let next = 0;
+        while (game.distance < bowl + 60 && game.state === 'PLAYING') { while (next < at.length && game.distance >= at[next]) { game.jump(); next++; } game.updatePlaying(STEP); }
+        game.hearts = 1; idle(game); assert.equal(game.state, 'GAME_OVER'); game.carryOn(); game.state = 'PLAYING'; game.character.setState('run');
+        const rest = pressed(game.course).filter(item => item.press[0] > game.distance).map(({ press: [a, b] }) => (a + b) / 2); next = 0;
+        while (game.state === 'PLAYING') { while (next < rest.length && game.distance >= rest[next]) { game.jump(); next++; } game.updatePlaying(STEP); } assert.equal(game.state, 'COMPLETE'); return game;
+    };
+    const first = relay(start(3, 3, 0)); assert.deepEqual([first.wish.kind, first.wish.true], ['half', true], 'no bumps before the bowl, and none counted against it later');
+    const second = relay(start(1, 2, 1)); assert.deepEqual([second.wish.kind, second.wish.true, second.wish.lost], ['half', false, true], 'a second try after the bowl does not undo the bump');
+    const kicks = start(0, 4, 0); assert.equal(kicks.wish.kind, 'kicks'); for (const s of relay(kicks).course.surfaces) if (s.worldX < kicks.course.bowls[0].worldX) assert.equal(s.kicked, true);
+});
+
+test('a new wish is given time to be read, the same one is not said again', () => {
+    const api = runtime(), game = Object.assign(gameFor(api, 0, 1, 0, { day: 1 })); api.Storage.saveDays('texas', 'MEDIUM', { home: [1, 0, 0, 0], up: 1, wishes: [0, 0, 0, 0], best: [0, 0, 0, 0] });
+    game.startGame({ retry: true, day: 1 }); assert.equal(game.countdown, 2.4); game.startGame({ retry: true, day: 1 }); assert.equal(game.countdown, .6);
+    api.Storage.saveDays('texas', 'MEDIUM', { home: [2, 0, 0, 0], up: 1, wishes: [1, 0, 0, 0], best: [0, 0, 0, 0] }); game.startGame({ retry: true, day: 1 }); assert.equal(game.countdown, 2.4); assert.equal(game.wish.kind, 'ledges');
+});
+
+test('playing an earlier day again does not lose the place: the next day up is one that has not come home yet', () => {
+    const api = runtime(); for (let run = 0; run < 3; run++) toTheLine(gameFor(api, 0, 1, 0)); assert.equal(api.Storage.getDays('texas', 'MEDIUM').up, 4);
+    toTheLine(gameFor(api, 0, 1, 0, { day: 1 })); assert.equal(api.Storage.getDays('texas', 'MEDIUM').up, 4);
+    const last = toTheLine(gameFor(api, 0, 1, 0)); assert.equal(last.daysNow.all, true); assert.equal(last.daysNow.up, 1); assert.equal(toTheLine(gameFor(api, 0, 1, 0)).daysNow.all, false);
+});
+
+test('no two days of a trail run alike: the big one, the stampede and the bowl move, and so does the time between leaps', () => {
+    const api = runtime(), seconds = (course, from, to) => { let s = 0; for (let i = 0; i < 40; i++) s += (to - from) / 40 / (60 * course.paceAt(from + (to - from) * (i + .5) / 40)); return s; };
+    for (let track = 0; track < 5; track++) {
+        const shapes = [1, 2, 3, 4].map(day => { const { course } = gameFor(api, track, 1, 0, { day }), at = pressed(course).map(({ press: [a, b] }) => (a + b) / 2), gaps = at.slice(1).map((x, i) => seconds(course, at[i], x)), part = x => x / course.length;
+            return { quick: gaps.filter(g => g < 1.62).length, marks: [course.obstacles.find(o => o.giant).meetX, course.obstacles.find(o => o.smash).meetX, course.bowls[0].worldX].map(part) }; });
+        assert.ok(shapes[2].quick >= shapes[0].quick + 5 && shapes[2].quick >= shapes[1].quick + 5, `${ids[track]}: the third day is the quick one: ${shapes.map(s => s.quick)}`);
+        for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const moved = shapes[a].marks.reduce((sum, m, i) => sum + Math.abs(m - shapes[b].marks[i]), 0); assert.ok(moved > .06, `${ids[track]}: days ${a + 1} and ${b + 1} are built alike (${moved.toFixed(2)})`); }
     }
 });
 
@@ -77,7 +120,7 @@ test('the flag stands where the best run got to, on open ground, and is passed o
     for (let track = 0; track < 5; track++) for (let day = 1; day <= 4; day++) for (const part of [.15, .4, .6, .8]) {
         const length = gameFor(api, track, 1, 0, { day }).course.length; api.Storage.saveDays(ids[track], 'MEDIUM', { home: [1, 1, 1, 0], up: day, wishes: [2, 2, 2, 2], best: [0, 1, 2, 3].map(() => length * part) });
         const { flag, course } = gameFor(api, track, 1, 0); assert.ok(flag && flag.x > length * part && flag.x < length * .97, `${ids[track]} ${day} ${part}`);
-        for (const o of course.obstacles) if (!o.smash) assert.ok(Math.abs(o.meetX - flag.x) > o.width / 2 + 40, `${ids[track]} day ${day}: the flag stands in ${o.type}`);
+        for (const o of course.obstacles) assert.ok(Math.abs(o.meetX - flag.x) > o.width / 2 + 40, `${ids[track]} day ${day}: the flag stands in ${o.type}`);
         for (const p of course.platforms) assert.ok(flag.x < p.worldStart || flag.x > p.worldEnd, `${ids[track]} day ${day}: the flag stands under a ledge`);
         assert.equal(flag.home, day < 4);
     }

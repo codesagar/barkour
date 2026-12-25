@@ -149,9 +149,12 @@ class Game {
         this.toast = ''; this.toastTime = 0; this.toastPriority = 0; this.teachingTime = 0; this.effects = []; this.fractures = []; this.grains = null; this.shake = 0; this.milestone = 0; this.cameraGroundFraction = null;
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
         this.knocked = []; this.kickAt = null; this.pressedAt = -Infinity; this.streak = 0; this.bestStreak = 0; this.checkpoint = null; this.carried = 0; this.stunned = 0; this.resumeIn = 0; this.lastBumpFree = false; this.starFor = 1;
-        this.wetPaws = 0; this.bumped = new Set(); this.bumpsAtBowl = null; this.firstBumpAt = null; this.wish = null; this.flag = null; this.stepsTaken = 0; this.days = null;
+        this.wetPaws = 0; this.closeCalls = 0; this.bumped = new Set(); this.bumpsAtBowl = null; this.firstBumpAt = null; this.wish = null; this.flag = null; this.stepsTaken = 0; this.days = null;
         if (this.course.fitted && days && this.runContext.kind === 'full') { this.days = days; this.wish = Wish.next(this, days); this.flag = this.plantFlag(days); }
         if (carryOn) this.restore(carryOn);
+        else if (this.wish) { // a new wish is worth the time to read it, also on a second try
+            const asked = `${this.course.layoutId} ${this.wish.text('ask', this)}`; if (asked !== this.asked) this.countdown = 2.4; this.asked = asked;
+        }
         // Everything stands as it does where the dog starts, and has made its noises already.
         if (this.course.fitted) { this.course.moveFitted(this.distance); this.course.drainEvents?.(); }
         this.homecoming = typeof Homecoming !== 'undefined' ? Homecoming.for(this) : null;
@@ -167,13 +170,15 @@ class Game {
         this.audio.play('drink'); this.splashes?.(this.character.x + 40, this.character.groundY, 'bowl');
         this.checkpoint = Object.freeze({ distance: bowl.worldX, wallTime: this.wallTime, carried: this.carried,
             ...Object.fromEntries(['playTime','score','treats','mainTreats','souvenirs','smashes','jumps','damage','sectionScores','sectionIndex','sectionStartScore','bestStreak'].map(key => [key, Array.isArray(this[key]) ? [...this[key]] : this[key]])),
-            collected: this.course.pickups.map((item, index) => item.collected ? index : -1).filter(index => index >= 0) });
+            collected: this.course.pickups.map((item, index) => item.collected ? index : -1).filter(index => index >= 0),
+            kicks: this.course.surfaces.map((item, index) => item.kicked ? index : -1).filter(index => index >= 0) });
     }
     restore(from) {
-        const { distance, collected, ...kept } = from;
+        const { distance, collected, kicks = [], ...kept } = from;
         Object.assign(this, kept); this.sectionScores = [...from.sectionScores]; this.carried = from.carried + 1; this.checkpoint = from;
         for (const item of this.course.obstacles) if (item.worldX < distance + 40) item.passed = true;
         for (const item of this.course.surfaces) if (item.worldX < distance) item.used = true;
+        for (const index of kicks) this.course.surfaces[index].kicked = true;
         for (const item of this.course.bowls || []) if (item.worldX <= distance + 1) item.reached = true;
         this.course.pickups.forEach((item, index) => { if (collected.includes(index)) item.collected = true; else if (item.worldX < distance - 60) item.missed = true; });
         this.firstCleared = true;
@@ -184,14 +189,14 @@ class Game {
         const best = days.best[this.course.day - 1], { length, obstacles } = this.course; if (best < length * .08 || best > length * .95) return null;
         let x = best + 40;
         for (let moved = true; moved;) {
-            const o = obstacles.find(o => !o.smash && Math.abs(o.meetX - x) < o.width / 2 + 89), p = o ? null : this.course.platforms.find(p => x > p.worldStart - 60 && x < p.worldEnd + 59);
+            const o = obstacles.find(o => Math.abs(o.meetX - x) < o.width / 2 + 89), p = o ? null : this.course.platforms.find(p => x > p.worldStart - 60 && x < p.worldEnd + 59);
             moved = Boolean(o || p); if (o) x = o.meetX + o.width / 2 + 90; else if (p) x = p.worldEnd + 60;
         }
         return x < length * .97 ? { x, home: days.home[this.course.day - 1] > 0, at: null } : null;
     }
     // Past the flag: further than ever, or, once this day has been brought home, further without a bump.
     passFlag() {
-        const flag = this.flag; if (!flag || flag.at !== null || this.distance < flag.x) return; flag.at = this.playTime;
+        const flag = this.flag; if (!flag || flag.at !== null || this.distance < flag.x) return; flag.at = this.playTime; flag.passed = true;
         if (!flag.home || !this.damage) { flag.beaten = true; this.audio.play('streak', 5); this.say(flag.home ? 'Best start yet!' : 'Further than ever!', 1.3); }
     }
     // The end of a run on this day, home or not: what it adds to the days, and which day is up next.
@@ -200,12 +205,17 @@ class Game {
         const fresh = home && !days.home[i], clean = this.firstBumpAt ?? this.course.length, reach = home || days.home[i] ? clean : this.distance;
         const next = { up: days.up, home: [...days.home], wishes: [...days.wishes], best: [...days.best] };
         next.best[i] = Math.round(fresh ? clean : Math.max(days.best[i], reach));
-        if (home) { next.home[i]++; if (this.wish?.look(this, true) || this.wish?.true) next.wishes[i]++; next.up = this.course.day % TrailDays.COUNT + 1; }
+        if (home) { next.home[i]++; if (this.wish?.look(this, true) || this.wish?.true) next.wishes[i]++; next.up = this.dayAfter(next.home, days.open); }
         const { id } = this.course.track, { difficulty } = this.runContext; Storage.saveDays(id, difficulty, next);
-        this.daysNow = Storage.getDays(id, difficulty); this.daysNow.opened = this.daysNow.open > days.open ? this.daysNow.open : 0;
+        this.daysNow = Storage.getDays(id, difficulty); this.daysNow.opened = this.daysNow.open > days.open ? this.daysNow.open : 0; this.daysNow.all = fresh && next.home.every(Boolean);
+    }
+    // After a homecoming: the next day in turn that has not been brought home yet, or simply the next.
+    dayAfter(home, open) {
+        const turn = [1, 2, 3, 4].map(n => (this.course.day - 1 + n) % TrailDays.COUNT + 1); // the one just run comes last
+        return turn.find(day => !home[day - 1] && day <= Math.max(open, this.course.day + 1)) || turn[0];
     }
     // What was bumped stays bumped: carrying on is a second try at the rest, not a clean run.
-    carryOn() { if (this.state === 'GAME_OVER' && this.checkpoint) this.startGame({ retry: true, day: this.course.day, carryOn: { ...this.checkpoint, damage: this.damage, carried: this.carried, wetPaws: this.wetPaws, bumped: this.bumped, firstBumpAt: this.firstBumpAt, bumpsAtBowl: this.damage } }); }
+    carryOn() { if (this.state === 'GAME_OVER' && this.checkpoint) this.startGame({ retry: true, day: this.course.day, carryOn: { ...this.checkpoint, damage: this.damage, carried: this.carried, wetPaws: this.wetPaws, bumped: this.bumped, closeCalls: this.closeCalls, firstBumpAt: this.firstBumpAt, bumpsAtBowl: this.bumpsAtBowl, wish: this.wish } }); }
     returnToMenu() {
         this.audio.stop?.(); this.inputHandler?.clear();
         this.state = 'START'; this.lastTime = null; this.accumulator = 0; this.effects = []; this.fractures = [];
@@ -486,7 +496,7 @@ class Game {
         if (this.runContext.kind === 'full') this.score += 40 + 5 * Math.min(20, this.streak);
         if (o.smash) return;
         this.addFlow('Clean clear');
-        const close = !o.gap && !o.over && o.spare < 6; if (close) o.brushed = this.playTime;
+        const close = !o.gap && !o.over && o.spare < 6; if (close) { o.brushed = this.playTime; this.closeCalls++; }
         if (STREAKS[this.streak]) { this.praise('streak'); if (this.streak >= 10) this.heartBack(); } else if (close) this.praise('whisker');
         if (o.tutorial && !this.firstCleared) { this.firstCleared = true; this.notify('Good dog!', true); }
     }

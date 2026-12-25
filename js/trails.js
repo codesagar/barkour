@@ -40,6 +40,13 @@ const TRAIL_MODES = Object.freeze({
     HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], roll: .30, land: .56, kick: .38, step: 3, steps: 142, hearts: 3 })
 });
 
+// A day may have a gait of its own (js/trail-days.js): `tempo` stretches or shortens the time from leap to
+// leap, `pace` how fast the ground goes by, `room` the time to press in one mode, where a day turns out harder. A leap with its take-off takes 1.42 s, and a late one eats into
+// the next, so no slot gets shorter than this.
+const TRAIL_SLOT_FLOOR = Object.freeze({ EASY: [1.7, 1.62], MEDIUM: [1.58, 1.5], HARD: [1.53, 1.47] });
+const trailMode = (key, { tempo = 1, pace = 1, room = {} } = {}) => tempo === 1 && pace === 1 && !room[key] ? TRAIL_MODES[key]
+    : Object.freeze({ ...TRAIL_MODES[key], room: TRAIL_MODES[key].room.map(r => r * (room[key] || 1)), speed: TRAIL_MODES[key].speed.map(v => v * pace), slot: TRAIL_MODES[key].slot.map((s, end) => Math.max(TRAIL_SLOT_FLOOR[key][end], s * tempo)) });
+
 // What stands on each trail. `h` and `w` are the smallest and largest that still look right.
 const TRAIL_KINDS = Object.freeze({
     fence: { h: [84, 200], w: [58, 210] }, saguaro: { h: [104, 212], w: [62, 190] }, hay: { h: [118, 186], w: [150, 340], dome: true },
@@ -219,7 +226,7 @@ const FittedCourse = {
 
     buildFitted(track, difficulty, body = null, day = 1) {
         const key = Object.keys(CONFIG.DIFFICULTY).find(name => CONFIG.DIFFICULTY[name] === difficulty) || 'EASY';
-        const score = typeof TrailDays === 'undefined' ? TRAIL_SCORES[track.id] : TrailDays.of(track.id, day), skin = TRAIL_SKINS[track.id], mode = TRAIL_MODES[key];
+        const score = typeof TrailDays === 'undefined' ? TRAIL_SCORES[track.id] : TrailDays.of(track.id, day), skin = TRAIL_SKINS[track.id], mode = trailMode(key, score);
         Object.assign(this, { track, fitted: true, modeKey: key, mode, skin, body, score, day, version: 3, layoutId: `${track.id}-v3-recovery-${TRAIL_LAYOUT_REVISION}${day > 1 ? `-day-${day}` : ''}`,
             journey: { ...JOURNEYS[track.id], signature: score.signature, souvenir: score.souvenir }, unit: difficulty.INITIAL_SPEED * 60,
             obstacles: [], pickups: [], surfaces: [], platforms: [], landmarks: [], routeGates: [], recoveryZones: [], warnings: [], powerMoments: [],

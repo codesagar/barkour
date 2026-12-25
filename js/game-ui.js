@@ -14,7 +14,8 @@ const TRAIL_LESSONS = Object.freeze({
     spring: { text: 'Press just before it to bounce higher', wait: 'Wait for it…', times: 3 },
     step: { text: 'Press to leap up', wait: 'Wait for it…', times: 3 },
     bough: { text: 'Stay low', times: 3 },
-    star: { text: 'A star. Run right into it', times: 2 }
+    star: { text: 'A star. Run right into it', times: 2 },
+    flag: { text: 'Your flag. The best run got this far', times: 2 }
 });
 
 // Where each rosette hangs, by its letter in the trail's score (TRAIL_SCORES) and what stands there.
@@ -184,13 +185,13 @@ class GameUI {
     // The day that is up on the chosen trail, by name, with a dot for each of the four.
     updateDay() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex], days = Storage.getDays(track.id, game.speedOptions[game.selectedSpeedIndex]), many = days.open > 1, name = TrailDays.name(track.id, days.up);
-        const wishes = days.home[days.up - 1] || days.up > 1 ? 2 - days.wishes[days.up - 1] : 0;
+        const home = days.home[days.up - 1], best = Storage.getTodaysRecords()[Storage.recordKey(track.id, game.speedOptions[game.selectedSpeedIndex], 'fixed', days.up)]?.score;
         this.elements.stage.classList.toggle('has-days', many);
         document.querySelectorAll('.day-button').forEach(button => {
             button.innerHTML = `<b>${name}</b><i aria-hidden="true">${days.home.map((n, i) => `<s class="${i + 1 === days.up ? 'up' : ''} ${n ? 'home' : ''} ${i < days.open ? '' : 'shut'}"></s>`).join('')}</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
             button.setAttribute('aria-label', `${name}, day ${days.up} of 4 on this trail. ${days.open > 1 ? 'Press for the next day.' : ''}`);
         });
-        this.text('destinationTag', many ? wishes ? `${this.friend()} has a wish today.` : 'Every wish came true.' : track.tag);
+        this.text('destinationTag', !many || days.up === 1 && !home ? track.tag : days.wishes[days.up - 1] < 2 ? `${this.friend()} has a wish today.` : best ? `Your best here: ${Math.floor(best).toLocaleString()}` : track.tag);
     }
     nextDay() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex], difficulty = game.speedOptions[game.selectedSpeedIndex], days = Storage.getDays(track.id, difficulty);
@@ -300,7 +301,7 @@ class GameUI {
         if (state === 'PAUSED') this.focus('resumeButton');
         else if (waiting) this.focus('gameCanvas');
         else if (ended) {
-            const main = state === 'PRACTICE_COMPLETE' ? 'fullTrailButton' : state === 'COMPLETE' ? 'nextButton' : state === 'GAME_OVER' && this.game.checkpoint ? 'carryOnButton' : 'retryButton';
+            const main = state === 'PRACTICE_COMPLETE' ? 'fullTrailButton' : state === 'COMPLETE' ? this.game.daysNow && !this.game.daysNow.home[this.game.daysNow.up - 1] ? 'retryButton' : 'nextButton' : state === 'GAME_OVER' && this.game.checkpoint ? 'carryOnButton' : 'retryButton';
             if (this.game.homecoming) this.lockCard(state === 'COMPLETE' ? .4 : .3, main); else this.focus(main);
         }
         else if (['COUNTDOWN','PLAYING'].includes(state)) this.focus('gameCanvas');
@@ -309,7 +310,7 @@ class GameUI {
     // What the dog past the gate is hoping for on this run, and whether it has come true yet.
     wishLine() {
         const { wish } = this.game; if (!wish) return ''; const line = wish.text('ask', this.game);
-        return wish.true ? `${this.friend()}’s wish has come true.` : `${this.friend()}’s wish: ${this.say(line)}.`;
+        return wish.true ? `${this.friend()}’s wish has come true.` : wish.lost ? `${this.friend()}’s wish has to wait for another run: ${this.say(line)}.` : `${this.friend()}’s wish: ${this.say(line)}.`;
     }
     // Under the count: which day it is, and the wish. Not on a quick second try, and not on anybody's first run.
     showDay(counting) {
@@ -437,7 +438,9 @@ class GameUI {
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
         const since = g.playTime - run.rosetteAt; if (since < (state ? .9 : 1.7) && state !== 'now') { line = `Rosette ${g.souvenirs} of 3`; state = 'prize'; }
         // Said the first few times, so that a press at the top of a ramp is known for what it was.
-        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'Perfect timing!';
+        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (g.wish?.kind === 'kicks' && !g.wish.lost || (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4)) {
+            line = 'Perfect timing!'; if (g.wish?.kind === 'kicks' && !g.wish.lost) line += ` ${g.course.surfaces.filter(s => s.kicked).length} of ${g.course.surfaces.length}`;
+        }
         this.hint(this.say(line), state, run.cuePart);
     }
     // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
@@ -462,6 +465,8 @@ class GameUI {
             for (const s of g.course.surfaces) if (!s.used) meet(s.climb ? 'ramp' : 'spring', s, s.worldX + (s.climb ? s.width / 2 : 0));
             for (const p of g.course.platforms) if (p.front) meet('step', p, p.worldStart);
             for (const p of g.course.pickups) if (p.type === 'star' && !p.collected && !p.missed) meet('star', p, p.worldX);
+            // The flag of the best run is named when nothing else needs saying.
+            if (g.flag && !g.flag.passed && (!next || known(next)) && (this.lessons.leap || 0) >= TRAIL_LESSONS.leap.times) { next = null; meet('flag', g.flag, g.flag.x); }
             if (next && !known(next)) run.lesson = next;
         }
         return run.lesson ? this.lessonText(g, run, run.lesson, speed) : '';
@@ -554,6 +559,7 @@ class GameUI {
     runStory() {
         const g = this.game, name = g.character.asset.displayName || g.character.asset.assetId, course = g.course, say = [], add = (weight, kind, text) => say.push({ weight, kind, text }), count = GameUI.count;
         const kicks = course.surfaces.filter(s => s.kicked).length, ledges = course.platforms.filter(p => !p.front), crossed = this.run?.course === course ? this.run.ledges.size : 0;
+        if (g.daysNow?.all) add(120, 'days', `All four days of ${course.track.name} are home now.`);
         if (g.wish?.true) add(110, 'wish', `${`${this.friend()}’s wish came true.`.replace(/ /g, '\u00a0')} ${g.wish.text('done', g).replace(/ /g, '\u00a0')}`);
         const whisker = course.obstacles.find(o => o.passed && !o.hit && !o.gap && !o.over && o.spare < 6);
         if (!g.damage && g.souvenirs === 3) add(100, 'perfect', 'Every rosette and not one bump. What a run.');
@@ -571,7 +577,7 @@ class GameUI {
         if (g.damage >= 6) add(35, 'bumps', `Bumps and all, ${name} never stopped running.`);
         add(10, 'home', `${name} made it home.`);
         say.sort((a, b) => b.weight - a.weight);
-        const pick = say[0].kind === this.lastStory && say[0].kind !== 'wish' && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
+        const pick = say[0].kind === this.lastStory && say[0].weight < 105 && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
         return pick.text;
     }
     // The last bump in words, from what the game found out about it: `tip` looks back in a glance
@@ -640,9 +646,12 @@ class GameUI {
         return (typeof places === 'object' ? places[{ '=': skin.ledge, W: skin.giant, M: skin.spring, P: skin.P, L: skin.G }[letter]] || places.any : places) || course.beatById[prize.beatId]?.name || '';
     }
     showHome(next, retry) {
+        const panel = this.elements.resultPanel;
         const g = this.game, course = g.course, name = g.character.asset.displayName || g.character.asset.assetId, count = GameUI.count;
         document.getElementById('resultTitle').textContent = `Good dog, ${name}.`;
         document.getElementById('resultMessage').textContent = this.runStory();
+        // A wish that didn't come true is still there next time, and that is worth knowing now.
+        const hoping = Boolean(g.wish) && !g.wish.true; panel.classList.toggle('still-hoping', hoping); document.getElementById('resultWish').textContent = hoping ? `${this.friend()} still has a wish: ${this.say(g.wish.text('ask', g))}.` : '';
         const short = g.treatTarget - g.treats, row = (earned, icon, title, note) => `<li class="${earned ? 'earned' : ''}">${icon}<b>${title}</b><small>${note}</small></li>`;
         const star = earned => `<span class="star" role="img" aria-label="${earned ? 'Star earned' : 'Star not earned yet'}">${earned ? '★' : '☆'}</span>`;
         document.getElementById('starRow').innerHTML = row(true, star(true), 'Home', FinishPhoto.time(FinishPhoto.runTime(g)))
@@ -660,10 +669,12 @@ class GameUI {
         document.getElementById('resultTally').innerHTML = `Score <b>${score.toLocaleString()}</b> · ${!best ? course.day > 1 ? `first time home, ${TrailDays.name(course.track.id, course.day)}` : 'first time home on this trail' : score > best.score ? 'your best yet' : `best so far <b>${Math.floor(best.score).toLocaleString()}</b>`}`;
         // Another run is another day. One that has just opened, or still has something to bring home, is as good an answer as the next trail.
         const { difficulty } = g.runContext, days = g.daysNow || Storage.getDays(course.track.id, difficulty), day = days.up, ahead = this.trailProgress(course.track, difficulty, undefined, day);
-        const title = TrailDays.name(course.track.id, day), up = `${days.home[day - 1] ? 'Up next' : 'New day'}: ${title}`, left = days.wishes[day - 1] < 2 || !ahead.rosettes.every(Boolean) || (ahead.record?.stars || 0) < 3;
+        const title = TrailDays.name(course.track.id, day), missing = ahead.rosettes.filter(found => !found).length;
+        // The button says where it leads, and why to go there.
+        const up = !days.home[day - 1] ? `New day: ${title}` : `${title}: ${missing ? `${missing} rosette${missing > 1 ? 's' : ''} left` : days.wishes[day - 1] < 2 ? `${this.friend()} has a wish` : `beat ${Math.floor(ahead.record?.score || 0).toLocaleString()}`}`;
         const track = TRACKS[(g.selectedTrackIndex + 1) % TRACKS.length];
         next.innerHTML = `<span>Next<small>${track.name}</small></span>`; next.setAttribute('aria-label', `Next trail: ${track.name}`);
-        retry.innerHTML = `<span>Run again<small>${up}</small></span>`; retry.setAttribute('aria-label', `Run again. ${up}`); retry.className = left ? 'primary-button' : 'secondary-button';
+        retry.innerHTML = `<span>Run again<small>${up}</small></span>`; retry.setAttribute('aria-label', `Run again. ${up}`); retry.className = 'primary-button';
     }
     showOlderResult() {
         const g = this.game, finished = g.state === 'COMPLETE', practicing = g.runContext?.kind === 'practice';

@@ -40,8 +40,10 @@ function checkDay(day) {
             assert.equal(course.layoutId, `${course.track.id}-v3-recovery-5-day-${day}`); assert.equal(api.Storage.layoutMatchesTrack(course.track.id, course.layoutId), true);
             assert.equal(prizes.map(p => p.slot).sort().join(), '0,1,2', name); assert.equal(course.bowls.length, 1, name); assert.equal(course.obstacles.filter(o => o.giant).length, 1, name);
             assert.ok(course.obstacles.filter(o => o.smash).length >= 7, `${name}: something to run through`);
-            const [from, to] = course.mode.speed, seconds = course.length * Math.log(to / from) / (60 * (to - from)); assert.ok(seconds > 60 && seconds < 90, `${name} lasts ${seconds.toFixed(1)} s`);
+            const [from, to] = course.mode.speed, seconds = course.length * Math.log(to / from) / (60 * (to - from)); assert.ok(seconds > 58 && seconds < 92, `${name} lasts ${seconds.toFixed(1)} s`);
             if (!dog && mode === 1) assert.notEqual(course.score.acts.map(a => a.MEDIUM).join(), first.acts.map(a => a.MEDIUM).join(), name);
+            // The card names each rosette by its letter, so the letters have to stand in the order of the trail.
+            const hangs = { S: 'step', P: 'stone', W: 'giant', '=': 'ledge' }; for (const p of prizes) { const letter = course.score.rosettes[p.slot], act = course.score.acts.find(a => a.id === p.beatId); assert.ok(act[MODES[mode]].includes(letter), `${name}: ${letter} is not in ${act.name}, ${hangs[letter] || ''}`); }
         });
     });
     test(`day ${day}: pressing where the trail says to gets home clean, early or late`, () => {
