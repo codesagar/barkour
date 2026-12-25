@@ -241,6 +241,7 @@ h1 em {color:#886344}
  .hud-act {transform:translateX(-10px)}
  .menu-copy {display:contents}
  .menu-head {order:1; padding:0 8px}
+ .menu-head,.menu-head :is(em,p) {color:#17302A} /* straight on the sky, whichever trail's it is */
  .night-theme .menu-head,.night-theme .menu-head :is(em,p) {color:#FFF0D5}
  .menu-intro {margin:8px 0 0; font-weight:600}
  .menu-controls {order:3; margin-top:auto; padding:12px; background:var(--cream); border-radius:20px}
