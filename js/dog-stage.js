@@ -37,17 +37,20 @@ const DogStage = {
         for (const p of [pose.hip, pose.spineMid, pose.neckBase, pose.head]) point(p);
         for (const [id] of this.LEGS) pose.legs.find(leg => leg.id === id).joints.forEach(point);
         for (const ear of pose.ears) ear.forEach(angle);
-        pose.tail.forEach(point); pose.tailHair.forEach(angle);
+        pose.tail.forEach(point); pose.tailHair.forEach(angle); angle(pose.bodyAngle); angle(pose.flex);
         return out;
     },
     unpack(list) {
         const joints = this.LEGS.reduce((sum, [, n]) => sum + n, 0), size = 6 + 2 * (4 + joints + this.TAIL) + 2 * this.EARS + this.TAIL - 1;
-        if (!Array.isArray(list) || list.length !== size || !list.every(Number.isFinite)) return null;
+        // Photos kept before the trunk's own angle and bend were saved end two numbers earlier.
+        const whole = list?.length === size + 2;
+        if (!Array.isArray(list) || (list.length !== size && !whole) || !list.every(Number.isFinite)) return null;
         let at = 0; const next = () => list[at++], point = () => ({ x: next(), y: next() }), many = (n, one) => Array.from({ length: n }, one);
         const pose = { rootX: 0, rootY: 0, phase: next(), wind: next(), running: next(), blink: next(), time: next() }, tilt = next();
         pose.hip = point(); pose.spineMid = point(); pose.neckBase = point(); pose.head = { ...point(), angle: tilt };
         pose.legs = this.LEGS.map(([id, n]) => ({ id, joints: many(n, point) }));
         pose.ears = many(2, () => many(this.EARS, next)); pose.tail = many(this.TAIL, point); pose.tailHair = many(this.TAIL - 1, next);
+        pose.bodyAngle = whole ? next() : Math.atan2(pose.neckBase.y - pose.hip.y, pose.neckBase.x - pose.hip.x) + .04; pose.flex = whole ? next() : 0;
         return pose;
     }
 };

@@ -69,26 +69,32 @@ def clean_edges(colour, alpha):
     return colour * (1 - edge) + np.clip(inner * np.clip(tone, .35, 1.35)[..., None], 0, 255) * edge
 
 
-def fade(alpha, box, start, end, soft):
-    """Melt a part away toward `start`: soft outline near it, whole again from `end` on."""
-    x, y, w, h = box
-    part = alpha[y:y + h, x:x + w]
-    pad = soft * 3
-    inside = np.clip((blur(np.pad(part, pad), soft)[pad:-pad, pad:-pad] - .5) * 2.2, 0, 1)
-    ax, ay = end[0] - start[0], end[1] - start[1]
+def ease(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def seat(alpha, shell):
+    """Fit every head to the neck it is sewn to (`sew` in the shell data): its lower edge melts
+    away, but only over the neck itself. The throat and the nape keep their painted outline,
+    trimmed by `drop` where it would stand off the neck."""
+    head, trunk, (jx, jy) = shell['parts']['head'], shell['parts']['body'], shell['head']['joint']
+    x, y, w, h = head['box']
+    bx, by, bw, bh = trunk['box']
+    ox, oy = trunk['joints'][-1][0] - jx, trunk['joints'][-1][1] - jy
     yy, xx = np.mgrid[y:y + h, x:x + w]
-    along = np.clip(((xx - start[0]) * ax + (yy - start[1]) * ay) / (ax * ax + ay * ay), 0, 1)
-    along = along * along * (3 - 2 * along)
-    part *= (inside * inside * (3 - 2 * inside) * np.clip(along * 3.4 - .35, 0, 1)) * (1 - along) + along
-
-
-def crisp(alpha, box, soft=2):
-    """Where a melted edge shows past the neck, give it an outline instead of a haze."""
-    x0, y0, x1, y1 = box
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    inside = np.clip(np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy)) / 12, 0, 1)
-    part = alpha[y0:y1, x0:x1]
-    part += (np.clip((blur(part, soft) - .5) * 5 + .5, 0, 1) - part) * inside
+    inside = (xx + ox >= bx) & (xx + ox < bx + bw) & (yy + oy >= by) & (yy + oy < by + bh)
+    neck = np.where(inside, alpha[np.clip(yy + oy, 0, alpha.shape[0] - 1), np.clip(xx + ox, 0, alpha.shape[1] - 1)], 0)
+    neck = ease(blur(neck.astype(np.float32), 6) * 2.4 - 1.4)       # well inside its edge, which moves as the neck turns
+    (ax, ay), (ex, ey) = head['melt']
+    along = ease(((xx - ax) * (ex - ax) + (yy - ay) * (ey - ay)) / ((ex - ax) ** 2 + (ey - ay) ** 2))
+    stay = 1 - neck * (1 - along)
+    for line in head.get('drop', []):
+        mask = Image.new('L', (w * 4, h * 4), 255)
+        ImageDraw.Draw(mask).polygon([((px - x) * 4, (py - y) * 4) for px, py in line], fill=0)
+        stay = stay * blur(np.asarray(mask.resize((w, h), Image.BOX), np.float32) / 255, 1)
+    for left, top in [(x, y)] + [face['at'] for face in shell['faces'].values()]:
+        alpha[top:top + h, left:left + w] *= stay
 
 
 def paint_eye(head, shell):
@@ -139,7 +145,12 @@ def trim(alpha, part):
     ImageDraw.Draw(mask).polygon([((px - ox) * zoom + pad, (py - oy) * zoom + pad) for px, py in part['cut']['keep']], fill=255)
     inside = np.asarray(mask).astype(np.float32) / 255
     inside[:pad + soft * 2] = 0
-    alpha[y:y + h, x:x + w] *= np.clip(blur(inside, soft)[pad:-pad, pad:-pad] * 1.25 - .12, 0, 1)
+    edge = np.clip(blur(inside, soft)[pad:-pad, pad:-pad] * 1.25 - .12, 0, 1)
+    if 'firm' in part['cut']:                              # the elbow leaves the ribs when the leg swings
+        first, last = part['cut']['firm']
+        firm = ease((np.arange(h) / zoom + oy - first) / (last - first))[:, None]
+        edge = edge * (1 - firm) + blur(inside, .8)[pad:-pad, pad:-pad] * firm
+    alpha[y:y + h, x:x + w] *= edge
 
 
 def match_coat(colour, part):
@@ -153,22 +164,22 @@ def match_coat(colour, part):
     colour[y:y + h, x:x + w] = np.clip(dark * (1 - pale) + art * np.array(coat['light'], np.float32) * pale, 0, 255)
 
 
-def ease(t):
-    t = np.clip(t, 0, 1)
-    return t * t * (3 - 2 * t)
-
-
 def dye(colour, alpha, shell):
     """Give the finished painting the dog's own coat (`palette` in the shell data). Light and
     shade stay as painted; the irises are left alone. All parts and faces are done together,
     so the coat is one coat everywhere."""
     paint, tone = shell['palette'], (colour @ np.array([.3, .59, .11], np.float32))[..., None]
     r, g, b = (colour[..., i:i + 1] for i in range(3))
+    def hue(level):                                       # the light hairs of a dark coat are nearly grey
+        return 1 + (np.array(paint['dark'], np.float32) - 1) * (1 - .6 * ease((level - 60) / 90))
+
     if 'dark' in paint:                                   # dark hair to one hue, pale hair a little quieter
         near = (blur(tone[..., 0] * alpha, 9) / (blur(alpha, 9) + 1e-3))[..., None]
         pale = ease((tone * .5 + near * .5 - paint['from'][0]) / (paint['from'][1] - paint['from'][0]))
+        cast = (blur((r - b)[..., 0] * alpha, 5) / (blur(alpha, 5) + 1e-3))[..., None]       # cream in shade is still cream
+        pale = np.maximum(pale, ease((cast - paint['cream'][0]) / (paint['cream'][1] - paint['cream'][0])))
         pink = ease((r - g - 48) / 24) * ease((b - g + 30) / 24)          # tongue and lips
-        new = tone * np.array(paint['dark'], np.float32) * (1 - pale) + (tone + (colour - tone) * paint['pale']) * pale
+        new = tone * hue(tone) * (1 - pale) + (tone + (colour - tone) * paint['pale']) * pale
         new = new * (1 - pink) + colour * pink
     else:
         warm = ease((g - b - 12) / 36)                    # the coat, not the pink of an ear
@@ -186,7 +197,8 @@ def dye(colour, alpha, shell):
             silver = np.clip(ease((down - .62) / .5) * .75 + rim * .55, 0, 1)[..., None]
             old = tone[spot]
             middle = np.median(old[alpha[spot] > .9])
-            new[spot] = (old / middle) ** rule['depth'] * (rule['tone'] * (1 - silver) + rule['end'] * silver) * np.array(paint['dark'], np.float32)
+            level = (old / middle) ** rule['depth'] * (rule['tone'] * (1 - silver) + rule['end'] * silver)
+            new[spot] = level * hue(level)
     if 'sable' in paint:                                  # darker hair along the back, thinning down the sides
         amount, deep, (full, none) = paint['sable']
         x, y, w, h = shell['parts']['body']['box']
@@ -283,23 +295,13 @@ def build(name, shell):
     for part in shell['parts'].values():
         if 'keep' in part.get('cut', {}):
             trim(alpha, part)
-        for rule in part.get('fade', []):
-            fade(alpha, part['box'], *rule)
         if 'tint' in part:                                # painted a shade off the coat it grows from
             x, y, w, h = part['box']
             colour[y:y + h, x:x + w] = np.clip(colour[y:y + h, x:x + w] * np.array(part['tint'], np.float32), 0, 255)
         if 'coat' in part:
             match_coat(colour, part)
     colour = dye(colour, alpha, shell)
-    head = shell['parts']['head']
-    for face in shell['faces'].values():
-        dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]
-        for start, end, soft in head['fade']:
-            fade(alpha, [*face['at'], *head['box'][2:]], (start[0] + dx, start[1] + dy), (end[0] + dx, end[1] + dy), soft)
-    for x0, y0, x1, y1 in head.get('crisp', []):
-        for at in [head['box'][:2]] + [face['at'] for face in shell['faces'].values()]:
-            dx, dy = at[0] - head['box'][0], at[1] - head['box'][1]
-            crisp(alpha, (x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+    seat(alpha, shell)
     if 'hair' in shell:
         draw_locks(colour, alpha, shell['hair'])
     return Image.fromarray(np.dstack([colour, alpha * 255]).round().astype(np.uint8), 'RGBA')

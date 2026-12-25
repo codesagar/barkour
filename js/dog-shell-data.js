@@ -7,9 +7,7 @@
 //   hind  hip, stifle, hock, paw, toe          fore  top of shoulder blade, shoulder,
 //   ears  root, tip                                  elbow, wrist, paw, toe
 //   tail  root to tip
-// `bend` is how gradually the coat folds at each inner joint. `fade` melts a part
-// into the one beneath it: gone at the first point, whole from the second, softness
-// (a list: every entry applies).
+// `bend` is how gradually the coat folds at each inner joint.
 // `girth` slims a part across its bones: one number, or several spread evenly from the
 // first joint to the last. `chest` is where the body stops following the neck,
 // measured down from the neck joint: from the first distance, wholly past the second.
@@ -17,7 +15,8 @@
 // far-side legs. `scale` turns sheet pixels into skeleton units.
 // `cut` takes a part from a painting of the whole standing dog instead of the sheet: `at` is
 // the point of the painting that lands on the box's corner, `zoom` its scale, and `keep` the
-// outline (points on the painting) of what belongs to a leg, softened by `soft`.
+// outline (points on the painting) of what belongs to a leg, softened by `soft` where it lies on
+// the ribs and cut `firm` between and below these two heights, where an elbow leaves them.
 // `skin` joins a leg to the body: held by the ribs up to the first point, by the leg's own
 // bones from the second. `follow` is how the trunk under it gives way: fully at the first x,
 // not at all from the second, and by what share. `coat` brings such a part to the head's coat.
@@ -25,15 +24,23 @@
 // between: `line` is that stretch of the painted outline as a cubic curve (seat bone to hock,
 // breast to forearm), `side` which side of it is outside, `ends` the shares over which it
 // leaves the body and joins the leg, `deep` how far into the limb it still carries the coat,
-// `full` how much it fills out when slack, `swell` when the leg swings back.
+// `full` how much it fills out when slack, `swell` when the leg swings back. A line with `fold`
+// (the flank, down to the shin) only holds a leg swung back: from the first share, wholly by the
+// second.
 // `nape` fills the angle over the shoulders when the trunk tips down with the head held up:
 // how much, how far behind and ahead of the neck joint, and how far above it that is complete.
+// `belly` is drawn up at the same time: how much, around which x and how wide, from which y and
+// over how many px. `seat` tucks the rump as the hind legs reach forward: how much, how far behind
+// the hip that is complete, how far above the hip it begins and over how many px down.
 // `palette` is the coat, laid over the finished art without touching light, shade or iris.
 // A dark coat: hair takes the hue `dark` below the tones `from`, and pale hair keeps the share
 // `pale` of its colour; `ear` is a tone for the ears, one for the ends of their hair, and
-// contrast. A light coat: `mute` is the share of colour kept, `tint` a last correction, and
+// contrast; hair that is `cream` by its own colour (red over blue) stays so in the shade.
+// A light coat: `mute` is the share of colour kept, `tint` a last correction, and
 // `sable` darkens the back: how much, how far down the sides, and where it ends at the neck.
-// A head's `crisp` boxes give a melted edge that shows past the neck a clean outline.
+// A head's lower part is sewn to the neck: held by it at the first point of `sew`, free of it
+// from the second. Between the points of `melt` its painting fades into the neck's, and `drop`
+// cuts away what would stand off the neck at the throat and the nape.
 // An ear's `base` is the edge that stays on the head, front to back, and `tip` its far end.
 // `tail.points` is how much of the skeleton's tail the painted one follows, `tail.bones` how
 // many tail bones the dog has: none for a dog with only a stub, which may also be drawn at
@@ -54,12 +61,12 @@ const DOG_SHELL_DATA = /* data */{
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.83, 0.75, 0.68],
     "palette": {"mute": 0.74, "tint": [1.0, 0.95, 0.96], "sable": [[0.15, 0.21, 0.25], 115, [455, 530]]},
     "parts": {
-      "body": {"box": [20, 40, 546, 356], "joints": [[112, 203], [270, 185], [453, 188], [521, 87]], "bend": [110, 80], "chest": [-120, 60], "nape": [110, 260, 110, 90], "cut": {"source": "neet-trunk.png", "at": [392, 164], "zoom": 0.7361}},
-      "head": { "box": [704, 116, 304, 250], "joints": [[800, 262], [980, 262]], "bend": [], "fade": [[[782, 322], [822, 236], 8], [[858, 326], [848, 276], 6]], "crisp": [[812, 276, 900, 340], [704, 214, 762, 300]] },
+      "body": {"box": [20, 40, 546, 356], "joints": [[112, 203], [270, 185], [453, 188], [521, 87]], "bend": [110, 80], "chest": [-120, 60], "nape": [110, 260, 110, 90], "belly": [60, 285, 105, 230, 90], "seat": [30, 85, 125, 190], "cut": {"source": "neet-trunk.png", "at": [392, 164], "zoom": 0.7361}},
+      "head": { "box": [704, 116, 304, 250], "joints": [[800, 262], [980, 262]], "bend": [], "sew": [[804, 323], [839, 263]], "melt": [[793, 333], [818, 290]], "drop": [[[880, 296], [858, 303], [840, 312], [825, 323], [812, 336], [803, 349], [797, 362], [910, 373], [910, 296]], [[747, 200], [746, 222], [744, 238], [740, 251], [734, 263], [726, 274], [716, 284], [700, 296], [690, 296], [690, 200]]] },
       "earNear": { "box": [1106, 98, 144, 240], "joints": [[1172, 304], [1182, 112]], "bend": [], "base": [[1124, 290], [1212, 284]], "tip": [1182, 110] },
       "earFar": { "box": [1320, 128, 138, 190], "joints": [[1372, 292], [1440, 142]], "bend": [], "base": [[1336, 282], [1396, 298]], "tip": [1440, 140] },
-      "hind": {"box": [196, 464, 256, 520], "joints": [[326, 563], [359, 708], [242, 819], [250, 940], [288, 959]], "bend": [90, 30, 22], "skin": [[328, 574], [351, 677]], "follow": [292, 424, 0.92], "webs": [{"line": [[259, 575], [215, 673], [317, 693], [238, 799]], "side": 1, "ends": [0.2, 0.2], "deep": 95, "full": 20, "swell": 26}], "cut": {"source": "neet-standing.png", "at": [340, 250], "zoom": 0.7361, "soft": 5, "keep": [[200, 150], [540, 150], [580, 330], [586, 430], [585, 500], [586, 538], [592, 552], [600, 566], [616, 610], [800, 660], [800, 1100], [200, 1100]]}},
-      "fore": {"box": [692, 464, 262, 474], "joints": [[799, 476], [872, 585], [790, 658], [816, 827], [820, 889], [858, 908]], "bend": [46, 42, 38, 22], "skin": [[839, 523], [802, 707]], "follow": [847, 751, 0.55], "webs": [{"line": [[895, 495], [891, 618], [810, 660], [827, 784]], "side": -1, "ends": [0.2, 0.2], "deep": 80, "full": 0}], "cut": {"source": "neet-standing.png", "at": [800, 320], "zoom": 0.7361, "soft": 5, "keep": [[870, 200], [1300, 200], [1300, 1100], [700, 1100], [700, 720], [866, 668], [884, 638], [895, 625], [903, 612], [900, 596], [890, 540], [870, 450]]}},
+      "hind": {"box": [196, 464, 256, 520], "joints": [[326, 563], [359, 708], [242, 819], [250, 940], [288, 959]], "bend": [90, 30, 22], "skin": [[328, 574], [351, 677]], "follow": [292, 424, 0.92], "webs": [{"line": [[259, 575], [215, 673], [317, 693], [238, 799]], "side": 1, "ends": [0.3, 0.4], "deep": 95, "full": 20, "swell": 26}, {"line": [[430, 688], [375, 688], [372, 740], [310, 790]], "side": -1, "ends": [0.2, 0.2], "deep": 110, "full": 0, "fold": [-0.1, 0.12]}], "cut": {"source": "neet-standing.png", "at": [340, 250], "zoom": 0.7361, "soft": 5, "keep": [[200, 150], [540, 150], [580, 330], [586, 430], [585, 500], [586, 538], [592, 552], [600, 566], [616, 610], [800, 660], [800, 1100], [200, 1100]]}},
+      "fore": {"box": [692, 464, 262, 474], "joints": [[799, 476], [872, 585], [790, 658], [816, 827], [820, 889], [858, 908]], "bend": [46, 42, 38, 22], "skin": [[839, 523], [802, 707]], "follow": [847, 751, 0.55], "webs": [{"line": [[895, 495], [891, 618], [810, 660], [827, 784]], "side": -1, "ends": [0.2, 0.2], "deep": 80, "full": 0}], "cut": {"source": "neet-standing.png", "at": [800, 320], "zoom": 0.7361, "soft": 5, "firm": [520, 580], "keep": [[870, 200], [1300, 200], [1300, 1100], [700, 1100], [700, 720], [866, 668], [884, 638], [895, 625], [903, 612], [900, 596], [890, 540], [870, 450]]}},
       "tail": { "box": [1116, 632, 84, 76], "joints": [[1160, 664], [1130, 682]], "bend": [] }
     },
     "head": { "joint": [800, 262], "earNear": [784, 184], "earFar": [866, 160] },
@@ -73,14 +80,14 @@ const DOG_SHELL_DATA = /* data */{
   "buddy": {
     "id": "buddy", "name": "Buddy", "source": "buddy-parts.png",
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.75, 0.71, 0.7],
-    "palette": {"dark": [0.965, 0.995, 1.12], "from": [100, 165], "pale": 0.68, "ear": {"tone": 80, "end": 168, "depth": 1.25}},
+    "palette": {"dark": [0.965, 0.995, 1.12], "from": [100, 165], "cream": [34, 50], "pale": 0.68, "ear": {"tone": 80, "end": 168, "depth": 1.25}},
     "parts": {
-      "body": {"box": [16, 40, 684, 390], "joints": [[111, 226], [336, 209], [587, 212], [656, 111]], "bend": [90, 66], "chest": [-120, 60], "fur": [84, 158], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-trunk.png", "at": [296, 132], "zoom": 0.7361}},
-      "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "fade": [[[820, 312], [862, 232], 8]], "crisp": [[846, 276, 930, 352]] },
+      "body": {"box": [16, 40, 684, 390], "joints": [[111, 226], [336, 209], [587, 212], [656, 111]], "bend": [90, 66], "chest": [-120, 60], "seat": [24, 85, 125, 190], "fur": [84, 158], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-trunk.png", "at": [296, 132], "zoom": 0.7361}},
+      "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "sew": [[830, 335], [867, 270]], "melt": [[830, 330], [855, 287]] },
       "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1240, 246], [1236, 336]], "bend": [44], "girth": [0.8, 0.8, 0.94], "base": [[1266, 160], [1184, 198]], "tip": [1238, 340], "fur": [30, 80] },
       "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "girth": [0.8, 0.8, 0.94], "base": [[1385, 158], [1440, 178]], "tip": [1436, 312], "fur": [24, 60] },
-      "hind": {"box": [178, 464, 256, 520], "joints": [[314, 563], [347, 708], [230, 819], [238, 940], [276, 959]], "bend": [90, 32, 24], "skin": [[316, 574], [338, 677]], "follow": [281, 421, 0.92], "webs": [{"line": [[242, 575], [209, 662], [288, 712], [208, 799]], "side": 1, "ends": [0.2, 0.2], "deep": 95, "full": 20, "swell": 26}], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-standing.png", "at": [240, 250], "zoom": 0.7361, "soft": 5, "keep": [[100, 150], [450, 150], [500, 330], [522, 415], [525, 480], [528, 552], [533, 574], [543, 594], [558, 634], [800, 670], [800, 1100], [100, 1100]]}},
-      "fore": {"box": [704, 464, 270, 474], "joints": [[820, 476], [893, 585], [811, 658], [836, 827], [841, 889], [879, 908]], "bend": [48, 44, 40, 24], "skin": [[862, 523], [822, 707]], "follow": [873, 763, 0.55], "webs": [{"line": [[923, 495], [920, 643], [832, 627], [855, 784]], "side": -1, "ends": [0.2, 0.2], "deep": 80, "full": 0}], "girth": [1, 1, 1, 0.84, 0.9, 1], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-standing.png", "at": [880, 320], "zoom": 0.7361, "soft": 5, "keep": [[925, 200], [1400, 200], [1400, 1100], [700, 1100], [700, 760], [900, 706], [932, 676], [946, 654], [950, 622], [938, 560], [920, 450]]}},
+      "hind": {"box": [178, 464, 256, 520], "joints": [[314, 563], [347, 708], [230, 819], [238, 940], [276, 959]], "bend": [90, 32, 24], "skin": [[316, 574], [338, 677]], "follow": [281, 421, 0.92], "webs": [{"line": [[242, 575], [209, 662], [288, 712], [208, 799]], "side": 1, "ends": [0.3, 0.4], "deep": 95, "full": 20, "swell": 26}, {"line": [[440, 712], [392, 712], [378, 745], [306, 790]], "side": -1, "ends": [0.2, 0.2], "deep": 110, "full": 0, "fold": [-0.1, 0.12]}], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-standing.png", "at": [240, 250], "zoom": 0.7361, "soft": 5, "keep": [[100, 150], [450, 150], [500, 330], [522, 415], [525, 480], [528, 552], [533, 574], [543, 594], [558, 634], [800, 670], [800, 1100], [100, 1100]]}},
+      "fore": {"box": [704, 464, 270, 474], "joints": [[820, 476], [893, 585], [811, 658], [836, 827], [841, 889], [879, 908]], "bend": [48, 44, 40, 24], "skin": [[862, 523], [822, 707]], "follow": [873, 763, 0.55], "webs": [{"line": [[923, 495], [920, 643], [832, 627], [855, 784]], "side": -1, "ends": [0.2, 0.2], "deep": 80, "full": 0}], "girth": [1, 1, 1, 0.84, 0.9, 1], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-standing.png", "at": [880, 320], "zoom": 0.7361, "soft": 5, "firm": [530, 600], "keep": [[925, 200], [1400, 200], [1400, 1100], [700, 1100], [700, 760], [900, 706], [932, 676], [946, 654], [950, 622], [938, 560], [920, 450]]}},
       "tail": { "box": [1032, 606, 346, 186], "joints": [[1330, 664], [1296, 706], [1212, 752], [1124, 740], [1050, 696]], "bend": [40, 40, 40], "girth": [1.06, 0.97, 0.92, 0.89, 0.85, 0.83, 0.81, 0.77, 0.72, 0.69, 0.67, 0.66, 0.66, 0.65, 0.67, 0.67, 0.56], "tint": [1.14, 1.29, 1.26] }
     },
     "head": { "joint": [838, 262], "earNear": [846, 150], "earFar": [902, 132] },

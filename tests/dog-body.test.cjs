@@ -235,7 +235,7 @@ test('the top of every leg stays sewn to the body, running, planting and leaping
   for (const id of ['neet', 'buddy']) {
     const shell = DOG_SHELL_DATA[id], mesh = DogShell.mesh(shell), scale = shell.scale;
     for (const { pose } of motion(DOG_BODIES[id], 7.5, .2, shell.material).filter((_, i) => i % 5 === 0)) {
-      const v = DogShell.vertices(shell, pose).vertices, trunk = [pose.hip, pose.spineMid, pose.neckBase, pose.head], bones = mesh.parts.body.bones, pull = DogShell.pull(bones, trunk, scale);
+      const v = DogShell.vertices(shell, pose).vertices, { bones, target: trunk, pull } = DogShell.trunk(mesh, pose, scale);
       const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 8 } : null;
       for (const slot of ['foreNear', 'foreFar', 'hindNear', 'hindFar']) {
         const part = mesh.parts[slot.slice(0, 4)], from = mesh.ranges[slot], at = i => ({ x: v[(from + i) * 5], y: v[(from + i) * 5 + 1] }), label = `${id} ${slot} ${pose.mode}`;
@@ -251,6 +251,25 @@ test('the top of every leg stays sewn to the body, running, planting and leaping
         }
       }
     }
+  }
+});
+
+// Jaw and cheek move with the head, but throat and nape are the neck's own skin; and the tail
+// grows out of the rump, also when that tucks in as the hind legs reach forward.
+test('the head stays sewn to the neck, and the tail to the rump, running, planting and leaping', () => {
+  for (const id of ['neet', 'buddy']) {
+    const shell = DOG_SHELL_DATA[id], mesh = DogShell.mesh(shell), scale = shell.scale, head = mesh.parts.head, spot = DogShell.spot;
+    assert.ok(head.points.some(p => p.grip === 0) && head.points.some(p => p.grip === 1), `${id} head is not sewn on`);
+    let tucked = 0;
+    for (const { pose } of motion(DOG_BODIES[id], 7.5, .2, shell.material).filter((_, i) => i % 5 === 0)) {
+      const v = DogShell.vertices(shell, pose).vertices, { bones, target, pull } = DogShell.trunk(mesh, pose, scale), body = DogShell.trunk(mesh, pose, scale);
+      const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 8 } : null, at = (slot, i) => [v[(mesh.ranges[slot] + i) * 5], v[(mesh.ranges[slot] + i) * 5 + 1]];
+      head.points.forEach((p, i) => { if (p.grip !== 0) return; const [x, y] = at('head', i); DogShell.put(p.base, bones, pull, target, scale, flow, 0, 0); assert.ok(Math.hypot(spot.x - x, spot.y - y) < .01, `${id} ${pose.mode} head has come off the neck`); });
+      const [root] = DogShell.tail(shell, mesh, pose, body), gap = Math.min(...mesh.parts.body.points.map((_, i) => { const [x, y] = at('body', i); return Math.hypot(x - root.x, y - root.y); }));
+      assert.ok(gap < 20 * scale, `${id} ${pose.mode} tail stands ${gap.toFixed(1)} off the rump`);
+      tucked = Math.max(tucked, pull.gather);
+    }
+    assert.ok(tucked > .5, `${id} never gathers`);
   }
 });
 

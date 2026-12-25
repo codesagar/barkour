@@ -141,6 +141,11 @@ test('a pose survives the finish photo album, and a damaged one is dropped', () 
   for (const part of ['hip', 'head', 'neckBase']) assert.ok(Math.abs(back[part].x - (live[part].x - live.rootX)) < .06 && Math.abs(back[part].y - (live[part].y - live.rootY)) < .06, part);
   assert.equal(back.legs.length, 4); assert.equal(back.tail.length, live.tail.length); assert.equal(back.ears.flat().length, live.ears.flat().length);
   assert.equal(api.DogStage.unpack(photo.pose.rig.slice(1)), null);
+  // The photo shows the very dog that crossed the line, every point of it; one kept before the
+  // trunk's angle and bend were saved still shows a whole dog.
+  const shell = game.character.shell, drawn = pose => { const { vertices, count } = api.DogShell.vertices(shell, pose); return Array.from({ length: count }, (_, i) => [vertices[i * 5] - pose.rootX, vertices[i * 5 + 1] - pose.rootY]); };
+  const now = drawn(live), after = drawn(back), older = drawn(api.DogStage.unpack(photo.pose.rig.slice(0, -2)));
+  now.forEach(([x, y], i) => { assert.ok(Math.hypot(after[i][0] - x, after[i][1] - y) < 1, `point ${i}`); assert.ok(Math.hypot(older[i][0] - x, older[i][1] - y) < 40, `older point ${i}`); });
   for (const bad of [[1, 'x'], [Infinity], [], Array(500).fill(0), 'rig', [99999]]) {
     const damaged = api.Storage.normalizeV4Photo({ ...photo, pose: { ...photo.pose, rig: bad } });
     assert.ok(damaged && !damaged.pose.rig, 'the photo stays, and falls back to its sprite');

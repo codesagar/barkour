@@ -17,6 +17,7 @@ const DogShell = {
         let ready = this.meshes.get(shell); if (ready) return ready;
         const parts = {};
         for (const [name, part] of Object.entries(shell.parts)) parts[name] = this.partMesh(part, { body: 20, fore: 6, hind: 8 }[name] || 11);
+        if (shell.parts.head.sew) this.joinNeck(parts.head, shell.parts.head, shell.head.joint, shell.parts.body);
         for (const name of ['fore', 'hind']) if (shell.parts[name].skin) this.joinSkin(parts[name], { ...shell.parts[name], slot: name }, parts.body, shell.parts.body);
         if (shell.jaw) this.hangJaw(parts.head, shell.jaw.hinge);
         for (const slot of ['hairBehind', 'hairOver']) parts[slot] = this.lockMesh(shell.hair, slot === 'hairOver');
@@ -26,7 +27,7 @@ const DogShell = {
             for (const i of part.index) index.push(i + count);
             count += part.points.length;
         }
-        ready = { parts, ranges, count, index: new Uint16Array(index), vertices: new Float32Array(count * 5) };
+        ready = { parts, ranges, count, frame: this.frameOf(shell.parts.body), index: new Uint16Array(index), vertices: new Float32Array(count * 5) };
         this.meshes.set(shell, ready);
         return ready;
     },
@@ -86,12 +87,27 @@ const DogShell = {
         const b = bones[bone], out = Math.abs(ox * b.y - oy * b.x), t = part.fur ? Math.max(0, Math.min(1, (out - part.fur[0]) / (part.fur[1] - part.fur[0]))) : 0;
         const point = { u: x, v: y, x: ox, y: oy, bone, weight, fur: t * t * (3 - 2 * t) };
         // With the trunk tipped down and the head held up, the muscle over the shoulders bunches
-        // and fills the angle between back and neck, so the topline does not sink there.
+        // and fills the angle between back and neck, so the topline does not sink there. The
+        // belly is drawn up at the same time instead of hanging out below the ribs.
+        const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
         if (part.nape) {
-            const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, [lift, behind, ahead, deep] = part.nape, [nx, ny] = J[bones.length - 1], run = x - nx;
-            point.nape = lift * ease(1 + (run < 0 ? run / behind : -run / ahead)) * ease((ny - y) / deep);
+            const [lift, behind, ahead, deep] = part.nape, [nx, ny] = J[bones.length - 1], run = x - nx;
+            point.rise = lift * ease(1 + (run < 0 ? run / behind : -run / ahead)) * ease((ny - y) / deep);
         }
+        if (part.belly) { const [lift, at, wide, from, deep] = part.belly; point.rise = (point.rise || 0) + lift * ease(1 - Math.abs(x - at) / wide) * ease((y - from) / deep); }
+        // As the hind legs reach forward the pelvis tucks and the muscle behind the hip is drawn
+        // flat over it, most of all at the seat.
+        if (part.seat) { const [pull, wide, above, deep] = part.seat, [hx, hy] = J[0]; point.seat = pull * ease((hx - x) / wide) * ease((y - hy + above) / deep); }
         return point;
+    },
+    // The lower part of the head is the same skin as the neck: held by the neck at `sew[0]` and
+    // carried by the head from `sew[1]` on, so throat and nape stay one line however it nods.
+    joinNeck(head, part, joint, body) {
+        const frame = this.frameOf(body), [nx, ny] = body.joints[body.joints.length - 1], [[ax, ay], [bx, by]] = part.sew, l = (bx - ax) ** 2 + (by - ay) ** 2;
+        for (const p of head.points) {
+            const t = Math.max(0, Math.min(1, ((p.u - ax) * (bx - ax) + (p.v - ay) * (by - ay)) / l)); p.grip = t * t * (3 - 2 * t);
+            if (p.grip < 1) p.base = this.hang(body, frame, p.u - joint[0] + nx, p.v - joint[1] + ny);
+        }
     },
     // The top of a leg is the same skin as the body around it. Each of its points also knows
     // where it lies on the body, and `grip` is how far it has let go of the ribs and follows
@@ -106,10 +122,11 @@ const DogShell = {
         for (const p of leg.points) sew(p, p.u, p.v);
         // The trunk under it gives way in the same way, by `follow[2]` on the leg's side of the
         // body and not at all past `follow[1]`, so neither rump nor breastbone shows behind a leg.
-        const [from, to, share] = part.follow;
+        const [from, to, share] = part.follow, [hip, , hock] = part.joints;
+        leg.reach = Math.atan2(hock[1] - hip[1], hock[0] - hip[0]);
         for (const p of trunk.points) {
             const u = p.u - bx + lx, v = p.v - by + ly, side = 1 - ease((u - from) / (to - from)); if (side < .001) continue;
-            const hung = sew(this.hang(part, own, u, v), u, v), w = side * Math.max(share, ...(hung.webs || []).map(web => web.w));
+            const hung = sew(this.hang(part, own, u, v), u, v); hung.webs = hung.webs?.filter(({ web }) => !web.fold); const w = side * Math.max(share, ...(hung.webs || []).map(web => web.w));
             if (hung.grip > .001 || hung.webs) p.led = { slot: part.slot, share: w, hung };
         }
     },
@@ -121,7 +138,7 @@ const DogShell = {
     // breast, as on a dog, and a stretched one is one long line.
     webOf(web, onBody, onLeg) {
         const [a, b, c, d] = web.line;
-        return { ...web, chord: Math.hypot(d[0] - a[0], d[1] - a[1]), a: onBody(...a), b: onLeg(...d), off: [b[0] - a[0], b[1] - a[1]], back: [c[0] - d[0], c[1] - d[1]] };
+        return { ...web, chord: Math.hypot(d[0] - a[0], d[1] - a[1]), a: onBody(...a), out: onBody(...b), b: onLeg(...d), back: [c[0] - d[0], c[1] - d[1]] };
     },
     curve(out, t, a, b, c, d) { const s = 1 - t; for (const i of [0, 1]) out[i] = s * s * s * a[i] + 3 * s * s * t * b[i] + 3 * s * t * t * c[i] + t * t * t * d[i]; },
     // How firmly one point rides on each line: wholly at the outline and beyond it, less and
@@ -136,7 +153,7 @@ const DogShell = {
             }
             this.curve(at, t, a, b, c, d); const m = 1 - t, dx = m * m * (b[0] - a[0]) + 2 * m * t * (c[0] - b[0]) + t * t * (d[0] - c[0]), dy = m * m * (b[1] - a[1]) + 2 * m * t * (c[1] - b[1]) + t * t * (d[1] - c[1]);
             const out = ((v - at[1]) * dx - (u - at[0]) * dy) / Math.hypot(dx, dy) * web.side, w = t <= 0 || t >= 1 ? 0 : ease((1 - t) / web.ends[1]) * ease(1 + out / web.deep);
-            if (w > .001) held.push({ web, t, out, w, on: ease(t / web.ends[0]) });
+            if (w > .001) held.push({ web, t, out, w, on: ease(t / web.ends[0]), run: [at[0] - a[0], at[1] - a[1]] });
         }
         return held.length ? held : null;
     },
@@ -144,30 +161,35 @@ const DogShell = {
     // gather and fill out by `full`, drawn tight they thin a little.
     stretchWebs(leg, body, scale) {
         if (!leg.webs) return leg;
-        const spot = this.spot, turned = (p, { turn }) => p.weight < 1 ? turn[p.bone - 1] * (1 - p.weight) + turn[p.bone] * p.weight : turn[p.bone];
+        const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, spot = this.spot, turned = (p, { turn }) => p.weight < 1 ? turn[p.bone - 1] * (1 - p.weight) + turn[p.bone] * p.weight : turn[p.bone];
         const hang = (x, y, [ox, oy], angle, k) => { const c = Math.cos(angle) * scale * k, s = Math.sin(angle) * scale * k; return [x + ox * c - oy * s, y + ox * s + oy * c]; };
+        // The same for the whole leg, from hip to hock: that line never shrinks to a point.
+        const [hip, , hock] = leg.target, swung = Math.sin(Math.atan2(hock.y - hip.y, hock.x - hip.x) - leg.reach - body.pull.turn[0]);
         leg.lines = new Map(leg.webs.map(web => {
             this.put(web.a, body.bones, body.pull, body.target, scale, null, 0, 0); const a = [spot.x, spot.y], turn = turned(web.a, body.pull), [p, , , q] = web.line;
+            this.put(web.out, body.bones, body.pull, body.target, scale, null, 0, 0); const o = [spot.x - a[0], spot.y - a[1]];
             this.put(web.b, leg.bones, leg.pull, leg.target, scale, null, 0, 0); const d = [spot.x, spot.y], X = d[0] - a[0], Y = d[1] - a[1], k = Math.hypot(X, Y) / (web.chord * scale);
             // How far the leg has swung back on the body: the muscle behind the hip swells with it.
             const back = Math.max(0, Math.sin(Math.atan2(Y, X) - Math.atan2(q[1] - p[1], q[0] - p[0]) - turn));
-            return [web, { a, b: hang(...a, web.off, turn, k), c: hang(...d, web.back, turned(web.b, leg.pull), k), d,
-                thick: web.side * scale * (k < 1 ? k : 1 / Math.sqrt(k)), full: web.side * scale * (web.full * Math.max(0, 1 - k) + (web.swell || 0) * back * Math.min(1, k * k)) }];
+            return [web, { a, b: [a[0] + o[0] * k, a[1] + o[1] * k], short: [Math.cos(turn) * scale * (k - 1), Math.sin(turn) * scale * (k - 1)], c: hang(...d, web.back, turned(web.b, leg.pull), k), d,
+                thick: k < 1 ? k : 1 / Math.sqrt(k), size: web.side * scale, full: web.side * scale * (web.full * Math.max(0, 1 - k) + (web.swell || 0) * back * ease((k - .75) / .35)), hold: web.fold ? ease((swung - web.fold[0]) / (web.fold[1] - web.fold[0])) : 1 }];
         }));
         return leg;
     },
     // One point of a leg, or of the trunk under it, into `spot`: from the ribs by way of the
     // webs to the leg's own bones.
-    sewn(p, leg, body, scale, flow) {
+    sewn(p, leg, body, scale, flow, dx = 0, dy = 0) {
         const spot = this.spot; let x, y, bx = 0, by = 0;
         if (p.base) { this.put(p.base, body.bones, body.pull, body.target, scale, flow, 0, 0); bx = spot.x; by = spot.y; }
-        this.put(p, leg.bones, leg.pull, leg.target, scale, flow, 0, 0); x = spot.x; y = spot.y;
+        this.put(p, leg.bones, leg.pull, leg.target, scale, flow, dx, dy); x = spot.x; y = spot.y;
         if (p.grip < 1) { x = bx + (x - bx) * p.grip; y = by + (y - by) * p.grip; }
-        if (p.webs) for (const { web, t, out, w, on } of p.webs) {
-            const { a, b, c, d, thick, full } = leg.lines.get(web), m = 1 - t, A = m * m, B = 2 * m * t, C = t * t;
-            const dx = A * (b[0] - a[0]) + B * (c[0] - b[0]) + C * (d[0] - c[0]), dy = A * (b[1] - a[1]) + B * (c[1] - b[1]) + C * (d[1] - c[1]), l = Math.hypot(dx, dy) || 1, off = (out * thick + full * 4 * t * m) / l;
+        if (p.webs) for (const { web, t, out, w, on, run } of p.webs) {
+            const { a, b, c, d, thick, size, short, full, hold } = leg.lines.get(web); if (!hold) continue; const m = 1 - t, A = m * m, B = 2 * m * t, C = t * t;
+            const dx = A * (b[0] - a[0]) + B * (c[0] - b[0]) + C * (d[0] - c[0]), dy = A * (b[1] - a[1]) + B * (c[1] - b[1]) + C * (d[1] - c[1]), l = Math.hypot(dx, dy) || 1, off = (out * size * (1 + (thick - 1) * on) + full * 16 * C * A) / l;
             const X = m * A * a[0] + 1.5 * B * m * b[0] + 1.5 * B * t * c[0] + t * C * d[0] - dy * off, Y = m * A * a[1] + 1.5 * B * m * b[1] + 1.5 * B * t * c[1] + t * C * d[1] + dx * off;
-            x += (bx + (X - bx) * on - x) * w; y += (by + (Y - by) * on - y) * w;
+            // Where the line leaves the body, the body's own skin gathers or stretches with it.
+            const ox = bx + run[0] * short[0] - run[1] * short[1], oy = by + run[0] * short[1] + run[1] * short[0];
+            x += (ox + (X - ox) * on - x) * w * hold; y += (oy + (Y - oy) * on - y) * w * hold;
         }
         spot.x = x; spot.y = y;
     },
@@ -275,14 +297,14 @@ const DogShell = {
     // `girth` slims or fills a part across the bone without moving any joint.
     // `flow` stirs a long coat: `amount` in skeleton units, `beat` in radians.
     pour(out, at, part, target, scale, shade, face = null, flow = null, body = null, leg = null) {
-        const pull = this.pull(part.bones, target, scale), spot = this.spot;
+        const pull = body && target === body.target ? body.pull : this.pull(part.bones, target, scale), spot = this.spot;
         for (const p of part.points) {
             let u = p.u, v = p.v, dx = 0, dy = 0;
             if (face) {
                 u += face.du; v += face.dv;
                 if (face.jaw && p.jaw) { const jc = Math.cos(face.jaw * p.jaw) - 1, js = Math.sin(face.jaw * p.jaw); dx = p.jx * jc - p.jy * js; dy = p.jx * js + p.jy * jc; }
             }
-            if (leg) this.sewn(p, leg, body, scale, flow); else this.put(p, part.bones, pull, target, scale, flow, dx, dy);
+            if (leg) this.sewn(p, leg, body, scale, flow, dx, dy); else this.put(p, part.bones, pull, target, scale, flow, dx, dy);
             let x = spot.x, y = spot.y;
             if (body && p.led) { // the mean of the near and the far leg
                 let lx = 0, ly = 0; for (const leg of body.legs[p.led.slot]) { this.sewn(p.led.hung, leg, body, scale, flow); lx += spot.x / 2; ly += spot.y / 2; }
@@ -304,18 +326,35 @@ const DogShell = {
         return { turn, stretch };
     },
     // One point on its bones, into `spot`. (dx, dy) shifts it first.
-    put(p, bones, { turn, stretch }, target, scale, flow, dx, dy) {
+    put(p, bones, { turn, stretch, gather = 0 }, target, scale, flow, dx, dy) {
         const b = bones[p.bone], k = (p.x * b.x + p.y * b.y) * (stretch[p.bone] - 1);
         let x = p.x + b.x * k + dx, y = p.y + b.y * k + dy, a = turn[p.bone];
         if (p.weight < 1) {
             const i = p.bone - 1, q = bones[i], m = (p.x * q.x + p.y * q.y) * (stretch[i] - 1), w = p.weight;
             x = (p.x + q.x * m) * (1 - w) + x * w; y = (p.y + q.y * m) * (1 - w) + y * w; a = turn[i] * (1 - w) + a * w;
         }
-        if (p.nape) y -= p.nape * Math.max(0, Math.sin(turn[turn.length - 2]));
+        if (p.rise) y -= p.rise * Math.max(0, Math.sin(turn[turn.length - 2]));
+        if (p.seat) x += p.seat * gather;
         const c = Math.cos(a) * scale, s = Math.sin(a) * scale, o = target[p.bone], sway = this.sway(p, flow);
         this.spot.x = o.x + x * c - y * s + sway.x; this.spot.y = o.y + x * s + y * c + sway.y;
     },
     spot: { x: 0, y: 0 },
+
+    // The trunk in this pose: its bones, and how far the legs are gathered under it.
+    trunk(mesh, pose, scale) {
+        const bones = mesh.parts.body.bones, target = [pose.hip, pose.spineMid, pose.neckBase, pose.head], flex = Math.max(0, Math.min(1, pose.flex));
+        return { bones, target, pull: { ...this.pull(bones, target, scale), gather: flex * flex * (3 - 2 * flex) }, legs: {} };
+    },
+
+    // The line the painted tail follows. Its root is part of the rump and moves with that skin.
+    // A stub may be drawn smaller and sit elsewhere on the rump than a long tail's first bone.
+    tail(shell, mesh, pose, body) {
+        const scale = shell.scale, part = shell.parts.body, size = shell.tail.size || 1, [ox, oy] = shell.tail.shift || [0, 0], c = Math.cos(pose.bodyAngle), s = Math.sin(pose.bodyAngle);
+        const [root] = pose.tail, x = root.x - pose.hip.x, y = root.y - pose.hip.y, [hx, hy] = part.joints[0];
+        this.put(this.hang(part, mesh.frame, hx + (x * c + y * s + ox) / scale, hy + (y * c - x * s + oy) / scale), body.bones, body.pull, body.target, scale, null, 0, 0);
+        const dx = this.spot.x - root.x, dy = this.spot.y - root.y;
+        return this.along(pose.tail.slice(0, shell.tail.points).map(p => ({ x: p.x + dx, y: p.y + dy })), mesh.parts.tail.bones, scale * size);
+    },
 
     // Every vertex of the dog for this pose, in skeleton units.
     vertices(shell, pose) {
@@ -326,22 +365,19 @@ const DogShell = {
         const onHead = p => { const x = (p[0] - joint[0]) * scale, y = (p[1] - joint[1]) * scale; return { x: head.x + x * c - y * s, y: head.y + x * s + y * c }; };
         // A part with two joints is carried whole: its root sits at `root`, turned by `angle`.
         const carried = (part, root, angle) => { const b = part.bones[0], l = b.length * scale; return [root, { x: root.x + Math.cos(b.angle + angle) * l, y: root.y + Math.sin(b.angle + angle) * l }]; };
-        // A stub may be drawn smaller and sit elsewhere on the rump than a long tail's first bone.
-        const stub = shell.tail.size || 1, [ox, oy] = shell.tail.shift || [0, 0], bc = Math.cos(pose.bodyAngle), bs = Math.sin(pose.bodyAngle);
-        const core = this.along(pose.tail.slice(0, shell.tail.points).map(p => ({ x: p.x + ox * bc - oy * bs, y: p.y + ox * bs + oy * bc })), mesh.parts.tail.bones, scale * stub);
-        const trunk = [pose.hip, pose.spineMid, pose.neckBase, head], body = { bones: mesh.parts.body.bones, target: trunk, pull: this.pull(mesh.parts.body.bones, trunk, scale), legs: {} };
-        for (const name of ['fore', 'hind']) body.legs[name] = ['Near', 'Far'].map(side => this.stretchWebs({ bones: mesh.parts[name].bones, webs: mesh.parts[name].webs, target: legs[name + side], pull: this.pull(mesh.parts[name].bones, legs[name + side], scale) }, body, scale));
+        const body = this.trunk(mesh, pose, scale), trunk = body.target, core = this.tail(shell, mesh, pose, body);
+        for (const name of ['fore', 'hind']) body.legs[name] = ['Near', 'Far'].map(side => this.stretchWebs({ bones: mesh.parts[name].bones, webs: mesh.parts[name].webs, reach: mesh.parts[name].reach, target: legs[name + side], pull: this.pull(mesh.parts[name].bones, legs[name + side], scale) }, body, scale));
         for (const slot of this.order) {
             const part = mesh.parts[this.partFor(slot)]; let target, shade = 1, leg = null;
             if (slot.startsWith('hair')) { if (part.locks.length) at = this.comb(out, at, part, shell.hair, core, pose.tailHair, scale, pose); continue; }
             if (slot === 'body') target = trunk;
-            else if (slot === 'head') target = carried(part, onHead(joint), head.angle);
+            else if (slot === 'head') { target = carried(part, onHead(joint), head.angle); if (shell.parts.head.sew) leg = { bones: part.bones, target, pull: this.pull(part.bones, target, scale) }; }
             else if (slot === 'earNear' || slot === 'earFar') {
                 const near = slot === 'earNear', turn = head.angle + (near ? shell.ears.near : shell.ears.far) * Math.PI / 180;
                 at = this.flop(out, at, part, onHead(shell.head[slot]), turn, pose.ears[near ? 0 : 1], scale * shell.ears.size, near ? 1 : .6, flow); continue;
             } else if (slot === 'tail') target = core;
             else { const far = slot.endsWith('Far'); target = legs[slot]; leg = body.legs[this.partFor(slot)][far ? 1 : 0]; if (far) shade = 0; }
-            at = this.pour(out, at, part, target, slot === 'tail' ? scale * stub : scale, shade, slot === 'head' ? this.face(shell, pose) : null, flow, body, leg);
+            at = this.pour(out, at, part, target, slot === 'tail' ? scale * (shell.tail.size || 1) : scale, shade, slot === 'head' ? this.face(shell, pose) : null, flow, body, leg);
         }
         return mesh;
     },
