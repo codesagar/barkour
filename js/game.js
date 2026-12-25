@@ -734,12 +734,14 @@ class Game {
         for (const platform of this.course.platforms || []) {
             const start = this.course.screenX(platform.worldStart, at), end = this.course.screenX(platform.worldEnd, at);
             if (platform.style === 'step') { if (fitted && end > -60 && start < viewWidth + 60) TrailArt.step(ctx, platform.kind, start, end, platform.y, platform.base, { index: platform.segmentIndex, count: platform.count, stone: Boolean(platform.stone), time: this.playTime, quiet }); }
+            else if (fitted && TrailArt.ledges[platform.style]) { if (end > -60 && start < viewWidth + 60) TrailArt.ledge(ctx, platform.style, start, end, platform.y, { index: platform.segmentIndex }); }
             else if (end > -180 && start < this.viewWidth + 180) Art.platform?.(ctx,start,end,platform.y,platform.style,platform.segmentIndex,this.playTime, this.reducedMotion || this.lowQuality, this.course.recovery);
         }
         for (const surface of this.course.surfaces) {
             const x = this.course.screenX(surface.worldX, at);
             if (x < -150 || x > this.viewWidth + 120) continue;
             if (fitted && surface.kind === 'vent') TrailArt.vent(ctx, x, surface.groundY, surface.width, { ready: !surface.used, rebound: surface.rebound, time: this.playTime, quiet });
+            else if (fitted && surface.climb && TrailArt.ramps[surface.kind]) TrailArt.ramp(ctx, surface.kind, x, surface.groundY ?? 600, surface.width, surface.lip, { time: this.playTime, quiet });
             else if (surface.climb && Art.climbRamp) Art.climbRamp(ctx, x, surface.groundY ?? 600, surface.width, surface.lip, surface.kind, !surface.used);
             else Art.launch?.(ctx,x,surface.groundY ?? 600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
         }
@@ -779,7 +781,7 @@ class Game {
             } else if (pickup.type === 'souvenir') Art.souvenir?.(ctx,x,pickup.y+ bob,28,this.course.track.id,this.reducedMotion ? 0 : this.playTime,this.course.recovery);
             else Art.power(ctx, pickup.type, x, pickup.y + bob, 29, this.reducedMotion ? 0 : this.playTime);
         }
-        for (const event of this.fractures || []) Art.fracture?.(ctx, event, this.reducedMotion || this.lowQuality);
+        for (const event of this.fractures || []) (fitted && TrailArt.smashed || Art.fracture)?.call(Art, ctx, event, this.reducedMotion || this.lowQuality);
         if (fitted) for (const thing of this.knocked || []) TrailArt.knocked(ctx, thing);
         const alpha = this.state === 'PLAYING' ? this.accumulator / CONFIG.PHYSICS.FIXED_STEP : 1;
         const dogY = this.character.previousY + (this.character.y - this.character.previousY) * alpha;
