@@ -764,10 +764,12 @@ function validateCourseManifest(manifest) {
 
 class Course {
     constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4 } = {}) {
-        if (recovery && ![1,2,3,4].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
+        if (recovery && ![1,2,3,4,5].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
         this.recovery = recovery;
         this.recoveryRevision = recovery ? recoveryRevision : null;
         this.dynamic = dynamic || recovery;
+        // Revision 5 is written as scores and fitted to the leap (js/trails.js).
+        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty); return; }
         this.track = track; this.version = courseVersionForTrack(track); this.layoutId = `${track.id}-v${this.version}-elevation-1`;
         const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : recoveryRevision === 3 ? RECOVERY_MANIFESTS : TERRAIN_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
         const manifest = this.version === 3 ? manifests[track.id] : null;
@@ -979,6 +981,7 @@ class Course {
     sectionAt(distance) { return this.sections.filter(s=>s.x<=distance).at(-1); }
     practiceForDistance(distance) { return this.practiceSections.find(item => distance >= item.entryX && distance < item.exitX) || this.practiceSections.at(-1); }
     update(dt, distance, time) {
+        if (this.fitted) { this.updateFitted(dt, distance, time); return; }
         if (this.dynamic) { this.updateDynamic(dt, distance, time); return; }
         for(const o of this.obstacles) {
             if(o.hit || o.passed) continue;
@@ -1093,6 +1096,8 @@ class Course {
     }
     screenX(worldX, distance) { return CONFIG.CHARACTER.X_POSITION + worldX - distance; }
     bounds(obstacle, distance) {
+        if (obstacle.over) return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 12, y: obstacle.baseY - obstacle.over - obstacle.height, width: obstacle.width - 24, height: obstacle.height };
+        if (this.fitted) { const top = LeapRoom.grace(obstacle.height), side = LeapRoom.SIDE; return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + side, y: obstacle.baseY - obstacle.height + top, width: obstacle.width - 2 * side, height: obstacle.height - top - 4 }; }
         return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 9,
             y: (obstacle.baseY ?? CONFIG.GROUND.Y_POSITION) - obstacle.height + 10,
             width: obstacle.width - 18, height: obstacle.height - 14 };

@@ -42,7 +42,7 @@ class FinishPhoto {
         ctx.setTransform(canvas.width/1200,0,0,canvas.height/1000,0,0);
         ctx.fillStyle='#faf7ee';ctx.fillRect(0,0,1200,1000);
         ctx.save();ctx.beginPath();ctx.rect(32,32,1136,720);ctx.clip();ctx.translate(32,32);
-        const recovery=/-recovery-[1-4]$/.test(photo.courseLayoutId || '');
+        const recovery=/-recovery-[1-5]$/.test(photo.courseLayoutId || '');
         const sourceScale=CONFIG.CHARACTER.DISPLAY_SIZE/asset.frameSize.w*presentation.presentation.scale;
         const headroom=(presentation.pawRoot.y-presentation.visualBounds.y)*sourceScale;
         // A still photo can frame its captured height; the live camera stays

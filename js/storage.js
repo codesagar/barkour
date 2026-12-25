@@ -13,13 +13,14 @@ const FINISH_PHOTOS_RECOVERY_KEY = 'barkour_finish_photos_v4_recovery_1';
 const FINISH_PHOTOS_REFINED_KEY = 'barkour_finish_photos_v4_recovery_2';
 const FINISH_PHOTOS_TRAVERSAL_KEY = 'barkour_finish_photos_v4_recovery_3';
 const FINISH_PHOTOS_TERRAIN_KEY = 'barkour_finish_photos_v4_recovery_4';
+const FINISH_PHOTOS_FITTED_KEY = 'barkour_finish_photos_v4_recovery_5';
 const FINISH_HEIGHT_RANGE = 400;
 const knownPetAssetIds = () => typeof PetManifest !== 'undefined' ? PetManifest.knownAssetIds : [];
 const petDisplayName = assetId => typeof PetManifest !== 'undefined' ? PetManifest.presentationFor({ assetId }).displayName : assetId;
 
 const Storage = {
     RECORD_KEYS: Object.freeze({ v2: ADVENTURE_RECORDS_V2_KEY, v3: ADVENTURE_RECORDS_V3_KEY, v3Archive: ADVENTURE_RECORDS_V3_ARCHIVE_KEY, v4: ADVENTURE_RECORDS_V4_KEY, v4Archive: ADVENTURE_RECORDS_V4_ARCHIVE_KEY }),
-    PHOTO_KEYS: Object.freeze({ v1: FINISH_PHOTOS_V1_KEY, v2: FINISH_PHOTOS_V2_KEY, v3: FINISH_PHOTOS_V3_KEY, v4: FINISH_PHOTOS_V4_KEY, dynamic: FINISH_PHOTOS_DYNAMIC_KEY, recovery: FINISH_PHOTOS_RECOVERY_KEY, refined: FINISH_PHOTOS_REFINED_KEY, traversal: FINISH_PHOTOS_TRAVERSAL_KEY, terrain: FINISH_PHOTOS_TERRAIN_KEY }),
+    PHOTO_KEYS: Object.freeze({ v1: FINISH_PHOTOS_V1_KEY, v2: FINISH_PHOTOS_V2_KEY, v3: FINISH_PHOTOS_V3_KEY, v4: FINISH_PHOTOS_V4_KEY, dynamic: FINISH_PHOTOS_DYNAMIC_KEY, recovery: FINISH_PHOTOS_RECOVERY_KEY, refined: FINISH_PHOTOS_REFINED_KEY, traversal: FINISH_PHOTOS_TRAVERSAL_KEY, terrain: FINISH_PHOTOS_TERRAIN_KEY, fitted: FINISH_PHOTOS_FITTED_KEY }),
     read(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch (_) { return fallback; } },
     write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } },
     number(value, max = 1e9) { return Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : 0; },
@@ -29,7 +30,7 @@ const Storage = {
     recordsKey(courseVersion) { const version = this.recordVersion(courseVersion); return version ? this.RECORD_KEYS[`v${version}`] : null; },
     recordKey(trackId, difficulty, control = 'fixed') { return `${trackId}:${difficulty}:${control}`; },
     knownRulesId(value) { return value === 'explorer-recovery-v1' || value === 'heart-challenge-v1'; },
-    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-4$/.test(value); },
+    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-[45]$/.test(value); },
     layoutMatchesTrack(trackId, layoutId) { return this.knownCourseLayoutId(layoutId) && layoutId.startsWith(`${trackId}-v3-`); },
     knownCapabilityProfile(value) { return value === 'equal-pet-v1' || value === 'dog-bodies-v1'; },
     rulesMatchDifficulty(rulesId, difficulty) {
@@ -232,13 +233,17 @@ const Storage = {
         const photos = this.read(FINISH_PHOTOS_TERRAIN_KEY, []);
         return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && photo.courseLayoutId.endsWith('-recovery-4')).slice(0, 24) : [];
     },
+    getFittedFinishPhotos() {
+        const photos = this.read(FINISH_PHOTOS_FITTED_KEY, []);
+        return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && photo.courseLayoutId.endsWith('-recovery-5')).slice(0, 24) : [];
+    },
     getPreviousFinishPhotos() {
         const photos = this.read(FINISH_PHOTOS_V2_KEY, []);
         return Array.isArray(photos) ? photos.map(photo => this.normalizeV2Photo(photo)).filter(Boolean).slice(0, 24) : [];
     },
-    getFinishPhotoBuckets() { return { terrain: this.getTerrainFinishPhotos(), traversal: this.getTraversalFinishPhotos(), refined: this.getRefinedFinishPhotos(), recovery: this.getRecoveryFinishPhotos(), dynamic: this.getDynamicFinishPhotos(), next: this.getV4FinishPhotos(), current: this.getCurrentFinishPhotos(), previous: this.getPreviousFinishPhotos(), classic: this.getLegacyFinishPhotos() }; },
+    getFinishPhotoBuckets() { return { fitted: this.getFittedFinishPhotos(), terrain: this.getTerrainFinishPhotos(), traversal: this.getTraversalFinishPhotos(), refined: this.getRefinedFinishPhotos(), recovery: this.getRecoveryFinishPhotos(), dynamic: this.getDynamicFinishPhotos(), next: this.getV4FinishPhotos(), current: this.getCurrentFinishPhotos(), previous: this.getPreviousFinishPhotos(), classic: this.getLegacyFinishPhotos() }; },
     // Compatibility helper. UI uses independent buckets so a full current album never hides archives.
-    getFinishPhotos() { const buckets = this.getFinishPhotoBuckets(); return buckets.terrain.concat(buckets.traversal, buckets.refined, buckets.recovery, buckets.dynamic, buckets.next, buckets.current, buckets.previous, buckets.classic); },
+    getFinishPhotos() { const buckets = this.getFinishPhotoBuckets(); return buckets.fitted.concat(buckets.terrain, buckets.traversal, buckets.refined, buckets.recovery, buckets.dynamic, buckets.next, buckets.current, buckets.previous, buckets.classic); },
     saveFinishPhoto(photo) {
         if (photo?.version === 4) return this.saveV4FinishPhoto(photo);
         const normalized = this.normalizeV3Photo(photo);
@@ -259,10 +264,11 @@ const Storage = {
         const traversal = normalized.courseLayoutId.endsWith('-recovery-3');
         const terrain = normalized.courseLayoutId.endsWith('-recovery-4');
         const dynamic = normalized.courseLayoutId.endsWith('-dynamic-2');
-        const current = (terrain ? this.getTerrainFinishPhotos() : traversal ? this.getTraversalFinishPhotos() : refined ? this.getRefinedFinishPhotos() : recovery ? this.getRecoveryFinishPhotos() : dynamic ? this.getDynamicFinishPhotos() : this.getV4FinishPhotos()).map(item => ({ version: 4, track: item.track, rulesId: item.rulesId, courseVersion: item.courseVersion,
+        const fitted = normalized.courseLayoutId.endsWith('-recovery-5');
+        const current = (fitted ? this.getFittedFinishPhotos() : terrain ? this.getTerrainFinishPhotos() : traversal ? this.getTraversalFinishPhotos() : refined ? this.getRefinedFinishPhotos() : recovery ? this.getRecoveryFinishPhotos() : dynamic ? this.getDynamicFinishPhotos() : this.getV4FinishPhotos()).map(item => ({ version: 4, track: item.track, rulesId: item.rulesId, courseVersion: item.courseVersion,
             courseLayoutId: item.courseLayoutId, capabilityProfile: item.capabilityProfile, assetId: item.assetId, petLabel: item.petLabel,
             pose: item.pose, seconds: item.seconds, created: item.created, distance: item.distance, difficulty: item.difficulty, control: item.control }));
-        return this.write(terrain ? FINISH_PHOTOS_TERRAIN_KEY : traversal ? FINISH_PHOTOS_TRAVERSAL_KEY : refined ? FINISH_PHOTOS_REFINED_KEY : recovery ? FINISH_PHOTOS_RECOVERY_KEY : dynamic ? FINISH_PHOTOS_DYNAMIC_KEY : FINISH_PHOTOS_V4_KEY, [stored, ...current].slice(0, 24));
+        return this.write(fitted ? FINISH_PHOTOS_FITTED_KEY : terrain ? FINISH_PHOTOS_TERRAIN_KEY : traversal ? FINISH_PHOTOS_TRAVERSAL_KEY : refined ? FINISH_PHOTOS_REFINED_KEY : recovery ? FINISH_PHOTOS_RECOVERY_KEY : dynamic ? FINISH_PHOTOS_DYNAMIC_KEY : FINISH_PHOTOS_V4_KEY, [stored, ...current].slice(0, 24));
     },
     getHighScore() { return Number(this.read('barkour_highscore', 0)) || 0; },
     saveHighScore(score) { this.write('barkour_highscore', score); },
