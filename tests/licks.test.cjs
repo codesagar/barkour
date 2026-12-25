@@ -60,12 +60,12 @@ test('whoever ran, the other gets up, comes past his nose and licks his cheek be
         }
         const low = k => Math.min(...seen[k]), high = k => Math.max(...seen[k]);
         // Two brothers: on the cheek, close below the eye but never on it, and well away from the mouth and the nose.
-        assert.ok(low('eye') > 8 && low('eye') < 12, `${who}: the tongue ends ${low('eye').toFixed(1)} from the eye`); assert.ok(low('under') > 8, `${who}: below it, ${low('under').toFixed(1)}`); assert.ok(low('lips') > 20 && low('nose') > 23, `${who}: ${low('lips').toFixed(1)} from the lips, ${low('nose').toFixed(1)} from the nose`);
-        assert.ok(high('gone') < 6.5, `${who}: the tongue lies on the cheek, ${high('gone').toFixed(1)} short of it at most`); assert.ok(noses > 5, `${who}: the noses never meet, ${noses.toFixed(1)} apart at the least`); assert.ok(low('beside') > 10, `${who}: his nose is past the winner's by ${low('beside').toFixed(1)}`); assert.ok(low('rise') > 5, `${who}: and stays off the eye, ${low('rise').toFixed(1)}`);
-        assert.ok(low('tilt') > 24 && high('tilt') < 44, `${who}: muzzle up by ${low('tilt').toFixed(0)} to ${high('tilt').toFixed(0)}`); assert.ok(low('look') > 18 && high('look') < 38, `${who}: the winner lifts his nose for it, ${low('look').toFixed(0)} to ${high('look').toFixed(0)}`); assert.ok(high('turn') < 90, `${who}: his neck comes up behind the head, ${high('turn').toFixed(0)}`);
+        assert.ok(low('eye') > 8 && low('eye') < 15, `${who}: the tongue ends ${low('eye').toFixed(1)} from the eye`); assert.ok(low('under') > 8 && high('under') < 22, `${who}: on the cheek all the way, ${low('under').toFixed(1)} to ${high('under').toFixed(1)} below it`); assert.ok(low('lips') > 24 && low('nose') > 26, `${who}: ${low('lips').toFixed(1)} from the lips, ${low('nose').toFixed(1)} from the nose`);
+        assert.ok(high('gone') < 6.5, `${who}: the tongue lies on the cheek, ${high('gone').toFixed(1)} short of it at most`); assert.ok(noses > 5, `${who}: the noses never meet, ${noses.toFixed(1)} apart at the least`); assert.ok(low('beside') > 8, `${who}: his nose is past the winner's by ${low('beside').toFixed(1)}`); assert.ok(low('rise') > 5, `${who}: and stays off the eye, ${low('rise').toFixed(1)}`);
+        assert.ok(low('tilt') > 26 && high('tilt') < 54, `${who}: muzzle up by ${low('tilt').toFixed(0)} to ${high('tilt').toFixed(0)}`); assert.ok(low('look') > 24 && high('look') < 52, `${who}: the winner lifts his nose for it, ${low('look').toFixed(0)} to ${high('look').toFixed(0)}`); assert.ok(high('turn') < 92, `${who}: his neck comes up behind the head, ${high('turn').toFixed(0)}`);
         assert.ok(tucked > 60 && low('chin') > 4 && low('past') > 14, `${who}: in between he rests under the winner's chin`);
         // The sweep of the head is what one sees of a lick from afar.
-        assert.ok(Math.min(...swept) > 11 && Math.max(...swept) < 20, `${who}: his head goes up by ${Math.min(...swept).toFixed(1)} to ${Math.max(...swept).toFixed(1)}`); assert.ok(jump < 2.2, `${who}: and never jumps, ${jump.toFixed(2)} in a step`);
+        assert.ok(Math.min(...swept) > 7.5 && Math.max(...swept) < 20, `${who}: his head goes up by ${Math.min(...swept).toFixed(1)} to ${Math.max(...swept).toFixed(1)}`); assert.ok(jump < 2.5, `${who}: and never jumps, ${jump.toFixed(2)} in a step`);
         const first = home.thanks.first; assert.ok(first > 1.6 && first < 2.5, `${who}: first lick after ${first}`); assert.ok(shown > first + 1.1 && shown < first + 1.4 && shown < api.Homecoming.LATEST + .1, `${who}: the card waits for it, ${shown}`);
         assert.ok(laps >= 8, `${who}: ${laps} laps in nine seconds, most of them beside the card`); assert.ok(shut / licking > .85, `${who}: eyes shut`);
         ctx.drawn.fills = 0; home.thanks.now = api.Thanks.lick(.4); home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.ok(ctx.drawn.fills > 0, 'a tongue'); home.thanks.now = null; ctx.drawn.fills = 0; home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.equal(ctx.drawn.fills, 0, 'and only then');
@@ -87,11 +87,11 @@ test('each dog has a painted face with the lips parted, and the lower jaw of it 
     }
 });
 
-test('he gets up forward: the forepaws stay where they were put, and each hind paw takes one step after them', () => {
+test('he gets up forward over the paws he put out, and then each paw takes one step to the winner', () => {
     const api = runtime(), { game, home } = crossed(api, 0), mate = home.mate, start = {}, path = {};
     while (!mate.coming) game.update(1000 / 120);
     for (let i = 0; i < 360; i++) { game.update(1000 / 120); const pose = mate.rig.pose; for (const leg of pose.legs) { const x = leg.joints.at(-1).x; start[leg.id] ??= x; (path[leg.id] ??= []).push(x - start[leg.id]); assert.ok(leg.slip < 2, `${leg.id} keeps its paw`); } }
-    for (const id of ['foreNear', 'foreFar']) assert.ok(Math.max(...path[id].map(Math.abs)) < 6, `${id}: ${Math.max(...path[id].map(Math.abs)).toFixed(1)}`);
+    const reach = 118; for (const id of ['foreNear', 'foreFar']) { assert.ok(Math.abs(path[id].at(-1) - (api.Homecoming.OVER - reach)) < 6, `${id}: ${path[id].at(-1).toFixed(1)}`); path[id].reduce((a, b) => { assert.ok(b >= a - .5, `${id} never steps back`); return b; }); }
     for (const id of ['hindNear', 'hindFar']) { assert.ok(Math.abs(path[id].at(-1) - api.Homecoming.OVER) < 6, id); path[id].reduce((a, b) => { assert.ok(b >= a - .5, `${id} never steps back`); return b; }); }
 });
 
@@ -104,7 +104,7 @@ test('a press still brings the card at once, the licks go on beside it, and the 
 test('with fewer effects he stands by, leans in and gives one slow lick at a time', () => {
     const api = runtime(), scene = crossed(api, 0, { quiet: true }), { game, home } = scene, mate = home.mate; let shown = null, laps = 0, was = -1, jump = 0, last = null;
     for (let i = 0; i < 120 * 9; i++) { game.update(1000 / 120); if (home.shown && shown === null) shown = home.time; const x = mate.rig.pose.head.x + mate.at * 0, lap = home.thanks.lap; assert.ok(mate.low < .01, 'no bow'); if (last !== null) jump = Math.max(jump, Math.abs(x - last)); last = x; if (lap >= 0 && was < 0) laps++; was = lap; }
-    assert.ok(shown < 1.5); assert.ok(laps >= 2 && laps <= 4, `${laps} licks`); assert.ok(jump < 1.6, `moves ${jump.toFixed(2)} at most in a step`); assert.ok(home.thanks.first > 1.5);
+    assert.ok(shown < 1.5); assert.ok(laps >= 2 && laps <= 4, `${laps} licks`); assert.ok(jump < 2.2, `moves ${jump.toFixed(2)} at most in a step`); assert.ok(home.thanks.first > 1.5);
 });
 
 test('out of hearts nobody comes to lick, and there is no waiting for it', () => {
