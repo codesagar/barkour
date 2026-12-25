@@ -200,28 +200,155 @@
         for (const px of [-13, 8]) body.fill('#FFAE8C', oval(px, -23.5, 2.8, 1.8));
         for (const s of [-1, 1]) { body.fill(dark, oval(s * 9.5, -47, 7)); body.fill('#FFFDF4', oval(s * 9.5, -47, 5.8)); body.fill('#33282C', oval(s * 9.5 - 1.8, -46.4, 3.4)); body.fill('#FFFFFF', oval(s * 9.5 - 2.9, -47.8, 1.2)); }
     });
-    TrailArt.kinds.crabs = (ctx, x, ground, w, h, o) => {
-        const count = Math.max(1, Math.round(w / 66)), t = calm(o); ctx.translate(x, ground); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        if (!o.knocked) shadow(ctx, w);
-        for (let i = 0; i < count; i++) {
-            const tone = (i + (o.seed || 0)) % 3, [dark, mid, lit] = CRABS[tone], scale = h / 56, go = o.settled ? 0 : 1, beat = t * 17 + i * 2.1, made = crab(ctx, tone, scale);
-            ctx.save(); ctx.translate((i - (count - 1) / 2) * w / count, 0); ctx.scale(Math.min(scale * 1.08, w / count / 62), scale);
-            const bob = go ? Math.abs(Math.sin(beat)) * -2.4 : Math.sin(t * 5 + i) * .8;
-            ctx.strokeStyle = dark; ctx.lineWidth = 4.4; ctx.beginPath();
-            for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const swing = go * Math.sin(beat + k * 2.1 + s); ctx.moveTo(s * 17, -17 + k * 2); ctx.lineTo(s * (29 - k * 3.4) + swing * 2, -19 + k * 4 + bob); ctx.lineTo(s * (31.5 - k * 6.5) + swing * 4.5, -1.6 - Math.max(0, go * Math.cos(beat + k * 2.1 + s)) * 4); }
-            ctx.stroke();
-            ctx.translate(0, bob);
-            for (const s of [-1, 1]) { // claws, tucked in on the run and up in the air at rest
-                const snap = go ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.7 + s)) * .26, cx = s * (go ? 24 : 24.5), cy = go ? -27 : -42;
-                ctx.strokeStyle = dark; ctx.lineWidth = 5.4; ctx.beginPath(); ctx.moveTo(s * 18, -27); ctx.lineTo(s * 28, go ? -22 : -30); ctx.lineTo(cx, cy + 5); ctx.stroke();
-                ctx.save(); ctx.translate(cx, cy); ctx.scale(s * .86, .92); ctx.rotate(go ? -.5 : -.12);
-                ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(0, 0, 8.4, 8.8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.ellipse(-.7, .2, 7, 7.2, 0, 0, TAU); ctx.fill();
-                for (const j of [-1, 1]) { ctx.save(); ctx.rotate(j * (.12 + snap)); ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(j * 7.8, 0); ctx.quadraticCurveTo(j * 9, -11, j * 1.8, -14); ctx.quadraticCurveTo(j * 3.4, -8, j * .4, -3); ctx.closePath(); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(j * 6.2, -1); ctx.quadraticCurveTo(j * 7.4, -9.6, j * 2.8, -12.4); ctx.quadraticCurveTo(j * 4, -7, j * 1.6, -2); ctx.closePath(); ctx.fill(); ctx.restore(); }
-                ctx.fillStyle = lit; ctx.beginPath(); ctx.ellipse(-2.6, 0, 2.4, 3.2, .3, 0, TAU); ctx.fill(); ctx.restore();
-            }
-            made.body.draw(ctx); ctx.restore();
+    // One crab, about 62 wide and 60 high at `scale` 1. `go` 1 scuttles; at rest the claws go up.
+    const onecrab = (ctx, tone, scale, t, go, wave, i = 0, legs = true) => {
+        const [dark, mid, lit] = CRABS[tone], beat = t * 17 + i * 2.1, made = crab(ctx, tone, scale);
+        const bob = go ? Math.abs(Math.sin(beat)) * -2.4 : Math.sin(t * 5 + i) * .8;
+        ctx.strokeStyle = dark; ctx.lineWidth = 4.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+        if (legs) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const swing = go * Math.sin(beat + k * 2.1 + s); ctx.moveTo(s * 17, -17 + k * 2); ctx.lineTo(s * (29 - k * 3.4) + swing * 2, -19 + k * 4 + bob); ctx.lineTo(s * (31.5 - k * 6.5) + swing * 4.5, -1.6 - Math.max(0, go * Math.cos(beat + k * 2.1 + s)) * 4); }
+        ctx.stroke(); ctx.save(); ctx.translate(0, bob);
+        for (const s of [-1, 1]) { // claws, tucked in on the run and up in the air at rest
+            const hello = wave && s > 0, snap = go ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.7 + s)) * .26, sway = hello ? Math.sin(t * 7) * .34 : 0, cx = s * (go ? 24 : 24.5) + (hello ? 7 + sway * 16 : 0), cy = go && !hello ? -27 : hello ? -57 : -42;
+            ctx.strokeStyle = dark; ctx.lineWidth = 5.4; ctx.beginPath(); ctx.moveTo(s * 18, -27); ctx.lineTo(s * (hello ? 32 : 28), go && !hello ? -22 : -30); ctx.lineTo(cx, cy + 5); ctx.stroke();
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(s * .86, .92); ctx.rotate(go && !hello ? -.5 : -.12 + sway);
+            ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(0, 0, 8.4, 8.8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.ellipse(-.7, .2, 7, 7.2, 0, 0, TAU); ctx.fill();
+            for (const j of [-1, 1]) { ctx.save(); ctx.rotate(j * (.12 + snap)); ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(j * 7.8, 0); ctx.quadraticCurveTo(j * 9, -11, j * 1.8, -14); ctx.quadraticCurveTo(j * 3.4, -8, j * .4, -3); ctx.closePath(); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(j * 6.2, -1); ctx.quadraticCurveTo(j * 7.4, -9.6, j * 2.8, -12.4); ctx.quadraticCurveTo(j * 4, -7, j * 1.6, -2); ctx.closePath(); ctx.fill(); ctx.restore(); }
+            ctx.fillStyle = lit; ctx.beginPath(); ctx.ellipse(-2.6, 0, 2.4, 3.2, .3, 0, TAU); ctx.fill(); ctx.restore();
         }
+        made.body.draw(ctx); ctx.restore();
     };
+    TrailArt.kinds.crabs = (ctx, x, ground, w, h, o) => {
+        const count = Math.max(1, Math.round(w / 66)), t = calm(o); ctx.translate(x, ground);
+        if (!o.knocked) shadow(ctx, w);
+        for (let i = 0; i < count; i++) { const scale = h / 56; ctx.save(); ctx.translate((i - (count - 1) / 2) * w / count, 0); ctx.scale(Math.min(scale * 1.08, w / count / 62), scale); onecrab(ctx, (i + (o.seed || 0)) % 3, scale, t, o.settled ? 0 : 1, false, i); ctx.restore(); }
+    };
+    // ---- The giants: one for each trail, all filling the dome in js/trail-art.js ------------
+    // Painted around x = 0 with the ground at 0, 420 wide and 315 high, then kept as a picture.
+    const paint = c => {
+        const p = { c, fill: (color, path) => { c.fillStyle = color; c.fill(path); return p; }, line: (color, width, path) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(path); return p; },
+            grad: (x0, y0, x1, y1, ...stops) => { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((color, i) => g.addColorStop(i / (stops.length - 1), color)); return g; }, within: path => { c.save(); c.clip(path); return p; }, out: () => { c.restore(); return p; } };
+        return p;
+    };
+    const dome = (x, grow) => TrailArt.dome(x, grow);
+    // The dome's outline from x0 to x1, as points, pushed out by `grow`.
+    const over_ = (x0, x1, grow = 0, n = 24, rough = 0, seed = 1) => { const p = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; p.push(x, dome(x, grow) + (some(seed, i) - .5) * rough); } return p; };
+    const SAND = { lit: '#FFE9B4', light: '#F9D28A', mid: '#E9B067', shade: '#C98A4C', deep: '#9A623A', dark: '#6B4230' };
+    // A scallop shell, `r` across its fan.
+    const scallop = (p, x, y, r, turn, [dark, mid, lit]) => {
+        const { c } = p; c.save(); c.translate(x, y); c.rotate(turn); c.fillStyle = dark; c.beginPath(); c.moveTo(0, r * .72); for (let i = 0; i <= 6; i++) { const a = Math.PI * (1.12 + i * .127), b = a + .2; c.quadraticCurveTo(Math.cos(a) * r * 1.13, Math.sin(a) * r * 1.13, Math.cos(b) * r, Math.sin(b) * r); } c.closePath(); c.fill();
+        c.fillStyle = mid; c.beginPath(); c.moveTo(0, r * .6); for (let i = 0; i <= 6; i++) { const a = Math.PI * (1.12 + i * .127), b = a + .2; c.quadraticCurveTo(Math.cos(a) * r * .97, Math.sin(a) * r * .97, Math.cos(b) * r * .86, Math.sin(b) * r * .86); } c.closePath(); c.fill();
+        c.strokeStyle = lit; c.lineWidth = r * .1; c.lineCap = 'round'; for (const a of [-1, -.55, 0, .55, 1]) { c.beginPath(); c.moveTo(0, r * .42); c.lineTo(Math.sin(a) * r * .72, -Math.cos(a) * r * .74); c.stroke(); } c.fillStyle = dark; c.fillRect(-r * .28, r * .56, r * .56, r * .2); c.restore();
+    };
+    const SHELLS = [['#C7697C', '#F7A9B0', '#FFE3DE'], ['#B98A5E', '#FFF3DC', '#E9C79A'], ['#8A6BB0', '#C9B2E8', '#F4EAFF']];
+    // The proudest castle on the beach: a hill of wet sand with towers all the way up.
+    TrailArt.kinds.sandcastle = (ctx, x, ground, w, h, o) => TrailArt.giant(ctx, 'sandcastle', x, ground, w, h, o, (c, even) => {
+        const p = paint(c), { fill, line: rule, grad } = p;
+        // One bucketful: a tower a little narrower at the top, teeth round its rim.
+        const tower = (cx, half, top, foot, teeth, seed) => {
+            const t = half * .88, side = grad(cx - half, 0, cx + half, 0, SAND.lit, SAND.light, SAND.mid, SAND.shade);
+            fill(SAND.deep, poly(cx + t * .3, top, cx + t + 7, top + 16, cx + half + 9, foot, cx + half * .3, foot)); // its shade on the wall behind
+            fill(side, poly(cx - half, foot, cx - t, top, cx + t, top, cx + half, foot));
+            const n = teeth * 2 - 1, wide = t * 2.24 / n; // battlements
+            for (let i = 0; i < n; i += 2) { const px = cx - t * 1.12 + i * wide; fill(grad(cx - half, 0, cx + half, 0, SAND.lit, SAND.light, SAND.mid, SAND.shade), box(px, top - 13, wide, 18, [3, 3, 0, 0])); rule('#FFF6D6', 2.6, line(px + 2.5, top - 11.6, px + wide - 2.5, top - 11.6)); }
+            fill(side, box(cx - t * 1.12, top - 1, t * 2.24, 13, 4)); rule(SAND.deep, 2.4, line(cx - t * .98, top + 13.6, cx + t * .98, top + 13.6)); rule('#FFF6D6', 2.4, line(cx - t * 1.06, top + 1, cx + t * .5, top + 1));
+            for (let i = 0; i < 5; i++) { const y = top + 26 + (foot - top - 34) * some(seed, i), px = cx - half * .7 + half * 1.4 * some(seed, i + 9); rule(i % 2 ? SAND.shade : SAND.lit, 2.4, line(px, y, px + 6 + 6 * some(seed, i + 19), y + 1)); }
+        };
+        const window_ = (x, y, wide, tall) => { const arch = g => { const path = new Path2D(); path.moveTo(x - wide - g, y); path.lineTo(x - wide - g, y - tall + wide); path.arc(x, y - tall + wide, wide + g, Math.PI, 0); path.lineTo(x + wide + g, y); path.closePath(); return path; }; fill(SAND.lit, arch(3)); fill(SAND.dark, arch(0)); };
+        // The hill it stands on fills the whole dome.
+        const hill = poly(-212, 6, ...over_(-209, 209, -3, 40, 5, 7), 212, 6); fill(grad(-200, -140, 200, 0, '#FBDC9C', SAND.mid, '#B9794A'), hill); p.within(hill);
+        for (let i = 0; i < 46; i++) { const px = (some(3, i) * 2 - 1) * 200, y = dome(px) * some(4, i); rule(i % 3 ? '#D79C5A' : '#FFE9B4', 2.4, line(px, y, px + 5 + 7 * some(5, i), y + (px > 0 ? 3 : -3))); }
+        p.out();
+        // Walls climb from tower to tower with their teeth following the slope.
+        const wall = (x0, y0, x1, y1, foot) => {
+            fill(grad(x0, 0, x1, 0, '#F9D692', '#E3AA63'), poly(x0, foot, x0, y0, x1, y1, x1, foot)); const n = Math.round(Math.abs(x1 - x0) / 13);
+            for (let i = 0; i < n; i += 2) { const a = (i + .15) / n, b = (i + 1.05) / n, ya = y0 + (y1 - y0) * a, yb = y0 + (y1 - y0) * b; fill('#F9D692', poly(x0 + (x1 - x0) * a, ya + 2, x0 + (x1 - x0) * a, ya - 10, x0 + (x1 - x0) * b, yb - 10, x0 + (x1 - x0) * b, yb + 2)); }
+            rule('#FFF1C8', 3, line(x0, y0 + 1, x1, y1 + 1)); rule(SAND.shade, 2.6, line(x0, y0 + 12, x1, y1 + 12));
+        };
+        tower(0, 47, -302, -120, 5, 1);
+        window_(-17, -246, 6.5, 24); window_(17, -246, 6.5, 24); window_(0, -204, 7.5, 28);
+        wall(-110, -190, -40, -246, -110); wall(40, -246, 110, -190, -110);
+        tower(-87, 30, -219, -80, 4, 2); tower(88, 30, -219, -80, 4, 3);
+        window_(-88, -174, 7, 27); window_(88, -174, 7, 27);
+        // The middle wall, with the gate in it.
+        fill(grad(-120, 0, 120, 0, '#FFE3A4', '#F2C077', '#D79A56'), poly(-122, 4, -112, -128, 112, -128, 122, 4)); for (let i = 0; i < 9; i++) { const px = -106 + i * 24.4; fill(i < 5 ? '#FFE3A4' : '#EDB76E', box(px, -141, 15.5, 16, [3, 3, 0, 0])); rule('#FFF6D6', 2.4, line(px + 2.5, -139.6, px + 13, -139.6)); } rule('#FFF1C8', 3, line(-110, -126.6, 110, -126.6)); rule(SAND.shade, 3, line(-108, -114, 109, -114));
+        tower(-147, 28, -121, 4, 3, 4); tower(148, 28, -121, 4, 3, 5); window_(-148, -70, 6.5, 25); window_(148, -70, 6.5, 25);
+        // Low outer mounds, patted by hand, keep the foot of the hill as wide as it is solid.
+        for (const s of [-1, 1]) { fill(s < 0 ? grad(-214, 0, -164, 0, SAND.lit, SAND.light) : grad(164, 0, 214, 0, SAND.mid, SAND.shade), soft([s * 216, 7, s * 210, -16, s * 200, -42, s * 186, -58, s * 172, -46, s * 164, 7])); }
+        const gate = g => { const path = new Path2D(); path.moveTo(-31 - g, 6); path.lineTo(-31 - g, -52); path.arc(0, -52, 31 + g, Math.PI, 0); path.lineTo(31 + g, 6); path.closePath(); return path; };
+        fill(SAND.shade, gate(13)); fill(SAND.dark, gate(0)); fill('#4A2E26', gate(-7));
+        for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8), px = Math.cos(a) * 38, y = -52 + Math.sin(a) * 38; fill('#8C6B55', oval(px + 1, y + 1.4, 8, 6.4, a + 1.57)); fill(['#F4EBDA', '#CFC3B4', '#E9D3BE'][i % 3], oval(px, y, 7.2, 5.6, a + 1.57)); } // pebbles round the arch
+        for (const y of [-34, -14]) for (const s of [-1, 1]) { fill('#8C6B55', oval(s * 38 + 1, y + 1.4, 6.6, 7.6)); fill(y > -20 ? '#E9D3BE' : '#CFC3B4', oval(s * 38, y, 5.8, 6.8)); }
+        // A row of shells, one starfish, and a line of drips down the walls.
+        for (const [px, y, r, turn, k] of [[-80, -88, 13, -.1, 0], [80, -88, 13, .1, 0], [0, -103, 11, 0, 1], [-149, -36, 11, .1, 1], [149, -36, 11, -.1, 2], [0, -276, 10, 0, 0], [98, -150, 10, 0, 1], [-190, -26, 10, -.3, 2], [191, -26, 10, .3, 0]]) even(px, y, () => scallop(p, 0, 0, r, turn, SHELLS[k]));
+        even(-80, -44, () => starfish(p, 0, 0, 17, '#B9502F', '#F08A5B')); even(82, -42, () => { for (const [d, r] of [[0, 13], [9, 9.6], [17, 6.6], [23, 4]]) { fill('#A9743F', oval(-9 + d, d * .32, r, r * .94)); fill('#FFE7C6', oval(-10 + d, -1 + d * .32, r * .8, r * .76)); } });
+        // The moat, dug round the front and filled one bucket at a time.
+        fill('#C98A4C', soft([-232, 14, -214, 2, -120, 6, 0, 10, 120, 6, 214, 2, 232, 14, 120, 26, 0, 29, -120, 26])); fill('#2F9BAE', soft([-222, 14, -206, 6, -120, 10, 0, 14, 120, 10, 206, 6, 222, 14, 118, 22, 0, 25, -118, 22])); fill('#7FD8D2', soft([-212, 12, -190, 8, -110, 11, -30, 15, -60, 18, -130, 17]));
+        rule('#EFFFF6', 2.8, bow(-190, 13, -110, 15, -40, 19)); rule('#EFFFF6', 2.8, bow(60, 18, 120, 16, 186, 12));
+        fill('#8E5637', poly(-30, 4, 30, 4, 38, 30, -38, 30)); fill('#D9A26C', poly(-28, 4, 28, 4, 35, 26, -35, 26)); for (const t of [.25, .5, .75]) rule('#8E5637', 2.2, line(-28 - 7 * t, 4 + 22 * t, 28 + 7 * t, 4 + 22 * t)); // a drawbridge of driftwood
+        // Bucket and spade, still where they were dropped.
+        even(-196, 2, () => { p.c.rotate(-.1); fill('#2F6FA8', poly(-15, -30, 17, -30, 12, 6, -10, 6)); fill('#5BB4E8', poly(-13, -30, 6, -30, 4, 6, -9, 6)); fill('#1F4F7F', oval(1, -30, 16, 5)); fill('#FFD66E', oval(0, -14, 5, 5)); rule('#F4EBDA', 2.6, bow(-14, -30, 1, -50, 16, -30)); });
+        even(200, 4, () => { p.c.rotate(.3); rule('#A92E3A', 8, line(0, -26, 0, -52)); rule('#F0604D', 4.6, line(-1, -26, -1, -52)); rule('#A92E3A', 7, line(-8, -54, 8, -54)); rule('#F0604D', 4, line(-8, -55, 7, -55)); fill('#A92E3A', soft([-11, -28, 11, -28, 11, -6, 0, 6, -11, -6])); fill('#F0604D', soft([-9, -26, 7, -26, 7, -8, 0, 1, -9, -8])); });
+    }, (c, even, shake) => {
+        // Paper flags on every tower, the tallest with a paw, and the crab who lives here.
+        const t = calm(o);
+        for (const [px, y, s, k] of [[-147, -131, .62, 0], [148, -131, .62, 1], [-87, -229, .74, 1], [88, -229, .74, 0]]) even(px, y, () => { const [dark, lit] = k ? ['#1F7F8E', '#46C0C4'] : ['#D98A1E', '#FFC94A'], flap = Math.sin(t * 4 + px) * 2.6; c.strokeStyle = '#8C6A49'; c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, -50); c.stroke(); c.fillStyle = dark; c.beginPath(); c.moveTo(1, -50); c.quadraticCurveTo(18, -48 + flap, 38, -36 + flap); c.quadraticCurveTo(18, -30 + flap * .4, 1, -23); c.fill(); c.fillStyle = lit; c.beginPath(); c.moveTo(1, -49); c.quadraticCurveTo(18, -47 + flap, 36, -37 + flap); c.quadraticCurveTo(18, -37 + flap * .4, 1, -33); c.fill(); }, s);
+        even(0, -308, () => { c.rotate(shake * .1); TrailArt.banner(c, 58, t, o.quiet, ['#B23A33', '#F0604D', '#FF9A7C']); }, .95);
+        even(-46, -139, () => { c.scale(.74, .74); if (!o.quiet) c.translate(0, Math.abs(Math.sin(t * 2.4)) * -3); onecrab(c, 1, 1, t, 0, true); c.fillStyle = '#D98A1E'; c.beginPath(); c.moveTo(-13, -56); c.lineTo(-16, -78); c.lineTo(-7, -68); c.lineTo(0, -82); c.lineTo(7, -68); c.lineTo(16, -78); c.lineTo(13, -56); c.fill(); c.fillStyle = '#FFD84E'; c.beginPath(); c.moveTo(-12, -58); c.lineTo(-14, -74); c.lineTo(-6.5, -66); c.lineTo(0, -78); c.lineTo(5, -67); c.lineTo(8, -58); c.fill(); });
+    });
+
+    // An oak that came down long ago. What is left has a doorway, a garden and one tenant.
+    TrailArt.kinds.oldoak = (ctx, x, ground, w, h, o) => TrailArt.giant(ctx, 'oldoak', x, ground, w, h, o, (c, even) => {
+        const p = paint(c), { fill, line: rule, grad } = p, half = y => 210 * Math.sqrt(Math.max(0, 1 + y / 315)), TOPS = -286;
+        // Pale splinters where the trunk broke, and the first green twigs of a new tree.
+        const jag = [-62, TOPS + 14]; for (let i = 0; i <= 14; i++) jag.push(-60 + i * 8.6, i % 2 ? -302 - 32 * some(6, i) : TOPS - 6); jag.push(62, TOPS + 14); fill('#C4945F', poly(...jag)); fill('#F7E0B2', poly(...jag.map((v, i) => i % 2 ? v + 4 : v - 2.4)));
+        // Bark, spreading into roots.
+        const skin = [-228, 9, -214, -12]; for (let i = 0; i <= 26; i++) { const y = -34 + (TOPS + 34) * i / 26; skin.push(-half(y) + (some(2, i) - .5) * 7, y); } for (let i = 26; i >= 0; i--) { const y = -34 + (TOPS + 34) * i / 26; skin.push(half(y) + (some(3, i) - .5) * 7, y); } skin.push(214, -12, 230, 9, 150, 5, 108, 12, 60, 4, -58, 5, -112, 12, -160, 5);
+        const bark = soft(skin); fill(grad(-200, -90, 200, 0, '#C08E60', '#9A6B48', '#7C5439', '#54382A'), bark); p.within(bark);
+        for (let i = 0; i < 25; i++) { // ridges run from the crown out to the roots
+            const f = -1 + 2 * (i + .5) / 25 + (some(8, i) - .5) * .05, from = -8 - 40 * some(9, i), to = -150 - 140 * some(10, i), path = g => { const q = new Path2D(); for (let k = 0; k <= 12; k++) { const y = from + (to - from) * k / 12, px = f * half(y) + Math.sin(y * .05 + i) * 3 + g; if (k) q.lineTo(px, y); else q.moveTo(px, y); } return q; };
+            rule('#4B3226', 5.4, path(0)); rule(f < -.35 ? '#D9AA78' : f < .3 ? '#B07F57' : '#8A5F42', 3, path(5));
+        }
+        for (const f of [-.78, -.46, .44, .76]) fill('#4B3226', soft([f * 206 - 14, 14, f * 200 - 6, -14, f * 194, -42, f * 200 + 9, -14, f * 206 + 18, 14])); // the hollows between the roots
+        p.out();
+        fill('#6C4A36', oval(0, TOPS, 63, 14)); fill('#F3D9A8', oval(-1, TOPS - 2, 57, 11)); for (const k of [.68, .4, .16]) rule('#C4945F', 2.2, oval(-1, TOPS - 2, 57 * k, 11 * k));
+        // The doorway: a lip of healed wood round the dark, and a flat stone to stand on.
+        const door = g => { const q = new Path2D(); q.moveTo(-39 - g, 8); q.bezierCurveTo(-45 - g, -40, -44 - g, -112 - g, -4, -116 - g); q.bezierCurveTo(38 + g, -112 - g, 42 + g, -40, 38 + g, 8); q.closePath(); return q; };
+        fill('#4B3226', door(17)); fill('#B98458', door(13)); fill('#E2B27C', door(9)); fill('#A06F4A', door(3)); fill('#2C1C1A', door(-3)); p.within(door(-3)); fill('#46302A', soft([-40, 12, -44, -60, -30, -100, -18, -60, -22, 12])); fill('#3A2622', oval(6, 8, 46, 20)); p.out();
+        fill('#6F6A5C', soft([-50, 13, -44, -1, 0, -4, 44, -1, 50, 13, 0, 18])); fill('#D4C9AA', soft([-46, 9, -40, -2, 0, -5, 40, -2, 46, 9, 0, 13]));
+        // Upstairs, a round hollow with an owl fast asleep in it.
+        even(3, -196, () => {
+            fill('#4B3226', oval(1, 2, 63, 61)); fill('#C08E60', oval(-1, 0, 59, 57)); fill('#E2B27C', oval(-1, -1, 55, 53)); fill('#8E6243', oval(1, 1, 50, 48)); fill('#2C1C1A', oval(2, 2, 47, 45));
+            p.within(oval(2, 2, 47, 60));
+            fill('#8A5A3C', soft([-37, 56, -40, 8, -30, -22, 0, -31, 32, -22, 42, 8, 39, 56])); fill('#C08A58', soft([-35, 56, -38, 8, -29, -21, -2, -29, 26, -21, 33, 8, 30, 56]));
+            fill('#F6E3BE', soft([-22, 60, -24, 24, 0, 14, 24, 24, 22, 60])); for (const [px, y] of [[-12, 28], [0, 26], [12, 28], [-6, 37], [6, 37]]) rule('#C08A58', 3, line(px - 4, y, px, y + 4.5, px + 4, y));
+            for (const e of [-1, 1]) { fill('#8A5A3C', soft([e * 38, 50, e * 41, 14, e * 33, 2, e * 25, 20, e * 27, 50])); rule('#6B422C', 2.4, bow(e * 36, 18, e * 34, 32, e * 32, 46)); }
+            for (const e of [-1, 1]) { fill('#8A5A3C', oval(e * 15, -3, 19, 18)); fill('#FFF1D2', oval(e * 14.6, -3.6, 16.6, 15.6)); }
+            for (const e of [-1, 1]) { rule('#4B3226', 4.4, bow(e * 15 - 9, -4, e * 15, 6, e * 15 + 9, -4)); rule('#4B3226', 2.4, line(e * 15 + e * 8, -2, e * 15 + e * 12, 1)); fill('#FFB9A0', oval(e * 23, 6, 4.4, 2.8)); }
+            fill('#C96F2C', poly(-6, 1, 6, 1, 0, 13)); fill('#F6A84B', poly(-5, 0, 3, 0, -1, 9));
+            p.out();
+            // An acorn cup makes a good nightcap.
+            fill('#5F3E29', soft([-29, -17, -26, -34, 0, -45, 27, -34, 30, -17, 0, -12])); fill('#9A6B40', soft([-27, -19, -24, -34, 0, -43, 21, -34, 24, -20, 0, -15])); for (const [px, y] of [[-15, -24], [-4, -22], [7, -23], [-10, -32], [2, -32], [13, -30]]) rule('#C99A60', 2.6, bow(px - 4, y - 2, px, y + 3, px + 4, y - 2)); rule('#5F3E29', 6, line(3, -42, 9, -54)); rule('#9A6B40', 2.6, line(2.4, -43, 8, -53));
+        });
+        // Moss: over the crown, down the lit shoulder and along the roots.
+        const pad = (points, dx = 0, dy = 0) => { fill(LEAF[0], soft(points.map((v, i) => i % 2 ? v + 6 : v + 2))); fill(LEAF[1], soft(points)); fill(LEAF[2], soft(points.map((v, i) => i % 2 ? (v - points[1]) * .62 + points[1] - 1 : (v - points[0]) * .9 + points[0] + dx))); };
+        pad([-70, -280, -46, -300, -8, -303, 24, -299, 60, -290, 70, -276, 54, -262, 40, -274, 22, -258, 8, -276, -12, -256, -26, -272, -44, -240, -58, -262, -76, -228, -86, -252]);
+        pad([-128, -206, -104, -246, -88, -252, -92, -214, -104, -190, -108, -160, -122, -178, -132, -138, -150, -160]);
+        pad([-196, -60, -176, -104, -160, -112, -160, -74, -150, -50, -168, -58, -176, -28, -190, -40]); pad([140, -112, 160, -120, 182, -84, 192, -50, 178, -58, 168, -30, 156, -66, 146, -58]);
+        for (const [x0, y, x1] of [[-56, -299, -14], [-124, -204, -102], [-186, -74, -168]]) rule(LEAF[3], 4, bow(x0, y + 6, (x0 + x1) / 2, y - 6, x1, y));
+        // Shelves of fungus climb the shady side like stairs.
+        for (const [px, y, rr] of [[118, -176, 30], [142, -134, 27], [104, -128, 20]]) { fill('#8A4527', soft([px - rr, y + 5, px, y - rr * .5, px + rr, y + 4, px + rr * .5, y + 13, px - rr * .5, y + 13])); fill('#F0904E', soft([px - rr * .95, y + 1, px, y - rr * .54, px + rr * .95, y, px, y + 5])); fill('#FFC27E', soft([px - rr * .75, y - 1, px - rr * .1, y - rr * .5, px + rr * .5, y - 3, px, y])); rule('#FFE9C4', 3, line(px - rr * .62, y + 6, px + rr * .62, y + 5.4)); }
+        // Toadstools and ferns at the door.
+        const stool = (px, tall, rr, lean = 0) => { rule('#C9AE84', rr * .62, bow(px, 6, px, -tall * .5, px + lean, -tall)); rule('#FFF1D6', rr * .42, bow(px - 1, 6, px - 1, -tall * .5, px + lean - 1, -tall)); const X = px + lean; fill('#8F2F2F', soft([X - rr, -tall + 5, X - rr * .84, -tall - rr * .6, X, -tall - rr * 1.02, X + rr * .88, -tall - rr * .56, X + rr, -tall + 5, X, -tall + 9])); fill('#E8503F', soft([X - rr * .92, -tall + 2, X - rr * .76, -tall - rr * .58, X - 1, -tall - rr * .96, X + rr * .7, -tall - rr * .5, X + rr * .78, -tall + 1, X, -tall + 4])); fill('#FF8A66', soft([X - rr * .74, -tall - rr * .2, X - rr * .52, -tall - rr * .66, X - rr * .06, -tall - rr * .86, X - rr * .3, -tall - rr * .4])); for (const [dx, dy, k] of [[-.4, -.3, .17], [.12, -.62, .15], [.44, -.2, .14], [0, -.08, .11]]) fill('#FFF6E3', oval(X + dx * rr, -tall + dy * rr, k * rr * 1.2, k * rr * .9)); };
+        stool(-108, 62, 34, -6); stool(-72, 34, 23, 4); stool(96, 38, 25, 5); stool(126, 20, 16, 2);
+        for (const [px, size, lean] of [[-176, 62, -1], [-150, 44, 1], [172, 64, 1], [150, 42, -1]]) fern(p, px, 6, size, lean);
+        for (const [x0, x1] of [[-232, -140], [128, 234]]) { fill(LEAF[0], soft([x0, 11, x0 + 14, -5, (x0 + x1) / 2, -8, x1 - 10, -3, x1, 11])); fill(LEAF[2], soft([x0 + 6, 6, x0 + 18, -5, (x0 + x1) / 2, -8, x1 - 22, -2, (x0 + x1) / 2, 3])); }
+    }, (c, even, shake) => {
+        // One green twig on the crown, and the sound of somebody sleeping.
+        const t = calm(o), leaf = (px, y, turn, k) => { c.save(); c.translate(px, y); c.rotate(turn); c.fillStyle = k ? '#729B44' : '#9DC057'; c.beginPath(); c.moveTo(0, 0); for (const [a, b, d, e] of [[-9, -5, -7, -11], [-13, -15, -8, -21], [-10, -29, 0, -33], [10, -29, 8, -21], [13, -15, 7, -11], [9, -5, 0, 0]]) c.quadraticCurveTo(a, b, d, e); c.fill(); c.strokeStyle = k ? '#A9C95F' : '#D9EC92'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -2); c.lineTo(0, -25); c.stroke(); c.restore(); };
+        even(34, -290, () => { c.rotate(Math.sin(t * 1.6) * .05 + shake * .16); c.strokeStyle = '#583B2C'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(2, -20, 16, -40); c.stroke(); leaf(3, -14, -1.1, 1); leaf(7, -24, 1.2, 0); leaf(15, -38, -.3, 0); leaf(16, -38, .75, 1); });
+        for (let i = 0; i < 3; i++) { const q = o.quiet ? .25 + i * .27 : (t * .26 + i / 3) % 1, s = 6 + q * 9, fade = Math.min(1, q * 6, (1 - q) * 4); if (fade < .1) continue; even(48 + q * 44 + Math.sin(q * 7) * 6, -226 - q * 92, () => { c.globalAlpha = fade; c.rotate(-.14); for (const [color, wide] of [['#4B3226', s * .62], ['#FFF6E0', s * .3]]) { c.strokeStyle = color; c.lineWidth = wide; c.beginPath(); c.moveTo(-s, -s); c.lineTo(s, -s); c.lineTo(-s, s); c.lineTo(s, s); c.stroke(); } }); }
+        if (!o.quiet) for (let i = 0; i < 3; i++) { const blink = Math.sin(t * 2.2 + i * 2.1); if (blink > 0) even(-16 + i * 15 + Math.sin(t * .9 + i) * 5, -30 - i * 22 + Math.sin(t * 1.3 + i * 2) * 6, () => Art.ellipse(c, 0, 0, 3.4 * blink, 3.4 * blink, '#FFE98A')); }
+    });
 
     // ---- Gaps -----------------------------------------------------------------------------
     // A gap is a cut right across the trail. It opens at the far side of the path and runs
@@ -551,6 +678,44 @@
             glint(ctx, made.points[i], -h * made.points[i + 1] + (small ? 5 : 9), r);
         }
     };
+    // A stone as big as a barn, cracked open, and the whole inside is crystal and light.
+    TrailArt.kinds.geode = (ctx, x, ground, w, h, o) => TrailArt.giant(ctx, 'geode', x, ground, w, h, o, (c, even) => {
+        const p = paint(c), { fill, line: rule, grad } = p, N = 17, CX = 6, CY = -96;
+        // Points round the shell and round each layer inside it, sharing the same corners.
+        const ring = (k, seed, rough) => { const q = []; for (let i = 0; i <= N; i++) { const v = i / N - .5, px = 207 * (Math.sin(v * Math.PI) * .55 + v * .9), y = dome(px), f = k + (some(seed, i) - .5) * rough; q.push([CX + (px - CX) * f, Math.min(4, CY + (y - CY) * f)]); } return q; };
+        const flat = q => q.flat(), shell = ring(.995, 3, .025), mid = ring(.905, 5, .035), lip = ring(.81, 9, .06);
+        fill('#3D3448', poly(-214, 8, ...flat(shell), 214, 8));
+        // Rough facets, lit from the upper left.
+        const face = (a, b, d, e, tone) => { const q = poly(...a, ...b, ...d, ...e); fill(tone, q); rule(tone, 1.6, q); };
+        const lit = ['#8F7B90', '#9A859A', '#A590A2', '#BBA5B1', '#D0B9C0', '#E2CCCB', '#EFDCD4', '#F0DDD5', '#DEC9CB', '#C2ACB8', '#A892A4', '#907B91', '#7C6880', '#6B5871', '#5F4D66', '#5A4963', '#554560'], dim = ['#6F5D74', '#76637B', '#7D6A80', '#8C778B', '#9C8696', '#AB95A1', '#B7A1A9', '#B49EA8', '#A38D9D', '#8F7A8E', '#7E6A81', '#6E5B73', '#604E67', '#54445D', '#4B3C55', '#483952', '#45374F'];
+        for (let i = 0; i < N; i++) { const up = some(12, i) > .5; face(shell[i], shell[i + 1], mid[i + 1], mid[i], lit[i]); if (up) face(shell[i], shell[i + 1], mid[i], mid[i], dim[i]); face(mid[i], mid[i + 1], lip[i + 1], lip[i], dim[i]); if (!up) face(mid[i], mid[i + 1], lip[i], lip[i], lit[i]); }
+        rule('#FFF1E4', 4, line(...flat(shell.slice(3, 8))));
+        // Inside: a golden heart, crystals growing from the wall toward it, then the bands of
+        // colour round the opening, the way agate grows, which hide where the crystals start.
+        const seat = (k, seed, rough) => { const q = ring(k, seed, rough); q[0][1] = q[N][1] = 6; return q; }, edge = seat(.8, 9, .05), hole = seat(.64, 17, .03);
+        fill('#43304F', poly(...flat(seat(.82, 9, .05)))); p.within(poly(...flat(edge)));
+        const glow = c.createRadialGradient(4, -120, 10, 4, -110, 200); glow.addColorStop(0, '#FFFFF0'); glow.addColorStop(.16, '#FFF0A8'); glow.addColorStop(.36, '#FFB866'); glow.addColorStop(.6, '#E8607C'); glow.addColorStop(.8, '#8E3A8E'); glow.addColorStop(1, '#5B2A78'); c.fillStyle = glow; c.fillRect(-220, -320, 440, 330);
+        for (let i = 0; i < 15; i++) { const a = Math.PI * (1.01 + i * .07); fill(i % 2 ? '#FFE9A6' : '#FFD38A', poly(4 + Math.cos(a - .02) * 40, -112 + Math.sin(a - .02) * 40, 4 + Math.cos(a) * 150, -112 + Math.sin(a) * 140, 4 + Math.cos(a + .02) * 40, -112 + Math.sin(a + .02) * 40)); }
+        const gem = (px, y, turn, pw, ph, tone) => { c.save(); c.translate(px, y); c.rotate(turn); prism(p, 0, 0, pw, ph, GEMS[tone]); c.restore(); };
+        for (let i = 1; i < N; i++) { const [px, y] = edge[i], a = Math.atan2(-90 - y, 4 - px) + Math.PI / 2 + (some(21, i) - .5) * .5; if (y < -36) gem(CX + (px - CX) * .96, CY + (y - CY) * .96, a, 25 + 13 * some(22, i), 62 + 40 * some(23, i), i % 3); }
+        p.out();
+        const band = (from, to, tone) => { const path = poly(...flat(from)); path.addPath(poly(...flat(to))); c.fillStyle = tone; c.fill(path, 'evenodd'); }, at = k => edge.map((q, i) => { const g = hole[i]; return [q[0] + (g[0] - q[0]) * k, Math.min(6, q[1] + (g[1] - q[1]) * k)]; });
+        band(edge, at(.26), grad(-150, -240, 150, 0, '#FFF9E8', '#FCE4CA', '#E9B99E')); band(at(.24), at(.56), grad(-150, -240, 150, 0, '#FFC98A', '#F59A5A', '#D86E4E')); band(at(.54), at(.74), grad(-150, -240, 150, 0, '#FFF0D2', '#FBD9B4', '#E0A088')); band(at(.72), hole, grad(0, -230, 0, 0, '#D9628A', '#9C3F96'));
+        // The great ones stand up from the floor.
+        for (const [px, lean, pw, ph, tone] of [[-128, -22, 27, 84, 2], [126, 24, 27, 80, 1], [-94, -15, 35, 118, 0], [96, 15, 33, 112, 2], [-42, -8, 40, 146, 2], [54, 9, 39, 136, 1], [6, 2, 50, 178, 0], [-68, -18, 28, 78, 1], [79, 16, 26, 72, 0], [-18, -7, 25, 66, 1], [33, 8, 23, 60, 2]]) prism(p, px, lean, pw, ph, GEMS[tone]);
+        // Broken pieces of the lid, warm underneath, and a few points that came through the top.
+        fill('#F39A5E', oval(0, 5, 176, 9)); fill('#FFD08A', oval(-4, 3, 120, 5));
+        const stone = (px, y, k, seed) => { const q = []; for (let i = 0; i < 7; i++) { const a = -2.9 + i * TAU / 7, d = k * (.86 + some(seed, i) * .3); q.push(px + Math.cos(a) * d, y + Math.sin(a) * d * .74); } fill('#473B50', poly(...q)); fill('#8C788C', poly(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], px + k * .1, y - k * .1)); fill('#C9B0BA', poly(q[2], q[3], q[4], q[5], px - k * .06, y - k * .3)); };
+        stone(-196, -8, 29, 2); stone(-160, 3, 19, 5); stone(-122, 7, 13, 8); stone(194, -9, 31, 3); stone(156, 4, 20, 6); stone(118, 7, 13, 9); stone(-60, 9, 9, 4); stone(66, 9, 10, 7);
+        for (const [px, y, turn, pw, ph, tone] of [[-34, -296, -.42, 13, 32, 1], [-16, -302, -.12, 17, 48, 0], [6, -303, .16, 14, 36, 2], [118, -208, .72, 13, 30, 1], [130, -190, 1.0, 11, 22, 0]]) gem(px, y, turn, pw, ph, tone);
+        for (const [px, y, k] of [[-30, -300, 15], [12, -302, 13], [122, -198, 13]]) { fill('#5F4D66', poly(px - k, y + 9, px - k * .5, y - 4, px + k * .6, y - 3, px + k, y + 9)); fill('#D9C1C7', poly(px - k * .8, y + 5, px - k * .46, y - 4, px + k * .4, y - 3, px + k * .2, y + 4)); }
+        tuft(p, -178, 4, 24, ['#E9896B', '#FFC39A', '#C9729A'], 6, -4); tuft(p, 176, 5, 20, ['#E9896B', '#FFC39A', '#C9729A'], 5, 4);
+    }, (c, even, shake) => {
+        // Points of light wink all over it, one after another, and sparks drift up and out.
+        const t = calm(o), wake = Math.abs(shake);
+        for (let i = 0; i < 9; i++) { const [px, y, r] = [[8, -178, 36], [-50, -148, 25], [63, -138, 25], [-109, -120, 20], [111, -114, 20], [-20, -326, 20], [-70, -218, 17], [80, -212, 17], [4, -236, 24]][i], wink = o.quiet ? (i % 3 ? .35 : .8) : Math.max(0, Math.sin(t * 2.3 + i * 1.9)) ** 3; even(px, y, () => glint(c, 0, 0, r * Math.min(1, wink + wake))); }
+        if (!o.quiet) for (let i = 0; i < 6; i++) { const q = (t * .2 + i * .17) % 1; even(Math.sin(i * 2.4) * 80 + Math.sin(t * 1.4 + i) * 9, -120 - q * 190, () => glint(c, 0, 0, 9 * Math.sin(q * Math.PI), '#FFE7A0')); }
+    });
     // A clump of basalt columns with ridge flowers on top.
     stand('basalt', ({ body, tips, foot }, w, h, seed) => {
         const top = TOP - h, count = Math.max(3, Math.round(w / 29)), gap = w / count;
