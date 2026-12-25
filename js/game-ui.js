@@ -85,7 +85,7 @@ class GameUI {
             if (!this.comingHome()) return;
             event.preventDefault(); event.stopPropagation(); if (!event.repeat) game.homecoming.press();
         }, true);
-        this.elements.stage.addEventListener('pointerdown', event => { if (event.isPrimary && this.comingHome()) game.homecoming.press(); });
+        this.elements.stage.addEventListener('pointerdown', event => { if (this.comingHome()) game.homecoming.press(); });
         this.cardOpensAt = 0; this.strayKeys = new Set(); this.strayPointer = false;
         const stop = event => { event.preventDefault(); event.stopPropagation(); }, locked = () => performance.now() < this.cardOpensAt;
         // Someone still drumming keeps the card shut a little longer, though never for long.

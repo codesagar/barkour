@@ -1,25 +1,21 @@
+// Every new press is a leap, whatever else is still held down: two thumbs may drum on the glass,
+// and a finger may rest on one key while another presses. A key that repeats is still one press.
 class InputHandler {
     constructor(game) {
-        this.game = game; this.held = new Set();
+        this.game = game; this.held = new Set(); // what is down now: key codes and pointer ids
         document.addEventListener('keydown', event => this.handleKeyDown(event));
-        document.addEventListener('keyup', event => {
-            if (!['Space','ArrowUp'].includes(event.code) || !this.held.has(event.code)) return;
-            this.held.delete(event.code); if (!this.held.size) game.releaseJump();
-        });
+        document.addEventListener('keyup', event => this.release(event.code));
         game.canvas.addEventListener('pointerdown', event => {
-            if (!event.isPrimary || event.button > 0 || game.state !== 'PLAYING') return;
+            if (event.button > 0 || game.state !== 'PLAYING') return;
             event.preventDefault(); game.canvas.focus({preventScroll:true});
-            const alreadyHeld = this.held.size > 0;
-            this.pointerId = event.pointerId; this.held.add('pointer');
-            game.canvas.setPointerCapture(event.pointerId); if (!alreadyHeld) game.jump();
+            game.canvas.setPointerCapture(event.pointerId); this.press(event.pointerId);
         });
-        for (const name of ['pointerup','pointercancel','lostpointercapture']) game.canvas.addEventListener(name, event => {
-            if (event.pointerId !== this.pointerId) return;
-            this.pointerId = null; this.held.delete('pointer'); if (!this.held.size) game.releaseJump();
-        });
+        for (const name of ['pointerup','pointercancel','lostpointercapture']) game.canvas.addEventListener(name, event => this.release(event.pointerId));
         window.addEventListener('blur', () => game.pause());
     }
-    clear() { this.held.clear(); this.pointerId = null; this.game.character.jumpBuffer = 0; }
+    press(source) { this.held.add(source); this.game.jump(); }
+    release(source) { if (this.held.delete(source) && !this.held.size) this.game.releaseJump(); }
+    clear() { this.held.clear(); this.game.character.jumpBuffer = 0; }
     handleKeyDown(event) {
         const game = this.game, code = event.code;
         // Escape remains available from focused buttons and dialogs.
@@ -41,8 +37,6 @@ class InputHandler {
                 game.selectCharacter((game.selectedCharacterIndex + (code === 'ArrowDown' ? 1 : count - 1)) % count);
             }
             if (code === 'Space' || code === 'Enter') game.startGame();
-        } else if (game.state === 'PLAYING' && ['Space','ArrowUp'].includes(code)) {
-            const alreadyHeld = this.held.size > 0; this.held.add(code); if (!alreadyHeld) game.jump();
-        }
+        } else if (game.state === 'PLAYING' && ['Space','ArrowUp'].includes(code)) this.press(code);
     }
 }
