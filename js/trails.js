@@ -27,18 +27,18 @@ const TRAIL_LAYOUT_REVISION = 5;
 //   slot   seconds from leap to leap, first act to last
 //   room   seconds of clean take-off timing left to the least able dog, first act to last
 const TRAIL_MODES = Object.freeze({
-    EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.46, .34], roll: .28, land: 1.00, step: 1, steps: 74, hearts: 3 }),
-    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.37, .26], roll: .36, land: .74, step: 2, steps: 82, hearts: 3 }),
+    EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.42, .30], roll: .28, land: 1.00, step: 1, steps: 74, hearts: 3 }),
+    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .25], roll: .36, land: .74, step: 2, steps: 82, hearts: 3 }),
     HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.64, 1.50], room: [.30, .20], roll: .44, land: .56, step: 3, steps: 88, hearts: 3 })
 });
 
 // What stands on each trail. `h` and `w` are the smallest and largest that still look right.
 const TRAIL_KINDS = Object.freeze({
-    fence: { h: [84, 178], w: [58, 210] }, saguaro: { h: [104, 194], w: [62, 190] }, hay: { h: [84, 104], w: [120, 330], broad: true },
-    snowwall: { h: [84, 182], w: [64, 210] }, sapling: { h: [104, 192], w: [62, 190] }, snowbank: { h: [78, 100], w: [120, 340], broad: true },
-    groyne: { h: [84, 178], w: [60, 210] }, driftpile: { h: [90, 182], w: [76, 210] }, crabs: { h: [56, 56], w: [66, 330], broad: true },
-    stump: { h: [84, 174], w: [72, 210] }, rootwall: { h: [94, 188], w: [70, 200] }, logpile: { h: [80, 104], w: [120, 330], broad: true },
-    crystal: { h: [90, 194], w: [66, 200] }, basalt: { h: [88, 182], w: [74, 200] }, cinders: { h: [70, 92], w: [120, 330], broad: true },
+    fence: { h: [84, 200], w: [58, 210] }, saguaro: { h: [104, 212], w: [62, 190] }, hay: { h: [84, 104], w: [120, 330], broad: true },
+    snowwall: { h: [84, 202], w: [64, 210] }, sapling: { h: [104, 212], w: [62, 190] }, snowbank: { h: [78, 100], w: [120, 340], broad: true },
+    groyne: { h: [84, 200], w: [60, 210] }, driftpile: { h: [90, 200], w: [76, 210] }, crabs: { h: [56, 56], w: [66, 330], broad: true },
+    stump: { h: [84, 196], w: [72, 210] }, rootwall: { h: [94, 206], w: [70, 200] }, logpile: { h: [80, 104], w: [120, 330], broad: true },
+    crystal: { h: [90, 214], w: [66, 200] }, basalt: { h: [88, 202], w: [74, 200] }, cinders: { h: [70, 92], w: [120, 330], broad: true },
     tumbleweed: { round: [76, 168] }, snowball: { round: [80, 172] }
 });
 const TRAIL_SKINS = Object.freeze({
@@ -220,7 +220,7 @@ const FittedCourse = {
                     item.clusters = 4; items.push(item); t += 8.5;
                 } else {
                     // One tall, one wide: the same leap, asked two ways.
-                    item.grown = tall++ % 2 ? .55 + .35 * p : .8 + .2 * p;
+                    item.grown = tall++ % 2 ? .6 + .35 * p : .86 + .14 * p;
                     items.push(item); t += slot;
                 }
             }
