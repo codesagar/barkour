@@ -550,30 +550,50 @@
         ctx.translate(x0, top); made.body.draw(ctx);
         if (o.stone) { ctx.strokeStyle = '#E4FBF0'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-12, h + 9); ctx.quadraticCurveTo(w / 2, h + 13 + Math.sin(calm(o) * 1.5) * 2, w + 12, h + 8); ctx.stroke(); } else made.foot.draw(ctx);
     };
-    // Basalt terraces: six-sided columns cut off level.
+    // Basalt terraces: six-sided columns of every width, cut off level on top, with broken ones
+    // standing in front and warmth showing in the hollows. No two steps in a row are alike.
     const STONE = { lit: '#CDB3BE', mid: '#947F93', dark: '#5C4D66', deep: '#3D3448', cap: '#F2DAD2' };
+    // One column seen a little from above: [lit side, front, dark side, cap].
+    const hexagon = (p, x, y, pw, foot, [lit, front, dark, cap]) => {
+        const a = pw / 2, d = Math.min(9, pw * .19);
+        p.fill(p.grad(0, y, 0, foot, front, front, '#5F4F68'), poly(x - a * .46, y + d, x + a * .5, y + d, x + a * .5, foot, x - a * .46, foot)); p.fill(p.grad(0, y, 0, foot, lit, '#A48C9E', '#75637A'), poly(x - a, y, x - a * .46, y + d, x - a * .46, foot, x - a, foot - 2)); p.fill(p.grad(0, y, 0, foot, dark, dark, STONE.deep), poly(x + a * .5, y + d, x + a, y, x + a, foot - 2, x + a * .5, foot));
+        p.fill(cap, poly(x - a, y, x - a * .46, y - d, x + a * .5, y - d, x + a, y, x + a * .5, y + d, x - a * .46, y + d)); p.line('#FFF1E4', 1.8, line(x + a * .4, y - d, x - a * .46, y - d, x - a, y, x - a * .46, y + d));
+    };
     TrailArt.steps.column = (ctx, x0, x1, top, base, o) => {
-        const w = x1 - x0, h = base - top + (o.stone ? 14 : 4), seed = 11 + (o.index || 0);
-        const made = keep(ctx, 'column', w, h, seed, ({ body, foot }) => {
-            const count = Math.max(2, Math.round(w / 47)), gap = w / count, left = new Path2D(), right = new Path2D(), seams = new Path2D(), caps = new Path2D(), warm = new Path2D();
-            for (let i = 0; i < count; i++) {
-                const a = i * gap, y = 13 + some(seed, i) * 5, foot = h - some(seed, i + 30) * 5, a1 = a + gap * .27, a2 = a + gap * .74;
-                left.moveTo(a, 7); left.lineTo(a1, y); left.lineTo(a1, foot); left.lineTo(a, foot); left.closePath();
-                right.moveTo(a2, y); right.lineTo(a + gap, 7); right.lineTo(a + gap, foot); right.lineTo(a2, foot); right.closePath();
-                caps.moveTo(a, 0); caps.lineTo(a + gap, 0); caps.lineTo(a + gap, 7); caps.lineTo(a2, y); caps.lineTo(a1, y); caps.lineTo(a, 7); caps.closePath();
-                seams.moveTo(a + gap, 8); seams.lineTo(a + gap, h);
-                for (let k = 0; k < h / 90; k++) { const yy = 44 + k * 78 + some(seed, i * 5 + k) * 46; if (yy < h - 10) { seams.moveTo(a, yy - 4); seams.lineTo(a1, yy); seams.lineTo(a2, yy); seams.lineTo(a + gap, yy - 4); } }
-                if (some(seed, i + 60) > .55) { const yy = h - 6; warm.moveTo(a + gap, yy); warm.lineTo(a + gap - 1, yy - 24 - some(seed, i + 70) * h * .26); }
+        const w = Math.round(x1 - x0), h = Math.round(base - top) + (o.stone ? 14 : 4), seed = 11 + (o.index || 0); ctx.translate(x0, top);
+        TrailArt.stamp(ctx, `column${w}x${h}n${seed}`, -26, -24, w + 52, h + 38, c => {
+            const p = paint(c), face = [['#D2B9C2', '#9A8598', '#66566F'], ['#BDA4B1', '#87738A', '#574861'], ['#AC93A5', '#76647D', '#4A3D55'], ['#C6A9B4', '#8E7588', '#5D4A62']];
+            p.within(box(-1, -1, w + 2, h + 1, 0)); const cuts = [];
+            for (let x = 0, i = 0; x < w - 1; i++) { let wide = 26 + 40 * some(seed, i); if (w - x - wide < 24) wide = w - x; cuts.push([x, wide, some(seed, i + 40)]); x += wide; }
+            let last = -1; // neighbours never share a tone
+            cuts.forEach(([x, wide, t], i) => {
+                let pick = Math.floor(t * 3.99); if (pick === last) pick = (pick + 1) % 4; last = pick;
+                const [lit, front, dark] = face[pick], y = 12 + t * 5, x1 = x + wide * (.2 + .12 * t), x2 = x + wide * (.7 + .1 * t);
+                p.fill(p.grad(0, 0, 0, h, front, front, '#5B4B65'), box(x, 0, wide + 1, h, 0)); p.fill(p.grad(0, 0, 0, h, lit, front), poly(x, 5, x1, y, x1, h, x, h)); p.fill(p.grad(0, 0, 0, h, dark, STONE.deep), poly(x2, y, x + wide, 5, x + wide, h, x2, h)); p.line('#43374C', 2, line(x + wide, 6, x + wide, h));
+                // Old breaks across it, some with a corner gone.
+                for (let k = 0; k < h / 84; k++) { const yy = 38 + k * 74 + some(seed, i * 5 + k) * 52; if (yy > h - 12) break; p.line('#4B3F55', 2, line(x, yy - 4, x1, yy, x2, yy, x + wide, yy - 4)); if (some(seed, i * 7 + k + 3) > .55) p.fill('#E2C8CC', poly(x1, yy + 1.5, x1 + wide * .26, yy + 1.5, x1 + 2, yy + 8)); }
+            });
+            // Glowing hollows near the foot, with a few small crystals growing in the light.
+            const hollows = Math.max(1, Math.round(w / 230));
+            for (let i = 0; i < hollows; i++) {
+                const x = w * (i + .5) / hollows + (some(seed, i + 200) - .5) * w / hollows * .55, tall = Math.min(h * .62, 62 + 26 * some(seed, i + 210)), wide = 30 + 20 * some(seed, i + 220); if (h < 46) continue;
+                p.fill('#3D3448', poly(x - wide - 7, h, x - wide * .8, h - tall * .62, x - wide * .2, h - tall - 7, x + wide * .5, h - tall * .82, x + wide + 8, h)); p.fill(p.grad(0, h - tall, 0, h, '#8E3F63', '#E9764E', '#FFC776'), poly(x - wide, h, x - wide * .72, h - tall * .56, x - wide * .18, h - tall, x + wide * .42, h - tall * .74, x + wide, h));
+                for (const [dx, lean, pw, ph, tone] of [[-.46, -5, 15, .5, 2], [.42, 6, 14, .46, 1], [.02, 1, 19, .78, 0]]) { c.save(); c.translate(x + dx * wide, h); prism(p, 0, lean, pw, tall * ph, GEMS[tone]); c.restore(); }
             }
-            body.fill(body.grad(0, 0, 0, h, STONE.mid, '#7F6B80', '#62536B'), box(0, 0, w, h, 0));
-            body.fill(body.grad(0, 0, 0, h, '#BFA5B1', '#96808F', '#705F74'), left); body.fill(body.grad(0, 0, 0, h, '#6C5B73', '#57485F', '#443850'), right);
-            body.line('#493D52', 2, seams); body.line('#FFB36F', 2.6, warm); body.fill(STONE.cap, caps); body.line('#C7A6AB', 1.6, caps); body.line('#FFF1E4', 3.4, line(1, 1.7, w - 1, 1.7));
+            p.out();
+            // Broken columns lean in from in front, in twos and threes.
+            const near = [['#E0C8CD', '#A992A4', '#6A5A73', '#FFE9DF'], ['#CDB3BE', '#947F93', '#5C4D66', '#F6DDD4']];
+            for (let i = 0; i < hollows + 1; i++) {
+                const at = w * (i + (i ? 0 : .12) - (i === hollows ? .1 : 0)) / hollows + (some(seed, i + 230) - .5) * 40, n = 2 + Math.floor(some(seed, i + 240) * 1.9);
+                for (let k = 0; k < n; k++) { const pw = 25 + 9 * some(seed, i * 4 + k + 250), x = at + (k - (n - 1) / 2) * 27, tall = Math.min(h - 26, h * (.2 + .34 * some(seed, i * 4 + k + 260))); if (x < pw / 2 + 2 || x > w - pw / 2 - 2 || tall < 14) continue; hexagon(p, x, h - tall, pw, h + 1, near[k % 2]); }
+            }
+            // The top is level and sunlit: its upper edge is where paws land.
+            const cap = [0, 0, w, 0, w, 6]; for (const [x, wide, t] of [...cuts].reverse()) cap.push(x + wide * (.7 + .1 * t), 12 + t * 5, x + wide * (.2 + .12 * t), 12 + t * 5, x, 6); p.fill(STONE.cap, run(cap, true)); for (const [x, wide, t] of cuts) p.line('#D3B3B8', 1.6, line(x + wide, 0, x + wide, 6)); p.line('#FFF6EC', 3.4, line(1, 1.7, w - 1, 1.7));
             // The face the dog comes to: bright edge, dark foot.
-            body.fill(body.grad(0, 0, 0, h, '#EBCDCB', '#C6A5B0', '#9A7F8F'), poly(0, 7, gap * .27, 14, gap * .27, h, 0, h)); body.line('#3D3448', 2.6, line(-.6, 3, -.6, h));
-            for (let i = 0; i < w / 170; i++) { const a = 34 + i * 170 + some(seed, i + 90) * 70; if (a < w - 20) { foot.fill('#8C6A86', soft([a - 15, 4, a, -4, a + 15, 4, a + 9, 11, a - 8, 11])); tuft(foot, a, 3, 13, ['#E9896B', '#FFC39A', '#C9729A'], 5); } }
-            body.fill('#574A60', soft([-13, h + 3, -8, h - 11, 4, h - 13, 13, h - 4, 15, h + 3])); body.fill('#8E7A8B', soft([-11, h - 3, -7, h - 11, 3, h - 12, 8, h - 6]));
+            p.fill(p.grad(0, 0, 0, h, '#F0D5D1', '#CDADB6', '#9A7F8F'), poly(0, 6, 11, 13, 11, h, 0, h)); p.line(STONE.deep, 2.6, line(-.6, 3, -.6, h));
+            for (let i = 0; i < w / 190; i++) { const a = 44 + i * 190 + some(seed, i + 90) * 80; if (a < w - 24) { p.fill('#8C6A86', soft([a - 16, 4, a, -4, a + 16, 4, a + 9, 11, a - 9, 11])); tuft(p, a, 3, 13 + 7 * some(seed, i + 95), ['#E9896B', '#FFC39A', '#C9729A'], 5); } }
+            p.fill('#574A60', soft([-14, h + 3, -9, h - 12, 4, h - 14, 14, h - 4, 16, h + 3])); p.fill('#8E7A8B', soft([-12, h - 3, -8, h - 12, 3, h - 13, 9, h - 6]));
         });
-        ctx.translate(x0, top); made.body.draw(ctx); made.foot.draw(ctx);
     };
 
     // ---- Ledges -----------------------------------------------------------------------------

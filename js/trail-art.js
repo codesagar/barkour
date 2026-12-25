@@ -58,6 +58,8 @@ const TrailArt = {
     // Snow takes the colour of the sky. js/background.js keeps the light last shown on a trail;
     // this is how far into the evening Alpine is, 0 by day and 1 at the end of a run.
     dusk() { return typeof Daylight === 'undefined' ? 0 : Math.max(0, ((Daylight.made.alpine?.step || 0) / Daylight.STEPS - .52) / .48); },
+    // A stamp of snow or ice: the same thing, warmed to the hour.
+    frost(ctx, key, left, top, w, h, paint, zoom = 1) { TrailArt.stamp(ctx, key, left, top, w, h, paint, zoom, TrailArt.dusk()); },
     // Colour a finished stamp by that light: rosy where the sun is, lilac low down. The colour is
     // multiplied in, so nothing pale lies over it, and only what is painted takes it.
     warm(c, canvas, dusk) {
@@ -341,10 +343,10 @@ Object.assign(TrailArt.kinds, {
     // One wall of packed snow, cut in blocks and laid like bricks however wide it is, with the
     // lit end toward the dog and loose snow banked against its foot. Flagged at both ends.
     snowwall(ctx, x, ground, w, h, o) {
-        const S = TrailArt.SNOW, shake = TrailArt.rattle(o), look = o.seed % 4, a = -w / 2, b = w / 2, dusk = TrailArt.dusk();
+        const S = TrailArt.SNOW, shake = TrailArt.rattle(o), look = o.seed % 4, a = -w / 2, b = w / 2;
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w + 40);
         ctx.translate(x, ground);
-        TrailArt.stamp(ctx, `wall${w}x${h}s${look}`, a - 66, -h - 6, w + 132, h + 26, c => {
+        TrailArt.frost(ctx, `wall${w}x${h}s${look}`, a - 66, -h - 6, w + 132, h + 26, c => {
             const m = a + Math.min(w * .4, 38), top = 27 - h, rows = Math.max(2, Math.round((h - 24) / 38)), pick = (i, k) => TrailArt.pick(look * 5 + i, k);
             const lit = c.createLinearGradient(0, top, 0, 6); lit.addColorStop(0, '#FFFFFF'); lit.addColorStop(1, '#BFE2F1');
             const dim = c.createLinearGradient(a, top, b, 8); dim.addColorStop(0, '#9CCFE8'); dim.addColorStop(1, '#5AA3CB');
@@ -368,7 +370,7 @@ Object.assign(TrailArt.kinds, {
             if (face > 24) { const r = Math.min(24, face * .24); TrailArt.paw(c, (m + b) / 2 + 2, top * .5 + 3, r, '#E4F4FB', .12); TrailArt.paw(c, (m + b) / 2, top * .5, r, '#3F87B4', .12); }
             TrailArt.powder(c, a - 1, top - 7, b, top + 4, 15, 12, look, '#A9D6EA', 24);
             TrailArt.powder(c, a - 9, 8, b + 8, 10, 8, 0, look + 4, '#CFE6F0', 34);
-        }, 1, dusk);
+        });
         TrailArt.pennant(ctx, w < 90 ? w * .06 : a + 22, 24 - h, 22, o.time, shake, o.quiet); if (w >= 90) TrailArt.pennant(ctx, b - 26, 25 - h, 22, o.time + .8, shake, o.quiet);
         if (o.ago < .6) TrailArt.flakes(ctx, 0, 22 - h, w * .8, o.ago, o.quiet);
     },
@@ -378,7 +380,7 @@ Object.assign(TrailArt.kinds, {
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w);
         ctx.translate(x, ground); if (shake) ctx.transform(1, 0, -shake * .05, 1, 0, 0);
         const each = n === 1 ? w : n === 2 ? w * .56 : w * .44, spot = k => n === 1 ? 0 : -w / 2 + each / 2 + k * (w - each) / (n - 1);
-        TrailArt.stamp(ctx, `fir${w}x${h}s${o.seed}`, -w / 2 - 14, -h - 6, w + 28, h + 26, c => {
+        TrailArt.frost(ctx, `fir${w}x${h}s${o.seed}`, -w / 2 - 14, -h - 6, w + 28, h + 26, c => {
             for (const k of n === 3 ? [1, 0, 2] : [1, 0].slice(2 - n)) TrailArt.fir(c, spot(k), n === 3 && k === 1 ? -4 : 5, k === 0 ? h + 3 : h - (k === 1 ? 9 : 5), each, o.seed + k * 3);
             // Knitted, wound once round with one end hanging.
             const sx = spot(0), sy = -h * .5, sw = each * .3, band = (y0, y1, color) => { c.fillStyle = color; c.beginPath(); c.moveTo(sx - sw, sy + y0 - 5); c.quadraticCurveTo(sx, sy + y0 + 7, sx + sw, sy + y0 - 5); c.lineTo(sx + sw + 1, sy + y1 - 6); c.quadraticCurveTo(sx, sy + y1 + 7, sx - sw - 1, sy + y1 - 6); c.closePath(); c.fill(); };
@@ -392,7 +394,7 @@ Object.assign(TrailArt.kinds, {
     snowbank(ctx, x, ground, w, h, o) {
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w);
         ctx.translate(x, ground);
-        TrailArt.stamp(ctx, `bank${w}x${h}s${o.seed}`, -w / 2 - 14, -h - 6, w + 28, h + 26, c => {
+        TrailArt.frost(ctx, `bank${w}x${h}s${o.seed}`, -w / 2 - 14, -h - 6, w + 28, h + 26, c => {
             const l = -w / 2, r = w / 2, hump = (top, inset, foot) => { c.beginPath(); c.moveTo(l + inset - 9, foot); c.bezierCurveTo(l + inset + 8, top * .4, l + inset - 5, top, l + 40 + inset, top); c.bezierCurveTo(l + w * .4, top * 1.04, l + w * .5, top * .84, l + w * .66, top * .88); c.bezierCurveTo(r - 26 - inset, top * .98, r - 16 - inset, top * .5, r + 9 - inset, foot); c.closePath(); };
             const body = c.createLinearGradient(0, -h, 0, 8); body.addColorStop(0, '#BFE2F1'); body.addColorStop(.5, '#7FBBDA'); body.addColorStop(1, '#4C95C0');
             hump(-h, 0, 8); c.fillStyle = body; c.fill(); c.save(); c.clip();
@@ -411,14 +413,14 @@ Object.assign(TrailArt.kinds, {
         const r = w / 2, R = 86, zoom = r / R;
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w);
         ctx.translate(x, ground - h / 2 + 1); ctx.scale(zoom, zoom);
-        TrailArt.stamp(ctx, 'ball', -R - 4, -R - 4, R * 2 + 8, R * 2 + 8, c => {
+        TrailArt.frost(ctx, 'ball', -R - 4, -R - 4, R * 2 + 8, R * 2 + 8, c => {
             const form = c.createRadialGradient(-R * .36, -R * .42, R * .08, -R * .06, -R * .08, R * 1.08); form.addColorStop(0, '#FFFFFF'); form.addColorStop(.42, '#EAF6FB'); form.addColorStop(.76, '#A6D3E8'); form.addColorStop(1, '#4F9AC4');
             c.fillStyle = form; c.beginPath(); // round, but patted together by hand
             for (let i = 0; i <= 60; i++) { const a = i * Math.PI / 30, d = R * (.965 + .012 * Math.sin(a * 5 + 1) + .014 * Math.sin(a * 8) + .009 * Math.sin(a * 13 + 2)); c.lineTo(Math.cos(a) * d, Math.sin(a) * d); } c.fill();
             c.strokeStyle = '#C7E7F4'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, R * .93, .35, 1.25); c.stroke();
         }, zoom);
         ctx.rotate(o.rotation);
-        TrailArt.stamp(ctx, 'crust', -R, -R, R * 2, R * 2, c => {
+        TrailArt.frost(ctx, 'crust', -R, -R, R * 2, R * 2, c => {
             c.beginPath(); c.arc(0, 0, R * .93, 0, 7); c.clip();
             // The track it has rolled up, like a ribbon wound round a ball of wool.
             for (const [color, wide, off] of [['#8FC5E0', 5, 0], ['#FFFFFF', 3, -4]]) { c.strokeStyle = color; c.lineWidth = wide; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(off + 4, off, R * (.24 + i * .2), R * (.15 + i * .19), .5 + i * .35, i * 1.7, i * 1.7 + 3.4 - i * .3); c.stroke(); } }
@@ -432,7 +434,7 @@ Object.assign(TrailArt.kinds, {
     snowpile(ctx, x, ground, w, h, o) {
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w);
         ctx.translate(x, ground); ctx.scale(w / 66, h / 70);
-        TrailArt.stamp(ctx, 'pile', -40, -76, 80, 88, c => {
+        TrailArt.frost(ctx, 'pile', -40, -76, 80, 88, c => {
             const ball = (px, y, r) => { const g = c.createRadialGradient(px - r * .4, y - r * .45, 1, px, y, r * 1.1); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.5, '#E2F2F9'); g.addColorStop(1, '#5FA7CE'); Art.ellipse(c, px, y, r, r, g); c.strokeStyle = '#B5DAEB'; c.lineWidth = 1.6; c.beginPath(); c.arc(px + 1, y + 2, r * .55, .2, 1.9); c.stroke(); };
             for (const [px, y, r] of [[-20, -9, 13.5], [20, -9, 13.5], [0, -10, 14], [-10.5, -31, 13], [11, -30.5, 13], [0, -53, 13.5]]) ball(px, y, r);
             TrailArt.powder(c, -34, 8, 34, 8, 6, 1, 3, '#CFE6F0');
@@ -477,7 +479,8 @@ Object.assign(TrailArt, {
         const G = TrailArt.GIANT, sx = w / G.w, sy = h / G.h, u = Math.min(sx, sy), shake = TrailArt.rattle(o);
         const even = c => (px, y, fn, size = 1) => { c.save(); c.translate(px, y); c.scale(u / sx * size, u / sy * size); fn(c); c.restore(); };
         if (!o.knocked) { Art.ellipse(ctx, x + w * .06, ground + 5, w * .58, 11, 'rgba(35,31,34,0.12)'); Art.ellipse(ctx, x + 2, ground + 2, w * .49, 5, 'rgba(35,31,34,0.20)'); }
-        ctx.translate(x, ground); ctx.scale(sx * (1 + shake * .006), sy * (1 - shake * .012)); ctx.lineCap = ctx.lineJoin = 'round';
+        // It shivers by leaning, never by growing: a new size would have to be painted afresh.
+        ctx.translate(x, ground); ctx.transform(sx, 0, -shake * .02 * sy, sy, 0, 0); ctx.lineCap = ctx.lineJoin = 'round';
         TrailArt.stamp(ctx, `${kind}${w}x${h}`, -262, -410, 524, 436, c => paint(c, even(c)), 1, dusk);
         live?.(ctx, even(ctx), shake);
     },
@@ -600,7 +603,7 @@ Object.assign(TrailArt.kinds, {
         }, (ctx, even, shake) => {
             // A twig for a tail, straight up behind and wagging. Three slow flakes come down.
             even(20, -304, () => { ctx.rotate(.12 + (o.quiet ? 0 : Math.sin(o.time * 7) * .13) + shake * .2); const bark = TrailArt.WOOD.bark; TrailArt.pole(ctx, 0, 8, 6, -62, 11, bark); TrailArt.pole(ctx, 5, -36, 29, -58, 6.5, bark); TrailArt.pole(ctx, 5, -48, -13, -70, 6, bark); });
-            TrailArt.stamp(ctx, `cap${w}`, -20, -330, 80, 50, c => { c.translate(20, -304); TrailArt.powder(c, -22, 7, 26, 6, 13, 3, 2, '#BFE2F1', 18); }, 1, TrailArt.dusk());
+            TrailArt.frost(ctx, `cap${w}`, -20, -330, 80, 50, c => { c.translate(20, -304); TrailArt.powder(c, -22, 7, 26, 6, 13, 3, 2, '#BFE2F1', 18); });
             if (!o.quiet) for (let i = 0; i < 3; i++) { const p = (o.time * .22 + i / 3) % 1; Art.ellipse(ctx, -150 + i * 140 + Math.sin(o.time * 1.4 + i * 2) * 9, -250 + p * 190, 3.4 * Math.sin(p * Math.PI), 3.2 * Math.sin(p * Math.PI), '#FFFFFF'); }
         }, TrailArt.dusk());
     }
@@ -664,7 +667,7 @@ Object.assign(TrailArt.gaps, {
     // Alpine: blue melt water between shelves of ice and snow.
     melt(ctx, x0, x1, ground, o) {
         const w = Math.round(x1 - x0), l = -w / 2, r = w / 2; ctx.translate((x0 + x1) / 2, ground); const deep = TrailArt.depth(ctx);
-        TrailArt.stamp(ctx, `melt${w}s${o.seed}d${deep}`, l - 90, -40, w + 180, deep + 40, c => {
+        TrailArt.frost(ctx, `melt${w}s${o.seed}d${deep}`, l - 90, -40, w + 180, deep + 40, c => {
             TrailArt.creek(c, l - 9, r + 9, 0, -5, o.seed); c.fillStyle = '#FFFFFF'; c.fill();
             const wall = c.createLinearGradient(l, 0, r, 0); wall.addColorStop(0, '#3F87B4'); wall.addColorStop(.5, '#5AA3CB'); wall.addColorStop(.9, '#A9D6EA'); wall.addColorStop(1, '#D3EDF7');
             TrailArt.creek(c, l, r, 0, -4, o.seed); c.fillStyle = wall; c.fill();
@@ -726,7 +729,7 @@ Object.assign(TrailArt.steps, {
     snowblock(ctx, x0, x1, top, base, o) {
         const w = Math.round(x1 - x0), h = Math.round(base - top), last = o.index === o.count - 1, S = TrailArt.SNOW;
         ctx.translate(x0, top);
-        TrailArt.stamp(ctx, `block${w}x${h}n${o.index}${last}`, -34, -14, w + 66, h + 32, c => {
+        TrailArt.frost(ctx, `block${w}x${h}n${o.index}${last}`, -34, -14, w + 66, h + 32, c => {
             Art.ellipse(c, w * .5 + 6, h + 5, w * .52, 7, 'rgba(35,31,34,0.10)');
             const right = last ? w : w + 14, foot = h + 6, body = c.createLinearGradient(0, 0, 0, h); body.addColorStop(0, '#A5D3E9'); body.addColorStop(.6, S.body); body.addColorStop(1, S.blue);
             const outline = () => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-2, h * .3, -4, h * .7, -12, foot); c.lineTo(right + (last ? 12 : 0), foot); if (last) c.bezierCurveTo(right + 4, h * .7, right + 2, h * .3, right, 0); else c.lineTo(right, 0); c.closePath(); };
@@ -788,7 +791,7 @@ Object.assign(TrailArt.overs, {
         ctx.translate(x, ground);
         const twig = (c, px, y, long, lean, tone) => { const tx = px + Math.sin(lean) * long, ty = y + Math.cos(lean) * long; c.strokeStyle = tone ? '#256B62' : '#37897A'; for (let i = 0; i < 7; i++) { const p = i / 7, cx = px + (tx - px) * p, cy = y + (ty - y) * p, n = 12 * (1 - p * .45); c.lineWidth = 3; c.beginPath(); c.moveTo(cx + Math.sin(lean - .75) * n, cy + Math.cos(lean - .75) * n); c.lineTo(cx, cy); c.lineTo(cx + Math.sin(lean + .75) * n, cy + Math.cos(lean + .75) * n); c.stroke(); } c.lineWidth = 3; c.beginPath(); c.moveTo(px, y); c.lineTo(tx, ty); c.stroke(); };
         if (o.layer === 'back') {
-            TrailArt.stamp(ctx, `snowbough${w}c${clear}`, l - 60, -clear - 290, w + 230, clear + 308, c => {
+            TrailArt.frost(ctx, `snowbough${w}c${clear}`, l - 60, -clear - 290, w + 230, clear + 308, c => {
                 Art.ellipse(c, r + 66, 0, 58, 6, 'rgba(35,31,34,0.14)');
                 TrailArt.pole(c, r + 66, -2, r + 62, -clear - 236, 26, ['#4C4A4E', '#77665E', '#A08C80']);
                 // Short boughs on the far side and a snowy crown finish the tree.
@@ -1025,14 +1028,14 @@ Object.assign(TrailArt, {
         },
         'snow-shelf'(ctx, x0, x1, top, ground, o) {
             const w = Math.round(x1 - x0), h = Math.round(ground - top); ctx.translate(x0, top);
-            TrailArt.stamp(ctx, `shelf${w}x${h}n${o.index % 3}`, -26, -12, w + 52, h + 24, c => {
+            TrailArt.frost(ctx, `shelf${w}x${h}n${o.index % 3}`, -26, -12, w + 52, h + 24, c => {
                 const n = Math.max(2, Math.round(w / 320));
                 for (let i = 0; i < n; i++) { const px = 54 + (w - 108) * i / (n - 1), ice = c.createLinearGradient(px - 18, 0, px + 18, 0); ice.addColorStop(0, '#C4E3F0'); ice.addColorStop(.5, '#93C3DA'); ice.addColorStop(1, '#6EA9C8'); Art.ellipse(c, px + 4, h - 1, 34, 4, 'rgba(35,31,34,0.12)'); c.fillStyle = ice; c.beginPath(); c.moveTo(px - 30, 26); c.quadraticCurveTo(px - 9, 52, px - 10, h * .6); c.lineTo(px - 18, h); c.lineTo(px + 18, h); c.lineTo(px + 11, h * .6); c.quadraticCurveTo(px + 9, 52, px + 30, 26); c.closePath(); c.fill(); TrailArt.powder(c, px - 30, h + 1, px + 32, h + 2, 9, 0, i, '#CFE6F0', 24); }
                 c.fillStyle = '#A9D6EA'; for (let px = 12, i = 0; px < w - 8; px += 15, i++) { const d = 8 + 17 * TrailArt.pick(o.index + 2, i); c.beginPath(); c.moveTo(px - 5, 32); c.lineTo(px, 38 + d); c.lineTo(px + 5, 32); c.fill(); }
                 const body = c.createLinearGradient(0, 0, 0, 42); body.addColorStop(0, '#B9DFEF'); body.addColorStop(.5, '#8CC6E2'); body.addColorStop(1, '#5AA3CB');
                 c.fillStyle = body; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.quadraticCurveTo(w + 8, 20, w - 12, 38); for (let px = w - 40; px > 30; px -= 46) c.quadraticCurveTo(px + 24, 44, px, 38); c.lineTo(14, 39); c.quadraticCurveTo(-9, 20, 0, 0); c.closePath(); c.fill();
                 for (const [color, sink] of [['#7DBBDB', 4], ['#FFFFFF', 0]]) { c.fillStyle = color; c.beginPath(); c.moveTo(-6, sink); c.lineTo(w + 6, sink); c.quadraticCurveTo(w + 13, 9, w + 2, 15 + sink); const k = Math.round(w / 44); for (let i = k; i > 0; i--) c.quadraticCurveTo(w * (i - .5) / k, 16 + sink + 9 * TrailArt.pick(o.index, i), w * (i - 1) / k, 12 + sink); c.quadraticCurveTo(-13, 8, -6, sink); c.closePath(); c.fill(); }
-            }, 1, TrailArt.dusk());
+            });
         }
     },
     // The lifted edge is exactly the line the paws follow, and the flag stands at the lip.
@@ -1053,7 +1056,7 @@ Object.assign(TrailArt, {
         },
         'snow-ramp'(ctx, x, ground, w, lip, o) {
             ctx.translate(x, ground);
-            TrailArt.stamp(ctx, `kicker${w}x${lip}`, -w / 2 - 24, -lip - 16, w + 90, lip + 32, c => {
+            TrailArt.frost(ctx, `kicker${w}x${lip}`, -w / 2 - 24, -lip - 16, w + 90, lip + 32, c => {
                 Art.ellipse(c, 16, 4, w * .62, 6, 'rgba(35,31,34,0.14)'); const rise = TrailArt.ramps.rise, body = c.createLinearGradient(0, -lip, 0, 6); body.addColorStop(0, '#9CCFE8'); body.addColorStop(1, '#4C95C0');
                 c.fillStyle = body; c.beginPath(); rise(c, w, lip); c.quadraticCurveTo(w / 2 + 33, -lip * .4, w / 2 + 44, 7); c.lineTo(-w / 2 - 4, 6); c.closePath(); c.fill();
                 c.strokeStyle = '#C7E6F3'; c.lineWidth = 3; for (const p of [.38, .68]) { c.beginPath(); c.moveTo(-w / 2 + w * (p + .06), -lip * Math.pow(p, 1.35) * .55); c.quadraticCurveTo(w * .2, -lip * .62 * p - 4, w / 2 + 30, -lip * p); c.stroke(); }
