@@ -371,6 +371,19 @@ test("a feathered tail is fullest at its base and tapers to the tip", () => {
   assert.ok(base > middle && middle > end * 1.2 && end > 2, `hair stands ${[base, middle, end].map(d => d.toFixed(0))} off the tail from base to tip`);
 });
 
+test("Buddy's trunk is drawn 15% shallower than painted, standing and running, and the neck keeps its place", () => {
+  // Where the painted coat has its back and its belly, at five places from loin to ribs.
+  const coat = [[190, 122, 379], [260, 115, 377], [336, 116, 385], [410, 119, 397], [480, 113, 405]];
+  const shell = DOG_SHELL_DATA.buddy, mesh = DogShell.mesh(shell), slim = shell.parts.body, painted = { ...slim, girth: undefined }, [nx, ny] = slim.joints[slim.joints.length - 1];
+  const drawn = (part, trunk, x, y) => { DogShell.put(DogShell.hang(part, DogShell.frameOf(part), x, y), trunk.bones, trunk.pull, trunk.target, shell.scale, null, 0, 0); return { x: DogShell.spot.x, y: DogShell.spot.y }; };
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  for (const { pose } of motion(DOG_BODIES.buddy, 6, 1, shell.material).filter((_, i) => i % 12 === 0)) {
+    const trunk = DogShell.trunk(mesh, pose, shell.scale), depth = (part, [x, back, belly]) => gap(drawn(part, trunk, x, back), drawn(part, trunk, x, belly));
+    for (const at of coat) { const share = depth(slim, at) / depth(painted, at); assert.ok(Math.abs(share - .85) < .015, `${pose.mode}: ${share.toFixed(3)} at ${at[0]}`); }
+    assert.ok(gap(drawn(slim, trunk, nx, ny), drawn(painted, trunk, nx, ny)) < 3, `${pose.mode}: the neck keeps its place under the head`);
+  }
+});
+
 test('a dog with only a stub has no tail on its skeleton', () => {
   const lines = id => { let n = 0; const ctx = new Proxy({}, { get: (_, name) => name === 'stroke' ? () => n++ : () => {}, set: () => true }), rig = new DogRig(DOG_SHELL_DATA[id].material, DOG_BODIES[id]);
     DogShell.bones(ctx, DOG_SHELL_DATA[id], rig.step(STEP, { x: 0, y: 0, speed: 0 }), 0, 0, 224); return n; };

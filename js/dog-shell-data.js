@@ -9,7 +9,8 @@
 //   tail  root to tip
 // `bend` is how gradually the coat folds at each inner joint.
 // `girth` slims a part across its bones: one number, or several spread evenly from the
-// first joint to the last. `chest` is where the body stops following the neck,
+// first joint to the last, measured from the bones or from a line that far `above` them.
+// `chest` is where the body stops following the neck,
 // measured down from the neck joint: from the first distance, wholly past the second.
 // `tint` corrects a part painted a shade off the coat it grows from. `farTint` darkens the
 // far-side legs. `scale` turns sheet pixels into skeleton units.
@@ -82,7 +83,7 @@ const DOG_SHELL_DATA = /* data */{
     "sheetSize": [1536, 1024], "scale": 0.47, "farTint": [0.75, 0.71, 0.7],
     "palette": {"dark": [0.965, 0.995, 1.12], "from": [100, 165], "cream": [34, 50], "pale": 0.68, "ear": {"tone": 80, "end": 168, "depth": 1.25}},
     "parts": {
-      "body": {"box": [16, 40, 684, 390], "joints": [[111, 226], [336, 209], [587, 212], [656, 111]], "bend": [90, 66], "chest": [-120, 60], "seat": [24, 85, 125, 190], "fur": [84, 158], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-trunk.png", "at": [296, 132], "zoom": 0.7361}},
+      "body": {"box": [16, 40, 684, 390], "joints": [[111, 226], [336, 209], [587, 212], [656, 111]], "bend": [90, 66], "girth": [0.85, 0.85, 0.85, 0.85, 0.85, 0.9, 1], "above": 60, "chest": [-120, 60], "seat": [24, 85, 125, 190], "fur": [82, 130], "coat": {"dark": [1.13, 0.97, 0.9], "hold": 0.75, "light": [0.965, 1.0, 0.98]}, "cut": {"source": "buddy-trunk.png", "at": [296, 132], "zoom": 0.7361}},
       "head": { "box": [748, 92, 334, 268], "joints": [[838, 262], [1040, 262]], "bend": [], "sew": [[830, 335], [867, 270]], "melt": [[830, 330], [855, 287]] },
       "earNear": { "box": [1134, 130, 158, 224], "joints": [[1244, 156], [1240, 246], [1236, 336]], "bend": [44], "girth": [0.8, 0.8, 0.94], "base": [[1266, 160], [1184, 198]], "tip": [1238, 340], "fur": [30, 80] },
       "earFar": { "box": [1364, 132, 116, 194], "joints": [[1396, 156], [1417, 232], [1438, 308]], "bend": [40], "girth": [0.8, 0.8, 0.94], "base": [[1385, 158], [1440, 178]], "tip": [1436, 312], "fur": [24, 60] },

@@ -81,7 +81,7 @@ const DogShell = {
             const at = Math.max(0, Math.min(bones.length, bone + (run >= 0 || !bone ? run / bones[bone].length : (ox * last.x + oy * last.y) / last.length)));
             const g = Array.isArray(part.girth) ? part.girth : [part.girth, part.girth], along = at / bones.length * (g.length - 1), k = Math.min(g.length - 2, Math.floor(along)), girth = g[k] + (g[k + 1] - g[k]) * (along - k);
             const p = bones[Math.max(0, bone - 1)], n = bones[bone], w = bone ? weight : 1, dx = p.x * (1 - w) + n.x * w, dy = p.y * (1 - w) + n.y * w, l = Math.hypot(dx, dy) || 1;
-            const across = (-ox * dy + oy * dx) / l * (girth - 1); ox -= dy / l * across; oy += dx / l * across;
+            const across = ((-ox * dy + oy * dx) / l + (part.above || 0)) * (girth - 1); ox -= dy / l * across; oy += dx / l * across;
         }
         // Long hair is loose at the outline and still over the body.
         const b = bones[bone], out = Math.abs(ox * b.y - oy * b.x), t = part.fur ? Math.max(0, Math.min(1, (out - part.fur[0]) / (part.fur[1] - part.fur[0]))) : 0;
