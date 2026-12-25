@@ -649,6 +649,7 @@ class DogRig {
         this.headVy += (w * w * (rest.y - this.headY) - 2 * w * this.headVy) * dt; this.headY += this.headVy * dt;
         // Never more than 12 away, and it eases into that limit rather than hitting it.
         const head = { x: rest.x, y: rest.y + 12 * Math.tanh((this.headY - rest.y) / 12), angle: this.headAngle.follow(goal.look, dt, 12, 1, this.changed) + this.bodyAngle * .25 + this.kick.value * .5 };
+        this.guide?.(head); // someone else leads the head for a moment (the licks in js/homecoming.js)
         this.wind += (RigMath.clamp(this.travel / dt / 823, 0, 2) - this.wind) * Math.min(1, dt * 14);
         // The ears are moved only by the head they grow on and the air, so a landing, a stop or
         // a nod all reach them the same way. The far one is a touch slacker: they never move as one.

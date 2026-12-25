@@ -24,8 +24,10 @@ test('held, it has the measures of dogs photographed in a play bow', () => {
         assert.ok(Math.max(...forelegs(pose).map(leg => leg.joints[4].x)) > paws + 80, `${id}: paws out in front`); assert.ok(rump > 185, `${id}: the rump stays up`);
         // The shoulders hang at about six tenths of the rump's height. Lower, there was no room left for a breast.
         const withers = up(pose.withers) / rump, back = Math.atan2(up(pose.hip) - up(pose.withers), pose.withers.x - pose.hip.x) * deg; assert.ok(withers > .55 && withers < .72, `${id}: withers at ${withers.toFixed(2)}`); assert.ok(back > 15 && back < 38, `${id}: the back slopes ${back.toFixed(0)} degrees`);
-        const look = pose.head.angle * deg, neck = pose.neckAngle * deg; assert.ok(up(pose.head) < head * .55 && up(pose.head) > 80, `${id}: head low, at ${up(pose.head).toFixed(0)}, standing ${head.toFixed(0)}`); assert.ok(neck > 68 && neck < 92, `${id}: the neck comes forward out of the shoulders, ${neck.toFixed(0)}`); assert.ok(Math.abs(look) < 14, `${id}: looking ahead, ${look.toFixed(0)}`);
+        const look = pose.head.angle * deg, neck = pose.neckAngle * deg, long = Math.hypot(pose.head.x - pose.neckBase.x, pose.head.y - pose.neckBase.y); assert.ok(up(pose.head) < head * .64 && up(pose.head) > 80, `${id}: head low, at ${up(pose.head).toFixed(0)}, standing ${head.toFixed(0)}`); assert.ok(neck > 48 && neck < 92, `${id}: the neck comes forward out of the shoulders, ${neck.toFixed(0)}`); assert.ok(Math.abs(look) < 14, `${id}: looking ahead, ${look.toFixed(0)}`);
         assert.ok(pose.head.x - pose.neckBase.x > 48, `${id}: with a length of neck behind the ear`);
+        // Slim as he is, Neet shows all of his neck. With the head as low as Buddy's, his ear sat on a flat back and the head looked plugged into the shoulders.
+        if (id === 'neet') { assert.ok(neck < 62 && long > 75, `${id}: ${long.toFixed(0)} of neck, rising ${(90 - neck).toFixed(0)} degrees`); assert.ok(up(pose.head) > up(pose.withers) + 24, `${id}: the head is above the back`); }
     }
 });
 
@@ -63,7 +65,7 @@ test('flesh is moved by one rule for trunk, legs and head, and flattened on the 
 test('chin up on a forward neck, the head lies over the neck by its collar and fades out behind it; on a run it never does', () => {
     const DogShell = vm.runInContext('DogShell', context), faded = pose => { const v = DogShell.vertices(dog.shell, pose).vertices; let n = 0; for (let i = 4; i < v.length; i += 5) { assert.ok(v[i] >= 0 && v[i] <= 2); if (v[i] > 1) n++; } return n; }; let dog = null;
     for (const asset of api.CHARACTER_ASSETS) {
-        dog = new api.WaitingDog(asset); assert.equal(faded(wait(dog, .5)), 0, `${asset.assetId}, standing`); dog.bowing = true; assert.ok(faded(wait(dog, 1.5)) > 6, `${asset.assetId}, in the bow`);
+        dog = new api.WaitingDog(asset); assert.equal(faded(wait(dog, .5)), 0, `${asset.assetId}, standing`); dog.bowing = true; const bowed = wait(dog, 1.5); if (asset.assetId === 'buddy') assert.ok(faded(bowed) > 6, 'buddy, in the bow'); else assert.equal(faded(bowed), 0, 'neet, whose neck stays up'); // and at the winner's chin: tests/licks.test.cjs
         const rig = new api.DogRig(dog.shell.material, api.DogBody.of(asset.assetId)); let x = 0; for (let i = 0; i < 300; i++) { x += 3; rig.step(STEP, { x, y: 0, speed: 360 }); } assert.equal(faded(rig.pose), 0, `${asset.assetId}, running`);
     }
 });
