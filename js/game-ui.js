@@ -144,6 +144,7 @@ class GameUI {
         game.speedOptions.forEach((key, index) => {
             const button = document.createElement('button'); button.className = 'difficulty-choice';
             button.innerHTML = `<b>${CONFIG.DIFFICULTY[key].LABEL}</b><small>${MODE_LINES[key]}</small>`;
+            button.setAttribute('aria-label', `${CONFIG.DIFFICULTY[key].LABEL}. ${MODE_LINES[key]}`);
             button.addEventListener('click', () => { game.selectedSpeedIndex = index; Storage.write('barkour_difficulty', key); this.updateSelection(); });
             document.getElementById('difficultyChoices').appendChild(button);
         });
@@ -206,13 +207,15 @@ class GameUI {
         const now = performance.now(); if (this.titleLine && now - this.titleLineAt < 400) return this.titleLine;
         const stage = this.elements.stage.getBoundingClientRect(), box = name => document.querySelector(name).getBoundingClientRect(), below = box(narrow ? '.menu-controls' : '.trail-picker');
         this.titleLeft = narrow || !stage.width ? 0 : (box('.menu-copy').right - stage.left) / stage.width;
-        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow ? 18 : 40)) / stage.height)) : .72;
+        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow || stage.height < 500 ? 18 : 40)) / stage.height)) : .72;
     }
     updateSelection() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex];
         document.querySelectorAll('.dog-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedCharacterIndex));
         document.querySelectorAll('.difficulty-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedSpeedIndex));
         document.querySelectorAll('.track-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedTrackIndex));
+        const row = document.getElementById('trackChoices'), card = row.children[game.selectedTrackIndex]; // upright on a phone the row is wider than the screen
+        if (card && row.scrollWidth > row.clientWidth) row.scrollLeft = card.offsetLeft - row.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
         this.text('destinationRegion', track.region); this.text('destinationName', track.name); this.text('destinationTag', track.tag);
         if (game.state === 'START' || game.state === 'LOADING') this.updateTrails();
         this.elements.stage.style.setProperty('--accent', track.accent);
