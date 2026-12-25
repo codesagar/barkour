@@ -4,12 +4,12 @@ const Art = {
     material(type, track) {
         const id = typeof track === 'string' ? track : track?.id;
         if (type === 'piston') return '#ADB7B4';
-        if (['snowball', 'snowpile', 'snowbank', 'pine'].includes(type)) return '#DCEEF0';
+        if (['snowball', 'snowpile', 'snowbank', 'snowwall', 'sapling', 'pine'].includes(type)) return '#DCEEF0';
         if (['crystal', 'phaseCrystal', 'basalt', 'emberstone'].includes(type)) return '#BC9BB7';
-        if (['log', 'stump', 'spring', 'mushroom'].includes(type)) return '#B69470';
-        if (type === 'cactus') return '#86A77D';
-        if (type === 'tumbleweed') return '#C6A271';
-        if (type === 'crab') return '#D49479';
+        if (['log', 'stump', 'spring', 'mushroom', 'logpile', 'rootwall', 'groyne', 'driftpile', 'driftwood', 'fence'].includes(type)) return '#B69470';
+        if (['cactus', 'saguaro'].includes(type)) return '#86A77D';
+        if (['tumbleweed', 'hay'].includes(type)) return '#C6A271';
+        if (['crab', 'crabs'].includes(type)) return '#D49479';
         return { texas: '#D3A579', alpine: '#E4F0F1', coast: '#DCC79F', forest: '#A9B383', ember: '#A493A4' }[id] || '#BBA285';
     },
     ellipse(ctx, x, y, rx, ry, fill) {

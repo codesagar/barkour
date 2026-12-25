@@ -535,6 +535,14 @@ class Game {
             if (this.character.planting > 0 || this.character.velocityY < 0) { diagnosis = 'late-takeoff'; contact = 'rising'; message = 'You met it while rising. Take off sooner.'; }
             else { diagnosis = 'early-takeoff'; contact = 'landing'; message = 'You landed on it. Take off a little closer.'; }
         }
+        if (this.course.fitted) {
+            // Say what to change, in the player's terms: sooner, or closer.
+            const thing = obstacle.crossing ? 'stone' : obstacle.gap ? 'water' : obstacle.step ? 'step' : '', since = this.lastTakeoff ? this.playTime - this.lastTakeoff.playTime : 9, leapt = since < 1.6;
+            if (obstacle.gap) { const ranIn = this.distance - (obstacle.worldX - obstacle.width / 2) < 42; diagnosis = ranIn ? since < .4 ? 'late-takeoff' : 'no-jump' : 'early-takeoff'; contact = ranIn ? 'ground' : 'landing'; }
+            else if (obstacle.step) { diagnosis = !leapt ? 'no-jump' : since < .7 ? 'late-takeoff' : 'early-takeoff'; contact = 'rising'; }
+            message = diagnosis === 'early-takeoff' && thing !== 'stone' ? 'A touch early. Let it come a little closer.' : diagnosis === 'late-takeoff' ? 'A touch late. Press a little sooner.'
+                : thing === 'stone' ? 'Leap from stone to stone.' : thing === 'step' ? 'Leap up onto the step.' : obstacle.type === 'fissure' ? 'Leap over the glow.' : thing === 'water' ? 'Leap over the water.' : 'Press once to leap over it.';
+        }
         const practice = this.course?.practiceForDistance?.(this.distance);
         this.lastFailure = { beatId: obstacle.beatId || this.course?.beatAt?.(this.distance)?.beatId || null, obstacleId: obstacle.type, practiceId: practice?.id || null,
             takeoff: this.lastTakeoff ? { ...this.lastTakeoff } : null, contact, diagnosis, message };
@@ -681,7 +689,10 @@ class Game {
         this.portrait = aspect < 1;
         const menu = this.state === 'START';
         const narrow = menu && window.innerHeight > window.innerWidth; // the stylesheet stacks the title then
-        const viewWidth = menu ? narrow ? 1040 : 1600 : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
+        // Today's trails show at least a second and a half of what is coming, on every screen
+        // and in every mode: faster modes see further, and the dog runs nearer the left edge.
+        const fast = !menu && this.course?.fitted ? this.course.mode.step : 0, lean = fast ? this.portrait ? 100 : 60 : 0;
+        const viewWidth = menu ? narrow ? 1040 : 1600 : fast ? this.portrait ? 890 + 110 * fast : Math.max(1180 + 60 * fast, 820 * aspect) : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
         const viewHeight = viewWidth / aspect;
         // As sharp as the screen itself, up to 5K. A smaller picture stretched to fit looks hazy.
         const backingWidth = Math.min(this.lowQuality ? 1000 : 5120,Math.max(640,Math.round(rect.width*(window.devicePixelRatio||1))));
@@ -696,10 +707,10 @@ class Game {
         const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
-            scale: rect.width / viewWidth, dogScreenX: this.character.x * rect.width / viewWidth };
+            scale: rect.width / viewWidth, dogScreenX: (this.character.x - lean) * rect.width / viewWidth };
         this.background.skyTop = Math.min(0,600 - viewHeight * groundFraction);
         ctx.translate(0, viewHeight * groundFraction - 600);
-        this.viewWidth = viewWidth; this.background.viewWidth = viewWidth;
+        this.viewWidth = viewWidth + lean; this.background.viewWidth = viewWidth;
         this.background.reducedMotion = this.reducedMotion; this.background.lowQuality = this.lowQuality;
         this.background.recovery = this.state !== 'START' && Boolean(this.course?.recovery);
         this.background.daylight = this.state === 'START' || Boolean(this.course?.fitted);
@@ -719,15 +730,16 @@ class Game {
             ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
         }
         this.background.draw(ctx);
+        if (lean) ctx.translate(-lean, 0);
         const fitted = this.course.fitted && typeof TrailArt !== 'undefined', quiet = this.reducedMotion || this.lowQuality;
         const ago = at => at === undefined ? Infinity : this.playTime - at;
         Art.destinationEvent?.(ctx, this.course, at, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
         Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id, this.background.light);
         this.drawFinish(ctx);
         if (fitted) {
-            for (const bowl of this.course.bowls) { const x = this.course.screenX(bowl.worldX, at); if (x > -120 && x < viewWidth + 120) TrailArt.bowl(ctx, x + 40, this.course.groundAt(bowl.worldX), { reached: bowl.reached, time: this.playTime, track: this.course.track.id, quiet }); }
-            for (const o of this.course.obstacles) if (o.gap) { const x = this.course.screenX(o.worldX, at); if (x + o.width / 2 > -60 && x - o.width / 2 < viewWidth + 60) TrailArt.gap(ctx, o.type, x - o.width / 2, x + o.width / 2, o.baseY, { time: this.playTime, seed: o.seed, crossing: Boolean(o.crossing), quiet }); }
-            for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'back', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
+            for (const bowl of this.course.bowls) { const x = this.course.screenX(bowl.worldX, at); if (x > -120 && x < this.viewWidth + 120) TrailArt.bowl(ctx, x + 40, this.course.groundAt(bowl.worldX), { reached: bowl.reached, time: this.playTime, track: this.course.track.id, quiet }); }
+            for (const o of this.course.obstacles) if (o.gap) { const x = this.course.screenX(o.worldX, at); if (x + o.width / 2 > -60 && x - o.width / 2 < this.viewWidth + 60) TrailArt.gap(ctx, o.type, x - o.width / 2, x + o.width / 2, o.baseY, { time: this.playTime, seed: o.seed, crossing: Boolean(o.crossing), quiet }); }
+            for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < this.viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'back', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
         }
         for (const landmark of this.course.landmarks || []) {
             const x = this.course.screenX(landmark.worldX, at);
@@ -748,14 +760,15 @@ class Game {
         }
         for (const platform of this.course.platforms || []) {
             const start = this.course.screenX(platform.worldStart, at), end = this.course.screenX(platform.worldEnd, at);
-            if (platform.style === 'step') { if (fitted && end > -60 && start < viewWidth + 60) TrailArt.step(ctx, platform.kind, start, end, platform.y, platform.base, { index: platform.segmentIndex, count: platform.count, stone: Boolean(platform.stone), time: this.playTime, quiet }); }
-            else if (fitted && TrailArt.ledges[platform.style]) { if (end > -60 && start < viewWidth + 60) TrailArt.ledge(ctx, platform.style, start, end, platform.y, { index: platform.segmentIndex }); }
+            if (platform.style === 'step') { if (fitted && end > -60 && start < this.viewWidth + 60) TrailArt.step(ctx, platform.kind, start, end, platform.y, platform.base, { index: platform.segmentIndex, count: platform.count, stone: Boolean(platform.stone), time: this.playTime, quiet }); }
+            else if (fitted && TrailArt.ledges[platform.style]) { if (end > -60 && start < this.viewWidth + 60) TrailArt.ledge(ctx, platform.style, start, end, platform.y, { index: platform.segmentIndex }); }
             else if (end > -180 && start < this.viewWidth + 180) Art.platform?.(ctx,start,end,platform.y,platform.style,platform.segmentIndex,this.playTime, this.reducedMotion || this.lowQuality, this.course.recovery);
         }
         for (const surface of this.course.surfaces) {
             const x = this.course.screenX(surface.worldX, at);
             if (x < -150 || x > this.viewWidth + 120) continue;
-            if (fitted && surface.kind === 'vent') TrailArt.vent(ctx, x, surface.groundY, surface.width, { ready: !surface.used, rebound: surface.rebound, time: this.playTime, quiet });
+            if (fitted && surface.kind === 'spring' && TrailArt.mushroom) TrailArt.mushroom(ctx, x, surface.groundY, surface.width, { ready: !surface.used, rebound: surface.rebound, press: surface.compression, time: this.playTime, quiet });
+            else if (fitted && surface.kind === 'vent') TrailArt.vent(ctx, x, surface.groundY, surface.width, { ready: !surface.used, rebound: surface.rebound, time: this.playTime, quiet });
             else if (fitted && surface.climb && TrailArt.ramps[surface.kind]) TrailArt.ramp(ctx, surface.kind, x, surface.groundY ?? 600, surface.width, surface.lip, { time: this.playTime, quiet });
             else if (surface.climb && Art.climbRamp) Art.climbRamp(ctx, x, surface.groundY ?? 600, surface.width, surface.lip, surface.kind, !surface.used);
             else Art.launch?.(ctx,x,surface.groundY ?? 600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
@@ -763,7 +776,7 @@ class Game {
         for (const obstacle of this.course.obstacles) {
             const x = this.course.screenX(obstacle.worldX, at);
             if (fitted) {
-                if (!obstacle.hit && !obstacle.gap && !obstacle.over && x > -220 && x < viewWidth + 220) TrailArt.obstacle(ctx, obstacle.type, x, obstacle.baseY, obstacle.width, obstacle.height,
+                if (!obstacle.hit && !obstacle.gap && !obstacle.over && x > -220 && x < this.viewWidth + 220) TrailArt.obstacle(ctx, obstacle.type, x, obstacle.baseY, obstacle.width, obstacle.height,
                     { time: this.playTime, rotation: obstacle.rotation || 0, seed: obstacle.seed || 0, grown: obstacle.grown ?? 1, settled: obstacle.settled !== false, smash: Boolean(obstacle.smash), ago: ago(obstacle.brushed), floor: this.course.groundAt(obstacle.worldX), quiet });
                 continue;
             }
@@ -818,7 +831,7 @@ class Game {
         if (this.invulnerable > 0 && !this.reducedMotion && !this.course.fitted) ctx.globalAlpha = .6 + Math.sin(this.playTime * 25) * .25;
         this.character.draw(ctx, alpha); ctx.restore();
         this.drawGround?.(ctx, true);
-        if (fitted) for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'front', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
+        if (fitted) for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < this.viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'front', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
         for (const p of this.effects) {
             ctx.save(); ctx.globalAlpha = Math.min(1, p.life / Math.min(.3, p.maxLife));
             if (p.label) { ctx.fillStyle = p.color; ctx.font = '600 20px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.label, p.x, p.y); }

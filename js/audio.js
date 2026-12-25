@@ -506,6 +506,10 @@ const SOUNDS = {
         a.noise(end, .12, .17, 1500, 'bandpass'); a.noise(end, .9, .045, 5200, 'highpass', 0, .01);
         [2, 3, 5, 7].forEach((at, i) => a.note(a.sweet(at), end + .16 + i * .1, .7, .065, 'bell'));
     },
+    // The tape gives way: a soft snap and a ribbon of air.
+    tape(a, now) { a.noise(now, .05, .16, 2600, 'bandpass', 1500, .002); a.noise(now + .03, .42, .07, 1500, 'bandpass', 3800, .05); },
+    // The two dogs meet: a little question from one and an answer from the other.
+    greet(a, now) { [[0, 3], [.2, 5], [.5, 4], [.66, 7]].forEach(([wait, step], i) => a.pluck(a.sweet(step), now + wait, .3, .1, i < 2 ? 'soft' : 'bell')); },
     // Things that move by themselves on the older trails.
     piston(a, now) { if (now - a.movedAt < .25) return; a.movedAt = now; a.noise(now, .2, .13, 750); a.note(150, now, .15, .09, 'triangle', 100); },
     eruption(a, now) { if (now - a.movedAt < .25) return; a.movedAt = now; a.noise(now, .32, .14, 420, 'lowpass', 900, .06); a.note(130, now, .3, .1, 'triangle', 90); },

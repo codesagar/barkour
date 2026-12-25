@@ -122,6 +122,14 @@ class Homecoming {
         // Nothing solid is run through on the way to a stand.
         for (const o of g.course.obstacles) if (!o.gap && !o.over && !o.hit && !o.passed && o.worldX > g.distance) { far = Math.min(far, Math.max(24, o.worldX - o.width / 2 - 130 - g.distance)); break; }
         this.coast(far); this.phase = 'rest';
+        // In the middle of a crossing the dog hops up on the next stone. Nobody is left standing in the water.
+        const dog = g.character, wet = g.course.obstacles.some(o => o.crossing && g.distance > o.worldX - o.width / 2 - 150 && g.distance < o.worldX + o.width / 2), dry = p => p.worldStart - 30 < g.distance && p.worldEnd > g.distance;
+        const stone = wet && !g.course.platforms.some(dry) && g.course.platforms.find(p => p.stone && p.worldStart > g.distance);
+        if (stone) {
+            const up = Math.max(0, dog.y - stone.y) + 90, air = Math.sqrt(2 * up / CONFIG.PHYSICS.GRAVITY) + Math.sqrt(180 / CONFIG.PHYSICS.GRAVITY);
+            this.far = stone.worldStart + 86 - g.distance; dog.launch(-Math.sqrt(2 * CONFIG.PHYSICS.GRAVITY * up));
+            this.speed = this.far * 1.5 / (1 - Math.exp(-1.5 * air));
+        }
     }
     coast(far) {
         const g = this.game, dog = g.character;

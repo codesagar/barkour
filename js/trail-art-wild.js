@@ -622,6 +622,29 @@
         made.foot.draw(ctx); ctx.restore();
     };
 
+    // A big red cap on a fat stem. It bobs a little by itself, sinks under paws and springs back.
+    TrailArt.mushroom = (ctx, x, ground, w, o) => {
+        const t = calm(o), kick = o.rebound || 0, sink = o.press || 0, a = w / 2;
+        const made = keep(ctx, 'mushroom', w, 0, 0, ({ body, tips, foot }) => {
+            body.fill(body.grad(-26, 0, 26, 0, '#FFF3D8', '#EBD3A8', '#B99A70'), soft([-19, 6, -25, -4, -17, -16, -15, -40, 15, -40, 17, -16, 26, -4, 20, 6]));
+            body.line('#CDB285', 2.2, bow(-5, -34, -8, -18, -7, -4)); body.line('#CDB285', 2.2, bow(7, -34, 8, -20, 10, -6));
+            // Gills, seen from a little below.
+            tips.fill('#E9C9A0', soft([-a * .9, -27, -a * .5, -20, 0, -17, a * .5, -20, a * .9, -27, a * .4, -36, -a * .4, -36]));
+            for (let i = -5; i <= 5; i++) tips.line('#C79B73', 2, line(i * a * .145, -29, i * a * .115, -20.5 + Math.abs(i) * .7));
+            const cap = new Path2D(); cap.moveTo(-a, -27); cap.bezierCurveTo(-a * 1.03, -48, -a * .62, -74, 0, -74); cap.bezierCurveTo(a * .62, -74, a * 1.03, -48, a, -27); cap.bezierCurveTo(a * .74, -19, a * .5, -32, 0, -31); cap.bezierCurveTo(-a * .5, -32, -a * .74, -19, -a, -27); cap.closePath();
+            tips.fill(tips.grad(-a * .7, -74, a * .8, -20, '#FF8A66', '#E8503F', '#A92E3A'), cap);
+            tips.within(cap); tips.line('#FFB08C', 5, bow(-a * .86, -38, -a * .52, -71, a * .1, -72));
+            for (const [px, py, rx, ry] of [[-.62, -44, 11, 9], [-.24, -62, 13, 8], [.2, -48, 15, 10], [.58, -58, 9, 7], [.78, -37, 9, 8], [-.3, -36, 8, 5]]) { tips.fill('#D9A98C', oval(a * px + 1.6, py + 2, rx, ry)); tips.fill('#FFF6E3', oval(a * px, py, rx, ry)); }
+            tips.out();
+            tuft(foot, -30, 5, 20, ['#6FA04A', '#9CC463', '#4F7F3E'], 5, -3); tuft(foot, 31, 5, 16, ['#6FA04A', '#9CC463'], 4, 3);
+            foot.fill('#B9A07A', oval(41, 1, 4, 5)); foot.fill('#E8503F', soft([31, -3, 35, -12, 41, -14, 47, -12, 51, -3, 41, -1])); foot.fill('#FFF6E3', oval(39, -9, 2.4, 2));
+        });
+        const press = Math.max(-.16, Math.min(.42, sink * .34 - kick * .16 * Math.cos(t * 26)));
+        ctx.save(); ctx.translate(x, ground); Art.ellipse(ctx, 4, 6, w * .5, 7, 'rgba(35,31,34,0.18)');
+        made.body.draw(ctx); ctx.save(); ctx.translate(0, press * 34); ctx.scale(1 + press * .16, 1 - press + (o.ready ? Math.sin(t * 3.2) * .018 : 0)); made.tips.draw(ctx); ctx.restore();
+        made.foot.draw(ctx); ctx.restore();
+    };
+
     // ---- Run under ----------------------------------------------------------------------------------
     // Each is a doorway: legs on the far side of the trail, a heavy top right across it, and
     // something soft that hangs exactly to the height a running dog clears.
