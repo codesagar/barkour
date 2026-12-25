@@ -173,16 +173,41 @@ test('the sentence on the card is true of the run', () => {
     assert.notEqual(ui.runStory(), ui.runStory());
 });
 
+// A trail with nothing on it but what a test puts there.
+function lessonRun(api) {
+    const ui = Object.create(api.GameUI.prototype), g = { gameSpeed: 6, distance: 0, damage: 0, forgivingExplorer: true, character: { isJumping: false, planting: 0 }, kickAt: null, lastTakeoff: null, course: { obstacles: [], surfaces: [], platforms: [], bowls: [], pickups: [] } };
+    ui.lessons = api.Storage.getLessons(); return { ui, g, seen: { lesson: null } };
+}
+
 test('each line of help is shown until its thing has been met well a few times, then never again', () => {
-    const api = runtime(), ui = Object.create(api.GameUI.prototype), g = { gameSpeed: 6, distance: 0, damage: 0, forgivingExplorer: true, course: { obstacles: [], surfaces: [], platforms: [], bowls: [], pickups: [] } };
-    ui.lessons = api.Storage.getLessons(); const seen = { lesson: null }; let shown = 0;
+    const api = runtime(), { ui, g, seen } = lessonRun(api); let shown = 0;
     for (let i = 0; i < 10; i++) {
-        const o = { meetX: g.distance + 500, worldX: g.distance + 500 }; g.course.obstacles = [o];
-        if (ui.lessonLine(g, seen)) { shown++; assert.equal(ui.lessonLine(g, seen), 'Press once to leap'); }
-        o.passed = true; g.distance += 600; g.course.obstacles = []; assert.equal(ui.lessonLine(g, seen), '');
+        const o = { type: 'fence', meetX: g.distance + 500, worldX: g.distance + 500, press: [g.distance + 200, g.distance + 350] }; g.course.obstacles = [o];
+        if (ui.lessonLine(g, seen)) { shown++; assert.equal(ui.lessonLine(g, seen), 'A fence. Wait for it…'); assert.equal(seen.cue, 'wait'); }
+        o.passed = true; g.distance += 600; g.course.obstacles = []; assert.equal(ui.lessonLine(g, seen), ''); assert.equal(seen.cue, '');
     }
     assert.equal(shown, api.TRAIL_LESSONS.leap.times); assert.equal(api.Storage.getLessons().leap, shown);
     // Bumping into it keeps the line for longer. A bowl gives no heart back in Explorer, so nothing is said of it there.
-    const bough = { meetX: g.distance + 500, worldX: g.distance + 500, over: 170 }; g.course.obstacles = [bough]; assert.equal(ui.lessonLine(g, seen), 'Stay low'); g.damage++; bough.passed = true; ui.lessonLine(g, seen); assert.ok(api.Storage.getLessons().bough < 1);
+    const bough = { meetX: g.distance + 500, worldX: g.distance + 500, over: 170 }; g.course.obstacles = [bough]; assert.equal(ui.lessonLine(g, seen), 'Stay low'); assert.equal(seen.cue, ''); g.damage++; bough.passed = true; ui.lessonLine(g, seen); assert.ok(api.Storage.getLessons().bough < 1);
     g.course.obstacles = []; g.course.bowls = [{ worldX: g.distance + 400 }]; assert.equal(ui.lessonLine(g, seen), ''); g.forgivingExplorer = false; assert.equal(ui.lessonLine(g, seen), 'A drink wins a heart back');
+});
+
+test('the line of help says wait, then now for exactly as long as a press works, then nothing', () => {
+    const api = runtime(), { ui, g, seen } = lessonRun(api), at = distance => { g.distance = distance; return [ui.lessonLine(g, seen), seen.cue]; };
+    const o = { type: 'crabs', meetX: 700, worldX: 700, press: [400, 550] }; g.course.obstacles = [o];
+    assert.deepEqual(at(0), ['Crabs. Wait for it…', 'wait']); assert.ok(seen.cuePart < .1);
+    assert.deepEqual(at(380), ['Crabs. Wait for it…', 'wait']); assert.ok(seen.cuePart > .9);
+    assert.deepEqual(at(400), ['Press now!', 'now'], 'the first one says what to do'); assert.deepEqual(at(549), ['Press now!', 'now']); assert.deepEqual(at(551), ['', '']);
+    // Someone who has done it once is only told when. The press itself ends the line, whether it came early or in time.
+    seen.lesson = null; ui.lessons.leap = 1; assert.deepEqual(at(410), ['Now!', 'now']);
+    g.lastTakeoff = { distance: 420 }; g.character.planting = .2; assert.deepEqual(at(430), ['', '']);
+    g.character.planting = 0; g.character.isJumping = true; assert.deepEqual(at(440), ['', '']);
+    // Still coming down from the leap before this one is no answer to it.
+    seen.lesson = null; g.lastTakeoff = { distance: 100 }; assert.deepEqual(at(450), ['Now!', 'now']); g.character.isJumping = false;
+    // A ramp is answered by a kick, which the dog keeps until the top.
+    g.course.obstacles = []; seen.lesson = null; g.course.surfaces = [{ climb: true, width: 156, worldX: 622, kind: 'log-ramp', press: [500, 690] }];
+    assert.equal(at(300)[0], 'A ramp. Press at the top to fly higher'); assert.deepEqual(at(520), ['Now!', 'now']); g.kickAt = 1; assert.deepEqual(at(530), ['', '']);
+    // Where the trail does not say when a press works, the plain line waits for the last second.
+    g.course.surfaces = []; g.kickAt = null; seen.lesson = null; g.course.obstacles = [{ type: 'fence', meetX: 1700, worldX: 1700 }];
+    assert.deepEqual(at(1200), ['', '']); assert.deepEqual(at(1400), ['Press once to leap', '']);
 });
