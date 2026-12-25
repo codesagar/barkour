@@ -264,3 +264,13 @@ test('the card, the photo and the record tell one time', () => {
     assert.equal(FinishPhoto.time(api.Storage.getFittedFinishPhotos()[0].seconds), shown);
     assert.equal(FinishPhoto.runTime({ course: {}, wallTime: 50, playTime: 45 }), 50, 'earlier trails keep the clock their photos were made with');
 });
+
+test('after a pause the line counts down beside the dog, and only then goes on teaching', () => {
+    const api = runtime(), game = gameFor(api, 0, 0, 0), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.lessons = {}; ui.placeHint = () => {}; ui.hint = (...line) => said.push(line);
+    const run = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, at = left => { game.resumeIn = left; ui.coach(game, run); return said.at(-1); };
+    game.distance = game.course.obstacles[0].meetX - 500; game.course.obstacles[0].press = [0, 1e5];
+    assert.deepEqual(at(1.5), ['2', 'ready', 0]); assert.equal(at(.75)[2], .5); assert.equal(at(.4)[0], '1'); assert.equal(at(0)[0], 'Press now!');
+    assert.equal(ui.running({ state: 'PLAYING', resumeIn: undefined }), true); assert.equal(ui.running({ state: 'PAUSED', resumeIn: 1 }), false); assert.equal(ui.running({ state: 'COUNTDOWN' }), false);
+    delete game.resumeIn; ui.coach(game, run); assert.equal(said.at(-1)[1], 'now', 'nothing at all where the game does not offer it');
+});

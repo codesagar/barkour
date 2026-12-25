@@ -73,7 +73,7 @@ class GameUI {
         this.hushPresses();
         this.updateSound();
         // "Now!" has to come on the frame it is true, so the line has its own clock while running.
-        const frame = () => { if (game.state === 'PLAYING' && game.course?.fitted && this.run?.course === game.course) this.coach(game, this.run); requestAnimationFrame(frame); };
+        const frame = () => { if (this.running(game) && game.course?.fitted && this.run?.course === game.course) this.coach(game, this.run); requestAnimationFrame(frame); };
         requestAnimationFrame(frame);
     }
     // Presses that belong to the run. While the dog trots home they can only call the card up,
@@ -326,7 +326,7 @@ class GameUI {
         if (playing && act !== run.act) { run.act = act; run.actUntil = g.playTime + 2.2; this.text('hudAct', sections[act].name); }
         this.elements.hudAct.classList.toggle('on', playing && g.playTime < run.actUntil);
         const ledge = playing && !g.character.isJumping && g.course.supportAt(g.distance, g.character.y); if (ledge && !ledge.front) run.ledges.add(ledge);
-        if (playing) this.coach(g, run); else this.hint('');
+        if (this.running(g)) this.coach(g, run); else this.hint('');
         this.show('courseToast', false); this.show('hazardCue', false);
     }
     // The line stands where the eye already is: in the open sky just ahead of the dog, above
@@ -337,14 +337,19 @@ class GameUI {
         el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead');
         el.style.setProperty('--hint-x', `${Math.round(view.dogScreenX + 150 * view.scale)}px`); el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY - 430 * view.scale)}px`);
     }
-    // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment comes), 'now' or nothing.
+    // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment
+    // comes), 'now', 'ready' (the same ring, counting down after a pause) or nothing.
     hint(text, state = '', part = 0) {
         const el = this.elements; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
         if (el.runHint.dataset.state !== state) { el.runHint.dataset.state = state; if (state === 'now') this.bounce(el.runHint, 1.22); }
-        if (state === 'wait') el.runHintRing.style.setProperty('--part', part.toFixed(3));
+        if (state === 'wait' || state === 'ready') el.runHintRing.style.setProperty('--part', part.toFixed(3));
     }
+    // Playing, or about to: after a pause the picture stands still for `game.resumeIn` seconds.
+    running(g) { return g.state === 'PLAYING' || g.resumeIn > 0 && g.state !== 'PAUSED'; }
     coach(g, run) {
         this.placeHint(g);
+        if (g.resumeIn > 0) { run.resume = Math.max(run.resume || 0, g.resumeIn); return this.hint(String(Math.ceil(g.resumeIn)), 'ready', 1 - g.resumeIn / run.resume); }
+        run.resume = 0;
         const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
         if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
         run.toast = g.toast; run.toastLeft = g.toastTime;
