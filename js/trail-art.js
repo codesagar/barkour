@@ -15,7 +15,7 @@ const TrailArt = {
         Art.rounded(ctx, x - w / 2, ground - h, w, h, 10, '#8a6a4c');
     },
     gap(ctx, kind, x0, x1, ground, o) {
-        if (TrailArt.gaps[kind]) { ctx.save(); TrailArt.gaps[kind](ctx, x0, x1, ground, o); ctx.restore(); return; }
+        if (TrailArt.gaps[kind]) { ctx.save(); TrailArt.gaps[kind](ctx, x0, x1, ground, o); ctx.restore(); if (x1 - x0 > 480) TrailArt.lake(ctx, kind, x0, x1, ground, o); return; }
         Art.rounded(ctx, x0, ground - 2, x1 - x0, 60, 8, '#4E93A6');
     },
     step(ctx, kind, x0, x1, top, base, o) {

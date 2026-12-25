@@ -493,6 +493,90 @@
         if (!o.quiet) for (let i = 0; i < 4; i++) { const p = (t * .3 + i * .27) % 1; Art.ellipse(ctx, right * (.24 + i * .17) + Math.sin(t * 2 + i) * 6, 26 - p * 62, 2.6 * (1 - p) + .5, 2.6 * (1 - p) + .5, '#FFCB7D'); }
     };
 
+    // ---- Lakes ------------------------------------------------------------------------------
+    // Water a ramp throws the dog over is a sight of its own: rows of waves that grow as they come
+    // nearer, and somebody afloat. Everything here is painted once at about 120 across, round its
+    // own waterline, and then only bobs. Nothing in it can be bumped into.
+    const AFLOAT = {
+        floe(p) {
+            p.fill('#2A80B8', soft([-66, 8, -30, 22, 30, 23, 68, 9, 40, 2, -40, 2])); p.fill('#7FC6E6', poly(-64, 0, -56, 11, -28, 18, 24, 19, 58, 11, 66, 1, 20, 12, -40, 11)); p.fill('#F6FCFE', poly(-64, 0, -40, -13, 18, -16, 56, -8, 66, 1, 22, 11, -40, 10));
+            p.fill('#D3ECF7', poly(-20, 10, 4, -2, 40, -5, 60, -2, 64, 1, 22, 11)); p.line('#FFFFFF', 3, line(-62, 0, -40, 10, 22, 11, 64, 1)); p.line('#A9D6EA', 2.4, line(-34, -4, -14, -8));
+        },
+        ballfloe(p) {
+            AFLOAT.floe(p); p.fill('#A9D6EA', oval(4, -2, 27, 7)); const g = p.c.createRadialGradient(-12, -38, 3, -2, -26, 29); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.5, '#EAF6FB'); g.addColorStop(1, '#6FB0D3'); p.fill(g, oval(-2, -27, 27));
+            p.line('#6B412E', 4, line(12, -48, 25, -68)); p.line('#6B412E', 3, line(19, -58, 31, -60)); p.line('#C7E7F4', 3, bow(-12, -10, 4, -6, 16, -14)); TrailArt.paw(p.c, -6, -29, 11, '#8CC6E2', -.15);
+        },
+        harefloe(p) { AFLOAT.floe(p); p.c.save(); p.c.translate(-2, -13); p.c.scale(1.35, 1.35); p.fill('#A9D6EA', oval(0, 12, 20, 4)); TrailArt.hare(p.c, 0, 0); p.c.restore(); p.fill('#E8604A', soft([-22, -14, -6, -10, 16, -12, 19, -17, 2, -20, -19, -19])); p.fill('#FF9A7C', soft([-19, -16, -4, -13, 14, -15, 16, -17, 0, -18.5])); p.fill('#D24836', poly(12, -14, 21, -11, 24, 5, 14, 6)); },
+        pads(p) {
+            for (const [x, y, r, turn] of [[-34, 4, 26, .5], [30, 8, 32, 2.4], [6, -7, 22, 4]]) { const pad = (dy, color, k) => { const q = new Path2D(); q.moveTo(x, y + dy); q.ellipse(x, y + dy, r * k, r * .34 * k, 0, turn, turn + TAU - .5); q.closePath(); p.fill(color, q); }; pad(3, '#2E7A4C', 1); pad(0, '#7DBB55', 1); pad(-.6, '#A3D46A', .66); }
+            for (const [k, tone] of [[1, '#E98FA6'], [.74, '#FBC4CF'], [.44, '#FFEDEE']]) for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; p.fill(tone, oval(-34 + Math.cos(a) * 11 * k, -5 + Math.sin(a) * 12 * k, 4 + 3 * k, 8 * k + 2, a + Math.PI / 2)); } p.fill('#FFD66E', oval(-34, -7, 5, 4));
+        },
+        frog(p) {
+            for (const [dy, tone, k] of [[4, '#2E7A4C', 1], [0, '#7DBB55', 1], [-1, '#A3D46A', .8]]) { const q = new Path2D(); q.moveTo(20, dy); q.ellipse(0, dy, 58 * k, 17 * k, 0, .35, TAU - .02); q.closePath(); p.fill(tone, q); }
+            const D = '#2F7A3A', G = '#5DB548', L = '#93D863'; for (const e of [-1, 1]) { p.fill(D, oval(e * 24, -13, 14, 12, e * .4)); p.fill(G, oval(e * 23.4, -14, 12, 10, e * .4)); p.fill(D, oval(e * 13, -3, 10, 4.6)); p.fill(L, oval(e * 13, -4, 8.6, 3.4)); }
+            p.fill(D, oval(0, -21, 24, 20)); p.fill(G, oval(-.6, -22, 22.4, 18.6)); p.fill('#EAF5B8', oval(0, -15, 14.6, 12)); p.fill(D, oval(0, -39, 26, 17)); p.fill(G, oval(-.6, -39.6, 24.4, 15.4)); p.fill(L, oval(-5, -46, 13, 5.4, -.15));
+            for (const e of [-1, 1]) { p.fill(D, oval(e * 14, -52, 10.4)); p.fill(L, oval(e * 14 - .5, -52.6, 9)); p.fill('#FFFFFF', oval(e * 14, -52.6, 6.6)); p.fill('#26303C', oval(e * 14 + 1, -52, 4.2)); p.fill('#FFFFFF', oval(e * 14 - .8, -54, 1.6)); p.fill('#FF9E8A', oval(e * 19, -36, 4, 2.6)); }
+            p.line('#1F5A2B', 2.6, bow(-13, -37, 0, -27, 13, -37));
+        },
+        turtle(p) {
+            p.fill('#17586C', soft([-70, 8, -30, 22, 40, 22, 82, 8, 50, 2, -50, 2])); p.fill('#5C9A56', soft([-38, 2, -62, 14, -66, 6, -46, -6])); p.fill('#5C9A56', soft([18, 2, 40, 18, 52, 14, 42, -4]));
+            p.fill('#4C8A4A', soft([40, -8, 52, -22, 66, -30, 82, -24, 84, -12, 72, -5, 54, 2])); p.fill('#8CC76A', soft([42, -9, 53, -22, 66, -28, 79, -23, 80, -15, 66, -11, 52, -3])); p.fill('#26303C', oval(70, -19, 3.4, 4)); p.fill('#FFFFFF', oval(69, -20.4, 1.3)); p.line('#2F5F34', 2.2, bow(74, -11, 79, -11, 82, -16)); p.fill('#FF9E8A', oval(65, -12.6, 3.4, 2.2));
+            const shell = new Path2D(); shell.moveTo(-50, 5); shell.bezierCurveTo(-46, -46, 40, -50, 50, 3); shell.quadraticCurveTo(0, 14, -50, 5); shell.closePath(); p.fill(p.grad(-30, -40, 30, 10, '#F2B45E', '#D98A3C', '#96531F'), shell); p.within(shell); for (const [x, y, r] of [[-28, -8, 12], [-2, -22, 14], [25, -10, 12], [-2, 5, 11]]) { p.fill('#8A4A1C', oval(x + 1, y + 1.4, r, r * .74)); p.fill('#FFD48A', oval(x, y, r * .82, r * .58)); } p.out(); p.line('#FFE6B4', 3.6, bow(-49, 3, 0, 13, 49, 1));
+        },
+        fish(p) { p.fill('#B9502F', soft([-24, 0, -8, -13, 14, -11, 27, 0, 14, 10, -8, 11])); p.fill('#FF9A5E', soft([-22, -1, -8, -12, 13, -10, 24, -1, 12, 5, -8, 6])); p.fill('#D9603C', poly(-18, 0, -38, -14, -33, 0, -39, 13)); p.fill('#FFC98A', poly(-4, -10, 6, -21, 11, -9)); p.fill('#FFE9C4', oval(4, 5, 13, 3)); p.fill('#26303C', oval(15, -3, 2.8)); p.fill('#FFFFFF', oval(14.2, -4, 1)); },
+        boat(p) { // folded from a sheet of paper, with a paw print for a name
+            p.fill('#2F6C68', soft([-52, 9, -20, 18, 30, 18, 58, 8, 30, 3, -30, 3])); p.fill('#D9C6A6', poly(0, -74, -31, -10, 30, -10)); p.fill('#FFFDF4', poly(0, -74, -31, -10, 0, -10)); p.fill('#EFDFC2', poly(0, -74, 0, -10, 30, -10));
+            p.fill('#E9D8B8', poly(-66, -24, -36, 11, 36, 11, 66, -24, 30, -10, -30, -10)); p.fill('#FFFDF4', poly(-66, -24, -36, 11, 6, 11, 0, -10, -30, -10)); p.fill('#F4E7CE', poly(66, -24, 36, 11, 6, 11, 0, -10, 30, -10)); p.line('#C9AF86', 2, line(-30, -10, 30, -10)); p.line('#C9AF86', 1.8, line(0, -74, 0, -10, 6, 11)); TrailArt.paw(p.c, -26, 0, 8.4, '#E8604A', -.2);
+            p.line('#8A4B2C', 3, line(0, -74, 0, -90)); p.fill('#D24836', poly(0, -91, 21, -84, 0, -76)); p.fill('#FF9A7C', poly(0, -91, 21, -84, 0, -86));
+        },
+        hat(p) { // blown off somebody's head at the ranch
+            p.fill('#2F6C68', soft([-56, 8, -20, 18, 30, 18, 58, 7, 30, 2, -30, 2])); p.fill('#8E5A28', oval(0, 2, 55, 14)); p.fill('#E9BC6E', oval(0, -1, 54, 13)); p.fill('#C48A40', oval(0, -5, 30, 7.4));
+            const top = soft([-29, -4, -27, -34, -14, -43, 0, -36, 14, -43, 27, -34, 29, -4, 0, 3]); p.fill(p.grad(-28, 0, 28, 0, '#FFE2A0', '#EBBF70', '#B47A36'), top); p.within(top); p.fill('#D24836', poly(-34, -17, 0, -12, 34, -17, 34, -6, 0, -1, -34, -6)); p.fill('#FF8A6E', poly(-34, -17, 0, -12, 34, -17, 34, -14, 0, -9, -34, -14)); p.out(); for (let i = -4; i < 5; i++) p.line('#C48A40', 1.8, line(i * 11, 9 - Math.abs(i), i * 12, 5 - Math.abs(i)));
+        },
+        island(p) {
+            p.fill('#FFF3C0', soft([-72, 6, -44, 21, 6, 25, 58, 19, 76, 5, 44, -6, -44, -6])); p.fill('#5A3344', poly(-64, 2, -42, 14, 4, 18, 50, 13, 66, 2, 44, -10, -40, -10)); p.fill('#7C5262', poly(-64, 0, -46, -14, -20, -20, 8, -30, 30, -17, 52, -12, 66, 1, 30, 9, -30, 9)); p.fill('#A97F88', poly(-60, -1, -44, -13, -20, -19, 8, -29, 0, -12, -26, -4)); p.line('#E9B9AE', 3, line(-56, -4, -44, -13, -20, -19, 6, -28)); p.line('#FF9A46', 3, line(20, 8, 26, -2, 40, -5));
+        },
+        gemisland(p) { AFLOAT.island(p); p.c.save(); p.c.translate(4, -22); prism(p, -15, -7, 15, 38, GEMS[2]); prism(p, 16, 8, 14, 32, GEMS[1]); prism(p, 1, 0, 20, 62, GEMS[0]); p.c.restore(); p.fill('#5A3344', soft([-26, -12, -14, -22, 6, -20, 24, -20, 34, -10, 4, -8])); tuft(p, -34, -12, 20, ['#E9896B', '#FFC39A', '#C9729A'], 5, -3); }
+    };
+    // For each lake: the shade behind a wave, its crest, and who is out there, from the far side to
+    // the near one, as [who, place across 0 to 1, how far down, size].
+    const LAKES = {
+        melt: ['#2272AE', '#C4ECFA', [['ballfloe', .3, 26, 1], ['floe', .56, 16, .62], ['harefloe', .76, 32, 1], ['floe', .5, 76, 1.05], ['floe', .2, 104, .9], ['floe', .82, 160, 1.5], ['ballfloe', .3, 250, 1.9], ['floe', .66, 340, 2.1], ['floe', .24, 470, 2.4], ['harefloe', .7, 560, 2.3], ['floe', .36, 720, 2.7]]],
+        brook: ['#1F6D81', '#B5E8DC', [['frog', .54, 30, 1], ['pads', .24, 26, .95], ['pads', .8, 40, 1.05], ['pads', .38, 92, 1.2], ['frog', .72, 178, 1.6], ['pads', .28, 230, 1.8], ['pads', .62, 330, 2.1], ['frog', .3, 450, 2.2], ['pads', .74, 540, 2.4], ['pads', .36, 700, 2.7]]],
+        tide: ['#196078', '#A6E6DC', [['turtle', .52, 34, 1.1], ['turtle', .3, 250, 1.9], ['turtle', .66, 520, 2.4]]],
+        wash: ['#3C877F', '#C6EAD6', [['boat', .36, 30, 1], ['hat', .72, 40, 1], ['boat', .64, 220, 1.8], ['hat', .3, 340, 2.1], ['boat', .34, 580, 2.4]]],
+        fissure: ['#E97C42', '#FFF3C4', [['island', .27, 34, .9], ['gemisland', .55, 38, 1.05], ['island', .8, 50, 1], ['island', .42, 104, 1.1]]]
+    };
+    const ROWS = [18, 38, 64, 98, 142, 196, 262, 340, 430, 535, 655, 790];
+    TrailArt.lake = (ctx, kind, x0, x1, ground, o) => {
+        const plan = LAKES[kind]; if (!plan) return;
+        const [shade, crest, crowd] = plan, w = x1 - x0, t = calm(o), seed = o.seed || 0, T = ctx.getTransform?.(), deep = T ? Math.min(870, (ctx.canvas.height - T.f) / T.d - ground) : 390, bend = kind === 'brook' ? seed % 2 ? .2 : -.2 : kind === 'fissure' ? seed % 2 ? .24 : -.24 : 0, across = (f, y) => w * f + drift(y, bend);
+        const wave = c => { const p = paint(c); p.fill(shade, soft([-60, 4, -36, -6, -14, 0, 4, 3, 22, 0, 38, -6, 60, 3, 36, 9, 2, 13, -34, 10])); const q = new Path2D(); q.moveTo(-55, 1); q.quadraticCurveTo(-36, -10, -16, -2); q.quadraticCurveTo(2, 5, 20, -3); q.quadraticCurveTo(38, -10, 55, 0); p.line(crest, 3.8, q); };
+        ctx.save(); ctx.translate(x0, ground);
+        for (let r = 0; r < ROWS.length && ROWS[r] < deep; r++) {
+            const y = ROWS[r], size = .42 + y * .0026, n = Math.max(2, Math.round(w * .86 / (150 * size + 26)));
+            for (let i = 0; i < n; i++) {
+                const f = .09 + .82 * (i + .5 + (some(seed + r, i) - .5) * .5) / n, swell = Math.sin(t * 1.5 + r * 1.3 + i * 2.1), long = size * (.8 + .35 * some(seed + r, i + 20));
+                ctx.save(); ctx.translate(across(f, y) + Math.sin(t * .7 + r + i) * 9 * size, y + swell * 2.4 * size); ctx.scale(long, size * (1 + .16 * swell)); TrailArt.stamp(ctx, `wave-${kind}`, -62, -18, 124, 32, wave, long); ctx.restore();
+            }
+        }
+        if (kind === 'tide' && !o.quiet) for (let i = 0; i < 4; i++) { // fish leap, one after another
+            const y = [30, 62, 210, 420][i]; if (y > deep) break; const size = [.8, 1, 1.5, 2][i], p = (t * .42 + i * .29 + some(seed, i)) % 1, q = p / .42, f = [.2, .8, .74, .3][i]; if (q > 1.25) continue;
+            const reach = 120 * size, x = across(f, y) + (q - .5) * reach; if (q > .92 || q < .12) { ctx.strokeStyle = '#D8F6EC'; ctx.lineWidth = 3 * size; const wide = q < .5 ? q * 160 : (q - .92) * 90; ctx.beginPath(); ctx.ellipse(across(f, y) + (q < .5 ? -.5 : .5) * reach, y + 2, (8 + wide) * size, (3 + wide * .22) * size, 0, 0, TAU); ctx.stroke(); }
+            if (q < 1) { ctx.save(); ctx.translate(x, y - Math.sin(q * Math.PI) * 84 * size); ctx.rotate(-Math.cos(q * Math.PI) * .95); ctx.scale(size * .9, size * .9); TrailArt.stamp(ctx, 'fish', -42, -24, 72, 40, c => AFLOAT.fish(paint(c)), size * .9); ctx.restore(); }
+        }
+        if (kind === 'fissure') for (let i = 0; i < 6; i++) { // slow bubbles swell on the glow and pop
+            const y = [70, 24, 130, 200, 300, 430][i]; if (y > deep) break; const p = o.quiet ? .55 : (t * .32 + i * .37) % 1, r = (7 + y * .035) * Math.min(1, p * 1.6), x = across(.2 + i * .37 % .62, y); if (p < .82) { Art.ellipse(ctx, x, y, r * 1.25, r * .6, '#E97C42'); Art.ellipse(ctx, x, y - r * .35, r, r * .82, '#FFD27A'); Art.ellipse(ctx, x - r * .3, y - r * .65, r * .32, r * .22, '#FFFBE0'); } else { ctx.strokeStyle = '#FFF3C4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, r * (1 + (p - .82) * 5), r * (.5 + (p - .82) * 2), 0, 0, TAU); ctx.stroke(); }
+        }
+        for (const [i, [who, f, y, k]] of crowd.entries()) {
+            if (y + 4 * k > deep) continue; const small = k * Math.min(1, .62 + w / 2200), bob = Math.sin(t * 1.35 + i * 1.9 + seed), swim = who === 'turtle' ? Math.sin(t * .35 + i) * 26 : 0;
+            ctx.save(); ctx.translate(across(f + (some(seed, i + 40) - .5) * .05, y) + swim, y + bob * 2.6 * small); ctx.rotate(bob * .028); ctx.scale(small, small); TrailArt[kind === 'melt' ? 'frost' : 'stamp'](ctx, 'afloat-' + who, -92, -98, 184, 130, c => AFLOAT[who](paint(c)), small / (small > 1.4 ? 2 : 1));
+            if (who === 'turtle') { ctx.translate(-4, -30); ctx.scale(.62, .62); onecrab(ctx, (i + seed) % 3, t, 0, true, i); }
+            ctx.restore();
+        }
+        ctx.restore();
+    };
+
     // ---- Steps ------------------------------------------------------------------------------
     // Tide rocks: dry and pale on top, dark and wet at the waterline.
     TrailArt.steps.searock = (ctx, x0, x1, top, base, o) => {
