@@ -154,6 +154,7 @@ h1 em {color:#886344}
 .coming-home.panel-overlay {justify-content:flex-end; padding:14px 3vw 14px 14px}
 .coming-home .result-card {width:min(500px,46vw); padding:18px 26px 12px}
 .finish-memory p:not(.usual) {font-weight:650; color:#8A3F2B}
+.finish-memory p.sent {color:var(--ink)}
 .finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(176px,calc(100dvh - 522px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
 .finish-memory p {margin-top:4px; font-size:12.5px}
 .coming-home h2 {margin-top:8px}
@@ -385,7 +386,7 @@ h1 em {color:#886344}
  .coming-home .result-card {width:var(--card); padding:12px 16px 5px; border-radius:20px; animation-name:card-in}
  .coming-home .finish-memory {position:absolute; top:10px; left:calc((100% - var(--card) - max(8px,env(safe-area-inset-right)))/2); transform:translateX(-50%) rotate(-1.5deg)}
  .coming-home .finish-memory canvas {height:min(calc(60vh - 10px),calc((100vw - var(--card) - 40px)*.833)); box-shadow:0 5px 18px #16281D55}
- .coming-home .finish-memory p {position:absolute; left:5%; right:5%; bottom:7px; padding:3px 6px; border-radius:8px; background:var(--cream)}
+ .coming-home .finish-memory p:not(.usual) {position:absolute; inset:75.5% 0 0; display:grid; place-items:center; padding:4px 12px; border-radius:0 0 8px 8px; background:#FAF7EE; text-wrap:balance} /* over the photo's own caption */
  .finish-memory p.usual {display:none}
  .coming-home h2 {font-size:24px; margin-top:0}
  .coming-home .result-copy>p {font-size:14.5px; margin-top:2px}

@@ -471,6 +471,7 @@ class GameUI {
         const status = document.getElementById('finishPhotoStatus'); status.classList.remove('usual');
         try {
             const result = await FinishPhoto.download(photo, this.game.dogSprites);
+            if (photo === this.game.finishPhoto) status.classList.toggle('sent', Boolean(result?.requested));
             if (photo === this.game.finishPhoto) status.textContent = result?.requested
                 ? 'Your photo is on its way. Look in your downloads.'
                 : 'The photo could not download. Try Save photo again.';
@@ -523,7 +524,7 @@ class GameUI {
             this.prepareResult();
             document.getElementById('finishPhotoCanvas').setAttribute('aria-label', FinishPhoto.description(g.finishPhoto));
             const kept = g.persistence?.recordSaved !== false && g.finishPhotoSaved, status = document.getElementById('finishPhotoStatus');
-            status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept));
+            status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept)); status.classList.remove('sent');
         }
         for (const id of ['starRow', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
