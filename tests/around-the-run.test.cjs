@@ -255,3 +255,12 @@ test('best runs hold only runs on the trails of today, and every earlier run sta
  for(const text of [/5,005/,/4,004/,/holding to leap/,/1:06\.0/,/>55</,/S3/])assert.match(markup,text);
  assert.doesNotMatch(markup,/7,001|Mosswood/);assert.equal(JSON.stringify([...api.saved]),before,'reading changes nothing');
 });
+
+test('the card, the photo and the record tell one time', () => {
+    const api = runtime(), { FinishPhoto } = vm.runInContext('({FinishPhoto})', api.context), game = gameFor(api, 2, 0, 1); toTheLine(game);
+    game.playTime = 61.94; game.wallTime = 68.8; cross(game); // an upright phone used to run a tenth slower by the wall
+    const shown = FinishPhoto.time(FinishPhoto.runTime(game)), record = api.Storage.getTodaysRecords()['coast:EASY:fixed'];
+    assert.equal(FinishPhoto.time(game.finishPhoto.seconds), shown); assert.equal(FinishPhoto.time(record.time), shown); assert.equal(record.time, game.playTime);
+    assert.equal(FinishPhoto.time(api.Storage.getFittedFinishPhotos()[0].seconds), shown);
+    assert.equal(FinishPhoto.runTime({ course: {}, wallTime: 50, playTime: 45 }), 50, 'earlier trails keep the clock their photos were made with');
+});

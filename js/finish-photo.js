@@ -15,7 +15,7 @@ class FinishPhoto {
                 ...(FinishPhoto.motionPose(dog) ? { motion: FinishPhoto.motionPose(dog) } : {}),
                 // The painted dog's own pose; the sprite frame above stays for browsers without it.
                 ...(dog.shell && dog.runner.pose ? { rig: Object.freeze(DogStage.pack(dog.runner.pose)) } : {})}),
-            seconds:game.wallTime || game.playTime,
+            seconds:FinishPhoto.runTime(game),
             created:Date.now(),distance:game.background.distance || 0,
             difficulty:context.difficulty || game.speedOptions[game.selectedSpeedIndex],control:context.control || 'fixed'};
         if (version === 4) Object.assign(photo, { rulesId: context.rulesId, courseLayoutId: context.courseLayoutId, capabilityProfile: context.capabilityProfile });
@@ -28,6 +28,9 @@ class FinishPhoto {
         return Object.freeze({ clip: pose.clip, frame: pose.frame, dx: round(pose.dx, 2), dy: round(pose.dy, 2), rotation: round(pose.rotation),
             pivotX: round(pose.pivotX, 2), pivotY: round(pose.pivotY, 2), sx: round(pose.sx || 1), sy: round(pose.sy || 1), clipScale: round(pose.clipScale || 1) });
     }
+    // One clock for the card, the photo and the record: on today's trails the run's own time.
+    // Earlier trails showed the time on the wall, which their photos keep.
+    static runTime(game) { return game.course.fitted ? game.playTime : game.wallTime || game.playTime; }
     static time(seconds) {
         const tenths = Math.round(seconds * 10);
         return `${Math.floor(tenths/600)}:${String(Math.floor(tenths%600/10)).padStart(2,'0')}.${tenths%10}`;
