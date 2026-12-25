@@ -90,7 +90,7 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 | `js/art.js`, `js/background.js` | Older materials, contact fragments, scenery and the light through a run |
 | `js/game-ui.js`, `css/style.css` | Title, the strip and help lines during a run, cards, records and album |
 | `js/sideways.js` | Lays the game on its side on an upright phone, and tells the stylesheet; `Sideways.box` measures things there |
-| `js/homecoming.js` | The other dog waiting past the gate and the play bow, the trot home, the tape and paper; also the title's pair |
+| `js/homecoming.js` | The other dog waiting past the gate, the play bow, the licks for the winner, the trot home, the tape and paper; also the title's pair |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |
 | `js/audio.js`, `js/input.js` | Bounded local sound and input ownership |
 
