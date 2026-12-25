@@ -22,7 +22,8 @@ function gameFor(track, mode, dog, options = {}) {
         dogSprites: api.CHARACTER_ASSETS, character: new api.Character(api.CHARACTER_ASSETS[dog], 260), background: new api.Background({ width: 1600, height: 800 }),
         audio: { unlock() {}, play() {}, stop() {}, pause() {}, update() {} }, uiTime: 0, reducedMotion: true, lowQuality: false });
     game.character.follow = () => {}; game.background.update = () => {};
-    game.startGame(options); game.state = 'PLAYING'; game.character.setState('run'); return game;
+    game.startGame({ day: 1, ...options }); game.state = 'PLAYING'; // the later days are played in day-runs.cjs
+    game.character.setState('run'); return game;
 }
 const everywhere = visit => { for (const track of TRACKS) for (const [mode, name] of MODES.entries()) for (const dog of DOGS) visit(track, mode, dog, `${api.TRACKS[track].id}/${name}/${api.CHARACTER_ASSETS[dog].assetId}`); };
 // Everything on a trail that says when to press for it, in order.

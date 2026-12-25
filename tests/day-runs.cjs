@@ -51,6 +51,13 @@ function checkDay(day) {
             const game = play(gameFor(api, track, mode, dog, { day }), share); assert.equal(game.state, 'COMPLETE', `${name} at ${share}`); assert.equal(game.damage, 0, `${name} at ${share}: ${game.lastFailure?.obstacleId} in ${game.lastFailure?.beatId}`);
         } });
     });
+    test(`day ${day}: a bump that is called free costs nothing, and any other costs one heart`, () => {
+        everywhere((track, mode, dog, name) => {
+            if (!mode) return; const game = gameFor(api, track, mode, dog, { day }); let bumps = 0;
+            for (let i = 0; i < 120 * 60 && game.state === 'PLAYING'; i++) { const { damage, hearts } = game; game.updatePlaying(STEP); if (game.damage > damage) { bumps++; assert.equal(hearts - game.hearts, game.lastBumpFree ? 0 : 1, `${name}: bump ${bumps}`); if (game.lastBumpFree) assert.equal(bumps, 1, name); } }
+            assert.equal(game.state, 'GAME_OVER', name);
+        });
+    });
     test(`day ${day}: a missed press never costs two hearts`, () => {
         for (let track = 0; track < 5; track++) for (const mode of [1, 2]) for (let first = 0; first < 4; first++) {
             const game = gameFor(api, track, mode, first % 2, { day }), plan = pressed(game.course), missed = plan.filter((_, i) => i % 4 === first).length; game.hearts = game.maxHearts = 99; let next = 0;
