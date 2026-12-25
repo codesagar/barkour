@@ -18,6 +18,7 @@ const TRAIL_LESSONS = Object.freeze({
     star: { text: 'A star. Run right into it', times: 2 }
 });
 
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
 const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
     wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', stone: 'stepping stones' });
@@ -226,7 +227,9 @@ class GameUI {
         this.show('adventureMenu', state === 'START');
         this.elements.stage.classList.toggle('menu-open', state === 'START');
         this.elements.stage.classList.toggle('quiet', Boolean(this.game.lowQuality || this.game.reducedMotion));
-        this.show('gameHUD', ['PLAYING','COUNTDOWN','PAUSED'].includes(state));
+        // Out of hearts, the strip stays: it shows the last heart going and how far the dog came.
+        const spent = state === 'GAME_OVER' && Boolean(this.game.course?.fitted);
+        this.show('gameHUD', spent || ['PLAYING','COUNTDOWN','PAUSED'].includes(state));
         this.show('powerHUD', state === 'PLAYING' && !this.game.course?.fitted);
         this.show('pauseButton', ['PLAYING','COUNTDOWN'].includes(state));
         document.getElementById('optionsButton').classList.toggle('hidden', state !== 'START');
@@ -309,7 +312,7 @@ class GameUI {
         const el = this.elements.hudHearts, count = g.forgivingExplorer ? 0 : Math.max(0, g.hearts);
         this.show('hudHearts', !g.forgivingExplorer);
         if (run.hearts === count && el.childElementCount === g.maxHearts) return;
-        if (el.childElementCount !== g.maxHearts) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>'.repeat(g.maxHearts);
+        if (el.childElementCount !== g.maxHearts) el.innerHTML = HEART.repeat(g.maxHearts);
         [...el.children].forEach((heart, i) => { heart.classList.toggle('lost', i >= count); if (run.hearts >= 0 && (i >= Math.min(count, run.hearts) && i < Math.max(count, run.hearts))) this.bounce(heart, count > run.hearts ? 1.6 : 1.45, 2); });
         el.setAttribute('aria-label', `${count} of ${g.maxHearts} hearts`); run.hearts = count;
     }
@@ -347,7 +350,7 @@ class GameUI {
             // What has just happened comes before what is next, and a line that has been learned stays away.
             // Praise makes way after a moment; what to do better next time stays up.
             const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message;
-            if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = g.toast; state = ''; }
+            if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip && g.lastBumpFree && !g.forgivingExplorer ? `That one’s free.\n${g.toast}` : g.toast; state = ''; }
         }
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
         this.hint(line, state, run.cuePart);
@@ -477,6 +480,12 @@ class GameUI {
         const pick = say[0].kind === this.lastStory && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
         return pick.text;
     }
+    // Which thing it was, and what to do about it next time.
+    failureTip() {
+        const g = this.game, tip = g.lastFailure?.message, thing = TRAIL_THINGS[g.lastFailure?.obstacleId], name = g.character.asset.displayName || g.character.asset.assetId;
+        if (!tip) return 'Another go?';
+        return /^(a|the) /.test(thing || '') && /\bit\b|^A touch/.test(tip) ? `${name} met ${thing}. ${tip}` : tip;
+    }
     // Developed a little ahead of the card, so that it slides up without a hitch.
     prepareResult() {
         const g = this.game; if (!g.finishPhoto || this.developed === g.finishPhoto) return;
@@ -497,14 +506,16 @@ class GameUI {
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
         document.getElementById('carryOnButton').classList.toggle('hidden', !(fitted && !finished && g.checkpoint));
         document.getElementById('retryButton').classList.remove('primary-button');
+        for (const id of ['lostHearts', 'resultCheer']) document.getElementById(id).classList.toggle('hidden', !(fitted && !finished));
         if (!fitted) return this.showOlderResult();
         const next = document.getElementById('nextButton'), retry = document.getElementById('retryButton');
         next.classList.toggle('hidden', !finished);
         for (const id of ['practiceButton', 'fullTrailButton']) document.getElementById(id).classList.add('hidden');
         if (finished) this.showHome(next, retry);
         else {
-            document.getElementById('resultTitle').textContent = 'Shake it off.';
-            document.getElementById('resultMessage').textContent = g.lastFailure?.message || 'Another go?';
+            document.getElementById('resultTitle').textContent = 'Out of hearts.';
+            document.getElementById('resultMessage').textContent = this.failureTip();
+            document.getElementById('lostHearts').innerHTML = HEART.repeat(g.maxHearts);
             retry.innerHTML = g.checkpoint ? 'Start over' : 'Try again'; retry.removeAttribute('aria-label'); retry.className = g.checkpoint ? 'secondary-button' : 'primary-button';
         }
         this.updateSelection();

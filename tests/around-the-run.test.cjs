@@ -224,3 +224,16 @@ test('the line of help stands ahead of the dog and above whatever it is about, o
         assert.ok(style['--hint-y'] - 34 > (height > 500 ? 60 : 42), 'below the strip along the top');
     }
 });
+
+test('a bump says what to do next time, and the first one of a run says that it was free', () => {
+    const api = runtime(), game = gameFor(api, 0, 1, 1), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.game = game; ui.lessons = {}; ui.hint = text => said.push(text); ui.placeHint = () => {};
+    const seen = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, say = () => { ui.coach(game, seen); return said.at(-1); };
+    game.toast = 'First fences'; game.toastTime = 0; const fence = game.course.obstacles[0]; game.distance = fence.meetX - 60; game.bump(fence);
+    game.lastBumpFree = true; assert.equal(say(), `That one’s free.\n${game.lastFailure.message}`);
+    game.lastBumpFree = false; assert.equal(say(), game.lastFailure.message);
+    game.lastBumpFree = true; game.forgivingExplorer = true; assert.equal(say(), game.lastFailure.message, 'Explorer has no hearts to spare');
+    assert.equal(ui.failureTip(), 'Neet met a fence. Press once to leap over it.');
+    game.lastFailure = { obstacleId: 'tide', message: 'Leap over the water.' }; assert.equal(ui.failureTip(), 'Leap over the water.');
+    game.lastFailure = null; assert.equal(ui.failureTip(), 'Another go?');
+});
