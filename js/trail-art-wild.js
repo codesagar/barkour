@@ -1039,8 +1039,8 @@
     });
     // Crystal leaves its sparkle in the air.
     for (const kind of ['crystal', 'geode']) TrailArt.breaks[kind].more = (ctx, k, quiet, drive) => { for (let i = 0; i < (quiet ? 3 : 8); i++) { const p = some(k.seed + 9, i), life = Math.max(0, 1 - k.age * (.9 + .5 * p)); glint(ctx, k.x + drive * (.7 + .5 * p) + (some(31, i) - .5) * k.width * (1.2 + k.age * 1.6), k.floor - k.height * (.3 + .8 * some(37, i)) - 90 * k.age, (kind === 'geode' ? 34 : 22) * life * (.6 + .4 * Math.sin(k.age * 18 + i)), i % 2 ? '#FFFFFF' : '#FFE7A0'); } };
-    // Bumped without Super Paws, the crabs hop off by themselves.
-    TrailArt.falls.crabs = (ctx, k) => TrailArt.breaks.crabs.more(ctx, k, false, 0);
+    // Bumped without Super Paws, the crabs hop off by themselves, waving.
+    TrailArt.breaks.crabs.fling = (ctx, i, x, y, k, turn) => { if (i > 7) return; ctx.save(); ctx.translate(x, y); ctx.rotate(turn * .3); ctx.scale(k, k); onecrab(ctx, i % 3, i, 1, true, i); ctx.restore(); };
 
     // ---- Run under ----------------------------------------------------------------------------------
     // Each is a doorway: legs on the far side of the trail, a heavy top right across it, and
