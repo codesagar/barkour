@@ -58,7 +58,7 @@ test('the first run on a trail asks for nothing; after that each day has two wis
     const first = idle(gameFor(api, 3, 0, 0, { day: 1 })), beat = () => { api.Storage.saveDays('forest', 'EASY', days(2)); return gameFor(api, 3, 0, 0); }, next = beat();
     assert.equal(next.wish.kind, 'best'); assert.equal(next.wish.text('ask', next), `beat your best, ${Math.floor(first.score).toLocaleString('en-US')}`);
     play(next); assert.equal(next.wish.true, true); assert.equal(api.Storage.getDays('forest', 'EASY').wishes[0], 2, 'it can be wished for again and again'); assert.ok(beat().wish.about.n > first.score);
-    assert.equal(idle(beat()).wish.true, false);
+    assert.equal(idle(beat()).wish.true, false); const same = beat(); same.score = same.wish.about.n + .5; assert.equal(same.wish.look(same, true), false, 'as good as the best is not better');
 });
 
 test('every wish can come true in a good run, and none does for a dog left to itself', () => {

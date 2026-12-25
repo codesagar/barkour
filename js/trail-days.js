@@ -223,7 +223,7 @@ const WISH_KINDS = Object.freeze({
     half: { ask: ({ part }) => part === 'first' ? 'no bumps before the water bowl' : 'no bumps after the water bowl', done: ({ part }) => part === 'first' ? 'Not one bump before the water bowl.' : 'Not one bump after the water bowl.',
         now: (g, { part }) => part === 'first' && g.course.bowls[0].reached, last: (g, { part }) => part === 'second',
         lost: (g, { part }) => part === 'first' ? g.damage > 0 : g.bumpsAtBowl !== null && g.damage > g.bumpsAtBowl },
-    best: { ask: ({ n }) => `beat your best, ${n.toLocaleString('en-US')}`, done: ({ n }) => `The best was ${n.toLocaleString('en-US')} until now.`, last: (g, { n }) => g.score > n }
+    best: { ask: ({ n }) => `beat your best, ${n.toLocaleString('en-US')}`, done: () => 'The best run on this day so far.', last: (g, { n }) => Math.floor(g.score) > n }
 });
 const WISH_THINGS = Object.freeze({ tumbleweed: 'the tumbleweeds', saguaro: 'the tall saguaros', snowball: 'the snowballs', sapling: 'the snowy saplings', crabs: 'the crabs', rootwall: 'the walls of roots', stump: 'the stumps', lavarock: 'the lava rocks', crystal: 'the crystals' });
 class Wish {
