@@ -576,6 +576,66 @@
         ctx.translate(x0, top); made.body.draw(ctx); made.foot.draw(ctx);
     };
 
+    // ---- Ledges -----------------------------------------------------------------------------
+    // The high way. y = 0 is exactly where paws run; `h` below that is the trail, which goes on
+    // underneath, so whatever holds the ledge up is slim, set back and quiet.
+    const FAR = [['#A9AD84', '#858C66', '#5F694D'], ['#93996F', '#737B59', '#535D45']];
+    // Bushes and grass on the far verge, over the foot of a trunk that stands behind the trail.
+    const verge = (ink, x, y) => {
+        ink.fill('#4B7B40', soft([x - 46, y + 1, x - 38, y - 14, x - 18, y - 18, x - 3, y - 27, x + 15, y - 20, x + 34, y - 16, x + 46, y + 1])); ink.fill('#6F9F4E', soft([x - 39, y - 1, x - 34, y - 12, x - 17, y - 15, x - 3, y - 23, x + 9, y - 16, x + 21, y - 8, x + 6, y - 2]));
+        for (const [dx, size] of [[-32, 20], [30, 23]]) for (let i = 0; i < 4; i++) ink.line(i % 2 ? '#93BD5C' : '#6F9F4E', 3, bow(x + dx, y - 2, x + dx + (i - 1.5) * 4, y - size * .7, x + dx + (i - 1.5) * 9, y - size + Math.abs(i - 1.5) * 4));
+    };
+    // A fallen trunk, green on top, lying in the forks of trees that grow behind the trail.
+    TrailArt.ledges.canopy = (ctx, x0, x1, top, ground, o) => {
+        const w = Math.round(x1 - x0), h = Math.round(ground - top), seed = 3 + (o.index || 0) % 3; ctx.translate(x0, top);
+        TrailArt.stamp(ctx, `canopy${w}x${h}n${seed}`, -40, -34, w + 80, h + 44, c => {
+            const p = paint(c), n = Math.max(2, Math.round(w / 300)), sill = h - 20;
+            for (let i = 0; i < n; i++) {
+                const x = 58 + (w - 116) * i / (n - 1), lean = (i % 2 ? -1 : 1) * 5, fork = Math.min(h * .52, 92);
+                bough(p, x, sill, x + lean, h * .6, x, fork, 11, FAR[0]); for (const s of [-1, 1]) bough(p, x, fork + 8, x + s * 9, fork - 16, x + s * 31, 24, 7, FAR[0]);
+                p.line(FAR[0][2], 2, bow(x - 3, sill - 18, x - 4 + lean, h * .7, x - 4, fork + 16)); verge(p, x, h - 1);
+            }
+            // Moss and ferny ends hang from the underside, well clear of a dog below.
+            for (let i = 0; i < (w - 34) / 15; i++) { const px = 20 + i * 15, d = 7 + 15 * some(seed, i + 7); p.fill(i % 2 ? '#5D8440' : '#7DA04A', soft([px - 7, 32, px + 7, 32, px + 3, 37 + d * .6, px, 40 + d, px - 3, 37 + d * .6])); }
+            const tone = BARK[0], log = box(0, 0, w, 38, [4, 16, 18, 10]); p.fill(p.grad(0, 0, 0, 38, tone[0], tone[1], tone[2]), log); p.within(log);
+            for (let i = 0; i < w / 52; i++) { const a = 44 + i * 52 + some(seed, i + 20) * 20, y = 20 + some(seed, i + 40) * 12; p.line(i % 3 ? tone[2] : '#D2A271', 2.2, bow(a, y, a + 18, y - 3, a + 30 + some(seed, i) * 14, y + 1)); }
+            p.out();
+            p.fill(tone[2], oval(4, 19, 14, 19)); p.fill(tone[3], oval(3, 19, 11.4, 16)); p.line(tone[4], 2, oval(3, 19, 7.4, 10.4)); p.line(tone[4], 1.8, oval(3.4, 19, 3.4, 4.8));
+            // The moss on top is level: this edge is where paws land.
+            const moss = [-4, 0, w + 2, 0, w + 7, 7]; for (let i = Math.round(w / 17); i >= 0; i--) moss.push(i * 17, 10 + some(seed, i + 60) * (i % 2 ? 13 : 4)); moss.push(-9, 8);
+            p.fill('#67893F', soft(moss)); p.fill('#67893F', poly(-2, 0, w + 1, 0, w + 1, 9, -2, 9)); p.fill('#A9C95F', box(-3, 0, w + 5, 8, 4)); p.line('#D3E68C', 3, line(0, 1.6, w - 1, 1.6));
+            for (const [px, s] of [[w * .28, 1], [w * .66, .8]]) { p.fill('#A8552E', soft([px - 15 * s, 27, px, 27 - 9 * s, px + 15 * s, 27, px + 8 * s, 32, px - 8 * s, 32])); p.fill('#F7A65E', soft([px - 13 * s, 25.6, px, 27 - 9 * s, px + 13 * s, 25.6, px, 27])); }
+            // A sprig at each end says where the branch starts and stops.
+            for (const [px, turn] of [[-8, -1], [w + 5, 1]]) for (const [a, long] of [[.5, 25], [1.15, 28], [1.8, 24]]) { p.line('#4E7A38', 2.4, line(px, 14, px + turn * Math.sin(a) * long * .6, 14 - Math.cos(a) * long * .6)); p.fill('#527B3A', oval(px + turn * Math.sin(a) * long * .8 + 1, 15 - Math.cos(a) * long * .8, 11, 5.6, turn * (a - 1.57))); p.fill('#B4D062', oval(px + turn * Math.sin(a) * long * .8, 13.6 - Math.cos(a) * long * .8, 10, 4.6, turn * (a - 1.57))); }
+        });
+    };
+    // The old pier: sun-bleached boards on piles, tied with rope.
+    TrailArt.ledges.pier = (ctx, x0, x1, top, ground, o) => {
+        const w = Math.round(x1 - x0), h = Math.round(ground - top), seed = 5 + (o.index || 0) % 3; ctx.translate(x0, top);
+        TrailArt.stamp(ctx, `pier${w}x${h}n${seed}`, -26, -12, w + 52, h + 24, c => {
+            const p = paint(c), n = Math.max(2, Math.round(w / 210)), at = i => 34 + (w - 68) * i / (n - 1), pale = ['#C3AE8B', '#9C8567', '#6F5C49'];
+            for (let i = 0; i < n; i++) {
+                const x = at(i), lean = (i % 2 ? 1 : -1) * 3;
+                if (i) { const a = at(i - 1); p.line(pale[2], 7, line(a, h * .74, x, h * .36)); p.line(pale[0], 3, line(a, h * .74 - 1.6, x, h * .36 - 1.6)); if (h > 175) { p.line(pale[2], 7, line(a, h * .36, x, h * .74)); p.line(pale[0], 3, line(a, h * .36 - 1.6, x, h * .74 - 1.6)); } }
+            }
+            for (let i = 0; i < n; i++) {
+                const x = at(i), lean = (i % 2 ? 1 : -1) * 3;
+                p.fill(p.grad(x - 9, 0, x + 9, 0, ...pale), poly(x - 9 + lean, h + 1, x - 7.5, 26, x + 7.5, 26, x + 9 + lean, h + 1));
+                p.fill('#5E7F4C', soft([x - 12 + lean, h + 3, x - 11 + lean, h - 22 - some(seed, i) * 9, x - 3 + lean, h - 15, x + 4 + lean, h - 26 - some(seed, i + 4) * 8, x + 11 + lean, h - 17, x + 12 + lean, h + 3])); for (let k = 0; k < 3; k++) p.fill('#FFF1D2', oval(x - 6 + k * 5 + lean, h - 29 - some(seed, i + k * 3) * 10, 2.4, 1.9));
+                p.fill('#D9BE88', soft([x - 27, h + 6, x - 16, h - 4, x + 2, h - 6, x + 17, h - 3, x + 28, h + 6])); p.line('#F7E8C0', 2.4, bow(x - 15, h - 2, x + 1, h - 7, x + 16, h - 1));
+                for (const dy of [0, 6]) p.line('#94714A', 6, line(x - 9, 41 + dy, x + 9, 40 + dy)); for (const dy of [0, 6]) p.line('#F1DDAE', 3.6, line(x - 9, 40.4 + dy, x + 9, 39.4 + dy));
+            }
+            // One long beam under the boards, then the boards themselves, end on.
+            p.fill(p.grad(0, 12, 0, 32, '#C9A878', '#A3815A', '#7A5D43'), box(4, 11, w - 8, 20, 6)); p.line('#6F553E', 2, line(10, 13.6, w - 10, 13.6));
+            const boards = Math.max(3, Math.round(w / 27)), wide = (w + 10) / boards; for (let i = 0; i < boards; i++) { const x = -5 + i * wide, t = some(seed, i + 30); p.fill(['#C9A878', '#BC9869', '#D4B586'][Math.floor(t * 2.99)], box(x, 0, wide - 2, 13 + t * 2.6, [1, 1, 4, 4])); p.fill(t > .5 ? '#FBEBC8' : '#F3DDB2', box(x, 0, wide - 2, 5.4, 1)); p.fill('#8A6A4B', oval(x + wide * .5, 9.4, 1.5, 1.5)); }
+            p.fill('#FFF8E4', poly(-5, 0, w + 3, 0, w + 3, 2.4, -5, 2.4));
+            // A net float and a scallop hang from the rope between two piles.
+            const a = at(0), b = at(1), mid = (a + b) / 2, sag = bow(a, 44, mid, 44 + Math.min(34, h * .22), b, 44); p.line('#94714A', 5, sag); p.line('#F1DDAE', 3, sag);
+            p.fill('#A9432F', oval(mid - 22, 62 + Math.min(12, h * .05), 9.6)); p.fill('#EE7E58', oval(mid - 22.8, 61 + Math.min(12, h * .05), 8)); p.fill('#FFD3AE', oval(mid - 25.4, 58 + Math.min(12, h * .05), 2.7, 2));
+            c.save(); c.translate(mid + 22, 66 + Math.min(10, h * .04)); scallop(p, 0, 0, 10, .1, SHELLS[1]); c.restore();
+        });
+    };
+
     // ---- Mosswood -----------------------------------------------------------------------------
     const LEAF = ['#4E7A38', '#729B44', '#9DC057', '#C6DC78'];
     const fern = (ink, x, y, size, lean) => { ink.line('#4E7A38', 2.4, bow(x, y, x + lean * size * .2, y - size * .7, x + lean * size * .8, y - size)); for (let i = 1; i < 6; i++) { const t = i / 6, px = x + lean * size * .8 * t * t * .9 + lean * size * .1 * t, py = y - size * (1.5 * t - .5 * t * t), r = size * .24 * (1.15 - t); ink.fill(i % 2 ? '#8DB250' : '#729B44', oval(px - r * .8, py + 1, r, r * .36, .4)); ink.fill('#A9C95F', oval(px + r * .8, py - 1, r, r * .36, -.4)); } };
@@ -901,14 +961,12 @@
     // Two old trees that have grown together overhead, hung with moss. Both stand well behind
     // the trail, slim and cool like the wood beyond, so there is a doorway and nothing to leap.
     over('bough', ({ body, tips, foot }, w, c) => {
-        const limb = -c - 62, GREEN = [['#486F37', '#668F40', '#8DB24F'], ['#527B3A', '#769F45', '#A6C659']], far = [['#A9AD84', '#858C66', '#5F694D'], ['#93996F', '#737B59', '#535D45']], foot0 = w / 2 + 66, sill = -15;
+        const limb = -c - 62, GREEN = [['#486F37', '#668F40', '#8DB24F'], ['#527B3A', '#769F45', '#A6C659']], far = FAR, foot0 = w / 2 + 66, sill = -15;
         for (const s of [-1, 1]) {
             bough(body, s * (foot0 - 21), sill + 1, s * (foot0 - 23), -c * .72, s * (w * .5 - 8), limb - 26, 7, far[1]);
             bough(body, s * (foot0 + 3), sill, s * (foot0 + 1), -c * .6, s * (foot0 - 24), limb - 34, 13.5, far[0]);
             for (let i = 0; i < 3; i++) body.line('#5F694D', 2, bow(s * (foot0 + 6 - i * 4), sill - 14 - i * 26, s * (foot0 + 6 - i * 4), -c * .36 - i * 18, s * (foot0 + 2 - i * 5), -c * .52 - i * 18));
-            // Bushes and ferns on the far verge hide where they are rooted.
-            body.fill('#4B7B40', soft([s * (foot0 - 58), -1, s * (foot0 - 46), -17, s * (foot0 - 22), -20, s * (foot0 - 6), -33, s * (foot0 + 16), -24, s * (foot0 + 38), -20, s * (foot0 + 52), -1])); body.fill('#6F9F4E', soft([s * (foot0 - 50), -3, s * (foot0 - 42), -15, s * (foot0 - 21), -17, s * (foot0 - 6), -29, s * (foot0 + 10), -20, s * (foot0 + 24), -10, s * (foot0 + 6), -4]));
-            for (const [dx, size, lean] of [[-40, 22, -1], [32, 25, 1]]) for (let i = 0; i < 4; i++) body.line(i % 2 ? '#93BD5C' : '#6F9F4E', 3, bow(s * (foot0 + dx), -4, s * (foot0 + dx) + (i - 1.5) * 4, -size * .7, s * (foot0 + dx) + (i - 1.5) * 9 + lean * s * 3, -size + Math.abs(i - 1.5) * 4));
+            verge(body, s * (foot0 - 4), -1); // bushes on the far side hide where they are rooted
         }
         leaves(body, w * .22, limb - 158, w * .5 + 34, 78, 1, GREEN[0]); leaves(body, -w * .3, limb - 122, w * .42 + 34, 66, 2, GREEN[0]);
         leaves(body, w * .52, limb - 96, w * .36 + 24, 58, 6, GREEN[0]);

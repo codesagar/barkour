@@ -884,14 +884,17 @@ TrailArt.burst = (ctx, k, count, big) => {
 // --- The high way: ramps up and ledges along ----------------------------------------------
 // The trail runs on underneath a ledge, so what holds it up is slim, set back and quiet.
 Object.assign(TrailArt, {
-    ledge(ctx, style, x0, x1, top, o) { ctx.save(); TrailArt.ledges[style](ctx, x0, x1, top, top + 150, o); ctx.restore(); }, // every ledge stands 150 above the trail
+    // `o.ground` is where the trail runs below it. Ledges stand 120 to 240 above that; without it, 150.
+    ledge(ctx, style, x0, x1, top, o) { ctx.save(); TrailArt.ledges[style](ctx, x0, x1, top, o.ground ?? top + 150, o); ctx.restore(); },
     ramp(ctx, kind, x, ground, w, lip, o) { ctx.save(); TrailArt.ramps[kind](ctx, x, ground, w, lip, o); ctx.restore(); },
     ledges: {
         'log-ledge'(ctx, x0, x1, top, ground, o) {
-            const w = Math.round(x1 - x0), h = ground - top; ctx.translate(x0, top);
+            const w = Math.round(x1 - x0), h = Math.round(ground - top); ctx.translate(x0, top);
             TrailArt.stamp(ctx, `logs${w}x${h}n${o.index % 3}`, -26, -22, w + 52, h + 34, c => {
                 const n = Math.max(2, Math.round(w / 300)), back = ['#5E3B2C', '#7D5139', '#96694A'];
-                for (let i = 0; i < n; i++) { const px = 46 + (w - 92) * i / (n - 1); Art.ellipse(c, px + 4, h - 1, 26, 4, 'rgba(35,31,34,0.16)'); TrailArt.pole(c, px, h - 3, px, 24, 14, back); for (const s of [-1, 1]) TrailArt.pole(c, px, 74, px + s * 34, 28, 8, back); }
+                for (let i = 0; i < n; i++) { const px = 46 + (w - 92) * i / (n - 1); Art.ellipse(c, px + 4, h - 1, 26, 4, 'rgba(35,31,34,0.16)'); TrailArt.pole(c, px, h - 3, px, 24, 14, back); for (const s of [-1, 1]) TrailArt.pole(c, px, Math.min(74, h * .56), px + s * 34, 28, 8, back); TrailArt.tuft(c, px + (i % 2 ? 9 : -9), h, 17, TrailArt.GRASS, 5, i); }
+                // A tall one is tied across lower down as well.
+                if (h > 175) for (let i = 1; i < n; i++) { const a = 46 + (w - 92) * (i - 1) / (n - 1), b = 46 + (w - 92) * i / (n - 1); TrailArt.pole(c, a, h * .62, b, h * .58, 9, back); }
                 const log = c.createLinearGradient(0, 0, 0, 38); log.addColorStop(0, '#C68B5C'); log.addColorStop(.45, '#A56C46'); log.addColorStop(1, '#6B412E');
                 c.fillStyle = log; c.beginPath(); c.moveTo(0, 0); c.lineTo(w - 4, 0); c.quadraticCurveTo(w + 9, 18, w - 4, 36); c.lineTo(2, 38); c.closePath(); c.fill();
                 c.lineWidth = 2; for (let i = 0; i < w / 74; i++) { const px = 40 + i * 74 + 26 * TrailArt.pick(o.index, i), y = 17 + 13 * TrailArt.pick(o.index + 4, i); if (px > w - 60) break; c.strokeStyle = i % 2 ? '#7E4B32' : '#CF9A6B'; c.beginPath(); c.moveTo(px, y); c.quadraticCurveTo(px + 22, y + 3, px + 44, y); c.stroke(); }
@@ -903,7 +906,7 @@ Object.assign(TrailArt, {
             });
         },
         'snow-shelf'(ctx, x0, x1, top, ground, o) {
-            const w = Math.round(x1 - x0), h = ground - top; ctx.translate(x0, top);
+            const w = Math.round(x1 - x0), h = Math.round(ground - top); ctx.translate(x0, top);
             TrailArt.stamp(ctx, `shelf${w}x${h}n${o.index % 3}`, -26, -12, w + 52, h + 24, c => {
                 const n = Math.max(2, Math.round(w / 320));
                 for (let i = 0; i < n; i++) { const px = 54 + (w - 108) * i / (n - 1), ice = c.createLinearGradient(px - 18, 0, px + 18, 0); ice.addColorStop(0, '#C4E3F0'); ice.addColorStop(.5, '#93C3DA'); ice.addColorStop(1, '#6EA9C8'); Art.ellipse(c, px + 4, h - 1, 34, 4, 'rgba(35,31,34,0.12)'); c.fillStyle = ice; c.beginPath(); c.moveTo(px - 30, 26); c.quadraticCurveTo(px - 9, 52, px - 10, h * .6); c.lineTo(px - 18, h); c.lineTo(px + 18, h); c.lineTo(px + 11, h * .6); c.quadraticCurveTo(px + 9, 52, px + 30, 26); c.closePath(); c.fill(); TrailArt.powder(c, px - 30, h + 1, px + 32, h + 2, 9, 0, i, '#CFE6F0', 24); }
@@ -911,7 +914,7 @@ Object.assign(TrailArt, {
                 const body = c.createLinearGradient(0, 0, 0, 42); body.addColorStop(0, '#B9DFEF'); body.addColorStop(.5, '#8CC6E2'); body.addColorStop(1, '#5AA3CB');
                 c.fillStyle = body; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.quadraticCurveTo(w + 8, 20, w - 12, 38); for (let px = w - 40; px > 30; px -= 46) c.quadraticCurveTo(px + 24, 44, px, 38); c.lineTo(14, 39); c.quadraticCurveTo(-9, 20, 0, 0); c.closePath(); c.fill();
                 for (const [color, sink] of [['#7DBBDB', 4], ['#FFFFFF', 0]]) { c.fillStyle = color; c.beginPath(); c.moveTo(-6, sink); c.lineTo(w + 6, sink); c.quadraticCurveTo(w + 13, 9, w + 2, 15 + sink); const k = Math.round(w / 44); for (let i = k; i > 0; i--) c.quadraticCurveTo(w * (i - .5) / k, 16 + sink + 9 * TrailArt.pick(o.index, i), w * (i - 1) / k, 12 + sink); c.quadraticCurveTo(-13, 8, -6, sink); c.closePath(); c.fill(); }
-            });
+            }, 1, TrailArt.dusk());
         }
     },
     // The lifted edge is exactly the line the paws follow, and the flag stands at the lip.
