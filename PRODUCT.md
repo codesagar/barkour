@@ -16,7 +16,7 @@ Barkour — The Great Pawventure is a welcoming, one-button dog adventure with n
 
 ## Positioning
 
-Five authored, deterministic trails each have a distinct dynamic identity. Texas gallops over fences and tumbleweeds; Alpine flies off powder lips; the Coast waits for crabs, then goes; Mosswood bounces from mushroom to mushroom and ducks under boughs; Ember keeps a beat with rising crystals. Each ends with a flight over something huge. Everything to leap is sized from the real leap of the dog that is running, so a leap always fits what it is for. They do not require more controls, currency, grind, unlocks, or accounts.
+Five authored, deterministic trails each have a distinct dynamic identity. Texas gallops over fences and tumbleweeds; Alpine flies off powder lips; the Coast waits for crabs, then goes; Mosswood bounces from mushroom to mushroom and ducks under boughs; Ember keeps a beat with rising crystals. Each ends with a flight over something huge. Everything to leap is sized from the real leap of the dog that is running, so a leap always fits what it is for. They do not require more controls, currency, grind, unlocks, or accounts. Every trail is open from the start, and has four hand-written days that come round as the dog comes home, so that another run is another trail.
 
 ## Operating Context
 
@@ -34,7 +34,7 @@ Five authored, deterministic trails each have a distinct dynamic identity. Texas
 
 - Static HTML5 Canvas, CSS, vanilla JavaScript. Deterministic fixed 120 Hz simulation. No engine migration or third-party runtime requests.
 - Shared gravity 1650 px/s². The ordinary leap is −960 px/s for an average dog, adjusted by each dog's build and momentum (owner decision, December 2026). Differences stay subtle, 10 to 20%, and every trail must be fair for every dog. The numbers are in `js/dog-body.js`; the rules are in GAME_DESIGN.md.
-- All five trails use `<track>-v3-recovery-5`, written as scores in `js/trails.js` and fitted to the leap of the dog that runs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2 and recovery-1 to recovery-4 manifests and fixture inputs remain available unchanged.
+- All five trails use `<track>-v3-recovery-5`, written as scores in `js/trails.js` and fitted to the leap of the dog that runs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. The later days of a trail (`js/trail-days.js`) add `-day-2` to `-day-4` to that id and keep their own records, rosettes and photos. Historical elevation-1, dynamic-2 and recovery-1 to recovery-4 manifests and fixture inputs remain available unchanged.
 - Comparisons require matching layout, course, rules, capability, difficulty and input category. Incompatible record replacement must archive successfully first. Historical awards are never recomputed.
 - Current finish photos have an independent recovery-5 bucket. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
 

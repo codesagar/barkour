@@ -64,7 +64,7 @@ test('the second star asks for a fair share of the treats, and a dog left to run
 
 test('rosettes are remembered by trail and mode, across runs, without touching the records', () => {
     const api = runtime(), { Storage } = api, layout = 'texas-v3-recovery-5', list = value => Array.from(value);
-    const home = (slots, mode = 0) => { const game = gameFor(api, 0, mode); toTheLine(game); game.course.pickups.filter(p => p.type === 'souvenir').forEach(p => { if (slots.includes(p.slot)) { p.collected = true; p.missed = false; game.souvenirs++; } }); cross(game); return game; };
+    const home = (slots, mode = 0) => { const game = gameFor(api, 0, mode, 0, { day: 1 }); toTheLine(game); game.course.pickups.filter(p => p.type === 'souvenir').forEach(p => { if (slots.includes(p.slot)) { p.collected = true; p.missed = false; game.souvenirs++; } }); cross(game); return game; };
     const first = home([1]);
     assert.deepEqual(list(first.rosettesBefore), [false, false, false]); assert.deepEqual(list(first.rosettesFound), [1]);
     const second = home([0]);

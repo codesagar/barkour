@@ -29,7 +29,7 @@ CI runs the tests on every pull request. Merging to `main` tests, packages and d
 
 - Work on a branch and open a pull request. Never push to `main` directly.
 - Keep the core contract in PRODUCT.md: one deliberate action, a deterministic 120 Hz simulation, small and bounded differences between the dogs' builds (`js/dog-body.js`) and a steady camera. Changing it is a design decision for the owner.
-- Today's trails are scores in `js/trails.js`: one letter per thing to do, sized from the leap of the dog that runs. Change letters or the numbers in `TRAIL_MODES`, never the size of one obstacle by hand, and run `tests/trails.test.cjs`. A trail that passes is fair; play it to see whether it is fun.
+- Today's trails are scores in `js/trails.js`: one letter per thing to do, sized from the leap of the dog that runs. Change letters or the numbers in `TRAIL_MODES`, never the size of one obstacle by hand, and run `tests/trails.test.cjs`. The other three days of each trail are in `js/trail-days.js`; run `tests/day-2`, `day-3`, `day-4` and `days.test.cjs` for those. A trail that passes is fair; play it to see whether it is fun.
 - Gameplay changes need tests. Existing record and photo versions stay readable. Add a new layout version instead of silently changing an old one.
 - Keep the game portable to a mobile app shell. Use relative asset URLs only, make no runtime network requests, keep touch, pointer and keyboard on the same input path, and keep all persistence behind `js/storage.js`.
 - Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.

@@ -8,12 +8,12 @@ const ids = ['texas', 'alpine', 'coast', 'forest', 'ember'];
 const toTheLine = game => { for (const o of game.course.obstacles) o.passed = true; for (const s of game.course.surfaces) s.used = true; for (const p of game.course.pickups) p.missed = !p.collected; game.distance = game.course.length - 200; for (let i = 0; i < 400 && game.state === 'PLAYING'; i++) game.updatePlaying(STEP); return game; };
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test('coming home opens the next day, the four come round in turn, and each trail and mode keeps its own place', () => {
+test('coming home opens the next day in every mode, the four come round in turn, and each trail and mode keeps its own place', () => {
     const api = runtime(), seen = [];
     for (let run = 0; run < 9; run++) { const game = toTheLine(gameFor(api, 0, 1, run % 2)); assert.equal(game.state, 'COMPLETE'); seen.push(game.course.day); assert.equal(game.daysNow.opened, run < 3 ? run + 2 : 0); }
     assert.deepEqual(seen, [1, 2, 3, 4, 1, 2, 3, 4, 1]);
     assert.deepEqual(plain(api.Storage.getDays('texas', 'MEDIUM').home), [3, 2, 2, 2]); assert.equal(api.Storage.getDays('texas', 'MEDIUM').up, 2);
-    for (const [track, mode] of [['texas', 'HARD'], ['coast', 'MEDIUM']]) assert.deepEqual(plain(api.Storage.getDays(track, mode)), { home: [0, 0, 0, 0], open: 1, up: 1, wishes: [0, 0, 0, 0], best: [0, 0, 0, 0] });
+    for (const [track, mode, open] of [['texas', 'HARD', 4], ['coast', 'MEDIUM', 1]]) assert.deepEqual(plain(api.Storage.getDays(track, mode)), { home: [0, 0, 0, 0], open, up: 1, wishes: [0, 0, 0, 0], best: [0, 0, 0, 0] });
 });
 
 test('a run that stops early changes nothing about which day is up, and the same day lays out the same trail every time', () => {

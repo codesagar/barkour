@@ -1,6 +1,6 @@
-// Four days on every trail. The first is the one in js/trails.js. The next two come round in
-// turn, and the fourth, a special one, opens when the first three have been brought home. Each
-// is written out by hand like the first (same letters, same rules), and each has its own light
+// Four days on every trail. The first is the one in js/trails.js. Coming home opens the next, in
+// every mode, and after the fourth, which is run by night, they come round again in turn. Each is
+// written out by hand like the first (same letters, same rules), and each has its own light
 // (js/trail-light.js), its own name, and two wishes from the dog who waits past the gate.
 //
 // Nothing is ever dealt at random. The day that is up is the same day however often it is

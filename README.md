@@ -20,7 +20,7 @@ Web comes first and a mobile app comes later. See [docs/PLATFORM.md](docs/PLATFO
 - Ramps, powder lips, mushrooms and warm vents launch the dog by themselves. A press at the very top, or just before a mushroom, is a kick: it flies higher.
 - Browser fullscreen is optional. Ordinary play already fills the viewport.
 
-All five trails are open and take roughly a minute. Results offer the next destination, Run again, Choose a trail and Save photo. Scores, stars and souvenirs live in optional Run details and records. Section practice is available after challenge failures and saves no result or photo.
+All five trails are open and take roughly a minute. Each has four days: coming home brings the next one, with its own layout, light, rosettes and records, and the title lets you go back to any you have reached. Results offer the next destination, Run again (on the next day), Same day again, Choose a trail and Save photo. Scores, stars and souvenirs live in optional Run details and records. Section practice is available after challenge failures and saves no result or photo.
 
 ## Five places to explore
 
@@ -75,6 +75,8 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 | File | Responsibility |
 |---|---|
 | `js/trails.js` | Today's five trails, written as scores and fitted to each dog's leap; what the modes change |
+| `js/trail-days.js` | The other three days of each trail, written the same way; the wishes of the dog who waits |
+| `js/trail-light.js` | The light of those days: hours, stars, lanterns, northern lights, falling leaves |
 | `js/tracks.js` | Places, earlier layouts, moving collision geometry, branch support |
 | `js/game.js` | Fixed-step integration, collisions, effects and steady camera |
 | `js/dog-body.js` | Each dog's build, and what it does to the skeleton and the leap |

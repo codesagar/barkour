@@ -201,12 +201,16 @@ const Storage = {
     },
     // Where a player is with a trail's four days, for each mode: which day is up, how often each has
     // been brought home, how many of its wishes have come true, and the best stretch run on it.
+    // The next day opens with the first homecoming on the one before, in any mode, and is open in all of them.
     getDays(trackId, difficulty) {
-        const saved = this.read(TRAIL_DAYS_KEY, {})?.[`${trackId}:${difficulty}`], four = (list, max) => [0, 1, 2, 3].map(i => Math.floor(this.number(Array.isArray(list) ? list[i] : 0, max)));
-        const home = four(saved?.home, 9999), before = saved ? 0 : this.isTodays(trackId, this.getV4Records()[this.recordKey(trackId, difficulty)]?.courseLayoutId) ? 1 : 0;
-        if (before) home[0] = 1; // came home here before there were days
-        const open = Math.min(4, 1 + home.findIndex((n, i) => !n || i === 3)), up = Math.floor(this.number(saved?.up, 4)) || 1 + before;
-        return { home, open, up: Math.min(up, open), wishes: four(saved?.wishes, 2), best: four(saved?.best, 1e6) };
+        const kept = this.read(TRAIL_DAYS_KEY, {}) || {}, records = this.getV4Records(), four = (list, max) => [0, 1, 2, 3].map(i => Math.floor(this.number(Array.isArray(list) ? list[i] : 0, max)));
+        const home = mode => {
+            const saved = kept[`${trackId}:${mode}`], list = four(saved?.home, 9999);
+            if (!saved && this.isTodays(trackId, records[this.recordKey(trackId, mode)]?.courseLayoutId)) list[0] = 1; // came home here before there were days
+            return list;
+        };
+        const saved = kept[`${trackId}:${difficulty}`], mine = home(difficulty), any = ['EASY', 'MEDIUM', 'HARD'].map(home), open = 1 + [0, 1, 2, 3].findIndex(i => i === 3 || !any.some(list => list[i]));
+        return { home: mine, open, up: Math.min(Math.floor(this.number(saved?.up, 4)) || (mine[0] ? 2 : 1), open), wishes: four(saved?.wishes, 2), best: four(saved?.best, 1e6) };
     },
     saveDays(trackId, difficulty, days) {
         const all = this.read(TRAIL_DAYS_KEY, {}), kept = all && typeof all === 'object' && !Array.isArray(all) ? all : {};

@@ -90,9 +90,29 @@ A missed press costs one bump, never two: the leap is cut short, the dog slows, 
 
 Three rosettes per trail each hang where a different skill reaches: off an edge, off a kick, between ledges, over the giant. Treats on the ground are strewn in each trail's own pattern. The light moves on through the run, so each trail ends at another time of day than it began. The other dog waits past the gate.
 
+### Four days on every trail: why run it again
+
+A finished trail used to be over. The same presses in the same places, a second time, are practice; only a few people want that. So each trail has four days, all written out by hand in `js/trail-days.js`, with the same letters and the same rules as the first. Nothing is dealt at random, and the day that is up stays the same however often it is tried.
+
+| Trail | First day | Second | Third | Fourth, by night |
+|---|---|---|---|---|
+| Texas | Clear skies | High water: stepping stones, a lake | Tumbleweed wind: everything rolls, the stampede runs home | Starlight: the ledges early, ramp after ramp |
+| Alpine | Powder day | The big melt: thin ice, a lake jump | Snowball fight: rolling snowballs, stairs, boughs | Northern lights: twin lips, the mirror lake |
+| Coast | Fair tide | Low tide: long rows of rocks, up the reef | Crab parade: crabs and beach balls | Lantern night: two lagoons, dives off the pier |
+| Mosswood | Mushroom morning | After the rain: water at every turn | Falling leaves: logs, ramps in place of mushrooms | Firefly night: long chains of mushrooms |
+| Ember | Crystal dusk | Rising glow: columns over the glow | Rolling rocks: by daylight | Shooting stars: vents and long rows |
+
+- **Coming round.** A homecoming brings the next day, and after the fourth the first again. Out of hearts, the same day is tried again. A day that has been reached is open in every mode, so Explorer, which nobody can lose, opens them all. From the second day on, the title names the day that is up, and a press brings another.
+- **A wish.** The dog who waits past the gate hopes for one thing: dry paws all the way, the crabs left in peace, every kick timed. It is said once under the count and again when the game is paused, and it can be missed without losing anything. Each day has two, one at a time. The very first run on a trail asks for nothing.
+- **A flag.** It stands where the best run of this day came to: as far as the dog got, until the day has been brought home, and from then on as far as it got without a bump. It stands on open ground, never where something has to be leapt.
+- **Kept apart.** Every day has rosettes, stars, a best score and photos of its own. The first day keeps the records it always had.
+- **On the card at the end.** *Run again* names the day it leads to. *Same day again* is beside it, smaller.
+
+So the second run is another trail in another light, the fifth is the first one again with something to chase in it, and there is something left to do on the ninth.
+
 ### What the tests prove, and what they don't
 
-`tests/trails.test.cjs` plays every trail with both dogs in every mode, pressing early, in the middle and late in every stretch. It checks sizes against the leap, times to press, growth along a trail and between modes, kicks, lakes, falls, streaks, and an even picture at any frame rate. That proves a run is fair. Only people can say whether it is fun.
+`tests/trails.test.cjs` plays every trail with both dogs in every mode, pressing early, in the middle and late in every stretch. It checks sizes against the leap, times to press, growth along a trail and between modes, kicks, lakes, falls, streaks, and an even picture at any frame rate. `tests/day-2`, `day-3` and `day-4.test.cjs` do the same for the later days, and `tests/days.test.cjs` checks how they open and come round, what is kept for each, that every wish can come true and none does for a dog left to itself, and that the flag never stands in the way. That proves a run is fair. Only people can say whether it is fun, and whether they want another.
 
 A second button, a longer leap for a longer press or a choice of two routes at once would change what the game is. They are left for the owner to decide.
 
