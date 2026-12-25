@@ -1,6 +1,8 @@
 // The share of a trail's treats that earns the second star. On the fitted trails a dog left
 // to run by itself passes through as many as 63 in 100, so the star asks for leaping.
 const TREAT_STAR = Object.freeze({ fitted: .7, earlier: .6 });
+// Said beside the dog after this many things in a row without a touch.
+const STREAKS = Object.freeze({ 5: 'Five in a row!', 10: 'Ten in a row!', 20: 'Twenty in a row!', 30: 'Thirty in a row!' });
 class Game {
     constructor() {
         this.canvas = document.getElementById('gameCanvas');
@@ -70,7 +72,7 @@ class Game {
             this.lastTime = null; this.accumulator = 0;
         });
         const loop = timestamp => {
-            const elapsed = this.lastTime === null ? 0 : timestamp - this.lastTime;
+            const elapsed = this.evenly(this.lastTime === null ? 0 : timestamp - this.lastTime);
             this.lastTime = timestamp;
             if (!document.hidden) this.update(elapsed);
             const renderStart = performance.now();
@@ -82,6 +84,24 @@ class Game {
             this.animationId = requestAnimationFrame(loop);
         };
         this.animationId = requestAnimationFrame(loop);
+    }
+    // Frame times wander by a fraction of a millisecond, and some browsers round them to a whole
+    // one, so a steady 60 or 120 frames a second used to run three steps, then one, then two. A
+    // frame this close to a whole number of steps counts as exactly that. What it is short or
+    // over is remembered, and made up once it comes to a step.
+    evenly(elapsed) {
+        const step = CONFIG.PHYSICS.FIXED_STEP * 1000, whole = Math.round(elapsed / step) * step;
+        if (whole <= 0 || whole > step * 4.5 || Math.abs(elapsed - whole) > .9) return elapsed;
+        this.owed = (this.owed || 0) + elapsed - whole;
+        const due = Math.abs(this.owed) >= step ? Math.sign(this.owed) * step : 0; this.owed -= due;
+        return whole + due;
+    }
+    // The picture is taken between the last two steps, as far along as the clock is: this many
+    // units short of where the rules have got to. It keeps the trail moving evenly at any frame rate.
+    behind() {
+        if (this.homecoming?.view !== undefined) return this.homecoming.lag;
+        if (this.state === 'PLAYING' || this.state === 'COUNTDOWN') this.lag = (this.stepped || 0) * Math.max(0, 1 - this.accumulator / CONFIG.PHYSICS.FIXED_STEP);
+        return this.lag || 0;
     }
     selectTrack(index) { this.selectedTrackIndex = index; this.background.track = TRACKS[index]; this.ui?.updateSelection(); }
     selectCharacter(index) {
@@ -128,8 +148,10 @@ class Game {
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
         this.knocked = []; this.kickAt = null; this.pressedAt = -Infinity; this.streak = 0; this.bestStreak = 0; this.checkpoint = null; this.carried = 0; this.stunned = 0; this.resumeIn = 0; this.lastBumpFree = false; this.starFor = 1;
         if (carryOn) this.restore(carryOn);
+        // Everything stands as it does where the dog starts, and has made its noises already.
+        if (this.course.fitted) { this.course.moveFitted(this.distance); this.course.drainEvents?.(); }
         this.homecoming = typeof Homecoming !== 'undefined' ? Homecoming.for(this) : null;
-        this.accumulator = 0; this.lastTime = null; this.running = false; this.waitAtStart(0);
+        this.accumulator = 0; this.lastTime = null; this.running = false; this.stepped = this.lag = 0; this.cheer = null; this.struck = null; this.waitAtStart(0);
         this.ui?.show('recordsPanel', false); this.ui?.syncState();
     }
     // The water bowl keeps a run: a drink gives a heart back, and running out of hearts
@@ -178,7 +200,8 @@ class Game {
             this.pressedAt = this.playTime;
             // Pressing on the way up a ramp, or just before a mushroom, is a kick off the top.
             // Coming down onto a mushroom counts too, so a chain of them can be kicked in time.
-            if ((!this.character.isJumping || this.character.velocityY > 0) && this.launcherAhead()) { if (this.kickAt === null) this.audio.play('ready'); this.kickAt = this.playTime; return; }
+            // Trailblazer goes by the first press, so drumming on the button won't do; the other modes by the last.
+            if ((!this.character.isJumping || this.character.velocityY > 0) && this.launcherAhead()) { if (this.kickAt === null) this.audio.play('ready'); if (this.kickAt === null || this.course.mode.step < 3 || this.playTime - this.kickAt > .45) this.kickAt = this.playTime; return; }
         }
         if (!this.character.isJumping && !(this.character.planting > 0)) {
             this.audio.play('jump'); this.jumps++;
@@ -188,8 +211,9 @@ class Game {
     }
     // A ramp lip or mushroom so close that a press now belongs to it.
     launcherAhead() {
-        const reach = this.gameSpeed * 60 * .56;
-        return this.course.surfaces.find(s => { if (s.used) return false; const ahead = s.worldX + (s.climb ? s.width / 2 : -(s.triggerRadius || s.width / 2)) - this.distance; return ahead > -s.width && ahead < reach && (!s.deck || this.character.y < s.deck + 60); }) || null;
+        // Before a lake or a giant it belongs to it from further off: a leap there would carry the dog
+        // right over the ramp and into what the ramp is for.
+        return this.course.surfaces.find(s => { if (s.used) return false; const reach = this.gameSpeed * 60 * (s.over ? 1.3 : .56); const ahead = s.worldX + (s.climb ? s.width / 2 : -(s.triggerRadius || s.width / 2)) - this.distance; return ahead > (s.climb && this.course.fitted ? -40 : -s.width) && ahead < reach && (!s.deck || this.character.y < s.deck + 60); }) || null;
     }
     // Older trails run a little slower upright on a phone. Today's show more of what is coming
     // instead, so that a second is a second on every screen.
@@ -214,7 +238,9 @@ class Game {
         const speed = this.gameSpeed * 60, pace = this.pace;
         const start = this.character.shell ? this.character.runner.startProfile(speed) : null;
         const run = start ? start.duration - this.countdown * pace : 0;
+        const was = this.runUp || 0;
         this.runUp = start && this.countdown > 0 ? start.x(Math.max(0, run)) - start.distance : 0;
+        this.stepped = dt ? this.runUp - was : 0;
         const at = this.distance + this.runUp;
         this.background.distance = at;
         if (!start) return;
@@ -308,12 +334,14 @@ class Game {
         const targetSpeed = this.baseSpeed * (this.powers.star > 0 ? 1.2 : 1);
         this.gameSpeed += (targetSpeed - this.gameSpeed) * Math.min(1, dt * 5);
         const travel = Math.min(this.gameSpeed * 60 * dt, this.runContext.endX - this.distance);
-        this.distance += travel; if (this.runContext.kind === 'full') this.score += travel * .035;
+        this.distance += travel; this.stepped = travel; if (this.runContext.kind === 'full') this.score += travel * .035;
         const face = this.course.fitted ? this.course.faceAt(this.distance - travel + 26, this.distance + 26, this.character.y) : null;
         if (face) this.scramble(face);
-        const support = this.course.supportAt?.(this.distance, this.character.y);
+        let support = this.course.supportAt?.(this.distance, this.character.y);
         // Rolling terrain and climbable ramps raise the floor; ledges sit above both.
-        const ramp = this.course.rampAt?.(this.distance, Boolean(support)); // one on a ledge counts only for a dog up there
+        let ramp = this.course.rampAt?.(this.distance, Boolean(support)); // one on a ledge counts only for a dog up there
+        // A dog on its way up flies on past the edge of a ledge, and comes down onto it.
+        if (this.course.fitted && support && this.character.isJumping && this.character.velocityY < 0 && this.character.y > support.y - (ramp?.height || 0)) { support = null; ramp = this.course.rampAt(this.distance, false); }
         const floorY = (this.course.groundAt?.(this.distance) ?? CONFIG.GROUND.Y_POSITION) - (ramp?.height || 0);
         const supportY = support ? support.y - (ramp?.height || 0) : floorY;
         // Grounded paws follow a slope; only a real drop (ledge end, cut bank) becomes a fall.
@@ -345,7 +373,7 @@ class Game {
             const there = !surface.deck || Math.abs(this.character.y - surface.deck) < 60;
             if (!surface.used && triggered && there && !this.character.isJumping) {
                 this.course.triggerSurface?.(surface, this.playTime); surface.used = true; surface.triggeredAt = this.playTime; this.character.react?.('launch');
-                const kicked = this.course.fitted && this.kickAt !== null && this.playTime - this.kickAt < .7;
+                const kicked = this.course.fitted && this.kickAt !== null && this.playTime - this.kickAt < this.course.mode.kick;
                 surface.kicked = kicked; this.kickAt = null; this.character.planting = 0;
                 this.character.launch(kicked ? surface.kick : surface.velocity);
                 if (this.course.fitted) { this.launchedAt = this.playTime; if (kicked) { this.score += 60; this.praise('kick'); } }
@@ -423,8 +451,14 @@ class Game {
         if (this.runContext.kind === 'full') this.score += 40 + 5 * Math.min(20, this.streak);
         if (o.smash) return;
         this.addFlow('Clean clear');
-        if (!o.gap && !o.over && o.spare < 6) { o.brushed = this.playTime; this.praise('whisker', o); }
+        const close = !o.gap && !o.over && o.spare < 6; if (close) o.brushed = this.playTime;
+        if (STREAKS[this.streak]) { this.praise('streak'); if (this.streak >= 10) this.heartBack(); } else if (close) this.praise('whisker');
         if (o.tutorial && !this.firstCleared) { this.firstCleared = true; this.notify('Good dog!', true); }
+    }
+    // Ten things in a row without a touch bring a lost heart back.
+    heartBack() {
+        if (this.forgivingExplorer || this.hearts >= this.maxHearts) return;
+        this.hearts++; this.cheer = { words: 'A heart back!', at: this.playTime };
     }
     // Paws leave the ground ('off') or come down ('down', with the speed of the fall): the
     // moment for a thump and a kick of dust. Presentation only.
@@ -433,7 +467,10 @@ class Game {
         this.audio.play(way === 'off' ? 'leap' : 'land', speed);
         this.puff?.(way, speed);
     }
-    praise(kind, o = null) { this.lastPraise = { kind, at: this.playTime }; if (kind !== 'kick') this.audio.play(kind, this.streak); }
+    praise(kind) {
+        this.lastPraise = { kind, at: this.playTime }; if (kind !== 'kick') this.audio.play(kind, this.streak);
+        const words = kind === 'whisker' ? 'Whisker!' : STREAKS[this.streak]; if (words && kind !== 'kick') this.cheer = { words, at: this.playTime };
+    }
     // Running into something. Explorer always carries on; the thing gives way, never the run.
     bump(o) {
         const guarded = this.powers.star > 0 && !o.gap && !o.over;
@@ -443,21 +480,23 @@ class Game {
         // The leap is spent: the dog comes down soon, with time to see what is next. One late
         // press used to carry it on through the air and down on top of the next thing as well.
         if (!o.step && !o.over) { dog.planting = 0; dog.jumpBuffer = 0; if (dog.isJumping && dog.velocityY < -260) dog.velocityY = -260; }
-        if (o.gap && !o.crossing) this.hopOut(o);
-        if (spared) return;
+        if (spared) { if (o.gap && !o.crossing) this.hopOut(o); return; }
         this.firstCleared ||= Boolean(o.tutorial); this.recordFailure(o);
-        this.gameSpeed *= .52; this.streak = 0; this.invulnerable = 1.6; this.stunned = o.gap || o.step ? 0 : .18; this.lastBumpFree = Boolean(o.tutorial); this.character.react?.('bump');
+        this.gameSpeed *= .52; if (o.gap && !o.crossing) this.hopOut(o); // slowed first, so that the hop reaches the bank
+        this.streak = 0; this.invulnerable = 1.6; this.stunned = o.gap || o.step ? 0 : .18; this.lastBumpFree = Boolean(o.tutorial); this.character.react?.('bump');
         this.audio.play(o.gap ? 'splash' : o.over ? 'rustle' : 'hit', o.type);
+        if (!o.gap) { const box = dog.getBounds(); this.struck = { worldX: this.distance + box.x + box.width - 12 - CONFIG.CHARACTER.X_POSITION, y: o.over && !o.step ? box.y + 10 : Math.min(box.y + box.height * .6, (o.baseY ?? 600) - 30), at: this.playTime }; }
         this.damage++; if (!this.forgivingExplorer && !o.tutorial) this.hearts--;
         this.flow.phrase = 0; this.flow.idle = 0; this.combo = 0; this.multiplier = 1; this.comboTime = 0;
         if (o.gap || o.over) this.splashes?.(this.character.x + 20, this.character.groundY, o.gap ? o.type : o.step ? 'edge' : 'leaves');
         if (this.hearts <= 0) { this.audio.stop?.(); this.audio.play('hit'); this.state = this.runContext?.kind === 'practice' ? 'PRACTICE_GAME_OVER' : 'GAME_OVER'; this.ui?.syncState(); }
         else this.notify(this.lastFailure.message, true);
     }
-    // Out of the water in one splashing hop to the bank.
+    // Out of the water in one splashing hop to the bank, while the dog gets its speed back.
     hopOut(o) {
-        const left = o.worldX + o.width / 2 + 24 - this.distance, time = Math.max(.34, left / Math.max(200, this.gameSpeed * 60 * .72));
-        this.character.launch(-Math.min(760, CONFIG.PHYSICS.GRAVITY * time / 2));
+        const left = o.worldX + o.width / 2 + 24 - this.distance, full = this.baseSpeed * (this.powers.star > 0 ? 1.2 : 1); let time = 0;
+        for (let v = this.gameSpeed, gone = 0; time < .34 || gone < left && time < 1; time += 1 / 120) { v += (full - v) / 24; gone += v / 2; }
+        this.character.launch(-CONFIG.PHYSICS.GRAVITY * time / 2);
     }
     // A giant isn't knocked over. The dog goes through it, and it bursts.
     plough(o) {
@@ -467,7 +506,7 @@ class Game {
     }
     knock(o) {
         const base = o.baseY ?? 600, x = this.course.screenX(o.worldX, this.distance);
-        (this.knocked ||= []).push({ type: o.type, x, y: base, floor: base, width: o.width, height: o.height, rotation: o.rotation || 0, seed: o.seed || 0, vx: this.gameSpeed * 60 * 1.25, vy: -300, angle: 0, spin: 4.5, age: 0 });
+        (this.knocked ||= []).push({ type: o.type, x, floor: base, width: o.width, height: o.height, rotation: o.rotation || 0, seed: o.seed || 0, age: 0 });
         if (this.knocked.length > 6) this.knocked.shift();
     }
     // A step met too low: the dog hauls itself up over the edge. It costs a bump, not the run.
@@ -558,25 +597,26 @@ class Game {
         else this.notify(this.forgivingExplorer ? `Keep going. ${this.lastFailure.message}` : this.lastFailure.message, true);
     }
     recordFailure(obstacle) {
-        if (this.powers.star > 0 || this.powers.shield > 0) return;
+        if (!this.course.fitted && (this.powers.star > 0 || this.powers.shield > 0)) return;
         let diagnosis = 'no-jump', contact = 'ground', message = 'That obstacle needs a jump. Watch its approach marker.';
         if (this.course.recovery) message = 'Leap over the next obstacle.';
-        if (obstacle.over && !obstacle.step) { this.lastFailure = { beatId: obstacle.beatId, obstacleId: obstacle.type, practiceId: null, takeoff: this.lastTakeoff ? { ...this.lastTakeoff } : null, contact: 'overhead', diagnosis: 'should-stay-low', message: 'Low branch. Stay on the ground for these.' }; return; }
+        if (obstacle.over && !obstacle.step) { this.lastFailure = { beatId: obstacle.beatId, obstacleId: obstacle.type, ...(obstacle.id ? { id: obstacle.id } : {}), practiceId: null, takeoff: this.lastTakeoff ? { ...this.lastTakeoff } : null, contact: 'overhead', diagnosis: 'should-stay-low', message: 'Low branch. Stay on the ground for these.' }; return; }
         if (this.character.isJumping || this.character.planting > 0) {
             if (this.character.planting > 0 || this.character.velocityY < 0) { diagnosis = 'late-takeoff'; contact = 'rising'; message = 'You met it while rising. Take off sooner.'; }
             else { diagnosis = 'early-takeoff'; contact = 'landing'; message = 'You landed on it. Take off a little closer.'; }
         }
         if (this.course.fitted) {
             // Say what to change, in the player's terms: sooner, or closer.
-            const giant = obstacle.giant && this.course.surfaces.find(s => s.beatId === obstacle.beatId && s.used); if (giant) { diagnosis = 'needs-kick'; contact = 'rising'; }
+            const giant = obstacle.launcher?.used && !obstacle.launcher.kicked && obstacle.launcher.needsKick ? obstacle.launcher : null;
             const thing = obstacle.crossing ? 'stone' : obstacle.gap ? 'water' : obstacle.step ? 'step' : '', since = this.lastTakeoff ? this.playTime - this.lastTakeoff.playTime : 9, leapt = since < 1.6;
             if (obstacle.gap) { const edge = obstacle.worldX - obstacle.width / 2, ranIn = this.distance - edge < 42, off = leapt && this.lastTakeoff.distance + this.gameSpeed * 60 * .24 > edge; diagnosis = off || ranIn && since < .4 ? 'late-takeoff' : ranIn ? 'no-jump' : 'early-takeoff'; contact = ranIn ? 'ground' : 'landing'; }
+            if (giant) { diagnosis = 'needs-kick'; contact = 'rising'; }
             else if (obstacle.step) { diagnosis = !leapt ? 'no-jump' : since < .7 ? 'late-takeoff' : 'early-takeoff'; contact = 'rising'; }
             message = giant ? giant.climb ? 'That one needs a kick. Press at the top of the ramp.' : `That one needs a kick. Press just before the ${giant.kind === 'vent' ? 'vent' : 'mushroom'}.` : diagnosis === 'early-takeoff' && thing !== 'stone' ? 'A touch early. Let it come a little closer.' : diagnosis === 'late-takeoff' ? 'A touch late. Press a little sooner.'
                 : thing === 'stone' ? 'Leap from stone to stone.' : thing === 'step' ? 'Leap up onto the step.' : obstacle.type === 'fissure' ? 'Leap over the glow.' : thing === 'water' ? 'Leap over the water.' : 'Press once to leap over it.';
         }
         const practice = this.course?.practiceForDistance?.(this.distance);
-        this.lastFailure = { beatId: obstacle.beatId || this.course?.beatAt?.(this.distance)?.beatId || null, obstacleId: obstacle.type, practiceId: practice?.id || null,
+        this.lastFailure = { beatId: obstacle.beatId || this.course?.beatAt?.(this.distance)?.beatId || null, obstacleId: obstacle.type, ...(obstacle.id ? { id: obstacle.id } : {}), practiceId: practice?.id || null,
             takeoff: this.lastTakeoff ? { ...this.lastTakeoff } : null, contact, diagnosis, message };
     }
     addFlow(event) {
@@ -700,9 +740,8 @@ class Game {
     updateEffects(dt, travel = 0) {
         this.updateGround?.(dt, travel);
         this.knocked = (this.knocked || []).filter(k => {
-            k.age += dt; k.x += k.vx * dt - travel; k.vy += 1500 * dt; k.y += k.vy * dt; k.angle += k.spin * dt;
-            if (k.y > k.floor) { k.y = k.floor; k.vy *= -.38; k.vx *= .72; k.spin *= .6; }
-            return k.age < 1.5;
+            k.age += dt; k.x -= travel; // how it flies off is the drawing's business
+            return k.age < .5;
         });
         this.fractures = (this.fractures || []).filter(event => { event.age += dt; event.x -= travel; return event.age < event.duration; });
         this.effects = this.effects.filter(p => {
@@ -713,7 +752,7 @@ class Game {
     }
     render() {
         if (!this.character) return;
-        const ctx = this.ctx, at = this.viewDistance;
+        const ctx = this.ctx, lag = this.behind(), at = this.viewDistance - lag;
         // Composition is a pure function of viewport and menu/run mode. Never follow
         // jump height, velocity, boosts, beats, impacts or recovery with the camera.
         const rect = this.canvas.getBoundingClientRect();
@@ -762,13 +801,13 @@ class Game {
             ctx.fillStyle=this.course.track.sky[0]; ctx.fillRect(0,-2000,viewWidth,2600);
             ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
         }
-        this.background.draw(ctx);
+        this.background.draw(ctx, undefined, this.background.distance - lag);
         if (lean) ctx.translate(-lean, 0);
         const fitted = this.course.fitted && typeof TrailArt !== 'undefined', quiet = this.reducedMotion || this.lowQuality;
         const ago = at => at === undefined ? Infinity : this.playTime - at;
         Art.destinationEvent?.(ctx, this.course, at, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
         Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id, this.background.light);
-        this.drawFinish(ctx);
+        this.drawFinish(ctx, at);
         if (fitted) {
             for (const bowl of this.course.bowls) { const x = this.course.screenX(bowl.worldX, at); if (x > -120 && x < this.viewWidth + 120) TrailArt.bowl(ctx, x + 40, this.course.groundAt(bowl.worldX), { reached: bowl.reached, time: this.playTime, track: this.course.track.id, quiet }); }
             for (const o of this.course.obstacles) if (o.gap) { const x = this.course.screenX(o.worldX, at); if (x + o.width / 2 > -60 && x - o.width / 2 < this.viewWidth + 60) TrailArt.gap(ctx, o.type, x - o.width / 2, x + o.width / 2, o.baseY, { time: this.playTime, seed: o.seed, crossing: Boolean(o.crossing), quiet }); }
@@ -806,8 +845,9 @@ class Game {
             else if (surface.climb && Art.climbRamp) Art.climbRamp(ctx, x, surface.groundY ?? 600, surface.width, surface.lip, surface.kind, !surface.used);
             else Art.launch?.(ctx,x,surface.groundY ?? 600,surface.width,surface.kind,!surface.used,surface, this.course.recovery);
         }
+        const back = this.stepped ? lag / this.stepped : 0, shown = o => o.wasX === undefined ? o.worldX : o.worldX + (o.wasX - o.worldX) * back;
         for (const obstacle of this.course.obstacles) {
-            const x = this.course.screenX(obstacle.worldX, at);
+            const x = this.course.screenX(shown(obstacle), at);
             if (fitted) {
                 if (!obstacle.hit && !obstacle.gap && !obstacle.over && x > -340 && x < this.viewWidth + 340) TrailArt.obstacle(ctx, obstacle.type, x, obstacle.baseY, obstacle.width, obstacle.height,
                     { time: this.playTime, rotation: obstacle.rotation || 0, seed: obstacle.seed || 0, grown: obstacle.grown ?? 1, settled: obstacle.settled !== false, smash: Boolean(obstacle.smash), ago: ago(obstacle.brushed), floor: this.course.groundAt(obstacle.worldX), quiet });
@@ -848,8 +888,11 @@ class Game {
             } else if (pickup.type === 'souvenir') Art.souvenir?.(ctx,x,pickup.y+ bob,28,this.course.track.id,this.reducedMotion ? 0 : this.playTime,this.course.recovery);
             else { if (fitted) Art.ellipse(ctx, x, pickup.y + bob, 31.5, 31.5, '#7A3E1C'); Art.power(ctx, pickup.type, x, pickup.y + bob, 29, this.reducedMotion ? 0 : this.playTime); }
         }
+        // What was thrown up is kept in the picture's own units, and moves back with the trail.
+        ctx.save(); ctx.translate(lag, 0);
         for (const event of this.fractures || []) (fitted && TrailArt.smashed || Art.fracture)?.call(Art, ctx, event, this.reducedMotion || this.lowQuality);
-        if (fitted) for (const thing of this.knocked || []) TrailArt.knocked(ctx, thing);
+        if (fitted) for (const thing of this.knocked || []) TrailArt.knocked(ctx, thing, quiet);
+        ctx.restore();
         const alpha = this.state === 'PLAYING' ? this.accumulator / CONFIG.PHYSICS.FIXED_STEP : 1;
         const dogY = this.character.previousY + (this.character.y - this.character.previousY) * alpha;
         if (fitted && this.powers.star) { const b = this.character.getBubble(); TrailArt.starring(ctx, b.x, b.y + dogY - this.character.y, b.rx, b.ry, Math.min(1, this.powers.star / this.starFor), this.playTime, quiet); }
@@ -866,12 +909,12 @@ class Game {
             for (let i = 0; i < 6; i++) Art.star(ctx, focus.x - back - i * 17, focus.y + 18 + Math.sin(this.playTime * 7 + i) * 30, 3 + i % 3, '#FFE9A0');
         }
         }
-        this.drawGround?.(ctx, false);
+        ctx.save(); ctx.translate(lag, 0); this.drawGround?.(ctx, false); ctx.restore();
         this.homecoming?.drawBehind(ctx, at);
-        ctx.save();
+        ctx.save(); if (this.homecoming?.nudge) ctx.translate(this.homecoming.nudge, 0);
         if (this.invulnerable > 0 && !this.reducedMotion && !this.course.fitted) ctx.globalAlpha = .6 + Math.sin(this.playTime * 25) * .25;
         this.character.draw(ctx, alpha); ctx.restore();
-        this.drawGround?.(ctx, true);
+        ctx.save(); ctx.translate(lag, 0); this.drawGround?.(ctx, true); ctx.restore();
         if (fitted) for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < this.viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'front', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
         for (const p of this.effects) {
             ctx.save(); ctx.globalAlpha = Math.min(1, p.life / Math.min(.3, p.maxLife));
@@ -881,7 +924,13 @@ class Game {
             ctx.restore();
         }
         this.homecoming?.drawFront(ctx);
+        if (fitted) this.drawPraise(ctx, at, dogY, quiet);
         ctx.restore();
+    }
+    // A burst where something was bumped; a word by the dog's head when something went really well.
+    drawPraise(ctx, at, dogY, quiet) {
+        if (this.struck && this.playTime - this.struck.at < .3) TrailArt.bump?.(ctx, this.course.screenX(this.struck.worldX, at), this.struck.y, this.playTime - this.struck.at, quiet);
+        if (this.state === 'PLAYING' && this.cheer && this.playTime - this.cheer.at < .8) TrailArt.cheer?.(ctx, this.character.x + 74, dogY - this.character.size * .78, this.cheer.words, this.playTime - this.cheer.at, quiet);
     }
     drawFinish(ctx, at = this.viewDistance) {
         const x = this.course.screenX(this.course.length, at);

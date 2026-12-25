@@ -409,6 +409,12 @@ const SOUNDS = {
         a.noise(now, .035, .12, 2300, 'bandpass'); a.noise(now + .05, .03, .08, 2700, 'bandpass');
         a.note(a.sweet(step), now + .03, .12, .08, 'bell'); a.note(a.sweet(step + 2), now + .1, .3, .1, 'bell', 0, .004, true);
     },
+    // Many in a row: a run up the trail's own scale that ends on two notes together.
+    streak(a, now, run) {
+        const top = run >= 20 ? 6 : run >= 10 ? 5 : 4;
+        for (let i = 0; i < top; i++) a.note(a.sweet(i), now + i * .055, .16, .07 + .012 * i, 'bell');
+        a.note(a.sweet(top), now + top * .055, .5, .13, 'bell', 0, .004, true); a.note(a.sweet(top + 2), now + top * .055, .5, .09, 'bell', 0, .004, true);
+    },
     // A crystal comes up out of the ground. One after another in a row, each starts higher.
     rise(a, now) {
         a.row = now - a.roseAt > 2.35 ? 0 : a.row + 1; a.roseAt = now;

@@ -542,11 +542,11 @@ class GameUI {
     bumpWords() {
         const g = this.game, f = g.lastFailure, course = g.course; if (!f) return null;
         const name = g.character.asset.displayName || g.character.asset.assetId, here = item => item.beatId === f.beatId;
-        const o = course.obstacles.find(item => here(item) && item.type === f.obstacleId && item.hit) || course.obstacles.find(item => here(item) && item.type === f.obstacleId);
+        const o = f.id && course.obstacles.find(item => item.id === f.id) || course.obstacles.find(item => here(item) && item.type === f.obstacleId && item.hit) || course.obstacles.find(item => here(item) && item.type === f.obstacleId);
         const say = (tip, card) => ({ tip, card: `${name} ${card}` }), late = f.diagnosis === 'late-takeoff', early = f.diagnosis === 'early-takeoff';
         const missed = late ? 'Too late that time.' : early ? 'Too early that time.' : 'That one needed a press.';
         // What only a launch gets over: a giant, or water too wide for a leap.
-        const launch = course.surfaces.find(s => here(s) && (o?.giant || s.over && s.over === f.obstacleId)), wide = o?.gap && WIDE_THINGS[f.obstacleId];
+        const launch = o?.launcher, wide = o?.gap && WIDE_THINGS[f.obstacleId];
         if (launch) {
             const from = launch.climb ? 'the ramp' : launch.kind === 'vent' ? 'the vent' : 'the mushroom', big = wide || TRAIL_THINGS[f.obstacleId] || 'the big one';
             if (!launch.used) return say(`You needed ${from} there.`, `missed ${from}. Stay down and run ${launch.climb ? 'up' : 'onto'} it.`);

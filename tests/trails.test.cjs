@@ -93,7 +93,8 @@ test('a kick is worth it, and Trailblazer cannot be finished clean without one',
     everywhere((track, mode, dog, name) => {
         const with_ = play(gameFor(track, mode, dog)), without = play(gameFor(track, mode, dog), .5, item => item.kick);
         assert.ok(with_.treats > without.treats && with_.souvenirs > without.souvenirs, `${name}: ${with_.treats}/${with_.souvenirs} with, ${without.treats}/${without.souvenirs} without`);
-        assert.equal(without.damage, mode === 2 ? 1 : 0, `${name}: flying at the giant without a kick`);
+        const flights = without.course.surfaces.filter(s => s.needsKick); assert.equal(flights.length > 0, mode === 2, `${name}: only Trailblazer asks for a kick`);
+        assert.equal(without.damage, flights.length, `${name}: flying at a giant or a lake without a kick`);
         if (mode === 2) assert.match(without.lastFailure.message, /needs a kick/);
     });
 });

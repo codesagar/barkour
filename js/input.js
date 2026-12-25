@@ -20,7 +20,7 @@ class InputHandler {
         const game = this.game, code = event.code;
         // Escape remains available from focused buttons and dialogs.
         if (code === 'Escape' || code === 'KeyP') {
-            event.preventDefault();
+            event.preventDefault(); if (event.repeat) return; // held down, it is still one press
             if (document.getElementById('optionsPanel') && !document.getElementById('optionsPanel').classList.contains('hidden')) game.ui.closeOptions();
             else if (!document.getElementById('recordsPanel').classList.contains('hidden')) game.ui.closeRecords();
             else game.state === 'PAUSED' ? game.resume() : game.pause();

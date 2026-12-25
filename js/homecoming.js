@@ -98,6 +98,11 @@ class Homecoming {
     }
     // Where the picture is taken, once the trail has stopped being the dog's own distance.
     get view() { return this.phase === 'run' ? undefined : this.from + this.slid; }
+    // The picture is taken between two steps here too (see Game.behind): how far the trail, and
+    // the dog on the screen, still are from where the last step put them.
+    get short() { return Math.max(0, 1 - this.clock / CONFIG.PHYSICS.FIXED_STEP); }
+    get lag() { return (this.slidLast || 0) * this.short; }
+    get nudge() { return this.phase === 'run' ? 0 : -(this.wentLast || 0) * this.short; }
     get running() { return this.phase === 'home' && !this.shown || this.phase === 'rest' && !this.shown; }
     get quiet() { return Boolean(this.game.reducedMotion || this.game.lowQuality); }
 
@@ -157,11 +162,11 @@ class Homecoming {
         if (left <= 0) this.speed = 0;
         this.gone += this.speed * dt;
         const slid = home ? this.slide * (1 - Math.pow(1 - Math.min(1, this.time / this.slideTime), 2)) : this.gone, travel = slid - this.slid, at = this.from + this.gone, up = dog.isJumping, falling = dog.velocityY;
-        this.slid = slid;
+        this.slid = slid; this.slidLast = travel;
         const floor = g.floorAt(at, dog.y);
         if (!dog.isJumping && floor > dog.groundY + 8) { dog.isJumping = true; dog.velocityY = 0; dog.automaticLaunch = true; dog.setState('fall'); }
         dog.groundY = floor; if (!dog.isJumping) dog.y = floor;
-        dog.x = CONFIG.CHARACTER.X_POSITION + this.gone - slid;
+        const was = dog.x; dog.x = CONFIG.CHARACTER.X_POSITION + this.gone - slid; this.wentLast = dog.x - was;
         dog.update(dt, this.speed / 60);
         if (!dog.isJumping) dog.y = dog.groundY;
         if (up && !dog.isJumping) g.paws?.('down', falling);
