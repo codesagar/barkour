@@ -169,7 +169,8 @@ const LeapRoom = {
     },
     // The tallest, then widest, version of a kind that still leaves `room` seconds.
     fit(kind, dog, speed, room, grown = 1) {
-        const spec = TRAIL_KINDS[kind], clamp = (value, [lo, hi]) => Math.max(lo, Math.min(hi, value));
+        // The sizes in TRAIL_KINDS suit Buddy's leap; a dog that leaps higher gets more of each.
+        const kinds = TRAIL_KINDS[kind], more = Math.max(1, dog.rise / 262), spec = { ...kinds, h: kinds.h?.map((h, i) => i ? h * more : h) }, clamp = (value, [lo, hi]) => Math.max(lo, Math.min(hi, value));
         if (spec.dome) {
             const h = Math.round(spec.h[0] + (spec.h[1] - spec.h[0]) * grown); let [lo, hi] = spec.w;
             for (let i = 0; i < 9; i++) { const w = (lo + hi) / 2, range = LeapRoom.clears(dog, speed, w / 2, dx => LeapRoom.dome(h, w, dx)); if (range && (range[1] - range[0]) / speed >= room) lo = w; else hi = w; }
@@ -226,6 +227,7 @@ const FittedCourse = {
     planScore(score, key, mode) {
         const items = [], acts = [], ground = [[0, 0]], mix = ([a, b], p) => a + (b - a) * p;
         const total = score.acts.reduce((sum, item) => sum + item[key].length, 0);
+        const own = LeapRoom.of(this.body), air = LeapRoom.above(own.rise, 0); let landed = -9;
         let t = 3.3, level = 0, done = 0, tall = 0;
         for (const part of score.acts) {
             const letters = part[key], from = t;
@@ -268,8 +270,8 @@ const FittedCourse = {
                     t = item.end + 1.38 + .84 + mode.land * .25; i += run - 1; done += run - 1;
                 } else if (letter === 'P') {
                     const pace = Math.max(slot, 1.66), flight = this.flightBack(); item.times = [];
-                    for (let k = 0; k < run; k++) item.times.push(t + k * pace);
-                    item.stone = pace - flight + room; item.gap = flight - room; item.level = level; items.push(item);
+                    for (let k = 0; k < run; k++) item.times.push(t + k * pace + (k ? .22 : 0)); // the first stone is longer: a late leap from the bank still leaves time for the next
+                    item.long = k => item.stone + (k ? 0 : .22); item.stone = pace - flight + room; item.gap = flight - room; item.level = level; items.push(item);
                     t = item.times.at(-1) + pace + slot; i += run - 1; done += run - 1;
                 } else if (letter === '+') {
                     const { [key]: line, beat } = score.rush, count = [...line].length; item.hits = []; let at = t + .95;
@@ -278,6 +280,8 @@ const FittedCourse = {
                 } else {
                     // One tall, one wide: the same leap, asked two ways.
                     item.grown = tall++ % 2 ? .6 + .35 * p : .86 + .14 * p;
+                    // How far the dog has got its breath back since the last leap decides how high this one goes.
+                    item.breath = this.body ? DogBody.momentum(this.body, Math.max(DogBody.LEAP.plantTired, t - air / 2 - landed)) : 1; landed = t + air / 2;
                     items.push(item); t += slot;
                 }
             }
@@ -300,7 +304,7 @@ const FittedCourse = {
     },
 
     place(item) {
-        const { letter, t } = item, x = time => this.distanceAt(time), speed = 60 * this.paceAt(x(t)), dog = LeapRoom.of(this.body, item.slot > 1.75 ? 1 : .8);
+        const { letter, t } = item, x = time => this.distanceAt(time), speed = 60 * this.paceAt(x(t)), dog = LeapRoom.of(this.body, item.breath ?? .9);
         const beatId = item.act, grown = item.grown ?? 1, tall = LeapRoom.of(this.body).rise, skin = this.skin;
         const treat = (time, height, extra = {}) => { const worldX = x(time); this.addTreat({ worldX, y: 600 - (extra.base ?? this.liftAt(worldX)) - height, beatId, ...extra }); };
         const line = (from, count, gap = .17) => { for (let i = 0; i < count; i++) treat(from + i * gap, 60, { bonus: true }); };
@@ -408,17 +412,17 @@ const FittedCourse = {
             break;
         }
         case 'P': {
-            const top = 58, end = item.times.at(-1) + item.stone, push = speed * dog.plant, hop = speed * this.flightBack();
+            const top = 58, end = item.times.at(-1) + item.long(item.times.length - 1), push = speed * dog.plant, slow = speed * .29, hop = speed * this.flightBack(); // a dog out of breath takes longer to push off
             const from = x(item.times[0]) - speed * .34 - 22, to = x(end + item.gap) + 14;
             for (const [i, at] of item.times.entries()) {
-                const start = x(at), press = i ? [start - hop - push + 10, x(at - item.gap) - push - 6] : this.pressUp(dog, speed, start, top, from);
-                this.platforms.push({ beatId, worldStart: start, worldEnd: x(at + item.stone), y: 600 - base - top, base: 600 - base, style: 'step', kind: skin.P, front: top, segmentIndex: i, count: item.times.length, stone: true, press });
-                arc(i ? (item.times[i - 1] + item.stone + at) / 2 : at - .2, base + (i ? top : 0), 3, .22);
+                const start = x(at), press = i ? [start - hop - push + 10, x(at - item.gap) - slow - 6] : this.pressUp(dog, speed, start, top, from);
+                this.platforms.push({ beatId, worldStart: start, worldEnd: x(at + item.long(i)), y: 600 - base - top, base: 600 - base, style: 'step', kind: skin.P, front: top, segmentIndex: i, count: item.times.length, stone: true, press });
+                arc(i ? (item.times[i - 1] + item.long(i - 1) + at) / 2 : at - .2, base + (i ? top : 0), 3, .22);
             }
             arc(end + item.gap / 2, base + top, 3, .22, { around: item.rosette });
             if (item.rosette) rosette(end + item.gap / 2, 600 - base - top - tall - 58);
             this.obstacles.push({ type: skin.G, meetX: (from + to) / 2, width: to - from + 2 * LeapRoom.DRY, height: 14, gap: true, crossing: true, hit: false, passed: false, beatId, room: item.room, seed: 3,
-                press: [to - speed * this.flightBack(-top) - push + 10, x(end) - push - 6] });
+                press: [to - speed * this.flightBack(-top) - push + 10, x(end) - slow - 6] });
             break;
         }
         case '+': {
