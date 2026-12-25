@@ -734,17 +734,35 @@
         foot.fill('#5F4433', soft([-w / 2 - 14, 7, -w / 2 - 2, -10, -w * .2, -4, w * .1, 0, w * .3, -8, w / 2 + 4, -7, w / 2 + 14, 7])); foot.fill('#8A6446', soft([-w / 2 - 8, 1, -w / 2, -9, -w * .24, -5, -w * .1, 0])); fern(foot, w * .44, 2, 30, 1); fern(foot, -w * .4, 2, 25, -1);
         foot.fill(LEAF[1], soft([w * .16, 6, w * .3, -5, w / 2 + 6, -5, w / 2 + 12, 6]));
     });
-    // Two rows of cut logs, broad and low, between a pair of stakes.
+    // A pyramid of cut logs, the stoutest at the bottom, with moss on their backs and toadstools
+    // on the shoulders.
     stand('logpile', ({ body, tips, foot }, w, h, seed) => {
-        const solid = h - 9, r = solid / 3.72, count = Math.max(2, Math.round((w - 8) / (r * 2))), gap = (w - 8) / count, half = Math.min(gap / 2, r * 1.1), left = -w / 2 + 4;
-        body.fill('#3F2C22', box(left + 10, -solid + 8, w - 28, solid - 12, 12));
-        for (let row = 0; row < 2; row++) for (let i = 0; i < count - row; i++) { const x = left + gap * (i + .5 + row * .5), y = row ? -r * 2.72 : -r; cut(body, x, y, half * (1.0 + (some(seed, i + row * 20) - .5) * .06), BARK[(i + row + seed) % 2], some(seed, i + row * 9) * TAU); }
-        // Half logs close the ends of the upper row, so the pile is as square as it is wide.
-        for (const side of [-1, 1]) { const x = side * (w / 2 - 9); body.line('#4E3528', 11, line(x, 3, x + side * -2, -solid + 3)); body.line('#B98A5C', 7, line(x - 1, 3, x - 1 + side * -2, -solid + 3)); body.fill('#F3D9A8', oval(x - side * 2, -solid + 1, 4.6, 2.6)); }
-        const moss = [-w * .43, -solid + 9], n = Math.round(w / 22); for (let i = 0; i <= n; i++) moss.push(-w * .42 + w * .84 * i / n, -solid - 3 - some(seed, i) * 6); moss.push(w * .43, -solid + 9); for (let i = n * 2; i >= 0; i--) moss.push(-w * .42 + w * .84 * i / n / 2, -solid + 5 + some(seed, i + 40) * (i % 2 ? 17 : 5));
-        body.fill(LEAF[0], soft(moss)); body.fill(LEAF[2], soft(moss.map((v, i) => i % 2 && v > -solid + 4 ? -solid + 3 + (v + solid - 4) * .36 : v)));
-        for (let i = 0; i < Math.max(1, Math.round(w / 110)); i++) { const x = -w * .3 + i * 104 + some(seed, i + 60) * 34, y = -solid - 5; if (x > w * .4) break; body.line('#F6E6C4', 5, line(x, y + 5, x, y - 5)); body.fill('#B9493B', soft([x - 12, y - 4, x - 9, y - 12, x, y - 15, x + 9, y - 12, x + 12, y - 4])); body.fill('#EE7F5F', soft([x - 10, y - 5, x - 8, y - 12, x - 1, y - 14, x + 6, y - 11, x + 6, y - 6])); body.fill('#FFF3D8', oval(x - 3, y - 10, 2, 1.5)); body.fill('#FFF3D8', oval(x + 4, y - 7, 1.7, 1.2)); }
-        foot.fill(LEAF[1], soft([-w / 2 - 12, 7, -w / 2 - 2, -7, -w * .36, -4, -w * .28, 7])); foot.fill(LEAF[1], soft([w * .3, 7, w * .38, -5, w / 2 + 3, -7, w / 2 + 12, 7])); tuft(foot, -w * .43, 2, 19, [LEAF[1], LEAF[3], LEAF[2]], 5); fern(foot, w * .45, 2, 22, 1);
+        const rows = h < 138 ? 3 : 4, size = k => 1.14 - k * .3 / (rows - 1), half = up => TrailArt.half(w, h, up);
+        const ups = [size(0)]; for (let k = 1; k < rows; k++) ups.push(ups[k - 1] + (size(k - 1) + size(k)) * .85);
+        const unit = h / (ups[rows - 1] + size(rows - 1)), moss = (x, y, r, k0) => {
+            // It lies over the top of a log and hangs down in fingers.
+            const over = [], n = 9, ring = (i, d) => { const a = Math.PI * (1.1 + .8 * i / n); return [x + Math.cos(a) * r * d, y + Math.sin(a) * r * d]; }, under = deep => { const p = []; for (let i = n; i >= 0; i--) p.push(...ring(i, i % 2 ? .84 - deep * (.5 + some(k0, i) * .5) : .9)); return p; };
+            for (let i = 0; i <= n; i++) over.push(...ring(i, 1.07));
+            body.fill(LEAF[0], soft([...over, ...under(.5)])); body.fill(LEAF[2], soft([...over, ...under(.24)])); body.line(LEAF[3], Math.max(2, r * .1), run(over.slice(4, 14).map((v, i) => i % 2 ? v + 2 : v), false));
+        };
+        // Deep shade between the logs.
+        body.fill('#3A2820', run([-w / 2 + 14, 4, ...TrailArt.mound(w, h, -20), w / 2 - 14, 4], true));
+        // More logs lie behind these, in the shade, and round off the shoulders of a wide one.
+        const reach = (y, r, over) => Math.min(...[0, .5, .9, 1.25].map(a => half(y + r * Math.sin(a) - over) + 3 - r * Math.cos(a))), far = unit * .84;
+        for (let y = h - far - 2, k = 0; y > far * .8; y -= far * 1.7, k++) { const most = Math.max(0, reach(y, far, 3)), n = Math.floor(most / far) + 1; for (let i = 0; i < n; i++) cut(body, n > 1 ? (i / (n - 1) * 2 - 1) * most : 0, -y, far, ['#7D5B40', '#64452F', '#3F2C24', '#A98458', '#7F5C3D'], i + k); }
+        const shoulders = [];
+        for (let k = rows - 1; k >= 0; k--) {
+            const r = unit * size(k), y = unit * ups[k], most = Math.max(0, reach(y, r, 6)), n = Math.max(1, Math.floor(1.24 + most / r)), gap = n > 1 ? Math.min(2 * most / (n - 1), r * 2.12) : 0;
+            for (let i = 0; i < n; i++) {
+                const x = (i - (n - 1) / 2) * gap, big = r * (.98 + some(seed, i + k * 9) * .06); cut(body, x, -y, big, BARK[(i + k + seed) % 2], some(seed, i + k * 11) * TAU);
+                if (k === rows - 1 || i === 0 || i === n - 1) shoulders.push([x, -y, big, k, i ? 1 : -1]);
+            }
+        }
+        shoulders.forEach(([x, y, r, k, side], i) => { if (k === rows - 1 || (i + seed) % 3 !== 1) moss(x, y, r, seed + i * 7); });
+        // Toadstools on a shoulder either side, a fern on the crown.
+        for (const [i, [x, y, r, k, side]] of shoulders.entries()) if (k > 0 && k < rows - 1 && (i + seed) % 2) { const px = x + side * r * .35, py = y - r * .92; body.line('#F6E6C4', 5, line(px, py + 5, px, py - 6)); body.fill('#B9493B', soft([px - 13, py - 5, px - 10, py - 13, px, py - 17, px + 10, py - 13, px + 13, py - 5])); body.fill('#EE6F55', soft([px - 11, py - 6, px - 9, py - 13, px - 1, py - 16, px + 7, py - 12, px + 7, py - 7])); body.fill('#FFF3D8', oval(px - 3, py - 11, 2.4, 1.8)); body.fill('#FFF3D8', oval(px + 5, py - 8, 2, 1.5)); }
+        tuft(tips, 2, -h + 5, 19, [LEAF[1], LEAF[3], LEAF[2]], 5, 2);
+        foot.fill(LEAF[1], soft([-w / 2 - 16, 7, -w / 2 - 4, -7, -w * .4, -4, -w * .3, 7])); foot.fill(LEAF[1], soft([w * .3, 7, w * .4, -5, w / 2 + 5, -7, w / 2 + 16, 7])); tuft(foot, -w * .47, 3, 21, [LEAF[1], LEAF[3], LEAF[2]], 5); fern(foot, w * .47, 3, 27, 1); fern(foot, -w * .5, 4, 20, -1);
     });
     // One short log end, for running through.
     stand('log', ({ body, foot }, w, h, seed) => {
@@ -863,22 +881,36 @@
         }
         foot.fill('#574A60', soft([-w / 2 - 56, 8, -w / 2 - 46, -6, -w / 2 - 20, -2, -w * .3, -5, -w * .1, 4, w * .14, -5, w * .34, -2, w / 2 + 20, -5, w / 2 + 48, -4, w / 2 + 57, 8])); foot.fill('#8E7A8B', soft([-w / 2 - 50, 2, -w / 2 - 42, -6, -w / 2 - 18, -4, -w / 2 - 10, 1])); foot.fill('#8E7A8B', soft([w * .04, 2, w * .14, -4, w * .24, 1]));
     }, null, 62);
-    // A broad bank of cinders, still warm inside.
+    // A mound of dark rock, still warm inside: the light shows through every crack, brightest low
+    // down. The rocks fit together like a dry-stone wall, large ones at the foot.
     stand('cinders', ({ body, foot }, w, h, seed) => {
-        const tall = h - 8, lumps = [];
-        body.fill(body.grad(0, -tall, 0, 6, '#B4554A', '#F08D4F', '#FFC877'), soft([-w / 2, 6, -w / 2 + 4, -tall * .6, -w / 2 + 20, -tall + 8, -w * .2, -tall + 5, w * .16, -tall + 8, w / 2 - 20, -tall + 6, w / 2 - 4, -tall * .62, w / 2, 6]));
-        for (let row = 0; row < 3; row++) { const wide = w - row * 12, count = Math.max(3, Math.round(wide / 33) - row % 2), gap = wide / count; for (let i = 0; i < count; i++) lumps.push(-wide / 2 + gap * (i + .5) + (some(seed, i + row * 20) - .5) * gap * .3 * (i && i < count - 1), -tall * (.2 + row * .3) + (some(seed, i + row * 20 + 7) - .5) * 9, gap * (.46 + some(seed, i + row * 20 + 3) * .1), tall * (.2 + some(seed, i + row * 20 + 5) * .05), row); }
-        for (let n = 0; n < lumps.length; n += 5) {
-            const [x, y, a, b, row] = lumps.slice(n, n + 5), p = [], q = []; for (let k = 0; k < 7; k++) { const t = k * TAU / 7 + some(seed + n, 1) * 3, r = .86 + some(seed + n, k + 2) * .24, px = Math.cos(t) * a * r, py = Math.max(-tall - y - 5, Math.sin(t) * b * r); p.push(x + px, y + py); q.push(x - a * .1 + px * .74, y - b * .2 + py * .62); }
-            body.fill('#43313F', run(p, true)); body.fill(['#6C5160', '#836271', '#A37F86'][row], run(q, true)); body.line(['#8A6B76', '#A98792', '#E8C2B2'][row], 2.4, line(q[8], q[9], q[10], q[11]));
-            if (some(seed + n, 12) > .6) body.line('#FFB35F', 2.6, line(x - a * .3, y - b * .3, x - a * .02, y + b * .05, x + a * .12, y - b * .16, x + a * .4, y + b * .3));
-        }
-        foot.fill('#574A60', soft([-w / 2 - 15, 8, -w / 2 - 4, -6, -w * .3, 0, 0, 5, w * .3, 1, w / 2 + 4, -5, w / 2 + 15, 8]));
+        const roof = [-w / 2 - 5, 7]; for (let i = 1; i < 14; i++) { const a = Math.sin((i / 14 - .5) * Math.PI), out = some(seed, i) * 7 - 1; roof.push(a * (w / 2 + out), -(h + (i === 7 ? 1 : out)) * (1 - a * a)); } roof.push(w / 2 + 5, 7);
+        body.fill(body.grad(0, -h, 0, 4, '#E8643F', '#FF9A46', '#FFC95E', '#FFE79A'), run(roof.map((v, i) => i % 2 ? Math.min(7, v + 2) : v * .985), true));
+        // One heart for each rock, in loose courses; a rock is everything nearer its own heart than any other.
+        const hearts = [], rows = h < 138 ? 3 : 4;
+        for (let k = 0; k < rows; k++) { const up = h * [[.13, .45, .8], [.1, .34, .6, .86]][rows - 3][k], tall = h / rows, wide = TrailArt.half(w, h, up), n = Math.max(1, Math.round(wide * 2 / (tall * (1.28 - k * .06)))); for (let i = 0; i < n; i++) hearts.push([(n > 1 ? (i + .5) / n * 2 - 1 : (some(seed, k) - .5) * .3) * wide + (some(seed + k, i) - .5) * tall * .62, -up + (some(seed + k, i + 30) - .5) * tall * .56, tall]); }
+        hearts.forEach(([hx, hy, tall], i) => {
+            let rock = []; for (let k = 0; k < roof.length; k += 2) rock.push([roof[k], roof[k + 1]]);
+            hearts.forEach(([ox, oy], j) => { if (j === i) return; const nx = ox - hx, ny = oy - hy, mid = (ox * ox + oy * oy - hx * hx - hy * hy) / 2, side = q => q[0] * nx + q[1] * ny - mid, next = [];
+                rock.forEach((q, k) => { const r = rock[(k + 1) % rock.length], a = side(q), b = side(r); if (a <= 0) next.push(q); if (a * b < 0) { const t = a / (a - b); next.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]); } }); rock = next; });
+            if (rock.length < 3) return;
+            const cx = rock.reduce((v, q) => v + q[0], 0) / rock.length, cy = rock.reduce((v, q) => v + q[1], 0) / rock.length, crack = 4.2 + 2 * Math.max(0, 1 + cy / h), stone = (inset, dx, dy, color) => { const path = run(at(inset + 3, dx, dy).flat(), true); body.fill(color, path); body.line(color, 6, path); return path; };
+            const at = (inset, dx = 0, dy = 0) => rock.map(([x, y]) => { const l = Math.hypot(x - cx, y - cy) || 1, k = Math.max(.2, 1 - inset / l); return [cx + (x - cx) * k + dx, cy + (y - cy) * k + dy]; }), tone = [['#5A4652', '#806571', '#CBA5A3'], ['#645059', '#8D707A', '#DCB6AC'], ['#523F4C', '#765C69', '#BE9998']][Math.floor(some(seed, i + 50) * 3)];
+            stone(crack - 1, 0, 0, '#33262F'); const front = stone(crack + 2, -.8, -1.4, tone[0]);
+            // The upper left of each rock has the light.
+            const face = at(crack + 6, -1, -2), lit = face.filter(([x, y]) => (x - cx) * .5 + (y - cy) < 1); if (lit.length < 2) return;
+            body.within(front); body.fill(tone[1], run([...face.map(([x, y]) => [x - tall * .1, y - tall * .17]).flat()], true)); body.out();
+            lit.sort((p, q) => p[0] - q[0]); body.line(tone[2], Math.max(2.2, tall * .06), run(lit.slice(0, Math.max(2, Math.ceil(lit.length * .7))).map(([x, y]) => [cx + (x - cx) * .86, cy + (y - cy) * .86]).flat(), false));
+            // Here and there a crack runs on into the rock.
+            const inner = at(0).filter(([x, y]) => y < 0 && Math.abs(x) < TrailArt.half(w, h, -y) - 5); if (inner.length && some(seed, i + 70) > .55) { const [x, y] = inner[Math.floor(some(seed, i + 80) * inner.length)], split = line(x, y, x + (cx - x) * .42 + 3, y + (cy - y) * .3, x + (cx - x) * .6 - 2, y + (cy - y) * .72); body.line('#FF8E42', 4.4, split); body.line('#FFE08C', 2, split); }
+        });
+        for (const [s, x, r] of [[-1, 6, 11], [-1, 24, 7], [1, 8, 9], [1, 23, 12]]) { const px = s * (w / 2 + x - 4); foot.fill('#33262F', poly(px - r, 7, px - r * .7, 7 - r, px + r * .3, 7 - r * 1.25, px + r, 7 - r * .4, px + r * .9, 8)); foot.fill('#866A75', poly(px - r * .7, 4, px - r * .5, 7 - r * .95, px + r * .25, 7 - r * 1.15, px + r * .3, 4)); }
+        foot.line('#FFB35F', 3, line(-w * .3, 8, -w * .12, 9.5)); foot.line('#FFB35F', 3, line(w * .1, 9.5, w * .27, 8));
     });
     const cinders = TrailArt.kinds.cinders;
     TrailArt.kinds.cinders = (ctx, x, ground, w, h, o) => {
         cinders(ctx, x, ground, w, h, o); if (o.quiet || o.knocked) return;
-        for (let i = 0; i < 3; i++) { const p = (o.time * .34 + i * .37) % 1; Art.ellipse(ctx, w * (i * .3 - .3) + Math.sin(o.time * 2 + i * 2) * 5, 4 - h - p * 40, 2.6 * (1 - p) + .4, 2.6 * (1 - p) + .4, '#FFC277'); }
+        for (let i = 0; i < 3; i++) { const p = (o.time * .34 + i * .37) % 1; Art.ellipse(ctx, w * (i * .16 - .16) + Math.sin(o.time * 2 + i * 2) * 5, 8 - h * (i === 1 ? 1 : .9) - p * 40, 2.6 * (1 - p) + .4, 2.6 * (1 - p) + .4, '#FFC277'); }
     };
 
     // A round stone mouth that breathes warm air and lifts the dog.
@@ -984,12 +1016,12 @@
         driftpile: { many: ['drift', 'disc', 'horn', 'disc', 'drift', 'kelp'], once: ['star'], size: 1.2 },
         driftwood: { many: ['drift', 'disc', 'horn'], once: [], size: .9 },
         stump: { many: ['bark', 'spike', 'bark', 'moss', 'bark', 'spike', 'leaf'], once: ['round', 'toadstool'], size: 1.25 },
-        logpile: { many: ['round', 'bark', 'round', 'moss', 'leaf'], once: ['toadstool'], size: 1.2 },
+        logpile: { many: ['round', 'round', 'bark', 'round', 'moss'], once: ['toadstool', 'leaf'], size: 1.3 },
         log: { many: ['bark', 'spike', 'leaf'], once: ['round'], size: .85 },
         rootwall: { many: ['clod', 'root', 'clod', 'leaf', 'clod'], once: [], size: 1.2 },
         crystal: { many: ['shard0', 'shard1', 'shard2', 'rock'], once: [], size: 1.2 },
         basalt: { many: ['column', 'rock', 'column', 'heather'], once: ['heather'], size: 1.25 },
-        cinders: { many: ['ember', 'rock', 'ember'], once: [], size: 1.05 },
+        cinders: { many: ['ember', 'rock', 'ember'], once: [], size: 1.3 },
         crabs: { many: ['sand'], once: [], size: .8, more: (ctx, k, quiet, drive) => heap(Math.round(k.width), Math.round(k.height)).forEach(([px, up, size], i) => { if (i < 9) tumble(ctx, k.x + px + drive * .9, k.floor, size, k.age, i, quiet); }) },
         sandcastle: { many: ['sand', 'turret', 'sand', 'scallop', 'sand', 'turret'], once: ['bucket', 'gull', 'star', 'banner'], size: 2, more: (ctx, k, quiet, drive) => tumble(ctx, k.x - 20 + drive, k.floor, k.height / 300, k.age, 6, quiet, true) },
         oldoak: { many: ['bark', 'moss', 'bark', 'spike', 'leaf', 'bark'], once: ['toadstool', 'round', 'toadstool'], size: 2, more: (ctx, k, quiet, drive) => flown(ctx, k.x + drive * 1.05 + 30 * k.age, k.floor - k.height * .62 - 330 * k.age, k.height / 300, k.age, quiet) },
