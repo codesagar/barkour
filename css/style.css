@@ -3,7 +3,7 @@
 :root { --ink:#263F3A; --muted:#56665F; --paper:#F5F3ED; --cream:#FBF6E9; --accent:#B96843; --line:#DDD6C4; --gold:#D9982B; --serif:Georgia,'Times New Roman',serif; }
 * {box-sizing:border-box; margin:0; padding:0}
 body {background:var(--paper); color:var(--ink); font-family:'Avenir Next','Segoe UI',system-ui,sans-serif; -webkit-font-smoothing:antialiased}
-button,a {-webkit-tap-highlight-color:transparent}
+button,a,label {-webkit-tap-highlight-color:transparent}
 button {font:inherit; cursor:pointer; touch-action:manipulation; border:0; color:inherit; transition:background .18s, transform .18s, box-shadow .18s}
 button:active {transform:translateY(1px)}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible {outline:3px solid #257575; outline-offset:3px}
@@ -163,13 +163,13 @@ h1 em {color:#886344}
 .finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(176px,calc(100dvh - 522px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
 .finish-memory p {margin-top:4px; font-size:12.5px}
 .coming-home h2 {margin-top:8px}
-.coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E}
+.coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E; text-wrap:balance}
 .earned-row {display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #E6DEC9}
 .row-head {margin-top:10px; padding-top:8px; border-top:1px solid #E6DEC9; font-size:14px; font-weight:700; line-height:1.2; color:var(--ink)}
 .result-copy .row-head+.earned-row {margin-top:5px; padding-top:0; border-top:0}
 .earned-row li {display:flex; flex-direction:column; align-items:center; min-width:0; color:#5B675D}
 .earned-row li b {font-size:14px; line-height:1.2}
-.earned-row li small {font-size:12.5px; line-height:1.25; margin-top:1px}
+.earned-row li small {font-size:12.5px; line-height:1.25; margin-top:1px; text-wrap:balance}
 .earned-row li.earned b {color:var(--ink)}
 .earned-row .star {font-size:36px; line-height:1; color:#A89B7E}
 .earned-row .earned .star {color:var(--gold)}
@@ -286,6 +286,9 @@ h1 em {color:#886344}
  .coming-home .finish-memory p:not(.usual) {position:absolute; inset:auto 0 0; padding:3px 6px; background:var(--cream); text-wrap:balance}
  .finish-memory p.usual {display:none}
  .coming-home .result-actions {gap:2px 8px; padding:9px 12px 2px}
+ /* Out of hearts: the card keeps to the sky, over the dog getting its breath back. */
+ .shake-off.panel-overlay {align-items:flex-start; padding-top:calc(max(10px,env(safe-area-inset-top)) + 7dvh)}
+ .shake-off .result-card {padding-block:18px 10px}
 }
 @media(orientation:portrait) and (min-width:601px) {
  .menu-head {align-self:flex-start; padding:18px 28px 20px}
@@ -459,5 +462,6 @@ h1 em {color:#886344}
  .coming-home .result-copy>.result-tally {display:none}
  .coming-home .result-actions {padding-top:4px}
  .coming-home .text-button {min-height:40px}
+ .lost-hearts {display:none} /* the strip above still shows them */
 }
 @media(prefers-reduced-motion:reduce) {*{animation:none!important; transition:none!important}}
