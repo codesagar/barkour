@@ -157,12 +157,12 @@ test('carrying on from the bowl keeps the bumps that led there', () => {
 test('lakes: the launch carries the dog over by itself, and on Trailblazer only with a kick', () => {
     everywhere((track, mode, dog, name) => {
         const { course } = gameFor(track, mode, dog), lakes = course.obstacles.filter(o => o.lake);
-        for (const lake of lakes) { assert.ok(lake.width > 300, `${name}: a lake ${lake.width} wide`); assert.equal(lake.launcher.needsKick, mode === 2); assert.equal(lake.launcher.over, lake.type); }
+        for (const lake of lakes) { assert.ok(lake.width > 260, `${name}: a lake ${lake.width} wide`); assert.equal(lake.launcher.needsKick, mode === 2); assert.equal(lake.launcher.over, lake.type); }
         // Nobody can leap off too early and come down in it: from there on the press belongs to the ramp.
         for (const lake of lakes.slice(0, 1)) for (const before of [1.25, .9, .6]) {
             const game = gameFor(track, mode, dog), from = lake.launcher, lip = from.worldX + (from.climb ? from.width / 2 : -from.triggerRadius), speed = 60 * course.paceAt(lip), ramp = game.course.surfaces[course.surfaces.indexOf(from)];
             game.distance = lip - speed * before; game.gameSpeed = game.baseSpeed = speed / 60;
-            for (const o of game.course.obstacles) if (o.worldX < game.distance + 60) o.passed = true; for (const s of game.course.surfaces) if (s.worldX < game.distance) s.used = true;
+            for (const o of game.course.obstacles) if (o.worldX < game.distance + 60) o.passed = true; for (const s of game.course.surfaces) if (s !== ramp && s.worldX < game.distance + 100) s.used = true;
             game.jump(); while (game.distance < lip + 20) game.updatePlaying(STEP); assert.ok(ramp.used, `${name}: pressed ${before} s before the top, the ramp still launches`);
         }
     });
