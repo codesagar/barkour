@@ -319,7 +319,7 @@
         const t = calm(o);
         for (const [px, y, s, k] of [[-147, -131, .62, 0], [148, -131, .62, 1], [-87, -229, .74, 1], [88, -229, .74, 0]]) even(px, y, () => { const [dark, lit] = k ? ['#1F7F8E', '#46C0C4'] : ['#D98A1E', '#FFC94A'], flap = Math.sin(t * 4 + px) * 2.6; c.strokeStyle = '#8C6A49'; c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, -50); c.stroke(); c.fillStyle = dark; c.beginPath(); c.moveTo(1, -50); c.quadraticCurveTo(18, -48 + flap, 38, -36 + flap); c.quadraticCurveTo(18, -30 + flap * .4, 1, -23); c.fill(); c.fillStyle = lit; c.beginPath(); c.moveTo(1, -49); c.quadraticCurveTo(18, -47 + flap, 36, -37 + flap); c.quadraticCurveTo(18, -37 + flap * .4, 1, -33); c.fill(); }, s);
         even(0, -308, () => { c.rotate(shake * .1); TrailArt.banner(c, 58, t, o.quiet, ['#B23A33', '#F0604D', '#FF9A7C']); }, .95);
-        even(-46, -139, () => { c.scale(.74, .74); if (!o.quiet) c.translate(0, Math.abs(Math.sin(t * 2.4)) * -3); onecrab(c, 1, t, 0, true); c.fillStyle = '#D98A1E'; c.beginPath(); c.moveTo(-13, -56); c.lineTo(-16, -78); c.lineTo(-7, -68); c.lineTo(0, -82); c.lineTo(7, -68); c.lineTo(16, -78); c.lineTo(13, -56); c.fill(); c.fillStyle = '#FFD84E'; c.beginPath(); c.moveTo(-12, -58); c.lineTo(-14, -74); c.lineTo(-6.5, -66); c.lineTo(0, -78); c.lineTo(5, -67); c.lineTo(8, -58); c.fill(); });
+        even(-46, -139, () => { c.scale(.74, .74); if (!o.quiet) c.translate(0, Math.abs(Math.sin(t * 2.4)) * -3); onecrab(c, 1, t, 0, true); crowned(c); });
     });
 
     // An oak that came down long ago. What is left has a doorway, a garden and one tenant.
@@ -911,6 +911,72 @@
         made.body.draw(ctx); ctx.save(); ctx.translate(0, press * 34); ctx.scale(1 + press * .16, 1 - press + (o.ready ? Math.sin(t * 3.2) * .018 : 0)); made.tips.draw(ctx); ctx.restore();
         made.foot.draw(ctx); ctx.restore();
     };
+
+    // ---- Pieces ---------------------------------------------------------------------------------
+    // What these trails break into when a dog with Super Paws comes through (TrailArt.breaks).
+    const bit = (name, make) => { TrailArt.bits[name] = c => make(paint(c), c); };
+    bit('pile', p => { p.fill(POSTS[0][1], box(-26, -9, 47, 19, 4)); p.fill(p.grad(0, -9, 0, 10, POSTS[2][0], POSTS[0][1], POSTS[0][2]), box(-26, -9, 47, 19, 4)); p.line(POSTS[0][2], 1.6, line(-20, 2, 8, 3)); p.fill(POSTS[0][2], oval(21, .5, 5.6, 9.6)); p.fill(POSTS[2][3], oval(20.4, 0, 4.4, 8)); p.line('#94714A', 5, line(-8, -10, -7, 11)); p.line('#F1DDAE', 3, line(-8, -10, -7, 11)); });
+    bit('float', p => { p.line('#94714A', 3, line(0, -14, 2, -25)); p.fill('#A9432F', oval(0, 0, 17)); p.fill('#EB7A55', oval(-1.4, -1.4, 14.6)); p.fill('#FFC9A0', oval(-6, -7, 5, 3.4, -.6)); });
+    bit('rope', p => { const q = new Path2D(); q.moveTo(-24, 6); q.bezierCurveTo(-16, -22, 14, -20, 10, 2); q.bezierCurveTo(7, 17, -10, 12, -3, 0); q.bezierCurveTo(4, -9, 18, 4, 25, 12); p.line('#94714A', 8, q); p.line('#F1DDAE', 5, q); });
+    bit('drift', p => { bole(p, -21, 4, 21, -4, 10, DRIFT[0], 2); p.fill(DRIFT[0][2], oval(-22, 4, 6, 10)); p.fill(DRIFT[0][3], oval(-22.6, 4, 4.4, 8)); });
+    bit('disc', p => cut(p, 0, 0, 22, DRIFT[2], 1)); bit('horn', p => { bough(p, -23, 12, 0, 4, 21, -14, 4.6, DRIFT[2]); bough(p, -2, 5, 8, 10, 22, 8, 3.2, DRIFT[2]); bough(p, 2, 2, 0, -8, 5, -20, 3, DRIFT[2]); });
+    bit('star', p => starfish(p, 0, 0, 20, '#B9502F', '#F08A5B')); bit('kelp', p => { p.fill('#4F7142', soft([-25, 3, -12, -8, 4, 2, 25, -9, 22, 2, 4, 12, -12, 3])); p.line('#9DBE62', 2.4, bow(-20, 1, -4, -2, 20, -5)); });
+    bit('bark', p => { // a torn slab: ridged outside, pale along the edge where it came away
+        p.fill('#E6C08C', poly(-27, 4, -20, 13, -12, 9, 0, 14, 11, 10, 20, 14, 27, 5, 20, 2, -20, 2)); p.fill(p.grad(0, -13, 0, 9, BARK[0][0], BARK[0][1], BARK[0][2]), poly(-27, 4, -21, -2, -25, -8, -15, -12, 2, -14, 17, -12, 26, -7, 21, -1, 27, 5, 14, 8, 0, 9, -14, 7));
+        for (const [x0, y0, x1, y1] of [[-18, -5, 4, -7], [-13, 2, 12, 2], [6, -3, 20, -4]]) p.line('#4B3226', 2.6, bow(x0, y0, (x0 + x1) / 2, y0 - 2.4, x1, y1)); p.line('#E0B27E', 2.2, bow(-12, -10.4, 2, -12.4, 15, -10));
+    });
+    bit('round', p => cut(p, 0, 0, 23, BARK[0], 2)); bit('spike', p => { p.fill(BARK[0][4], poly(-25, 5, 21, -10, 25, 0, -5, 9)); p.fill(BARK[0][3], poly(-25, 4, 20, -9, 21, -4)); });
+    bit('moss', p => { p.fill(LEAF[0], soft([-22, 5, -16, -10, 3, -14, 20, -7, 24, 6, 13, 9, 8, 18, 1, 9, -8, 16, -13, 8])); p.fill(LEAF[2], soft([-19, 2, -13, -10, 3, -13, 17, -7, 19, 1, 8, 4, -6, 6])); p.line(LEAF[3], 2.6, bow(-12, -6, 0, -12, 11, -8)); });
+    bit('toadstool', p => { p.line('#C9AE84', 11, line(0, 20, 0, -2)); p.line('#FFF1D6', 7.6, line(-1, 20, -1, -2)); p.fill('#8F2F2F', soft([-22, 2, -18, -15, 0, -24, 19, -15, 23, 2, 0, 6])); p.fill('#E8503F', soft([-20, 0, -16, -14, -1, -23, 15, -13, 18, -1, 0, 2])); for (const [x, y, k] of [[-9, -9, 4], [4, -16, 3.6], [10, -6, 3.2]]) p.fill('#FFF6E3', oval(x, y, k, k * .8)); });
+    bit('leaf', p => { p.fill('#4E7A38', soft([-23, 7, -8, -13, 14, -14, 24, -8, 12, 9, -8, 13])); p.fill('#A9C95F', soft([-20, 5, -7, -12, 13, -13, 21, -8, 5, 1])); p.line('#6F9A41', 2, line(-20, 6, 20, -8)); });
+    bit('clod', p => { p.fill('#4A3327', poly(-23, 5, -19, -9, -9, -16, 6, -15, 20, -9, 23, 4, 13, 14, -4, 17, -16, 13)); p.fill('#93684A', poly(-20, 2, -17, -9, -8, -15, 6, -14, 17, -8, 12, 2, -2, 6, -13, 8)); p.fill('#B98A62', poly(-15, -8, -8, -13, 5, -12, -2, -6)); p.fill('#E0D0AA', oval(7, 2, 4, 3)); p.line('#7DA04A', 3, line(-12, -14, -15, -23)); p.line('#A9C95F', 3, line(-8, -15, -8, -25)); p.line('#7DA04A', 3, line(-4, -15, 0, -22)); });
+    bit('root', p => { bough(p, -24, 8, -4, -12, 8, 2, 4.4, ['#F6D6A0', '#BB875A', '#5B3E2D']); bough(p, 8, 2, 14, 8, 25, 0, 3, ['#F6D6A0', '#BB875A', '#5B3E2D']); });
+    for (const [i, name] of ['shard0', 'shard1', 'shard2'].entries()) bit(name, (p, c) => { c.translate(0, 25); prism(p, 0, 0, 23 - i * 2, 52 - i * 5, GEMS[i]); });
+    bit('column', p => { const a = 12; p.fill('#B49AA8', poly(-a, -15, -a * .46, -10, -a * .46, 22, -a, 18)); p.fill('#8E7990', poly(-a * .46, -10, a * .5, -10, a * .5, 22, -a * .46, 22)); p.fill('#5C4D66', poly(a * .5, -10, a, -15, a, 18, a * .5, 22)); p.fill('#FFE7DC', poly(-a, -15, -a * .46, -20, a * .5, -20, a, -15, a * .5, -10, -a * .46, -10)); });
+    bit('heather', p => { tuft(p, 0, 16, 30, ['#E9D6A2', '#C9A877', '#F4E8C0'], 5, 2); for (let i = 0; i < 7; i++) p.fill(i % 2 ? '#F0B7D2' : '#D584AE', oval(-14 + i * 4.6, -9 - some(3, i) * 10, 4.6, 4)); });
+    bit('rock', p => { p.fill('#473B50', poly(-23, 8, -18, -12, 3, -19, 22, -8, 19, 12, -6, 17)); p.fill('#8C788C', poly(-20, 4, -16, -12, 3, -18, 9, -3, -4, 8)); p.fill('#D9C1C7', poly(-16, -12, 3, -18, 9, -8, -6, -5)); });
+    bit('ember', p => { p.fill('#43313F', poly(-20, 7, -16, -11, 4, -16, 20, -6, 17, 11, -5, 15)); p.fill('#A37F86', poly(-17, 1, -14, -10, 3, -14, 10, -5, -4, 3)); p.line('#FFB35F', 3.4, line(-8, 9, 0, 3, 6, 8, 14, 1)); });
+    bit('sand', p => { p.fill(SAND.shade, poly(-20, 7, -17, -8, -4, -14, 10, -11, 17, 2, 10, 14, -8, 15)); p.fill(SAND.light, poly(-18, 4, -15, -8, -4, -13, 9, -10, 13, 0, 3, 7, -10, 7)); p.fill('#FFF3CC', poly(-14, -5, -4, -11, 5, -9, -4, -4)); for (const [x, y, d] of [[21, -11, 4.6], [25, 4, 3.4], [-24, -10, 3.6], [19, 17, 3.8], [-20, 17, 3], [4, -22, 3.4]]) { p.fill(SAND.shade, oval(x + 1, y + 1.2, d)); p.fill('#FFE1A0', oval(x, y, d * .9)); } });
+    bit('turret', p => { p.fill(p.grad(-18, 0, 18, 0, SAND.lit, SAND.light, SAND.shade), poly(-18, 25, -15, -12, 15, -12, 18, 25, 4, 19)); for (const x of [-17, -5.4, 6.4]) p.fill(x > 4 ? SAND.mid : SAND.lit, box(x, -22, 10.6, 15, 2)); p.fill(p.grad(-18, 0, 18, 0, SAND.lit, SAND.light, SAND.shade), box(-17, -13, 34, 9, 3)); p.fill(SAND.dark, soft([-4.6, 14, -4.6, 2, 0, -2, 4.6, 2, 4.6, 14])); });
+    bit('scallop', p => scallop(p, 0, 2, 20, 0, SHELLS[0])); bit('bucket', p => { p.fill('#2F6FA8', poly(-18, -14, 18, -14, 12, 21, -12, 21)); p.fill('#5BB4E8', poly(-16, -14, 6, -14, 3, 21, -11, 21)); p.fill('#1F4F7F', oval(0, -14, 18, 5.4)); p.fill('#FFD66E', oval(0, 3, 5.6, 5.6)); });
+    bit('gull', (p, c) => { c.translate(-20, 24); c.scale(.8, .8); TrailArt.banner(c, 48, 0, true, ['#1F7F8E', '#46C0C4', '#A6EBE0']); });
+
+    // A crab thrown out of the heap lands on its feet, none the worse, and scuttles off.
+    const tumble = (ctx, x, floor, k, age, i, quiet, crown) => {
+        const p = some(17, i), up = TrailArt.thrown(330 + 300 * p, age, 20 + 60 * p), y = floor - up; ctx.save(); ctx.translate(x + (p - .4) * 250 * age, y); ctx.scale(k, k);
+        if (up > 0 && !quiet) { ctx.translate(0, -24); ctx.rotate(Math.sin(age * 9 + i) * .5); ctx.translate(0, 24); } onecrab(ctx, i % 3, age + i, up > 0 ? 0 : 1, up > 0 && i % 2 === 0, i); if (crown) crowned(ctx); ctx.restore();
+    };
+    const crowned = c => { c.fillStyle = '#D98A1E'; c.beginPath(); c.moveTo(-13, -56); c.lineTo(-16, -78); c.lineTo(-7, -68); c.lineTo(0, -82); c.lineTo(7, -68); c.lineTo(16, -78); c.lineTo(13, -56); c.fill(); c.fillStyle = '#FFD84E'; c.beginPath(); c.moveTo(-12, -58); c.lineTo(-14, -74); c.lineTo(-6.5, -66); c.lineTo(0, -78); c.lineTo(5, -67); c.lineTo(8, -58); c.fill(); };
+    // The owl of the old oak, wide awake now and on its way up out of there.
+    const flown = (ctx, x, y, k, age, quiet) => {
+        const beat = quiet ? -.3 : Math.sin(age * 26); ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(.12);
+        for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); ctx.translate(20, -2); ctx.rotate(beat * .7 - .25); ctx.fillStyle = '#6B422C'; ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(34, -30, 62, -14); ctx.lineTo(53, -3); ctx.lineTo(49, 5); ctx.lineTo(39, 9); ctx.lineTo(31, 15); ctx.quadraticCurveTo(12, 17, 0, 11); ctx.fill(); ctx.fillStyle = '#C08A58'; ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(32, -26, 56, -13); ctx.quadraticCurveTo(30, -4, 0, 5); ctx.fill(); ctx.restore(); }
+        TrailArt.stamp(ctx, 'owl', -34, -54, 68, 96, c => {
+            const p = paint(c); p.fill('#8A5A3C', soft([-25, 26, -30, -8, -24, -30, 0, -37, 25, -30, 31, -8, 26, 26, 0, 37])); p.fill('#C08A58', soft([-23, 24, -28, -8, -22, -29, -2, -35, 20, -28, 24, -8, 20, 24, 0, 33])); p.fill('#F6E3BE', soft([-16, 26, -17, 6, 0, 0, 17, 6, 16, 26, 0, 32])); for (const [px, y] of [[-8, 10], [1, 9], [9, 10], [-4, 18], [5, 18]]) p.line('#C08A58', 2.6, line(px - 3, y, px, y + 3.6, px + 3, y));
+            for (const e of [-1, 1]) { p.fill('#8A5A3C', oval(e * 12, -14, 15.6)); p.fill('#FFF1D2', oval(e * 11.7, -14.6, 13.6)); p.fill('#FFC94A', oval(e * 11.4, -14.6, 8.6)); p.fill('#2C1C1A', oval(e * 11.4, -14.6, 5.4)); p.fill('#FFFFFF', oval(e * 11.4 - 2, -16.8, 1.9)); } p.fill('#C96F2C', poly(-5, -10, 5, -10, 0, 0)); p.fill('#F6A84B', poly(-4, -10.6, 2.6, -10.6, -1, -3));
+            p.fill('#5F3E29', soft([-23, -29, -20, -43, 0, -51, 22, -43, 24, -29, 0, -25])); p.fill('#9A6B40', soft([-21, -31, -18, -43, 0, -50, 17, -43, 19, -31, 0, -28]));
+        }, k / 1.4); ctx.restore();
+    };
+    Object.assign(TrailArt.breaks, {
+        groyne: { many: ['pile', 'rope', 'pile', 'spike', 'pile', 'sand'], once: ['float', 'gull'], size: 1.25 },
+        driftpile: { many: ['drift', 'disc', 'horn', 'disc', 'drift', 'kelp'], once: ['star'], size: 1.2 },
+        driftwood: { many: ['drift', 'disc', 'horn'], once: [], size: .9 },
+        stump: { many: ['bark', 'spike', 'bark', 'moss', 'bark', 'spike', 'leaf'], once: ['round', 'toadstool'], size: 1.25 },
+        logpile: { many: ['round', 'bark', 'round', 'moss', 'leaf'], once: ['toadstool'], size: 1.2 },
+        log: { many: ['bark', 'spike', 'leaf'], once: ['round'], size: .85 },
+        rootwall: { many: ['clod', 'root', 'clod', 'leaf', 'clod'], once: [], size: 1.2 },
+        crystal: { many: ['shard0', 'shard1', 'shard2', 'rock'], once: [], size: 1.2 },
+        basalt: { many: ['column', 'rock', 'column', 'heather'], once: ['heather'], size: 1.25 },
+        cinders: { many: ['ember', 'rock', 'ember'], once: [], size: 1.05 },
+        crabs: { many: ['sand'], once: [], size: .8, more: (ctx, k, quiet, drive) => heap(Math.round(k.width), Math.round(k.height)).forEach(([px, up, size], i) => { if (i < 9) tumble(ctx, k.x + px + drive * .9, k.floor, size, k.age, i, quiet); }) },
+        sandcastle: { many: ['sand', 'turret', 'sand', 'scallop', 'sand', 'turret'], once: ['bucket', 'gull', 'star', 'banner'], size: 2, more: (ctx, k, quiet, drive) => tumble(ctx, k.x - 20 + drive, k.floor, k.height / 300, k.age, 6, quiet, true) },
+        oldoak: { many: ['bark', 'moss', 'bark', 'spike', 'leaf', 'bark'], once: ['toadstool', 'round', 'toadstool'], size: 2, more: (ctx, k, quiet, drive) => flown(ctx, k.x + drive * 1.05 + 30 * k.age, k.floor - k.height * .62 - 330 * k.age, k.height / 300, k.age, quiet) },
+        geode: { many: ['rock', 'shard0', 'shard1', 'rock', 'shard2'], once: ['shard0', 'shard1'], size: 2.1 }
+    });
+    // Crystal leaves its sparkle in the air.
+    for (const kind of ['crystal', 'geode']) TrailArt.breaks[kind].more = (ctx, k, quiet, drive) => { for (let i = 0; i < (quiet ? 3 : 8); i++) { const p = some(k.seed + 9, i), life = Math.max(0, 1 - k.age * (.9 + .5 * p)); glint(ctx, k.x + drive * (.7 + .5 * p) + (some(31, i) - .5) * k.width * (1.2 + k.age * 1.6), k.floor - k.height * (.3 + .8 * some(37, i)) - 90 * k.age, (kind === 'geode' ? 34 : 22) * life * (.6 + .4 * Math.sin(k.age * 18 + i)), i % 2 ? '#FFFFFF' : '#FFE7A0'); } };
+    // Bumped without Super Paws, the crabs hop off by themselves.
+    TrailArt.falls.crabs = (ctx, k) => TrailArt.breaks.crabs.more(ctx, k, false, 0);
 
     // ---- Run under ----------------------------------------------------------------------------------
     // Each is a doorway: legs on the far side of the trail, a heavy top right across it, and

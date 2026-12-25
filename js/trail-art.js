@@ -844,31 +844,126 @@ Object.assign(TrailArt.falls, {
     snowball(ctx, k) { TrailArt.burst(ctx, k, 16, .9); },
     snowpile(ctx, k) { TrailArt.burst(ctx, k, 9, .6); }
 });
+// A giant met too low bursts whether or not the dog has Super Paws.
+for (const kind of ['haymound', 'snowdog', 'sandcastle', 'oldoak', 'geode']) TrailArt.falls[kind] = (ctx, k) => TrailArt.scatter(ctx, { ...k, seed: k.seed % 97 }, false);
 // Super Paws: the dog runs straight through and everything flies. `event` ages for about a second.
-TrailArt.smashed = (ctx, event, quiet) => {
-    const age = event.age || 0, life = event.duration || 1.05, kind = event.type, own = TrailArt.kinds[kind];
-    if (!own || !/^(tumbleweed|hay|fence|saguaro|snowpile|snowball|snowbank|snowwall|sapling)$/.test(kind)) { Art.fracture?.(ctx, event, quiet); return; }
-    if (age >= life) return;
-    const floor = event.groundY || 600, w = event.width || 70, h = event.height || 70, x = event.x + (event.centerOffset || 0), drive = (event.speed || 400) * 1.35 * age, seed = event.seed || 0;
-    ctx.save(); ctx.globalAlpha = Math.min(1, (life - age) / .3); ctx.lineCap = 'round';
-    if (age < .2) { ctx.strokeStyle = '#FFF1B9'; ctx.lineWidth = 9 * (1 - age / .2); ctx.beginPath(); ctx.arc(event.x, event.y, 34 + (quiet ? 0 : age * 260), -1.3, 1.4); ctx.stroke(); }
-    if (/snow|sapling/.test(kind)) { TrailArt.burst(ctx, { x: x + drive, floor, width: w * 1.2, height: h * 1.25, age, seed }, quiet ? 6 : Math.min(20, 9 + Math.round(w / 14)), .55 + w / 280); ctx.restore(); return; }
-    // Straw, splinters or leaves, each spinning its own way, and the flowers with them.
-    const look = kind === 'fence' ? TrailArt.WOOD.rail : kind === 'saguaro' ? ['#24563F', '#5FA366', '#9CCB7E'] : kind === 'hay' ? ['#A86F2C', '#EBBF60', '#FFEDB0'] : ['#8F5B30', '#D7A25C', '#FFEBB8'], n = quiet ? 6 : Math.min(26, 14 + Math.round(w / 16));
-    for (let i = 0; i < n; i++) {
-        const p = TrailArt.pick(seed + 3, i), q = TrailArt.pick(seed + 5, i), up = TrailArt.thrown(190 + 470 * q, age, h * p * .9), px = x + drive * (.72 + .5 * p) + (TrailArt.pick(seed, i) - .5) * (w + 300 * age), y = floor - 4 - up, a = up > 0 ? (quiet ? i : i + age * (i % 2 ? 9 : -7)) : i % 3 * .2;
-        const long = (kind === 'fence' ? 22 : 14) * (.6 + q * .8), cx = Math.cos(a) * long, cy = Math.sin(a) * long * (up > 0 ? 1 : .2);
-        ctx.strokeStyle = look[i % 3]; ctx.lineWidth = kind === 'fence' ? 7 : kind === 'saguaro' ? 8 : 4; ctx.beginPath(); ctx.moveTo(px - cx, y - cy); ctx.quadraticCurveTo(px + cy * .5, y - cx * .4, px + cx, y + cy); ctx.stroke();
-        if (i % 6 === 2) { const s = 3.4; for (let k = 0; k < 5; k++) Art.ellipse(ctx, px + Math.cos(k * 1.257 + a) * s, y - 7 + Math.sin(k * 1.257 + a) * s, s * .72, s * .72, i % 4 ? '#F7F0DC' : '#6F86D6'); Art.ellipse(ctx, px, y - 7, s * .6, s * .6, '#F2B441'); }
+// Six of these can be alive at once, so a burst is a handful of small pictures: each piece is
+// painted once (`bits`, about 56 across), and from then on only moved, turned and stamped.
+Object.assign(TrailArt, {
+    // What each thing breaks into: `many` go round again until there are enough of them, `once`
+    // fly just the one time. `size` is how big the pieces are, `more(ctx, e, quiet)` adds a turn
+    // of its own.
+    breaks: {
+        fence: { many: ['rail', 'post', 'rail', 'splinter', 'pole', 'bonnet', 'rail', 'splinter'], once: ['board'], size: 1.2 },
+        saguaro: { many: ['cactus', 'bloom', 'cactus', 'bloom', 'cactus'], once: [], size: 1.05 },
+        tumbleweed: { many: ['twig', 'straw', 'twig', 'bonnet'], once: [], size: .95 },
+        hay: { many: ['wad', 'straw', 'wad', 'straw', 'bonnet'], once: ['bale'], size: 1.25 },
+        haymound: { many: ['wad', 'straw', 'wad', 'flags', 'wad', 'straw', 'bonnet'], once: ['sunflower', 'fork', 'sunflower', 'banner'], size: 2 },
+        snowwall: { many: ['block', 'lump', 'block', 'lump', 'crumb'], once: ['pennon', 'pennon'], size: 1.25 },
+        snowball: { many: ['lump', 'chunk', 'crumb', 'lump', 'chunk'], once: ['twigs'], size: 1.25 },
+        snowbank: { many: ['lump', 'crumb', 'lump'], once: [], size: 1.15 },
+        snowpile: { many: ['lump', 'crumb'], once: [], size: .9 },
+        sapling: { many: ['lump', 'needles', 'crumb', 'needles'], once: ['scarf'], size: 1.05 },
+        snowdog: { many: ['lump', 'chunk', 'lump', 'crumb', 'lump', 'block'], once: ['scarf', 'coal', 'twigs', 'coal'], size: 2.05 }
+    },
+    bits: {
+        rail(c) { TrailArt.pole(c, -27, 2, 27, -2, 14, TrailArt.WOOD.rail, 'butt'); Art.ellipse(c, -19, 1, 2.2, 2.2, '#6B412E'); Art.ellipse(c, 19, -2, 2.2, 2.2, '#6B412E'); },
+        post(c) { TrailArt.pole(c, -21, 0, 17, 0, 17, TrailArt.WOOD.post); Art.ellipse(c, 20, 0, 5, 8.6, '#F0CC9C'); Art.ellipse(c, 20, 0, 2.6, 4.6, '#C9935E'); },
+        pole(c) { c.save(); c.beginPath(); c.rect(-28, -10, 56, 20); c.clip(); TrailArt.jumpPole(c, 28, 2); c.restore(); },
+        splinter(c) { for (const [x0, y0, x1, y1, w] of [[-18, 5, 16, -5, 6], [-9, -9, 13, -12, 4]]) TrailArt.pole(c, x0, y0, x1, y1, w, TrailArt.WOOD.rail, 'butt'); },
+        board(c) { c.fillStyle = '#1F7F86'; c.beginPath(); c.roundRect(-26, -17, 52, 38, 7); c.fill(); c.fillStyle = '#35B0AE'; c.beginPath(); c.roundRect(-26, -20, 52, 37, 7); c.fill(); TrailArt.paw(c, 0, 0, 15, '#FFF6E0'); },
+        bonnet(c) { TrailArt.bluebonnet(c, -3, 19, 38, .16); },
+        cactus(c) { for (const [color, w, up] of [['#24563F', 25, 0], ['#3F8456', 19, -1], ['#5FA366', 11, -3], ['#9CCB7E', 3, -7]]) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(-13, up + 2); c.quadraticCurveTo(0, up - 3, 13, up + 1); c.stroke(); } c.strokeStyle = '#F3EBC0'; c.lineWidth = 1.6; for (const px of [-12, -3, 6, 14]) { c.beginPath(); c.moveTo(px, 3); c.lineTo(px + 3, -1); c.stroke(); } },
+        bloom(c) { for (let i = 0; i < 6; i++) { const a = i * 1.047; Art.ellipse(c, Math.cos(a) * 10, Math.sin(a) * 10, 7.4, 7.4, i % 2 ? '#F58FA8' : '#EE6F93'); } Art.ellipse(c, 0, 0, 6, 6, '#FFE07A'); },
+        twig(c) { for (const [k, w] of [['#8F5B30', 5.4], ['#EDC183', 2.4]]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(-24, 8); c.quadraticCurveTo(-2, -16, 23, 2); c.moveTo(-3, -4); c.quadraticCurveTo(8, -14, 12, -20); c.stroke(); } },
+        straw(c) { for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; c.strokeStyle = ['#C98F3C', '#F6CE64', '#FFF1B8'][i % 3]; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-Math.cos(a) * 21, -Math.sin(a) * 19 + 2); c.quadraticCurveTo(0, 5 - i, Math.cos(a) * 22, Math.sin(a) * 20 - 2); c.stroke(); } },
+        wad(c) { // an armful, torn off and still combed one way
+            for (const [n, reach, tone, seed] of [[15, 27, ['#A8691F', '#C98A2E'], 3], [13, 23, ['#E3A63C', '#F0BC4C'], 4], [9, 17, ['#F8CC5C', '#FFE79A'], 5]]) for (let i = 0; i < n; i++) { const v = (i / (n - 1) - .5) * 2, y = v * reach * .56, long = reach * (1 - .42 * v * v) * (.82 + .3 * TrailArt.pick(seed, i)), off = (TrailArt.pick(seed + 9, i) - .5) * 9, tilt = v * 5 + (TrailArt.pick(seed + 5, i) - .5) * 5; c.strokeStyle = tone[i % 2]; c.lineWidth = 4.2; c.beginPath(); c.moveTo(off - long, y + tilt * .7); c.quadraticCurveTo(off, y * .7 - 3, off + long, y - tilt * .4 + v * 4); c.stroke(); }
+        },
+        bale(c) { TrailArt.bale(c, 0, 0, 27, 0, 3); },
+        sunflower(c) { TrailArt.sunflower(c, 27); },
+        flags(c) { c.strokeStyle = '#9A5A2A'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-27, -8); c.quadraticCurveTo(0, 0, 27, -9); c.stroke(); for (const [x, k] of [[-18, '#F0604D'], [0, '#4FA3DC'], [18, '#FFF8E6']]) { c.fillStyle = k; c.beginPath(); c.moveTo(x - 8, -6); c.lineTo(x + 8, -5); c.lineTo(x, 13); c.fill(); } },
+        fork(c) { TrailArt.pole(c, -27, 0, 6, 0, 5, ['#6B412E', '#B57A4C', '#EBC08C']); for (const [k, w] of [['#3F4C58', 4.6], ['#A9BCC8', 2]]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(6, 0); c.lineTo(27, 0); for (const s of [-1, 1]) { c.moveTo(6, 0); c.quadraticCurveTo(7, s * 11, 26, s * 10); } c.stroke(); } },
+        banner(c) { c.translate(-22, 24); c.scale(.8, .8); TrailArt.banner(c, 48, 0, true, ['#A92E3A', '#E8503F', '#FF8A66']); },
+        lump(c) { const g = c.createRadialGradient(-9, -10, 2, 0, 0, 25); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.55, '#EAF6FB'); g.addColorStop(1, '#7DBBDB'); c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 24; i++) { const a = i * .2618, d = 22 + 2.4 * Math.sin(a * 3 + 1) + 1.2 * Math.sin(a * 5); c.lineTo(Math.cos(a) * d, Math.sin(a) * d * .9); } c.fill(); },
+        crumb(c) { for (const [x, y, d] of [[-15, 5, 8], [3, -12, 10], [16, 8, 7], [-2, 13, 5]]) { Art.ellipse(c, x + 1.4, y + 1.8, d, d * .9, '#7DBBDB'); Art.ellipse(c, x, y, d * .94, d * .84, '#FFFFFF'); } },
+        chunk(c) { c.fillStyle = '#5FA7CE'; c.beginPath(); c.arc(0, 8, 26, Math.PI * 1.08, Math.PI * 1.92); c.quadraticCurveTo(8, 6, 6, 13); c.quadraticCurveTo(-8, 8, -25, 1); c.closePath(); c.fill(); c.fillStyle = '#F4FBFE'; c.beginPath(); c.arc(-1, 6, 23, Math.PI * 1.1, Math.PI * 1.88); c.quadraticCurveTo(-1, -9, -23, -1); c.closePath(); c.fill(); },
+        block(c) { c.fillStyle = '#5BA2CA'; c.beginPath(); c.roundRect(-25, -14, 50, 32, 7); c.fill(); c.fillStyle = '#A2D3EA'; c.beginPath(); c.roundRect(-25, -17, 49, 31, 7); c.fill(); c.fillStyle = '#FFFFFF'; c.beginPath(); c.roundRect(-25, -18, 49, 11, 6); c.fill(); },
+        needles(c) { for (const [k, w] of [['#1F5F5A', 5], ['#4C9C86', 2.6]]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(-23, 5); c.lineTo(23, -4); for (let i = 0; i < 6; i++) { const x = -15 + i * 7, y = 3.4 - i * 1.4; c.moveTo(x, y); c.lineTo(x + 8, y - 12); c.moveTo(x, y); c.lineTo(x + 10, y + 10); } c.stroke(); } },
+        scarf(c) { for (const [k, w] of [['#A92E3A', 15], ['#E8503F', 11]]) { c.strokeStyle = k; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-26, 7); c.bezierCurveTo(-8, -16, 6, 18, 26, -6); c.stroke(); } c.setLineDash([6, 12]); c.strokeStyle = '#FFF3DC'; c.beginPath(); c.moveTo(-26, 7); c.bezierCurveTo(-8, -16, 6, 18, 26, -6); c.stroke(); c.setLineDash([]); },
+        coal(c) { c.fillStyle = '#26303C'; c.beginPath(); c.moveTo(-14, 3); c.lineTo(-7, -11); c.lineTo(8, -10); c.lineTo(14, 2); c.lineTo(5, 12); c.lineTo(-7, 11); c.fill(); c.fillStyle = '#6D8298'; c.beginPath(); c.moveTo(-9, -1); c.lineTo(-5, -8); c.lineTo(5, -7); c.lineTo(-1, -2); c.fill(); },
+        twigs(c) { TrailArt.pole(c, -20, 12, 18, -12, 8, TrailArt.WOOD.bark); TrailArt.pole(c, 2, -2, 6, -21, 5, TrailArt.WOOD.bark); TrailArt.pole(c, 9, -6, 25, -3, 4.4, TrailArt.WOOD.bark); },
+        pennon(c) { c.save(); c.scale(1.5, 1.5); TrailArt.pennant(c, -9, 14, 28, 0, 0, true); c.restore(); }
+    },
+    // One piece at (x, y).
+    bit(ctx, name, x, y, turn, size, dusk = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(size, size); TrailArt.stamp(ctx, 'bit-' + name, -32, -32, 64, 64, c => TrailArt.bits[name](c), size / (size > 1.5 ? 2.2 : 1.15), dusk); ctx.restore(); }, // two sharpnesses, for small bursts and for giants
+    // The pieces of `k` (type, x, floor, width, height, age, seed) after `k.age` seconds. They
+    // start where they were built into it, then go up, outward and on ahead by `drive`.
+    scatter(ctx, k, quiet, drive = 0) {
+        const made = TrailArt.breaks[k.type], age = k.age, big = made.size > 1.6, dome = big || k.type === 'crabs', snow = /snow|sapling/.test(k.type), count = quiet ? big ? 9 : 6 : big ? 24 : Math.min(17, 8 + Math.round(k.width * k.height / 4200));
+        const size = big ? made.size * Math.sqrt(k.width * k.height / 132000) : made.size * Math.max(.72, Math.min(1.2, Math.sqrt(k.width * k.height) / 140)), dusk = snow ? TrailArt.dusk() : 0, pop = quiet ? 1 : Math.min(1, .6 + age * 6);
+        for (let i = 0; i < count; i++) {
+            const one = i >= count - made.once.length ? made.once[count - 1 - i] : made.many[i % made.many.length], p = TrailArt.pick(k.seed + 3, i), q = TrailArt.pick(k.seed + 5, i), v = (i * .618 + p * .3) % 1;
+            const side = (v - .5) * .92, roof = k.height * (dome ? 1 - 4 * side * side : .92), from = roof * (.12 + .8 * TrailArt.pick(k.seed + 7, i));
+            const up = TrailArt.thrown((big ? 260 : 210) + 380 * q + from * .5, age, from), landed = up <= 0, x = k.x + drive * (.78 + .44 * p) + side * k.width * (1 + age * 1.7) + (p - .5) * 170 * age;
+            const s = size * (.72 + .5 * q) * pop * (1 - .45 * Math.max(0, age - .55)), turn = quiet ? i : landed ? i % 5 * .3 : i + age * (i % 2 ? 7.5 : -6);
+            TrailArt.bit(ctx, one, x, k.floor - up - s * (landed ? 9 : 14), turn, s, dusk);
+        }
+        made.more?.(ctx, k, quiet, drive);
+    },
+    // A flash the moment it goes: one bright spiky star, then a ring that opens out and is gone,
+    // with a few darts of light ahead of it.
+    flash(ctx, x, y, r, age, quiet) {
+        const p = age / .22; if (p >= 1) return; const big = quiet ? r * .8 : r * (.4 + .8 * (1 - (1 - p) ** 2)), wide = Math.min(24, r * .19) * (1 - p) ** .8;
+        if (!quiet && p < .5) for (const [color, k] of [['#FFB52E', 1], ['#FFFBE0', .78]]) { const out = r * (.62 + p * .7) * k * (1 - p * p * 1.6); ctx.fillStyle = color; ctx.beginPath(); for (let i = 0; i < 22; i++) { const a = i * .2856 + .1, d = out * (i % 2 ? .56 : i % 4 ? .84 : 1.12); ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); ctx.fill(); }
+        for (const [color, w] of [['#FFB52E', wide], ['#FFFBE0', wide * .55]]) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, big, 0, 7); ctx.stroke(); }
+        if (quiet || p < .25) return; ctx.fillStyle = '#FFE58A'; ctx.beginPath();
+        for (let i = 0; i < 7; i++) { const a = i * .8976 - .3, from = big * 1.16, to = big * (1.4 + .16 * (i % 2)), half = r * .045 * (1 - p) + .8, cx = Math.cos(a), cy = Math.sin(a); ctx.moveTo(x + cx * from - cy * half, y + cy * from + cx * half); ctx.lineTo(x + cx * to, y + cy * to); ctx.lineTo(x + cx * from + cy * half, y + cy * from - cx * half); } ctx.fill();
     }
-    // What is left of a tumbleweed goes bounding on ahead as two little ones.
-    if (kind === 'tumbleweed') for (let i = 0; i < 2; i++) {
-        const r = Math.min(w, h) * (.3 - .07 * i), go = age + .16 * i, hop = Math.abs(Math.sin(go * 5.2)) * 120 * Math.exp(-go * 1.7);
-        ctx.save(); ctx.translate(x + drive * (1.02 + .22 * i), floor - r - hop); ctx.rotate(quiet ? i : drive / r * .5); ctx.scale(r / 34, r / 34); TrailArt.stamp(ctx, `tumblet${i}`, -39, -39, 78, 78, c => TrailArt.weave(c, 34, i), r / 34); ctx.restore();
+});
+TrailArt.smashed = (ctx, event, quiet) => {
+    const age = event.age || 0, life = event.duration || 1.05, kind = event.type;
+    if (!TrailArt.breaks[kind]) { Art.fracture?.(ctx, event, quiet); return; }
+    if (age >= life) return;
+    const floor = event.groundY || 600, w = event.width || 70, h = event.height || 70, x = event.x + (event.centerOffset || 0), drive = (event.speed || 400) * 1.3 * age, seed = (event.seed || 0) % 97;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (life - age) / .28); ctx.lineCap = 'round';
+    TrailArt.scatter(ctx, { type: kind, x, floor, width: w, height: h, age, seed }, quiet, drive);
+    TrailArt.flash(ctx, x + drive * .8, floor - h * .46, Math.max(62, Math.min(260, Math.sqrt(w * h) * .5)), age, quiet);
+    ctx.restore();
+};
+// What is left of a tumbleweed goes bounding on ahead as two little ones.
+TrailArt.breaks.tumbleweed.more = (ctx, k, quiet, drive) => {
+    for (let i = 0; i < 2; i++) {
+        const r = Math.min(k.width, k.height) * (.3 - .07 * i), go = k.age + .16 * i, hop = Math.abs(Math.sin(go * 5.2)) * 120 * Math.exp(-go * 1.7);
+        ctx.save(); ctx.translate(k.x + drive * (1.02 + .22 * i), k.floor - r - hop); ctx.rotate(quiet ? i : drive / r * .5); ctx.scale(r / 34, r / 34); TrailArt.stamp(ctx, `tumblet${i}`, -39, -39, 78, 78, c => TrailArt.weave(c, 34, i), r / 34); ctx.restore();
+    }
+};
+// While Super Paws lasts: a rim of small stars runs round the dog, from the nose over the back,
+// and paw prints stream off behind. There are fewer stars as time runs out, and in the last fifth
+// they swell and shrink. Nothing is laid over the dog or the trail.
+Object.assign(TrailArt.bits, {
+    ...Object.fromEntries([['spark0', '#B5651B', '#FFC63A', '#FFF3B4'], ['spark1', '#C24A3A', '#FF8566', '#FFD6C2'], ['spark2', '#B98322', '#FFF0B0', '#FFFFFF']].map(([name, edge, body, light]) => [name, c => {
+        for (const [color, r, up] of [[edge, 27, 0], [body, 21.5, 0], [light, 9, -4]]) { c.fillStyle = c.strokeStyle = color; c.lineWidth = r * .22; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = r * (i % 2 ? .5 : .9); c.lineTo(Math.cos(a) * d - (up ? 3 : 0), Math.sin(a) * d + up); } c.closePath(); c.fill(); c.stroke(); }
+    }])),
+    print(c) { TrailArt.paw(c, 0, 2.5, 33, '#B5651B'); TrailArt.paw(c, 0, 2, 27, '#FFC63A'); TrailArt.paw(c, -1.5, -1, 15, '#FFF3B4'); }
+});
+TrailArt.starring = (ctx, x, y, rx, ry, left, time, quiet) => {
+    if (left <= 0) return;
+    const t = quiet ? 0 : time, last = left < .2, throb = last && !quiet ? .8 + .2 * Math.cos(time * 13) : 1, stars = Math.round(7 + 9 * Math.min(1, left)), start = Math.min(1, (1 - left) * 14 + (quiet ? 1 : .25));
+    ctx.save(); ctx.lineCap = 'round';
+    // Beads of light between the stars hold the rim together.
+    ctx.fillStyle = last ? '#FF9A6E' : '#FFD95E'; ctx.beginPath();
+    for (let i = 0; i < stars; i++) { const a = (i + .5) / stars * Math.PI * 2 - t * 2.3, px = x + Math.cos(a) * rx * start, py = y + Math.sin(a) * ry * start; ctx.moveTo(px + 4.6 * throb, py); ctx.arc(px, py, 4.6 * throb, 0, 7); } ctx.fill();
+    for (let i = 0; i < stars; i++) {
+        const a = i / stars * Math.PI * 2 - t * 2.3, swell = 1 + (quiet ? 0 : .22 * Math.sin(time * 9 + i * 2.4)), size = (i % 3 ? .5 : .7) * swell * throb;
+        TrailArt.bit(ctx, 'spark' + i % 3, x + Math.cos(a) * rx * start, y + Math.sin(a) * ry * start, quiet ? i : t * 3 + i, size);
+    }
+    // The wake: prints and stars let go at the tail and fall behind, shrinking as they go.
+    for (let i = 0; i < (quiet ? 0 : 9); i++) {
+        const p = (t * 1.25 + i / 9) % 1, paw = i % 2 === 0, lane = ((i * 4) % 9) / 8 - .5, size = (paw ? .8 : .46) * Math.min(1, p * 7) * (1 - p) ** .7 * throb; if (size < .05) continue;
+        TrailArt.bit(ctx, paw ? 'print' : 'spark' + i % 3, x - rx * .92 - p * 190, y + lane * ry * 1.25 + Math.sin(p * 6 + i) * 7, paw ? -1.35 + lane * .5 : t * 4 + i, size);
     }
     ctx.restore();
-    // Bales come out smaller than they went in and well ahead, so they never look like the next leap.
-    if (kind === 'hay' && age < .8) { ctx.save(); ctx.globalAlpha = Math.min(1, (.8 - age) / .3); TrailArt.falls.hay(ctx, { x: x + drive * 1.25, floor, width: w * .8, height: h * .62, age: age * 1.3 }); ctx.restore(); }
 };
 // Snow goes up in lumps and comes down soft: each lump starts where it was packed and
 // squashes flat where it lands.
