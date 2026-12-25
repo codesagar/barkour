@@ -119,7 +119,7 @@ class Thanks {
     // well behind the lips and never as far as the eye, and where his mouth is with his head under the winner's chin.
     static mouth(id) {
         return id === 'buddy' ? { bed: [998, 291], lip: [1033, 279], tongue: [4.6, 6.9], reach: 15.5, over: [[1036, 276], [1042, 284], [1052, 276], [1066, 246], [1050, 228], [900, 150], [870, 280]], way: [[884, 294], [904, 246]], face: [[872, 262], [905, 201]], under: [919, 352] }
-            : { bed: [942, 285], lip: [973, 273], tongue: [3.7, 5.8], reach: 14, over: [[976, 272], [981, 277], [990, 264], [997, 242], [985, 228], [850, 150], [840, 270]], way: [[844, 310], [861, 275]], face: [[823, 274], [850, 226]], under: [868, 350] };
+            : { bed: [942, 285], lip: [973, 273], tongue: [3.7, 5.8], reach: 14, over: [[976, 272], [981, 277], [990, 264], [997, 242], [985, 228], [850, 150], [840, 270]], way: [[831, 313], [847, 278]], face: [[810, 276], [837, 229]], under: [868, 350] };
     }
 
     static sway(aims, mood) { const deg = Math.PI / 180; aims.neck += mood.neck * deg; aims.look += mood.look * deg; aims.lean += mood.lean; aims.withers += mood.sink; }
