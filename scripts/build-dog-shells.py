@@ -126,6 +126,43 @@ def paint_eye(head, shell):
     return head
 
 
+def open_mouth(head, shell):
+    """The same head with its lips parted (`mouth` in the shell data): the lower jaw is turned down about the corner of
+    the mouth, less and less toward that corner, and what comes to light between the lips is painted dark, reddish
+    toward the tongue. js/homecoming.js draws the tongue itself."""
+    x, y, w, h = shell['parts']['head']['box']
+    mouth, fine = shell['mouth'], 4
+    lip = [((px - x) * fine, (py - y) * fine) for px, py in mouth['lip']]
+    hx, hy = lip[0]
+    front, turn, soft = lip[-1], np.radians(mouth['open']), mouth['soft'] * fine
+    art = np.asarray(head.resize((w * fine, h * fine), Image.LANCZOS)).astype(np.float32)
+    yy, xx = np.mgrid[0:h * fine, 0:w * fine].astype(np.float32)
+    line = np.interp(xx, [q[0] for q in lip], [q[1] for q in lip])
+    below = lambda u, v: np.clip(v - np.interp(u, [q[0] for q in lip], [q[1] for q in lip]) + .5, 0, 1) * np.clip(front[0] - u + .5, 0, 1)
+    # Where each point of the opened jaw was before it turned.
+    u, v = xx.copy(), yy.copy()
+    for _ in range(6):
+        a = -turn * ease((u - hx - 6 * fine) / soft)
+        u, v = hx + (xx - hx) * np.cos(a) - (yy - hy) * np.sin(a), hy + (xx - hx) * np.sin(a) + (yy - hy) * np.cos(a)
+    jaw = below(u, v)[..., None]
+    iu, iv = np.clip(u, 0, w * fine - 1.001), np.clip(v, 0, h * fine - 1.001)
+    c, r = iu.astype(int), iv.astype(int)
+    fu, fv = (iu - c)[..., None], (iv - r)[..., None]
+    moved = (art[r, c] * (1 - fu) + art[r, c + 1] * fu) * (1 - fv) + (art[r + 1, c] * (1 - fu) + art[r + 1, c + 1] * fu) * fv
+    # The dark between the lips stops short of the front teeth, in a hollow curve from lip to lip.
+    ex, ey = hx + (front[0] - hx) * np.cos(turn) - (front[1] - hy) * np.sin(turn), hy + (front[0] - hx) * np.sin(turn) + (front[1] - hy) * np.cos(turn)
+    t = np.clip((yy - front[1]) / max(1, ey - front[1]), 0, 1)
+    edge = front[0] + (ex - front[0]) * t - fine * (3 + 14 * t * (1 - t))
+    inside = (below(xx, yy) * np.clip(edge - xx + .5, 0, 1) * np.clip(ey + 7 * fine - yy, 0, 1))[..., None]
+    deep = ease((yy - line) / (fine * 15))[..., None] * ease((xx - hx) / (fine * 60))[..., None]
+    dark = np.array([34, 13, 15], np.float32) + (np.array([112, 44, 50], np.float32) - np.array([34, 13, 15], np.float32)) * deep
+    bare = np.array([255, 0, 255], np.float32)
+    under = below(xx, yy)[..., None]
+    out = art * (1 - under) + (dark * inside + bare * (1 - inside)) * under
+    out = out * (1 - jaw) + moved * jaw
+    return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8)).resize((w, h), Image.BOX)
+
+
 def cut(part):
     """A part that comes from a painting of the whole standing dog instead of the part sheet."""
     _, _, w, h = part['box']
@@ -252,6 +289,8 @@ def with_faces(sheet, shell):
     for name, base in (('blink', 'plain'), ('pantBlink', 'pant')):
         if name in shell['faces']:
             heads[name] = Image.composite(heads['blink'], heads[base], lid)
+    if 'lick' in shell['faces']:
+        heads['lick'] = open_mouth(heads['plain'], shell)
     for name, face in shell['faces'].items():
         wide.paste(heads[name], tuple(face['at']))
     return wide

@@ -38,7 +38,7 @@ Missing Super Paws leaves ordinary-leap solutions. Three rosettes and the highes
 
 ## Dogs, power and framing
 
-Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle. The rejected Canvas tongue overlay is removed. Original source sheets, manifests and pivots are preserved.
+Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle, which opens only to lick the winner. The rejected Canvas tongue overlay is removed. Original source sheets, manifests and pivots are preserved.
 
 Super Paws lasts as long as the things there are to run through, with an eased 20% speed boost. Contact produces material-specific fragments and harmless aftermath. The dog stays visible and the camera stays steady. Reduced effects retain the essential contact response; the ring, timer and expiry cue also work without sound.
 

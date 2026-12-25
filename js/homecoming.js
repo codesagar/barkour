@@ -6,19 +6,25 @@
 
 // The dog who isn't running: stands about, tail going, and now and then bows to play.
 class WaitingDog {
-    // A play bow, against standing: the back sinks, chest and elbows come down to the ground and the forearms lie flat
-    // on it in one line with the paws, well ahead of the chest. The neck reaches out of the shoulders on the line of the
-    // back, longer than it stands because its curve straightens, and carries the head low over the arms, level, looking
-    // at the other dog. The hind legs stay up. Heights and lengths as in js/dog-rig.js, angles in degrees; `stretch` is
-    // the neck's length against standing. Buddy's arms are thick with hair, so his bones lie a little higher.
-    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, look: -4, stretch: 1.3, ...(id === 'buddy' ? { withers: 111, blade: 50, pastern: 70, neck: 96 } : { withers: 99, blade: 50, pastern: 80, neck: 91 }) }; }
+    // A play bow, with the measures of dogs photographed in one: the back slopes down to withers at about six tenths of
+    // the rump's height, elbows and forearms lie flat on the ground, the paws well ahead of the chest, and the neck comes
+    // forward out of the shoulders with the head low and level, looking at the other dog. The hind legs stay up. Heights
+    // and lengths as in js/dog-rig.js, angles in degrees; `stretch` is the neck's length against standing. The bones can't
+    // say what flesh does: `mould` is breast, belly and nape, pushes from the root of the neck (where, how far, how wide);
+    // `throat` and `tuck` close neck and head beneath the jaw when the chin is up. Buddy's arms are thick with hair, so
+    // his bones lie a little higher.
+    static bow(id) {
+        return { hip: 197, flex: -.7, lean: -10, pastern: 80, reach: 118, look: 0, stretch: 1.1, ...(id === 'buddy'
+            ? { withers: 122, blade: 30, pastern: 70, neck: 68, mould: [[36, 43, 30, 11, 35], [-60, 40, -6, 26, 60], [20, -24, 0, 5, 24]], throat: [18, 22, 20, 10, 32], tuck: [23, 28, 4, 12] }
+            : { withers: 116, blade: 25, neck: 68, mould: [[34, 30, 42, 18, 32], [-36, 50, 0, 5, 48], [16, -24, 0, 9, 24]], throat: [16, 14, 30, -10, 28], tuck: [32, 23, 5, 10] }) };
+    }
     constructor(asset) {
         this.asset = asset; this.bowing = false; this.low = this.sinking = this.out = this.reaching = 0; this.wag = true;
-        this.coming = 0; this.come = this.closing = 0; this.met = false; this.mood = null; // coming over to the winner, see Thanks
+        this.coming = 0; this.come = this.closing = 0; this.met = false; this.mouth = 0; this.mood = null; // coming over to the winner, see Thanks
         if (typeof DogRig === 'undefined' || typeof DogStage === 'undefined' || !DogStage.shellFor(asset)) return; // drawn from sprites instead
         this.shell = DOG_SHELL_DATA[asset.assetId];
         const rig = this.rig = new DogRig(this.shell.material, DogBody.of(asset.assetId)), aims = rig.aims.bind(rig), deg = Math.PI / 180, B = this.bow = WaitingDog.bow(asset.assetId);
-        const own = rig.skeleton, ankle = { ...own.standAnkle }, move = rig.moveLeg.bind(rig); rig.skeleton = { ...own, standAnkle: ankle };
+        rig.glad = Thanks.TAIL; const own = rig.skeleton, ankle = { ...own.standAnkle }, move = rig.moveLeg.bind(rig); rig.skeleton = { ...own, standAnkle: ankle };
         this.shape = low => { ankle.fore = own.standAnkle.fore + (B.pastern - own.standAnkle.fore) * low; rig.skeleton.standBlade = own.standBlade + (B.blade - own.standBlade) * low; rig.skeleton.neck = own.neck * (1 + (B.stretch - 1) * low); };
         // The forepaws step out for it in one low arc, the near one a little behind the other, and back again after.
         rig.moveLeg = (dt, leg, goal, ground) => {
@@ -26,7 +32,7 @@ class WaitingDog {
             if (leg.girdle === 'hind') return this.come > .001 ? this.followOn(dt, leg, own, ground) : move(dt, leg, goal, ground);
             // The paw keeps carrying the dog all the way, so its leg is worked out like one that stands.
             const out = Math.max(0, Math.min(1, leg.side === 'far' ? this.out : this.out * (.7 + .3 * this.out))), x = own.stand[leg.id] + Math.max(0, B.reach * out - this.at), rest = { ankle: ankle.fore * deg, blade: rig.skeleton.standBlade * deg };
-            leg.planted = true; leg.plant = { x: rig.x + x, y: ground(rig.x + x) }; leg.x.set(x); leg.h.set(15 * Math.sin(Math.PI * out)); leg.swing = 0;
+            leg.planted = true; leg.plant = { x: rig.x + x, y: ground(rig.x + x) }; leg.x.set(x); leg.h.set(7 * Math.sin(Math.PI * Math.min(1, out / .72))); leg.swing = 0;
             leg.ankle.follow(rest.ankle, dt, 24); leg.blade.follow(rest.blade, dt, 24); leg.curl.follow(0, dt, 24);
         };
         rig.aims = stride => {
@@ -48,6 +54,22 @@ class WaitingDog {
         this.shape(this.low);
         if (this.wag && this.rig.reactionTime < .1) this.rig.react('finish');
         this.rig.step(dt, { x: this.at, y: 0 });
+        // Head up on a neck reaching forward, in the bow and at the winner's chin, is further than the two ever turn on a
+        // run (about 55 degrees), and the seam between them (`sew` in js/dog-shell.js) is made for that. So past it the
+        // head comes free of the neck's skin and lies over it by the `collar` behind the jaw, where a dog's cheek meets
+        // its neck. A push at the throat brings it up beneath the jaw, and the
+        // neck painted on the head goes from its end up to the collar (`bare`).
+        const pose = this.rig.pose; pose.mouth = this.mouth; const { x, y } = pose.neckBase, low = this.low, turn = (pose.neckAngle - pose.head.angle) * 180 / Math.PI;
+        const ease = (from, to) => { const t = Math.max(0, Math.min(1, (turn - from) / (to - from))); return t * t * (3 - 2 * t); }, under = ease(48, 66); pose.open = ease(57, 88); pose.bare = turn > 57 ? 4 * (1 - ease(57, 76)) - .3 * ease(84, 104) : undefined;
+        // Breast, throat and ribs as the photos of bowing dogs have them, moulded on as he goes down; forearms and elbows lie flat.
+        pose.floor = { y: pose.rootY - 1, flat: .6 * Math.min(1, low * 1.2) };
+        pose.mould = this.bow.mould.map(([ax, ay, dx, dy, r]) => ({ x: x + ax, y: y + ay, dx: dx * low, dy: dy * low, r })).filter(p => Math.abs(p.dx) + Math.abs(p.dy) > .05);
+        if (under > .01) { // on the neck itself, however it is held: along it past the head's joint, and toward the throat
+            const [along, down, on, out, r] = this.bow.throat, c = Math.sin(pose.neckAngle), n = -Math.cos(pose.neckAngle);
+            pose.mould.push({ x: pose.head.x + along * c - down * n, y: pose.head.y + along * n + down * c, dx: (on * c - out * n) * under, dy: (on * n + out * c) * under, r, part: 'body' });
+            const [tx, ty, up, wide] = this.bow.tuck, tuck = ease(76, 96), a = pose.head.angle; // chin well up: what is left of the throat on the head is drawn in over it
+            if (tuck) pose.mould.push({ x: pose.head.x + tx * Math.cos(a) - ty * Math.sin(a), y: pose.head.y + tx * Math.sin(a) + ty * Math.cos(a), dx: up * Math.sin(a) * tuck, dy: -up * Math.cos(a) * tuck, r: wide, part: 'head' });
+        }
     }
     // Get up and go to the winner. Gently, he stands most of the way over from the start and only leans in.
     comeOver(far, gentle) { if (this.coming) return; this.coming = far; this.gentle = gentle; if (gentle) { this.come = .66; this.out = 1; } }
@@ -66,38 +88,29 @@ class WaitingDog {
         if (!this.rig || !this.drawBow(ctx, y, size)) Character.drawIdle(ctx, this.asset, elapsed, 0, y, size);
         ctx.restore();
     }
-    // Head up on a neck reaching forward, in the bow and at the winner's chin, is further than the two ever turn on a
-    // run (about 55 degrees), and the seam between them (`sew` in js/dog-shell.js) is made for that. So past it the skin
-    // behind the jaw lets go of the head more and more and lies on along the neck, up to under the ear: throat and nape
-    // stay one coat, with no edge and no gap.
-    drawBow(ctx, y, size) {
-        const { pose } = this.rig, draw = () => DogShell.draw(ctx, this.shell, pose, 0, y, size), t = Math.max(0, Math.min(1, ((pose.neckAngle - pose.head.angle) * 180 / Math.PI - 58) / 40)), far = t * t * (3 - 2 * t); if (!far || !DogShell.ready(this.shell)) return draw();
-        const skin = DogShell.mesh(this.shell).parts.head.points, own = skin.map(p => [p.grip, p.base]), bent = this.skin ||= WaitingDog.neckSkin(this.shell, skin);
-        skin.forEach((p, i) => { p.grip += (bent[i].grip - p.grip) * far; p.base = bent[i].base; });
-        try { return draw(); } finally { skin.forEach((p, i) => { [p.grip, p.base] = own[i]; }); } // the dog who runs shares this mesh
-    }
-    static neckSkin(shell, skin) {
-        const { head, body } = shell.parts, frame = DogShell.frameOf(body), [nx, ny] = body.joints.at(-1), [jx, jy] = shell.head.joint, [[ax, ay], [bx, by]] = head.sew, l = (bx - ax) ** 2 + (by - ay) ** 2;
-        return skin.map(p => {
-            const along = ((p.u - ax) * (bx - ax) + (p.v - ay) * (by - ay)) / l, t = Math.max(0, Math.min(1, (along + .3) / 1.9)); // the seam itself runs from 0 to 1
-            return { grip: t * t * (3 - 2 * t), base: DogShell.hang(body, frame, p.u - jx + nx, p.v - jy + ny) };
-        });
-    }
+    drawBow(ctx, y, size) { return DogShell.draw(ctx, this.shell, this.rig.pose, 0, y, size); }
 }
 
-// Licks for the winner. The one who waited puts his nose up under the winner's chin and licks the side of the mouth, a
-// few laps at a time; the winner shuts his eyes, lifts his chin into it and is rocked a little by every lap. In between
-// they look at each other. It goes on for as long as they stand there, less and less often.
+// Licks for the winner, staged after photos of dogs who lick another dog's face. The one who waited comes in low, tilts
+// his muzzle up and puts his nose beside the winner's lips; his mouth opens a little at the front, the tongue comes out
+// over the lower lip, bends against the winner's chin and strokes up over the lips, his head going up with it, and slips
+// back in. The winner shuts his eyes and gives his chin. In between they look at each other. It goes on for as long as
+// they stand there, less and less often.
 class Thanks {
     // How each holds head and shoulders, while licking and in between, against standing: degrees for neck and look,
-    // skeleton units for the rest. The one who licks gets a little under the other, as a dog does who means well.
+    // skeleton units for the rest.
     static get LICKER() { return [{ neck: 37, look: -30, lean: 6, sink: -13 }, { neck: 31, look: -25, lean: -5, sink: -16 }]; }
-    static get WINNER() { return [{ neck: -5, look: -13, lean: -2, sink: 0 }, { neck: -5, look: -4, lean: -5, sink: 0 }]; }
+    static get WINNER() { return [{ neck: -2, look: 4, lean: 0, sink: 0 }, { neck: -5, look: -2, lean: -5, sink: 0 }]; }
     // Laps in a row, and the rest after them in seconds. The last pair goes on.
     static get ROUNDS() { return [[4, .75], [3, 1.1], [4, 1.7], [3, 2.6]]; }
-    static get LAP() { return .4; }
-    // On each head as painted: where the tongue comes out between the lips, and the side of the mouth it is meant for.
-    static mouth(id) { return id === 'buddy' ? { lip: [1028, 283], cheek: [990, 270], tongue: 6 } : { lip: [966, 279], cheek: [930, 268], tongue: 5.2 }; }
+    static get LAP() { return .42; }
+    // On each head as painted. For the one who licks: where the tongue lies in the mouth, where it leaves it over the
+    // lower lip (both on the jaw), and the upper lip and nose that it stays behind. For the other: the way up from the
+    // chin over the lips.
+    static mouth(id) {
+        return id === 'buddy' ? { bed: [998, 293], lip: [1031, 284], tongue: 5.7, over: [[1036, 276], [1042, 284], [1052, 276], [1066, 246], [1050, 228], [900, 150], [870, 280]], face: [[1013, 304], [1021, 293], [1029, 281], [1037, 269], [1046, 256]] }
+            : { bed: [944, 286], lip: [972, 278], tongue: 5, over: [[976, 272], [981, 277], [990, 264], [997, 242], [985, 228], [850, 150], [840, 270]], face: [[955, 294], [962, 285], [969, 275], [976, 264], [984, 252]] };
+    }
 
     static sway(aims, mood) { const deg = Math.PI / 180; aims.neck += mood.neck * deg; aims.look += mood.look * deg; aims.lean += mood.lean; aims.withers += mood.sink; }
 
@@ -105,11 +118,19 @@ class Thanks {
         this.dog = dog; this.mate = mate; this.quiet = quiet; this.time = 0; this.close = this.closing = 0; this.round = 0; this.lap = -1; this.first = null; this.wait = quiet ? .5 : .12; this.laps = 0;
         mate.mood = { neck: 0, look: 0, lean: 0, sink: 0 }; const rig = dog.runner.rig, aims = Object.getPrototypeOf(rig).aims; this.mood = { neck: 0, look: 0, lean: 0, sink: 0 };
         rig.aims = stride => { const a = aims.call(rig, stride); if (rig.mode === 'idle') Thanks.sway(a, this.mood); return a; };
+        rig.glad = Thanks.TAIL;
     }
     // The next run starts with a dog that has nobody at his chin.
-    static over(dog) { if (dog?.runner) delete dog.runner.rig.aims; }
+    static over(dog) { if (dog?.runner) { delete dog.runner.rig.aims; delete dog.runner.rig.glad; } }
+    // Both tails are up and swing wide, but never so wide that they fold out of sight.
+    static get TAIL() { return { amp: .6, lift: .9 }; }
 
     get speed() { return this.quiet ? .45 : 1; }
+    // One lap: how far the tongue is out, how far the mouth is open, and how far up the stroke has come, all 0 to 1.
+    static lick(p) {
+        const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+        return { out: ease(p / .24) * (1 - ease((p - .72) / .24)), open: ease(p / .16) * (1 - ease((p - .84) / .16)), up: ease((p - .16) / .58) };
+    }
     // `still`: the winner stands. The first lap comes when the other is right up to him.
     step(dt, still, at) {
         if (still) this.time += dt; const met = still && this.mate.come > .93, [laps, rest] = Thanks.ROUNDS[Math.min(this.round, Thanks.ROUNDS.length - 1)], licking = this.lap >= 0;
@@ -117,38 +138,52 @@ class Thanks {
         else if (met && (this.wait -= dt) <= 0) { this.lap = 0; this.first ??= at; }
         // Heads together a moment before the first lap, a little apart while they look at each other.
         const near = this.lap >= 0 || this.wait < .3 || this.quiet ? 1 : 0, w = this.quiet ? 5 : 9; this.closing += (w * w * (near - this.close) - 2 * w * this.closing) * dt; this.close += this.closing * dt;
-        const beat = this.lap >= 0 && !this.quiet ? Math.sin(Math.PI * 2 * (this.lap % 1) + .5) : 0, up = this.lap >= 0 ? Math.sin(Math.PI * Math.min(1, (this.lap % 1) / .7)) : 0, [L, idle] = Thanks.LICKER, [W, calm] = Thanks.WINNER, m = this.mate.mood, d = this.mood, c = this.close;
+        const now = Thanks.lick(this.lap >= 0 ? this.lap % 1 : 0), nod = this.quiet ? .4 : 1, [L, idle] = Thanks.LICKER, [W, calm] = Thanks.WINNER, m = this.mate.mood, d = this.mood, c = this.close;
         const here = Math.min(1, this.time / .15), over = this.quiet ? Math.min(1, this.time / .8) : this.mate.come; // his head is down by the time he is there
         for (const part of ['neck', 'look', 'lean', 'sink']) { m[part] = over * (idle[part] + (L[part] - idle[part]) * c); d[part] = here * (calm[part] + (W[part] - calm[part]) * c); }
-        if (!this.quiet) { m.look -= 7 * beat; m.neck -= 6 * beat; d.look += -5 * up; d.neck += -2.5 * up; d.lean += -3 * up; }
+        // Head and shoulders a little down to begin with, then up with the stroke; the winner's chin is lifted by it.
+        const lift = (now.up * now.out - .35 * now.out) * nod; m.look -= 9 * lift; m.neck -= 5 * lift; d.look -= 4 * now.up * now.out * nod; d.neck -= 2 * now.up * now.out * nod; m.lean += 3 * lift; m.sink += 2.5 * lift; d.lean -= 3 * now.up * now.out * nod;
+        this.now = this.lap >= 0 ? now : null; this.mate.mouth = this.now ? now.open : 0;
         // Eyes shut with the first touch, open again when it stops.
         const pose = this.dog.runner.rig.pose; if (pose && (this.lap > .2 || (this.lap < 0 && this.wait > (this.quiet ? 1.6 : rest - .22) && this.round))) pose.blink = 1;
     }
-    // The tongue, if it is out: from between the lips of one to the side of the other's mouth, drawn over both.
+    // A point painted on a dog's head, as it is held now, in the picture. `jaw`: it goes down with the lower jaw.
+    static place(asset, pose, [u, v], X, Y, side, k, jaw = 0) {
+        const shell = DOG_SHELL_DATA[asset.assetId], [jx, jy] = shell.head.joint;
+        if (jaw) { const [hx, hy] = shell.mouth.lip[0], t = shell.mouth.open * jaw * Math.PI / 180, a = u - hx, b = v - hy; u = hx + a * Math.cos(t) - b * Math.sin(t); v = hy + a * Math.sin(t) + b * Math.cos(t); }
+        const a = pose.head.angle, x = (u - jx) * shell.scale, y = (v - jy) * shell.scale;
+        return { x: X + side * (pose.head.x + x * Math.cos(a) - y * Math.sin(a) - pose.rootX) * k, y: Y + (pose.head.y + x * Math.sin(a) + y * Math.cos(a) - pose.rootY) * k };
+    }
+    // The tongue, if it is out: from its bed in the mouth over the lower lip to the other's face, and along it.
     draw(ctx, dogX, dogY, mateX, mateY, size) {
-        if (this.lap < 0 || !this.mate.rig?.pose || !this.dog.runner?.rig.pose) return;
-        const p = this.lap % 1, k = size / 512, place = (asset, pose, [u, v], X, Y, side) => {
-            const shell = DOG_SHELL_DATA[asset.assetId], [jx, jy] = shell.head.joint, a = pose.head.angle, x = (u - jx) * shell.scale, y = (v - jy) * shell.scale;
-            return { x: X + side * (pose.head.x + x * Math.cos(a) - y * Math.sin(a) - pose.rootX) * k, y: Y + (pose.head.y + x * Math.sin(a) + y * Math.cos(a) - pose.rootY) * k };
-        };
-        const mine = Thanks.mouth(this.mate.asset.assetId), his = Thanks.mouth(this.dog.asset.assetId), from = place(this.mate.asset, this.mate.rig.pose, mine.lip, mateX - this.mate.at * k, mateY, -1), cheek = place(this.dog.asset, this.dog.runner.rig.pose, his.cheek, dogX, dogY, 1);
-        // Out low, up along the cheek, and in again.
-        const out = Math.min(1, Math.sin(Math.PI * Math.min(1, p / .84)) * 1.45); if (out < .08) return;
-        const stroke = Math.max(0, Math.min(1, (p - .08) / .62)), to = { x: cheek.x, y: cheek.y + (11 - 21 * stroke) * k }, far = Math.hypot(to.x - from.x, to.y - from.y) || 1, reach = Math.min(far, 34 * k) * out;
-        const ux = (to.x - from.x) / far, uy = (to.y - from.y) / far, tip = { x: from.x + ux * reach, y: from.y + uy * reach };
-        // A flat, soft strip lying along the cheek: narrow between the lips, widest near its round end, which curls up last.
-        const curl = 8 * k * out, side = ux < 0 ? 1 : -1, mid = { x: from.x + ux * reach * .62 - uy * side * curl, y: from.y + uy * reach * .62 + ux * side * curl * -1 };
-        const wide = mine.tongue * k, upper = [], lower = [], groove = [], shine = [], steps = 22;
-        for (let i = 0; i <= steps; i++) {
-            const t = 1 - (1 - i / steps) ** 1.7, q = 1 - t, X = q * q * from.x + 2 * q * t * mid.x + t * t * tip.x, Y = q * q * from.y + 2 * q * t * mid.y + t * t * tip.y, dx = q * (mid.x - from.x) + t * (tip.x - mid.x), dy = q * (mid.y - from.y) + t * (tip.y - mid.y), l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;
-            const w = wide * (.42 + .58 * Math.sin(Math.min(1, t / .6) * Math.PI / 2)) * (t > .66 ? Math.sqrt(Math.max(0, 1 - ((t - .66) / .34) ** 2)) : 1);
-            groove.push([X, Y]); shine.push([X + nx * side * w * .5, Y + ny * side * w * .5]); upper.push([X + nx * w, Y + ny * w]); lower.unshift([X - nx * w, Y - ny * w]);
+        const now = this.now, mate = this.mate; if (!now || now.out < .04 || !mate.rig?.pose || !this.dog.runner?.rig.pose) return;
+        const k = size / 512, mine = Thanks.mouth(mate.asset.assetId), his = Thanks.mouth(this.dog.asset.assetId), own = (p, jaw) => Thanks.place(mate.asset, mate.rig.pose, p, mateX - mate.at * k, mateY, -1, k, jaw), face = his.face.map(p => Thanks.place(this.dog.asset, this.dog.runner.rig.pose, p, dogX, dogY, 1, k));
+        const along = s => { s = Math.max(0, Math.min(1, s)) * (face.length - 1); const i = Math.min(face.length - 2, Math.floor(s)), f = s - i; return { x: face[i].x + (face[i + 1].x - face[i].x) * f, y: face[i].y + (face[i + 1].y - face[i].y) * f }; };
+        const bed = own(mine.bed, now.open), lip = own(mine.lip, now.open), touch = along(.05 + .45 * now.up), end = along(.35 + .6 * now.up);
+        // A smooth line through the four, as long as the tongue is out.
+        const via = [bed, lip, touch, end], line = [], at = (i, t) => { const p = j => via[Math.max(0, Math.min(3, j))], [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], q = n => .5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3); return [q('x'), q('y')]; };
+        for (let i = 0; i < 3; i++) for (let n = 0; n < 14; n++) line.push(at(i, n / 14)); line.push([end.x, end.y]);
+        const soften = (points, passes) => { for (; passes > 0; passes--) for (let i = 1; i < points.length - 1; i++) for (const n of [0, 1]) points[i][n] += ((points[i - 1][n] + points[i + 1][n]) / 2 - points[i][n]) * .5; };
+        soften(line, 60); // no kinks: a tongue bends all along
+        const run = [0]; for (let i = 1; i < line.length; i++) run.push(run[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+        const inside = run[14], reach = Math.min(inside + 34 * k, run.at(-1)), long = inside * .8 + (reach - inside * .8) * now.out, wide = mine.tongue * k, top = [], low = [], mid = [], N = 30;
+        const spot = far => { let i = 1; while (i < run.length - 1 && run[i] < far) i++; const f = (far - run[i - 1]) / (run[i] - run[i - 1] || 1), a = line[i - 1], b = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
+        for (let i = 0; i <= N; i++) { // broad and flat, with a round tip
+            const t = 1 - (1 - i / N) ** 1.6, [x, y, nx, ny] = spot(long * t), w = wide * (.92 + .16 * Math.sin(Math.PI * t * .9)) * (t > .76 ? Math.sqrt(Math.max(0, 1 - ((t - .76) / .24) ** 2)) : 1);
+            mid.push([x, y]); top.push([x + nx * w, y + ny * w]); low.push([x - nx * w, y - ny * w]);
         }
-        const trace = points => { ctx.beginPath(); points.forEach(([X, Y], i) => i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)); }, pink = ctx.createLinearGradient(from.x, from.y, tip.x, tip.y);
-        pink.addColorStop(0, '#B4555F'); pink.addColorStop(.3, '#E27F86'); pink.addColorStop(1, '#F39A9E');
-        ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; trace([...upper, ...lower]); ctx.closePath(); ctx.fillStyle = pink; ctx.fill(); ctx.strokeStyle = 'rgba(132,48,56,.55)'; ctx.lineWidth = 1.1 * k; ctx.stroke();
-        trace(groove.slice(3, 13)); ctx.strokeStyle = 'rgba(190,82,92,.55)'; ctx.lineWidth = 1.2 * k; ctx.stroke();
-        trace(shine.slice(5, 14)); ctx.strokeStyle = 'rgba(255,226,226,.55)'; ctx.lineWidth = 1.5 * k; ctx.stroke();
+        soften(top, 12); soften(low, 12); low.reverse();
+        const trace = points => { ctx.beginPath(); points.forEach(([X, Y], i) => i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y)); }, tip = mid[N], shape = [...top, ...low];
+        ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+        // Behind the upper lip and the nose of the one it belongs to.
+        ctx.beginPath(); ctx.rect(bed.x - 200 * k, bed.y - 200 * k, 400 * k, 400 * k); mine.over.map(p => own(p)).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.clip('evenodd');
+        const shade = stops => { const g = ctx.createLinearGradient(bed.x, bed.y, lip.x + (lip.x - bed.x) * .9, lip.y + (lip.y - bed.y) * .9); stops.forEach(([at, colour]) => g.addColorStop(at, colour)); return g; };
+        ctx.save(); ctx.translate(1.2 * k, 1.4 * k); trace(shape); ctx.closePath(); ctx.fillStyle = shade([[.4, 'rgba(70,30,20,0)'], [.8, 'rgba(70,30,20,.24)']]); ctx.fill(); ctx.restore();
+        trace(shape); ctx.closePath(); ctx.fillStyle = shade([[0, 'rgba(122,46,56,0)'], [.3, '#A9505D'], [.62, '#DD7F8B'], [1, '#EC9AA4']]); ctx.fill();
+        ctx.strokeStyle = shade([[.2, 'rgba(140,52,66,0)'], [.6, 'rgba(140,52,66,.6)']]); ctx.lineWidth = .8 * k; ctx.stroke();
+        const light = side => mid.slice(5, 27).map(([x, y], i) => { const e = side < 0 ? low[N - i - 5] : top[i + 5]; return [x + (e[0] - x) * .45, y + (e[1] - y) * .45]; });
+        trace(light(1)); ctx.strokeStyle = shade([[.4, 'rgba(255,220,222,0)'], [.8, 'rgba(255,220,222,.6)']]); ctx.lineWidth = 1.5 * k; ctx.stroke();
+        trace(light(-1)); ctx.strokeStyle = shade([[.4, 'rgba(188,84,99,0)'], [.8, 'rgba(188,84,99,.4)']]); ctx.lineWidth = 1.4 * k; ctx.stroke();
         ctx.restore();
     }
 }
@@ -202,7 +237,7 @@ class Homecoming {
     static get SAVOUR() { return 1.25; }
     static get LATEST() { return 4.2; }
     // How far the other dog comes over, on the skeleton: as far as his forepaws reach out in the bow.
-    static get OVER() { return 109; }
+    static get OVER() { return 118; }
 
     // Every full run on a fitted trail has one, from its first moment.
     static for(game) {
@@ -215,7 +250,7 @@ class Homecoming {
         this.friend = others[0] || null; this.mate = null;
         // Room to run on after the line: a dog slowing evenly comes to a stand in 1.6 seconds.
         this.room = Math.round(60 * game.course.mode.speed[1] * .8);
-        this.gap = 232; this.mateAt = this.room + this.gap; this.thanks = null; Thanks.over(game.character);
+        this.gap = 249; this.mateAt = this.room + this.gap; this.thanks = null; Thanks.over(game.character);
     }
     // Where the picture is taken, once the trail has stopped being the dog's own distance.
     get view() { return this.phase === 'run' ? undefined : this.from + this.slid; }
@@ -383,7 +418,7 @@ class Homecoming {
             const now = game.menuTime / 1000, turn = now % 7.5; dog.bowing = turn > 2.2 && turn < 4.6;
             let gap = Math.min(.05, Math.max(0, now - (dog.seen ?? now))); dog.seen = now;
             for (; gap > 1e-6; gap -= 1 / 120) dog.step(Math.min(gap, 1 / 120));
-            dog.draw(ctx, heroX + size * .93, ground - 14, size * .9, game.menuTime);
+            dog.draw(ctx, heroX + size * .93, ground - 2, size * .9, game.menuTime);
         }
         const long = Character.drawnLength(chosen);
         ctx.fillStyle = 'rgba(35,38,25,.2)'; ctx.beginPath(); ctx.ellipse(heroX + 8, ground + 5, size * .25 * long, size * .031, 0, 0, Math.PI * 2); ctx.fill();

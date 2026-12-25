@@ -107,3 +107,7 @@ Change ONLY this: REMOVE BOTH LEGS completely, the hind leg and the foreleg, so 
 - Behind: the rump and the flank close in one smooth, full curve from under the tail root down and forward into the belly line, at about the height of the belly line. No thigh, no stump, no leg shape.
 - The coat runs on over these places with the same direction, colour and shading as around them. No outline, crease or cut edge where a leg was.
 Do not add legs, paws, a head, a tail, ears, text or shadows.
+
+## The mouth that licks
+
+Not a painting of its own: `open_mouth` in scripts/build-dog-shells.py turns the lower jaw of each painted head down about the corner of the mouth and paints the dark between the lips. The line of the lips, how far the mouth opens and how softly it starts are in `mouth` in js/dog-shell-data.js. The tongue is drawn by `Thanks` in js/homecoming.js.

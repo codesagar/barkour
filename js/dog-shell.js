@@ -107,6 +107,8 @@ const DogShell = {
         for (const p of head.points) {
             const t = Math.max(0, Math.min(1, ((p.u - ax) * (bx - ax) + (p.v - ay) * (by - ay)) / l)); p.grip = t * t * (3 - 2 * t);
             if (p.grip < 1) p.base = this.hang(body, frame, p.u - joint[0] + nx, p.v - joint[1] + ny);
+            // How far behind the collar, the line from the corner of the throat to the nape: from there on it is neck, painted on the head.
+            if (part.collar) { const [[cx, cy], [dx, dy], soft] = part.collar; p.neck = ((p.u - cx) * (dy - cy) - (p.v - cy) * (dx - cx)) / Math.hypot(dx - cx, dy - cy) / soft; }
         }
     },
     // The top of a leg is the same skin as the body around it. Each of its points also knows
@@ -182,7 +184,7 @@ const DogShell = {
         const spot = this.spot; let x, y, bx = 0, by = 0;
         if (p.base) { this.put(p.base, body.bones, body.pull, body.target, scale, flow, 0, 0); bx = spot.x; by = spot.y; }
         this.put(p, leg.bones, leg.pull, leg.target, scale, flow, dx, dy); x = spot.x; y = spot.y;
-        if (p.grip < 1) { x = bx + (x - bx) * p.grip; y = by + (y - by) * p.grip; }
+        if (p.grip < 1) { const grip = p.grip + (1 - p.grip) * (leg.free || 0); x = bx + (x - bx) * grip; y = by + (y - by) * grip; }
         if (p.webs) for (const { web, t, out, w, on, run } of p.webs) {
             const { a, b, c, d, thick, size, short, full, hold } = leg.lines.get(web); if (!hold) continue; const m = 1 - t, A = m * m, B = 2 * m * t, C = t * t;
             const dx = A * (b[0] - a[0]) + B * (c[0] - b[0]) + C * (d[0] - c[0]), dy = A * (b[1] - a[1]) + B * (c[1] - b[1]) + C * (d[1] - c[1]), l = Math.hypot(dx, dy) || 1, off = (out * size * (1 + (thick - 1) * on) + full * 16 * C * A) / l;
@@ -284,7 +286,9 @@ const DogShell = {
     // The face for this pose, and how far the jaw is swung up from its painted position.
     // At a gallop a dog takes one breath per stride, so the jaw follows the stride.
     face(shell, pose) {
-        const faces = shell.faces || {}, panting = faces.pant && pose.running > .45, blink = pose.blink > .5;
+        const faces = shell.faces || {};
+        if (pose.mouth > .3 && faces.lick) { const { box } = shell.parts.head, { at } = faces.lick; return { du: at[0] - box[0], dv: at[1] - box[1], jaw: -shell.mouth.open * (1 - pose.mouth) * Math.PI / 180 }; } // lips parted for the tongue
+        const panting = faces.pant && pose.running > .45, blink = pose.blink > .5;
         const face = panting ? (blink && faces.pantBlink) || faces.pant : blink ? faces.blink : null, box = shell.parts.head.box;
         const settle = Math.min(1, (pose.running - .45) / .55), breath = .5 + .5 * Math.cos(2 * Math.PI * (pose.phase - .8));
         return { du: face ? face.at[0] - box[0] : 0, dv: face ? face.at[1] - box[1] : 0,
@@ -310,7 +314,7 @@ const DogShell = {
                 let lx = 0, ly = 0; for (const leg of body.legs[p.led.slot]) { this.sewn(p.led.hung, leg, body, scale, flow); lx += spot.x / 2; ly += spot.y / 2; }
                 x += (lx - x) * p.led.share; y += (ly - y) * p.led.share;
             }
-            out[at++] = x; out[at++] = y; out[at++] = u; out[at++] = v; out[at++] = shade;
+            out[at++] = x; out[at++] = y; out[at++] = u; out[at++] = v; out[at++] = leg && p.neck > leg.bare ? 1 + Math.min(1, p.neck - leg.bare) : shade;
         }
         return at;
     },
@@ -371,15 +375,30 @@ const DogShell = {
             const part = mesh.parts[this.partFor(slot)]; let target, shade = 1, leg = null;
             if (slot.startsWith('hair')) { if (part.locks.length) at = this.comb(out, at, part, shell.hair, core, pose.tailHair, scale, pose); continue; }
             if (slot === 'body') target = trunk;
-            else if (slot === 'head') { target = carried(part, onHead(joint), head.angle); if (shell.parts.head.sew) leg = { bones: part.bones, target, pull: this.pull(part.bones, target, scale) }; }
+            else if (slot === 'head') { target = carried(part, onHead(joint), head.angle); if (shell.parts.head.sew) leg = { bones: part.bones, target, pull: this.pull(part.bones, target, scale), free: pose.open, bare: pose.bare }; }
             else if (slot === 'earNear' || slot === 'earFar') {
                 const near = slot === 'earNear', turn = head.angle + (near ? shell.ears.near : shell.ears.far) * Math.PI / 180;
                 at = this.flop(out, at, part, onHead(shell.head[slot]), turn, pose.ears[near ? 0 : 1], scale * shell.ears.size, near ? 1 : .6, flow); continue;
             } else if (slot === 'tail') target = core;
             else { const far = slot.endsWith('Far'); target = legs[slot]; leg = body.legs[this.partFor(slot)][far ? 1 : 0]; if (far) shade = 0; }
+            const from = at;
             at = this.pour(out, at, part, target, slot === 'tail' ? scale * (shell.tail.size || 1) : scale, shade, slot === 'head' ? this.face(shell, pose) : null, flow, body, leg);
+            if (pose.mould?.length && slot !== 'tail') this.press(out, from, at, pose.mould.filter(p => !p.part || (p.part === 'head') === (slot === 'head')), pose.floor);
         }
         return mesh;
+    },
+    // Flesh the bones don't know about, for a pose that asks for it: each push moves what lies around (x, y) by (dx, dy),
+    // less and less with the distance over `r`. Trunk, legs and head are moved by the same rule for the same place, so none
+    // come apart; ears and tail hang free. What lies on the ground is pressed flat on it (`floor`: how low, and how much).
+    press(out, from, end, pushes, floor) {
+        for (let i = from; i < end; i += 5) {
+            const x = out[i], y = out[i + 1];
+            for (const p of pushes) {
+                const u = (x - p.x) / p.r, v = (y - p.y) / p.r, d = u * u + v * v; if (d > 9) continue;
+                const w = Math.exp(-d); out[i] += p.dx * w; out[i + 1] += p.dy * w;
+            }
+            if (floor && out[i + 1] > floor.y) out[i + 1] -= (out[i + 1] - floor.y) * floor.flat;
+        }
     },
 
     // Lay a chain of bones (their painted lengths) along the tail's curve.
@@ -417,7 +436,8 @@ const DogShell = {
                     // A far leg starts behind the body: where its melted top shows past the rump it is
                     // cut to a clean edge, never seen through.
                     if (shade < .01) { float a = clamp((c.a - .5) * 2.4 + .5, 0., 1.); c *= a / max(c.a, .001); }
-                    colour = vec4(c.rgb * mix(far, vec3(1.), shade), c.a); }`));
+                    // Above 1 the light counts how far a part has faded out over the one under it.
+                    colour = vec4(c.rgb * mix(far, vec3(1.), min(shade, 1.)), c.a) * (1. - clamp(shade - 1., 0., 1.)); }`));
             gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
             gl.useProgram(program);
             gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());

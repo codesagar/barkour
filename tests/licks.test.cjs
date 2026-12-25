@@ -1,5 +1,5 @@
 // Coming home, the dog who waited gets up from his bow, comes over and licks the winner (Thanks in js/homecoming.js): the two meet, touch and
-// answer each other whichever dog ran, and nothing about it belongs to the run.
+// answer each other whichever dog ran, the way dogs do in photos of it, and nothing about it belongs to the run.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,26 +32,42 @@ function on(api, asset, pose, [u, v], x, side) {
 const NOSE = { buddy: [1066, 240], neet: [995, 242] };
 function faces(api, { game, home }) {
     const mate = home.mate, winner = game.character, a = winner.runner.rig.pose, b = mate.rig.pose, wx = home.gone, mx = home.mateAt - mate.at * K, id = winner.asset.assetId, other = mate.asset.assetId;
-    return { nose: on(api, winner.asset, a, NOSE[id], wx, 1), his: on(api, mate.asset, b, NOSE[other], mx, -1), cheek: on(api, winner.asset, a, api.Thanks.mouth(id).cheek, wx, 1), lip: on(api, mate.asset, b, api.Thanks.mouth(other).lip, mx, -1), shut: a.blink === 1, look: a.head.angle };
+    return { nose: on(api, winner.asset, a, NOSE[id], wx, 1), his: on(api, mate.asset, b, NOSE[other], mx, -1), lips: on(api, winner.asset, a, api.Thanks.mouth(id).face[2], wx, 1), lip: (p => ({ x: p.x, y: -p.y }))(api.Thanks.place(mate.asset, b, api.Thanks.mouth(other).lip, mx, 0, -1, K, b.mouth)), shut: a.blink === 1, tilt: -b.head.angle * 180 / Math.PI, look: a.head.angle * 180 / Math.PI, mouth: b.mouth };
 }
 
-test('whoever ran, the other gets up, comes to him and licks him, and he shuts his eyes and lifts his chin to it', () => {
+test('whoever ran, the other gets up, comes to him and licks him, with his muzzle up and his mouth open, and he shuts his eyes', () => {
     const api = runtime();
     for (const dog of [0, 1]) for (const mode of [0, 2]) for (const press of [null, 60]) {
         const scene = crossed(api, dog, { mode, press }), { game, home, ctx } = scene, who = `dog ${dog}, mode ${mode}, leap ${press}`; assert.ok(home.mate.low > .8, `${who}: in his bow as the winner comes in`);
-        let shown = null, laps = 0, was = -1, shut = 0, licking = 0, deepest = 0; const reach = [];
+        let shown = null, laps = 0, was = -1, shut = 0, licking = 0, deepest = -99, widest = 0; const reach = [];
         for (let i = 0; i < 120 * 9; i++) {
             game.update(1000 / 120); if (home.shown && shown === null) shown = home.time; const at = faces(api, scene), thanks = home.thanks;
             if (!thanks || home.time < .3) continue;
-            // Side by side in profile a nose may rest against a muzzle, but no head goes into the other.
             deepest = Math.max(deepest, at.nose.x - at.his.x);
-            if (thanks.lap >= 0) { licking++; if (at.shut) shut++; if (Math.floor(thanks.lap) !== was) laps++; if (thanks.lap % 1 > .2 && thanks.lap % 1 < .6) { reach.push(Math.hypot(at.cheek.x - at.lip.x, at.cheek.y - at.lip.y)); assert.ok(at.his.y < at.nose.y, `${who}: from below`); } }
+            if (thanks.lap >= 0) {
+                licking++; if (at.shut) shut++; if (Math.floor(thanks.lap) !== was) laps++; widest = Math.max(widest, at.mouth); const p = thanks.lap % 1;
+                if (p > .25 && p < .65) { reach.push(Math.hypot(at.lips.x - at.lip.x, at.lips.y - at.lip.y)); assert.ok(at.mouth > .95, `${who}: the mouth is open while the tongue is out`); assert.ok(at.tilt > 18 && at.tilt < 42, `${who}: muzzle up by ${at.tilt.toFixed(0)} degrees`); assert.ok(Math.abs(at.look) < 14, `${who}: the winner's head is level, ${at.look.toFixed(0)}`); assert.ok(at.lip.y < at.lips.y, `${who}: from below`); }
+            } else assert.equal(at.mouth, 0, `${who}: mouth shut in between`);
             was = Math.floor(thanks.lap);
         }
         const first = home.thanks.first; assert.ok(first > 1.6 && first < 2.5, `${who}: first lick after ${first}`); assert.ok(shown > first + 1.1 && shown < first + 1.4 && shown < api.Homecoming.LATEST + .1, `${who}: the card waits for it, ${shown}`);
         assert.ok(laps >= 10, `${who}: ${laps} laps in nine seconds, most of them beside the card`); assert.ok(shut / licking > .85, `${who}: eyes shut`);
-        assert.ok(deepest < 17, `${who}: noses pass by ${deepest.toFixed(1)}`); assert.ok(Math.max(...reach) < 24 && Math.min(...reach) > 3, `${who}: the tongue has ${Math.min(...reach).toFixed(1)} to ${Math.max(...reach).toFixed(1)} to go`);
-        ctx.drawn.fills = 0; home.thanks.lap = .3; home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.ok(ctx.drawn.fills > 0, 'a tongue'); home.thanks.lap = -1; ctx.drawn.fills = 0; home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.equal(ctx.drawn.fills, 0, 'and only then');
+        assert.ok(deepest > -3 && deepest < 3, `${who}: the noses just touch, ${deepest.toFixed(1)}`); assert.ok(Math.max(...reach) < 15 && Math.min(...reach) > 5, `${who}: the tongue has ${Math.min(...reach).toFixed(1)} to ${Math.max(...reach).toFixed(1)} to go`);
+        ctx.drawn.fills = 0; home.thanks.now = api.Thanks.lick(.4); home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.ok(ctx.drawn.fills > 0, 'a tongue'); home.thanks.now = null; ctx.drawn.fills = 0; home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.equal(ctx.drawn.fills, 0, 'and only then');
+    }
+});
+
+test('one lap: the mouth opens, the tongue comes out, strokes up and is back in before the mouth shuts', () => {
+    const { Thanks } = runtime(), at = p => Thanks.lick(p); for (const p of [0, 1]) { assert.ok(at(p).out < .001); assert.ok(at(p).open < .001); } let up = 0;
+    for (let p = 0; p <= 1; p += .01) { const now = at(p); assert.ok(now.out <= now.open + .02, `${p.toFixed(2)}: never through shut lips`); assert.ok(now.up >= up - 1e-9); up = now.up; } assert.ok(at(.45).out > .99 && at(.72).up > .95);
+});
+
+test('each dog has a painted face with the lips parted, and the lower jaw of it closes and opens', () => {
+    const { DOG_SHELL_DATA } = runtime(), context = vm.createContext({ console, window: { addEventListener() {} }, document: {} }); vm.runInContext(fs.readFileSync(path.join(root, 'js/dog-shell.js'), 'utf8'), context); const DogShell = vm.runInContext('DogShell', context);
+    for (const shell of Object.values(DOG_SHELL_DATA)) {
+        const { box } = shell.parts.head, { at } = shell.faces.lick, [w, h] = shell.textureSize, pose = { running: 0, blink: 0, phase: 0 }; assert.ok(at[0] + box[2] <= w && at[1] + box[3] <= h, `${shell.id}: on the sheet`);
+        for (const [name, other] of Object.entries(shell.faces)) if (name !== 'lick') assert.ok(at[0] >= other.at[0] + box[2] || other.at[0] >= at[0] + box[2] || at[1] >= other.at[1] + box[3] || other.at[1] >= at[1] + box[3], `${shell.id}: clear of ${name}`);
+        assert.equal(DogShell.face(shell, pose).du, 0); assert.equal(DogShell.face(shell, { ...pose, mouth: 1 }).du, at[0] - box[0]); assert.equal(Math.abs(DogShell.face(shell, { ...pose, mouth: 1 }).jaw), 0); const half = DogShell.face(shell, { ...pose, mouth: .5 }).jaw * 180 / Math.PI; assert.ok(half < -5 && half > -9, `${shell.id}: ${half}`);
     }
 });
 

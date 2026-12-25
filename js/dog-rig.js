@@ -656,11 +656,11 @@ class DogRig {
         for (const [i, ear] of this.ears.entries()) DogRig.swingEar(ear, E, i ? .88 : 1, DogRig.local(head, { x: E.at[i][0], y: E.at[i][1] }, head.angle), aim - E.back * this.wind * RIG_DEG, this.wind, dt);
         const tailBase = DogRig.local(this.hip, k.tailBase, this.bodyAngle), atHip = this.felt('hip', this.hip, dt);
         const cheer = this.reaction === 'finish' && this.reactionTime > 0, tm = m.tail;
-        const rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = cheer ? 2.2 : moving ? tm.runSway : tm.wag;
+        const glad = cheer && this.glad, rate = cheer ? 11 : moving ? 6.5 : 4.2, amp = glad ? glad.amp : cheer ? 2.2 : moving ? tm.runSway : tm.wag;
         this.running = RigMath.clamp(this.running + (moving ? dt : -dt) * 3, 0, 1);
         // A running dog carries its tail up, more the faster it goes, and lets it down again
         // more slowly than it raised it. The base evens out half of the body's pitch.
-        const lift = this.mode === 'air' ? 1.1 : Math.min(1.1, this.wind);
+        const lift = this.mode === 'air' ? 1.1 : glad ? glad.lift : Math.min(1.1, this.wind);
         this.carriage += (lift - this.carriage) * Math.min(1, dt * (lift > this.carriage ? 5 : 2.6));
         const tail = [tailBase], soft = { ...atHip, weight: atHip.weight - 1 }; let angle = this.bodyAngle * .5 + Math.PI;
         for (const [i, seg] of this.tail.entries()) {
