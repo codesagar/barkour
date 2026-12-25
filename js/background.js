@@ -489,7 +489,11 @@ class Background {
     // The fitted trails, by the light of the hour.
     drawDay(ctx, track, distance, time) {
         const id = track.id, light = this.light = Daylight.at(id, this.hour(track)), scene = Scenery.of(id), low = Boolean(this.lowQuality);
-        const w = this.viewWidth || 1600, top = Math.min(0, this.skyTop || 0), paint = light.paint;
+        const wide = this.viewWidth || 1600, paint = light.paint, grow = this.grow || 1;
+        // On an upright phone there is a great deal of sky. The country behind the trail stands
+        // taller there, about the skyline, while the trail itself keeps its size.
+        const w = wide / grow, top = 600 - (600 - Math.min(0, this.skyTop || 0)) / grow;
+        if (grow !== 1) { ctx.save(); ctx.translate(0, 600); ctx.scale(grow, grow); ctx.translate(0, -600); }
         if (!paint.sky || paint.top !== top) {
             paint.top = top; paint.moon = null; paint.sky = ctx.createLinearGradient(0, top * .62, 0, id === 'coast' ? 398 : 430);
             paint.sky.addColorStop(0, light.sky[0]); paint.sky.addColorStop(id === 'ember' ? .5 : .56, light.sky[1]); paint.sky.addColorStop(1, light.sky[2]);
@@ -513,11 +517,12 @@ class Background {
             ctx.save(); ctx.translate(x, y + [[40, 118, 4, 160], [96, 10, 150, 52], [8, 134, 70, 30], [120, 36, 92, 8], [64, 150, 24, 104]][light.place][i] - (row ? 60 : 0)); ctx.scale(size, size); ctx.fillStyle = light.cloud[1]; ctx.fill(cloud.body); ctx.fillStyle = light.cloud[0]; ctx.fill(cloud.top); ctx.restore();
         }
         this[id](ctx, light, scene, distance, time, w, low);
-        ctx.fillStyle = paint.ground; ctx.fillRect(0, 600, w, 2000);
+        if (grow !== 1) ctx.restore();
+        ctx.fillStyle = paint.ground; ctx.fillRect(0, 600, wide, 2000);
         const marks = Scenery.marks();
-        ctx.fillStyle = light.fleck[0]; Scenery.strip(ctx, marks.light, 1800, distance, w);
-        ctx.fillStyle = light.fleck[1]; Scenery.strip(ctx, marks.dark, 1800, distance, w);
-        ctx.fillStyle = light.edge; Scenery.strip(ctx, marks.edge, 1800, distance, w);
+        ctx.fillStyle = light.fleck[0]; Scenery.strip(ctx, marks.light, 1800, distance, wide);
+        ctx.fillStyle = light.fleck[1]; Scenery.strip(ctx, marks.dark, 1800, distance, wide);
+        ctx.fillStyle = light.edge; Scenery.strip(ctx, marks.edge, 1800, distance, wide);
     }
     texas(ctx, light, scene, distance, time, w) {
         ctx.fillStyle = light.far; Scenery.strip(ctx, scene.base.fill, 2200, distance * .02, w); Scenery.strip(ctx, scene.far, 2200, distance * .02, w);

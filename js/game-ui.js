@@ -20,7 +20,7 @@ const TRAIL_LESSONS = Object.freeze({
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
-const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
+const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
     wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank' });
 
 class GameUI {
@@ -402,6 +402,7 @@ class GameUI {
     }
     lessonText(g, run, { kind, item, x, since }, speed) {
         const lesson = TRAIL_LESSONS[kind], dog = g.character;
+        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'From here you can carry on';
         if (!lesson.wait) return lesson.text;
         // The press has been made: nothing more to say about this one.
         if (dog && (kind === 'ramp' || kind === 'spring' ? g.kickAt != null : (dog.isJumping || dog.planting > 0) && g.lastTakeoff?.distance > since)) return '';
@@ -492,6 +493,7 @@ class GameUI {
         if (g.souvenirs === 3) add(85, 'rosettes', `All three rosettes came home with ${name}.`);
         if (g.carried) add(80, 'carried', `${name} set off again from the water bowl and made it home.`);
         if (ledges.length && crossed >= ledges.length) add(74, 'ledges', `${course.beatById[ledges[0].beatId].name}, end to end, without touching the ground.`);
+        const giant = course.obstacles.find(o => o.giant && o.passed && !o.hit); if (giant && course.surfaces.some(s => s.kicked && s.beatId === giant.beatId)) add(72, 'giant', `${name} flew right over ${TRAIL_THINGS[giant.type]}.`);
         if (kicks > 1) add(70, 'kicks', `${count(kicks)} perfectly timed kicks, high over the trail.`);
         if (g.bestStreak >= 7) add(60 + Math.min(12, g.bestStreak - 7), 'streak', `${count(g.bestStreak)} in a row without a stumble.`);
         if (whisker && TRAIL_THINGS[whisker.type]) add(58, 'whisker', `${name} cleared ${TRAIL_THINGS[whisker.type]} by a whisker.`);

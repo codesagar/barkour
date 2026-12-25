@@ -161,7 +161,7 @@ test('the sentence on the card is true of the run', () => {
     const api = runtime(), ui = Object.create(api.GameUI.prototype), say = change => { const game = gameFor(api, 0, 0, 1); game.damage = 3; change(game); ui.game = game; ui.run = { course: game.course, ledges: new Set(game.crossed || []) }; ui.lastStory = null; return ui.runStory(); };
     assert.match(say(g => { g.damage = 0; g.souvenirs = 3; }), /Every rosette and not one bump/);
     assert.match(say(g => { g.damage = 0; }), /Not one bump/);
-    assert.match(say(g => { g.crossed = g.course.platforms.filter(p => !p.front); }), /^Log ledges, end to end/);
+    assert.match(say(g => { g.crossed = g.course.platforms.filter(p => !p.front); }), /^Canyon ledges, end to end/);
     assert.doesNotMatch(say(g => { g.crossed = g.course.platforms.filter(p => !p.front).slice(1); }), /end to end/);
     assert.match(say(g => { g.course.surfaces[0].kicked = true; }), /One perfectly timed kick/);
     assert.match(say(g => { g.bestStreak = 11; }), /Eleven in a row/);

@@ -568,10 +568,11 @@ class Game {
         }
         if (this.course.fitted) {
             // Say what to change, in the player's terms: sooner, or closer.
+            const giant = obstacle.giant && this.course.surfaces.find(s => s.beatId === obstacle.beatId && s.used); if (giant) { diagnosis = 'needs-kick'; contact = 'rising'; }
             const thing = obstacle.crossing ? 'stone' : obstacle.gap ? 'water' : obstacle.step ? 'step' : '', since = this.lastTakeoff ? this.playTime - this.lastTakeoff.playTime : 9, leapt = since < 1.6;
             if (obstacle.gap) { const edge = obstacle.worldX - obstacle.width / 2, ranIn = this.distance - edge < 42, off = leapt && this.lastTakeoff.distance + this.gameSpeed * 60 * .24 > edge; diagnosis = off || ranIn && since < .4 ? 'late-takeoff' : ranIn ? 'no-jump' : 'early-takeoff'; contact = ranIn ? 'ground' : 'landing'; }
             else if (obstacle.step) { diagnosis = !leapt ? 'no-jump' : since < .7 ? 'late-takeoff' : 'early-takeoff'; contact = 'rising'; }
-            message = diagnosis === 'early-takeoff' && thing !== 'stone' ? 'A touch early. Let it come a little closer.' : diagnosis === 'late-takeoff' ? 'A touch late. Press a little sooner.'
+            message = giant ? giant.climb ? 'That one needs a kick. Press at the top of the ramp.' : `That one needs a kick. Press just before the ${giant.kind === 'vent' ? 'vent' : 'mushroom'}.` : diagnosis === 'early-takeoff' && thing !== 'stone' ? 'A touch early. Let it come a little closer.' : diagnosis === 'late-takeoff' ? 'A touch late. Press a little sooner.'
                 : thing === 'stone' ? 'Leap from stone to stone.' : thing === 'step' ? 'Leap up onto the step.' : obstacle.type === 'fissure' ? 'Leap over the glow.' : thing === 'water' ? 'Leap over the water.' : 'Press once to leap over it.';
         }
         const practice = this.course?.practiceForDistance?.(this.distance);
@@ -735,11 +736,12 @@ class Game {
         // Taller authored launches get air space from a fixed lower ground line,
         // without shrinking the dog or moving the camera during the leap.
         const tallTraversal = /-recovery-[345]$/.test(this.course?.layoutId || '');
-        const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : .82;
+        const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : fast ? .77 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
             scale: rect.width / viewWidth, dogScreenX: (this.character.x - lean) * rect.width / viewWidth };
         this.background.skyTop = Math.min(0,600 - viewHeight * groundFraction);
+        this.background.grow = fast && this.portrait ? Math.max(1, Math.min(1.75, viewHeight * groundFraction / 1100)) : 1;
         ctx.translate(0, viewHeight * groundFraction - 600);
         this.viewWidth = viewWidth + lean; this.background.viewWidth = viewWidth;
         this.background.reducedMotion = this.reducedMotion; this.background.lowQuality = this.lowQuality;

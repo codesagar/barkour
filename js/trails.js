@@ -260,7 +260,7 @@ const FittedCourse = {
                         item.segments.push([start, start + hop - flight + room + (last ? dive ? .62 : .25 : 0)]);
                     }
                     item.end = item.segments.at(-1)[1]; item.dive = Boolean(dive);
-                    t = item.end + (dive ? this.falling(1240, -high.at(-1)) - .3 : this.falling(960, -high.at(-1))) + .84 + mode.land * .25;
+                    t = item.end + (dive ? this.falling(1060, -high.at(-1) - 40) - .1 : this.falling(960, -high.at(-1))) + .84 + mode.land * .25;
                 } else if (letter === 'S') {
                     item.times = []; const pace = Math.max(slot, 1.6);
                     for (let k = 0; k < run; k++) item.times.push(t + k * pace);
@@ -318,7 +318,7 @@ const FittedCourse = {
         };
         const ramp = (lip, launchKind, deck = null) => {
             const width = 156, worldX = x(lip) - width / 2, groundY = deck ?? this.groundAt(worldX), v = 60 * this.paceAt(worldX);
-            const s = { beatId, worldX, groundY, width, used: false, kind: launchKind, velocity: -1080, kick: -1240, climb: true, lip: 40, press: [x(lip) - v * .5, x(lip) - 6], ...(deck ? { deck } : {}) };
+            const s = { beatId, worldX, groundY, width, used: false, kind: launchKind, velocity: deck ? -900 : -1080, kick: deck ? -1060 : -1240, climb: true, lip: 40, press: [x(lip) - v * .5, x(lip) - 6], ...(deck ? { deck } : {}) };
             this.surfaces.push(s); this.warnings.push({ beatId, worldX, kind: 'surface', target: s, lead: 700, cue: '', minSeconds: 1.8 }); return s;
         };
         const spring = at => {
@@ -326,11 +326,11 @@ const FittedCourse = {
             this.surfaces.push(s); this.warnings.push({ beatId, worldX, kind: 'surface', target: s, lead: 700, cue: '', minSeconds: 1.8 }); return s;
         };
         // Treats along a launch. Doing nothing finds the first one or two; the rest hang where only a kick goes.
-        const flight = (from, base, { prize = false, tops = [-.2, 0, .2, .4] } = {}) => {
+        const flight = (from, base, { prize = false, tops = [-.2, 0, .2, .4], low = 1080, high = 1240 } = {}) => {
             const extra = { phrase: `${beatId}:launch:${Math.round(from * 10)}`, optional: true, bonus: true }, path = (v, at, up = 48) => treat(from + at, v * at - 825 * at * at + up, { base, ...extra });
-            path(1080, .24, 60);
-            for (const at of tops) if (!prize || at) path(1240, .75 + at);
-            if (prize) rosette(from + .75, 600 - base - 466 - 52);
+            path(low, .24, 60);
+            for (const at of tops) if (!prize || at) path(high, high / 1650 + at);
+            if (prize) rosette(from + high / 1650, 600 - base - high * high / 3300 - 52);
         };
         const base = this.liftAt(x(t));
         switch (letter) {
@@ -392,7 +392,7 @@ const FittedCourse = {
                 else for (const at of [.45, .6]) treat(a + (b - a) * at, 60, { base: base + h, optional: true, bonus: true });
             });
             const top = item.tops.at(-1), half = (item.lip + item.end) / 2; line(half - .2, 3);
-            if (item.dive) { ramp(item.end - .02, skin.ramp, 600 - base - top); flight(item.end - .02, base + top + 40); }
+            if (item.dive) { ramp(item.end - .02, skin.ramp, 600 - base - top); flight(item.end - .02, base + top + 40, { low: 900, high: 1060 }); }
             else for (const at of [.3, .52, .74, .96]) treat(item.end - .04 + at, 960 * at - 825 * at * at + 48, { base: base + top, phrase: `${beatId}:off`, optional: true, bonus: true });
             break;
         }
