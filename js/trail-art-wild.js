@@ -57,7 +57,7 @@
         let made = shelf.get(key);
         if (!made) {
             if (shelf.size > 40) shelf.clear();
-            made = { body: new Ink(ctx), tips: new Ink(ctx), foot: new Ink(ctx) };
+            made = { side: new Ink(ctx), body: new Ink(ctx), tips: new Ink(ctx), foot: new Ink(ctx) };
             make(made, w, h, seed);
             for (const part of Object.values(made)) if (part instanceof Ink) part.ctx = null;
             shelf.set(key, made);
@@ -65,12 +65,13 @@
         return made;
     };
     const shadow = (ctx, w) => { Art.ellipse(ctx, w * .14, 4, w * .64, 7, 'rgba(35,31,34,0.10)'); Art.ellipse(ctx, 2, 1, w * .46, 3, 'rgba(35,31,34,0.20)'); };
-    // The usual thing on the trail: shadow, body, the light part on top that rattles, the foot.
+    // The usual thing on the trail: shadow, what lies beside it, body, the light part on top that
+    // rattles, the foot.
     // `spread` is how far its low feet reach past the size it was given. A narrow tall thing needs
     // them to look planted, and they are never solid.
     const stand = (kind, make, live, spread = 34) => {
         TrailArt.kinds[kind] = (ctx, x, ground, w, h, o) => {
-            const seed = (o.seed || 0) % 6, made = keep(ctx, kind, w, h, seed, make), shake = shiver(o), key = kind + w + 'x' + h + 's' + seed;
+            const seed = (o.seed || 0) % 6, made = keep(ctx, kind, w, h, seed, make), shake = shiver(o), key = (o.knocked ? 'k' : '') + kind + w + 'x' + h + 's' + seed;
             ctx.translate(x, ground);
             if (!o.knocked) shadow(ctx, w);
             if (made.tips.list.length || live) {
@@ -78,7 +79,7 @@
                 if (made.tips.list.length) TrailArt.stamp(ctx, 't' + key, -w / 2 - 34, -h - 14, w + 68, TOP + 52, c => made.tips.draw(c));
                 live?.(ctx, w, h, o, made); ctx.restore();
             }
-            TrailArt.stamp(ctx, key, -w / 2 - spread, -h - 14, w + spread * 2, h + 34, c => { made.body.draw(c); made.foot.draw(c); });
+            TrailArt.stamp(ctx, key, -w / 2 - spread, -h - 14, w + spread * 2, h + 34, c => { if (!o.knocked) made.side.draw(c); made.body.draw(c); if (!o.knocked) made.foot.draw(c); }); // knocked over, it leaves behind what belongs to the ground
         };
     };
 
@@ -119,7 +120,7 @@
 
     // ---- Pacific Coast ------------------------------------------------------------------
     // Weathered posts lashed with rope, with a marker pole and its little flag on top.
-    stand('groyne', ({ body, tips, foot }, w, h, seed) => {
+    stand('groyne', ({ side, body, tips, foot }, w, h, seed) => {
         const top = TOP - h, count = Math.max(3, Math.round(w / 27)), pitch = w / count, xs = [];
         for (const f of w > 118 ? [-.24, .2] : [-.12]) {
             const px = w * f + some(seed, 40) * 8, up = f < 0 ? 0 : 7;
@@ -128,10 +129,10 @@
         // The rest of the old row, worn down by the sea, with a slack rope from post to post.
         for (const s of [-1, 1]) {
             const x0 = s * (w / 2 - 4), x1 = s * (w / 2 + 19), x2 = s * (w / 2 + 43), y1 = -Math.min(h * .34, 66) - some(seed, s + 3) * 8, y2 = -Math.min(h * .19, 36) - some(seed, s + 5) * 6;
-            for (const [dy, color, wide] of [[0, '#94714A', 6.4], [-.8, '#F1DDAE', 3.8]]) { body.line(color, wide, bow(x0, top * .42 + dy, (x0 + x1) / 2, y1 + 24 + dy, x1, y1 + 11 + dy)); body.line(color, wide, bow(x1, y1 + 11 + dy, (x1 + x2) / 2, y2 + 24 + dy, x2, y2 + 10 + dy)); }
-            post(body, x2, 5, y2, 14, s * 3, POSTS[(seed + 1) % 3]); post(body, x1, 4, y1, 16, s * 2, POSTS[(seed + 2) % 3]);
-            for (const [px, y] of [[x1 + s, y1], [x2 + s * 2, y2]]) { body.line('#94714A', 6.6, line(px - 8, y + 11, px + 8, y + 10)); body.line('#F1DDAE', 4, line(px - 8, y + 10.4, px + 8, y + 9.4)); }
-            body.fill('#D9BE88', soft([x1 - 14, 9, x1 - 8, 0, x1 + 8, 0, x1 + 14, 9])); body.fill('#D9BE88', soft([x2 - 13, 9, x2 - 7, 1, x2 + 7, 1, x2 + 13, 9]));
+            for (const [dy, color, wide] of [[0, '#94714A', 6.4], [-.8, '#F1DDAE', 3.8]]) { side.line(color, wide, bow(x0, top * .42 + dy, (x0 + x1) / 2, y1 + 24 + dy, x1, y1 + 11 + dy)); side.line(color, wide, bow(x1, y1 + 11 + dy, (x1 + x2) / 2, y2 + 24 + dy, x2, y2 + 10 + dy)); }
+            post(side, x2, 5, y2, 14, s * 3, POSTS[(seed + 1) % 3]); post(side, x1, 4, y1, 16, s * 2, POSTS[(seed + 2) % 3]);
+            for (const [px, y] of [[x1 + s, y1], [x2 + s * 2, y2]]) { side.line('#94714A', 6.6, line(px - 8, y + 11, px + 8, y + 10)); side.line('#F1DDAE', 4, line(px - 8, y + 10.4, px + 8, y + 9.4)); }
+            side.fill('#D9BE88', soft([x1 - 14, 9, x1 - 8, 0, x1 + 8, 0, x1 + 14, 9])); side.fill('#D9BE88', soft([x2 - 13, 9, x2 - 7, 1, x2 + 7, 1, x2 + 13, 9]));
         }
         body.fill('#5F4131', box(-w / 2 + pitch * .5, top + 18, w - pitch, -top - 18, 4));
         for (let i = 0; i < count; i++) {
@@ -235,6 +236,7 @@
     const heaps = new Map();
     const heap = (w, h) => {
         const key = w * 1000 + h; let all = heaps.get(key); if (all) return all;
+        if (h < 84) { const n = Math.max(1, Math.round(w / (h * 1.18))); all = []; for (let i = 0; i < n; i++) all.push([(i - (n - 1) / 2) * w / n, 0, h / 62]); heaps.set(key, all); return all; } // too low to climb: a row
         const k = h / 126, lift = 35 * k, wide = 57 * k; all = [];
         const bottom = Math.max(2, Math.round((w - 4 * k) / wide)), middle = Math.max(1, Math.min(bottom - 1, Math.round(w * .8 / wide)));
         all.push([0, lift * 2, k]);
@@ -257,7 +259,7 @@
     };
     const dome = (x, grow) => TrailArt.dome(x, grow);
     // The dome's outline from x0 to x1, as points, pushed out by `grow`.
-    const over_ = (x0, x1, grow = 0, n = 24, rough = 0, seed = 1) => { const p = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; p.push(x, dome(x, grow) + (some(seed, i) - .5) * rough); } return p; };
+    const crest = (x0, x1, grow = 0, n = 24, rough = 0, seed = 1) => { const p = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; p.push(x, dome(x, grow) + (some(seed, i) - .5) * rough); } return p; };
     const SAND = { lit: '#FFE9B4', light: '#F9D28A', mid: '#E9B067', shade: '#C98A4C', deep: '#9A623A', dark: '#6B4230' };
     // A scallop shell, `r` across its fan.
     const scallop = (p, x, y, r, turn, [dark, mid, lit]) => {
@@ -281,7 +283,7 @@
         };
         const window_ = (x, y, wide, tall) => { const arch = g => { const path = new Path2D(); path.moveTo(x - wide - g, y); path.lineTo(x - wide - g, y - tall + wide); path.arc(x, y - tall + wide, wide + g, Math.PI, 0); path.lineTo(x + wide + g, y); path.closePath(); return path; }; fill(SAND.lit, arch(3)); fill(SAND.dark, arch(0)); };
         // The hill it stands on fills the whole dome.
-        const hill = poly(-212, 6, ...over_(-209, 209, -3, 40, 5, 7), 212, 6); fill(grad(-200, -140, 200, 0, '#FBDC9C', SAND.mid, '#B9794A'), hill); p.within(hill);
+        const hill = poly(-212, 6, ...crest(-209, 209, -3, 40, 5, 7), 212, 6); fill(grad(-200, -140, 200, 0, '#FBDC9C', SAND.mid, '#B9794A'), hill); p.within(hill);
         for (let i = 0; i < 46; i++) { const px = (some(3, i) * 2 - 1) * 200, y = dome(px) * some(4, i); rule(i % 3 ? '#D79C5A' : '#FFE9B4', 2.4, line(px, y, px + 5 + 7 * some(5, i), y + (px > 0 ? 3 : -3))); }
         p.out();
         // Walls climb from tower to tower with their teeth following the slope.
@@ -574,17 +576,17 @@
                 for (let k = 0; k < h / 84; k++) { const yy = 38 + k * 74 + some(seed, i * 5 + k) * 52; if (yy > h - 12) break; p.line('#4B3F55', 2, line(x, yy - 4, x1, yy, x2, yy, x + wide, yy - 4)); if (some(seed, i * 7 + k + 3) > .55) p.fill('#E2C8CC', poly(x1, yy + 1.5, x1 + wide * .26, yy + 1.5, x1 + 2, yy + 8)); }
             });
             // Glowing hollows near the foot, with a few small crystals growing in the light.
-            const hollows = Math.max(1, Math.round(w / 230));
+            const hollows = Math.max(1, Math.round(w / 330));
             for (let i = 0; i < hollows; i++) {
-                const x = w * (i + .5) / hollows + (some(seed, i + 200) - .5) * w / hollows * .55, tall = Math.min(h * .62, 62 + 26 * some(seed, i + 210)), wide = 30 + 20 * some(seed, i + 220); if (h < 46) continue;
+                const size = some(seed, i * 3 + 210) ** 1.5, x = w * (i + .5) / hollows + (some(seed, i + 200) - .5) * w / hollows * .72, tall = Math.min(h * .64, 34 + 82 * size), wide = 19 + 42 * size; if (h < 46) continue;
                 p.fill('#3D3448', poly(x - wide - 7, h, x - wide * .8, h - tall * .62, x - wide * .2, h - tall - 7, x + wide * .5, h - tall * .82, x + wide + 8, h)); p.fill(p.grad(0, h - tall, 0, h, '#8E3F63', '#E9764E', '#FFC776'), poly(x - wide, h, x - wide * .72, h - tall * .56, x - wide * .18, h - tall, x + wide * .42, h - tall * .74, x + wide, h));
                 for (const [dx, lean, pw, ph, tone] of [[-.46, -5, 15, .5, 2], [.42, 6, 14, .46, 1], [.02, 1, 19, .78, 0]]) { c.save(); c.translate(x + dx * wide, h); prism(p, 0, lean, pw, tall * ph, GEMS[tone]); c.restore(); }
             }
             p.out();
             // Broken columns lean in from in front, in twos and threes.
             const near = [['#E0C8CD', '#A992A4', '#6A5A73', '#FFE9DF'], ['#CDB3BE', '#947F93', '#5C4D66', '#F6DDD4']];
-            for (let i = 0; i < hollows + 1; i++) {
-                const at = w * (i + (i ? 0 : .12) - (i === hollows ? .1 : 0)) / hollows + (some(seed, i + 230) - .5) * 40, n = 2 + Math.floor(some(seed, i + 240) * 1.9);
+            for (let i = 0; i < hollows + 2; i++) {
+                const at = w * (i + .4) / (hollows + 2) + (some(seed, i + 230) - .5) * 40, n = 1 + Math.floor(some(seed, i + 240) * 3.4);
                 for (let k = 0; k < n; k++) { const pw = 25 + 9 * some(seed, i * 4 + k + 250), x = at + (k - (n - 1) / 2) * 27, tall = Math.min(h - 26, h * (.2 + .34 * some(seed, i * 4 + k + 260))); if (x < pw / 2 + 2 || x > w - pw / 2 - 2 || tall < 14) continue; hexagon(p, x, h - tall, pw, h + 1, near[k % 2]); }
             }
             // The top is level and sunlit: its upper edge is where paws land.
@@ -671,14 +673,14 @@
         for (const [f, from, to, ink] of [[-.5, .12, .7, 0], [-.18, .3, .95, 2], [.12, .1, .62, 2], [.4, .34, .92, 2]]) body.line(tone[ink], ink ? 2.6 : 3.4, bow(x + a * f, top + 12 - top * from * .3, x + a * f * .86, top * (1 - (from + to) / 2), x + a * f * 1.1, top * (1 - to)));
         body.fill(tone[2], oval(x, top, a * .81, a * .25)); body.fill(tone[3], oval(x - 1, top - 1, a * .74, a * .2)); body.line(tone[4], 1.8, oval(x - 1, top - 1, a * .46, a * .12)); body.line(tone[4], 1.6, oval(x - 1, top - 1, a * .18, a * .05));
     };
-    stand('stump', ({ body, tips, foot }, w, h, seed) => {
+    stand('stump', ({ side, body, tips, foot }, w, h, seed) => {
         const count = w < 108 ? 1 : w < 166 ? 2 : 3, top = TOP - h, wide = count === 1 ? w : w * (count === 2 ? .62 : .46);
         const order = count === 1 ? [0] : count === 2 ? [1, 0] : [0, 2, 1];
         // Roots spread along the ground on both sides, mossy where they leave the trunk.
         for (const s of [-1, 1]) {
-            const root = (up, out, wide, tone) => { const x0 = s * (w / 2 - 12), x1 = s * (w / 2 + out); body.fill(tone[2], soft([x0, -up, s * (w / 2 - 3), -up * .72, s * (w / 2 + out * .3), -up * .3 - 6, x1, -3, x1 + s * 4, 5, s * (w / 2 + out * .4), 8, x0, 8])); body.fill(s < 0 ? tone[0] : tone[1], soft([x0, -up + 6, s * (w / 2 - 4), -up * .64, s * (w / 2 + out * .28), -up * .26 - 4, x1 - s * 7, -3, s * (w / 2 + out * .35), 0, x0, -4])); body.line(tone[2], 2.4, bow(s * (w / 2 - 6), -up * .4, s * (w / 2 + out * .16), -9, s * (w / 2 + out * .6), -1)); };
+            const root = (up, out, wide, tone) => { const x0 = s * (w / 2 - 12), x1 = s * (w / 2 + out); side.fill(tone[2], soft([x0, -up, s * (w / 2 - 3), -up * .72, s * (w / 2 + out * .3), -up * .3 - 6, x1, -3, x1 + s * 4, 5, s * (w / 2 + out * .4), 8, x0, 8])); side.fill(s < 0 ? tone[0] : tone[1], soft([x0, -up + 6, s * (w / 2 - 4), -up * .64, s * (w / 2 + out * .28), -up * .26 - 4, x1 - s * 7, -3, s * (w / 2 + out * .35), 0, x0, -4])); side.line(tone[2], 2.4, bow(s * (w / 2 - 6), -up * .4, s * (w / 2 + out * .16), -9, s * (w / 2 + out * .6), -1)); };
             const up = Math.min(h * .42, 84); root(up * .66, 52, 0, BARK[1]); root(up, 28, 0, BARK[0]);
-            if (s < 0) { body.fill(LEAF[0], soft([-w / 2 + 8, -up * .8, -w / 2 - 4, -up * .56, -w / 2 - 17, -up * .22 - 5, -w / 2 - 30, -7, -w / 2 - 14, -7, -w / 2 - 2, -up * .3, -w / 2 + 8, -up * .4])); body.fill(LEAF[2], soft([-w / 2 + 6, -up * .78, -w / 2 - 4, -up * .56, -w / 2 - 16, -up * .24 - 5, -w / 2 - 24, -10, -w / 2 - 10, -up * .26, -w / 2 + 4, -up * .52])); }
+            if (s < 0) { side.fill(LEAF[0], soft([-w / 2 + 8, -up * .8, -w / 2 - 4, -up * .56, -w / 2 - 17, -up * .22 - 5, -w / 2 - 30, -7, -w / 2 - 14, -7, -w / 2 - 2, -up * .3, -w / 2 + 8, -up * .4])); side.fill(LEAF[2], soft([-w / 2 + 6, -up * .78, -w / 2 - 4, -up * .56, -w / 2 - 16, -up * .24 - 5, -w / 2 - 24, -10, -w / 2 - 10, -up * .26, -w / 2 + 4, -up * .52])); }
         }
         for (const i of order) {
             const x = count === 1 ? 0 : -w / 2 + wide / 2 + (w - wide) * i / (count - 1), near = i === order.at(-1), low = near ? 0 : 5 + some(seed, i) * 7;
@@ -837,17 +839,17 @@
         if (!o.quiet) for (let i = 0; i < 6; i++) { const q = (t * .2 + i * .17) % 1; even(Math.sin(i * 2.4) * 80 + Math.sin(t * 1.4 + i) * 9, -120 - q * 190, () => glint(c, 0, 0, 9 * Math.sin(q * Math.PI), '#FFE7A0')); }
     });
     // A clump of basalt columns with ridge flowers on top.
-    stand('basalt', ({ body, tips, foot }, w, h, seed) => {
+    stand('basalt', ({ side, body, tips, foot }, w, h, seed) => {
         const top = TOP - h, count = Math.max(3, Math.round(w / 29)), gap = w / count;
-        const hex = (x, y, pw, tones) => {
-            const a = pw / 2, d = pw * .17; body.fill(body.grad(0, y, 0, 0, tones[1], tones[1], '#6E5C72'), poly(x - a * .46, y + d, x + a * .5, y + d, x + a * .5, 5, x - a * .46, 5));
-            body.fill(body.grad(0, y, 0, 0, tones[0], '#B49AA8', '#86707F'), poly(x - a, y, x - a * .46, y + d, x - a * .46, 5, x - a, 3)); body.fill(body.grad(0, y, 0, 0, '#6C5B73', tones[2], STONE.deep), poly(x + a * .5, y + d, x + a, y, x + a, 3, x + a * .5, 5));
-            body.fill(tones[3], poly(x - a, y, x - a * .46, y - d, x + a * .5, y - d, x + a, y, x + a * .5, y + d, x - a * .46, y + d)); body.line('#FFF1E4', 1.8, line(x + a * .4, y - d, x - a * .46, y - d, x - a, y, x - a * .46, y + d));
-            for (let k = 0; k < 2; k++) { const yy = y * (.72 - k * .34) + some(seed, x + k) * 12; body.line('#4B3F55', 1.7, line(x - a, yy - d, x - a * .46, yy, x + a * .5, yy, x + a, yy - d)); }
+        const hex = (x, y, pw, tones, ink = body) => {
+            const a = pw / 2, d = pw * .17; ink.fill(ink.grad(0, y, 0, 0, tones[1], tones[1], '#6E5C72'), poly(x - a * .46, y + d, x + a * .5, y + d, x + a * .5, 5, x - a * .46, 5));
+            ink.fill(ink.grad(0, y, 0, 0, tones[0], '#B49AA8', '#86707F'), poly(x - a, y, x - a * .46, y + d, x - a * .46, 5, x - a, 3)); ink.fill(ink.grad(0, y, 0, 0, '#6C5B73', tones[2], STONE.deep), poly(x + a * .5, y + d, x + a, y, x + a, 3, x + a * .5, 5));
+            ink.fill(tones[3], poly(x - a, y, x - a * .46, y - d, x + a * .5, y - d, x + a, y, x + a * .5, y + d, x - a * .46, y + d)); ink.line('#FFF1E4', 1.8, line(x + a * .4, y - d, x - a * .46, y - d, x - a, y, x - a * .46, y + d));
+            for (let k = 0; k < 2; k++) { const yy = y * (.72 - k * .34) + some(seed, x + k) * 12; ink.line('#4B3F55', 1.7, line(x - a, yy - d, x - a * .46, yy, x + a * .5, yy, x + a, yy - d)); }
         };
         const tone = [STONE.lit, '#A08A9E', STONE.dark, '#F2DAD2'];
         // Broken ones step down to the ground on both sides.
-        for (const s of [-1, 1]) { const y1 = -Math.min(h * .3, 56) - some(seed, s + 3) * 9, y2 = -Math.min(h * .14, 24) - some(seed, s + 5) * 7; hex(s * (w / 2 + 8), y1, 25, tone); hex(s * (w / 2 + 30), y2, 23, ['#DCC2C9', '#AE97A8', '#66556F', '#FFE7DC']); }
+        for (const s of [-1, 1]) { const y1 = -Math.min(h * .3, 56) - some(seed, s + 3) * 9, y2 = -Math.min(h * .14, 24) - some(seed, s + 5) * 7; hex(s * (w / 2 + 8), y1, 25, tone, side); hex(s * (w / 2 + 30), y2, 23, ['#DCC2C9', '#AE97A8', '#66556F', '#FFE7DC'], side); }
         for (let i = 0; i < count; i++) hex(-w / 2 + gap * (i + .5), top + (Math.abs(i - (count - 1) / 2) < 1 ? 5 : 6 + some(seed, i) * 9), gap * 1.05, tone);
         if (w > 96) { const near = Math.max(2, count - 2), g = (w - gap * 1.1) / near; for (let i = 0; i < near; i++) hex(-w / 2 + gap * .55 + g * (i + .5), top * (.3 + some(seed, i + 40) * .26), Math.min(g * .92, 38), ['#DCC2C9', '#AE97A8', '#66556F', '#FFE7DC']); }
         // Warmth in the cracks at the foot.

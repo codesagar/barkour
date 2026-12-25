@@ -168,7 +168,7 @@ Object.assign(TrailArt.kinds, {
     // reaching out on both sides. The wings and rail ends stand outside the size the trail asked
     // for. Nothing there is solid, and they make a tall narrow one read as a jump, not a tower.
     fence(ctx, x, ground, w, h, o) {
-        const shake = TrailArt.rattle(o), W = TrailArt.WOOD, look = o.seed % 3, past = Math.max(10, 24 - (w - 58) * .1), hop = Math.abs(shake) * 9;
+        const shake = TrailArt.rattle(o), W = TrailArt.WOOD, look = Math.floor(TrailArt.pick(o.seed, 40) * 2.99), past = Math.max(10, 24 - (w - 58) * .1), hop = Math.abs(shake) * 9;
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w + 60);
         ctx.translate(x, ground); if (shake) ctx.rotate(shake * .012);
         TrailArt.stamp(ctx, `fence${w}x${h}s${look}`, -w / 2 - 78, -h - 4, w + 156, h + 26, c => {
@@ -343,7 +343,7 @@ Object.assign(TrailArt.kinds, {
     // One wall of packed snow, cut in blocks and laid like bricks however wide it is, with the
     // lit end toward the dog and loose snow banked against its foot. Flagged at both ends.
     snowwall(ctx, x, ground, w, h, o) {
-        const S = TrailArt.SNOW, shake = TrailArt.rattle(o), look = o.seed % 4, a = -w / 2, b = w / 2;
+        const S = TrailArt.SNOW, shake = TrailArt.rattle(o), look = Math.floor(TrailArt.pick(o.seed, 40) * 3.99), a = -w / 2, b = w / 2;
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w + 40);
         ctx.translate(x, ground);
         TrailArt.frost(ctx, `wall${w}x${h}s${look}`, a - 66, -h - 6, w + 132, h + 26, c => {
