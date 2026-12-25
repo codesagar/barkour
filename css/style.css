@@ -117,6 +117,8 @@ h1 em {color:#886344}
 .run-hint {bottom:max(16px,env(safe-area-inset-bottom))}
 /* On today's trails it stands in the sky just ahead of the dog (GameUI.placeHint). */
 .run-hint.ahead {left:var(--hint-x); bottom:calc(100% - var(--hint-y)); transform:none; transform-origin:0 100%; max-width:min(440px,calc(100% - var(--hint-x) - max(12px,env(safe-area-inset-right)))); font-size:clamp(17px,1.55vw,24px); text-align:left; text-wrap:balance; white-space:pre-line}
+/* On a phone it lies on the ground under the trail instead. */
+.run-hint.ahead.low {bottom:auto; top:var(--hint-y); transform-origin:0 0; max-width:calc(100% - var(--hint-x) - max(14px,env(safe-area-inset-right)))}
 /* The line of help waits, then turns gold for exactly as long as a press works. */
 .ring {display:none; flex-shrink:0; width:1.2em; height:1.2em; border-radius:50%; background:radial-gradient(closest-side,#FFF8E5 58%,transparent 62%),conic-gradient(#D9982B calc(var(--part,0)*1turn),#DCD0B4 0)}
 .run-hint:is([data-state=wait],[data-state=ready]) {display:flex; align-items:center; gap:10px; padding-left:12px; text-align:left}
@@ -205,7 +207,10 @@ h1 em {color:#886344}
 .setting-row {display:flex; align-items:center; justify-content:space-between; width:100%; min-height:60px; padding:10px 0; border-top:1px solid #DED8C7; border-radius:0; background:transparent; text-align:left; color:#354B40; cursor:pointer}
 .setting-row span {display:flex; flex-direction:column}
 .setting-row small {margin-top:3px; color:#59675E; font-size:13px}
-.setting-row input {width:22px; height:22px; accent-color:#365C4A}
+.setting-row input {appearance:none; -webkit-appearance:none; position:relative; flex-shrink:0; width:52px; height:30px; margin-left:16px; border-radius:15px; background:#A39B88; cursor:pointer; transition:background .15s}
+.setting-row input::after {content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#FFFDF6; transition:transform .15s}
+.setting-row input:checked {background:#365C4A}
+.setting-row input:checked::after {transform:translateX(22px)}
 
 /* Album and best runs */
 .records-card {width:min(680px,100%); text-align:left; padding-bottom:0}
@@ -396,6 +401,9 @@ h1 em {color:#886344}
  .hud-power {height:5px}
  .hud-act {height:32px; font-size:15px; padding:0 14px}
  .run-hint {bottom:max(6px,env(safe-area-inset-bottom)); padding:5px 16px; font-size:14.5px}
+ .run-hint.ahead.low {font-size:15px; padding:4px 14px; white-space:normal}
+ .run-hint.low:is([data-state=wait]) {padding-left:8px; gap:8px}
+ .run-hint.low:is([data-state=now],[data-state=ready]) {font-size:20px; padding:2px 16px}
  .countdown {font-size:64px; top:20%}
  .power-hud {top:42px; left:8px}
  .course-toast {top:auto; bottom:44px; font-size:13px}
@@ -433,6 +441,11 @@ h1 em {color:#886344}
  .lost-hearts svg {width:24px; height:24px}
  .shake-off .result-copy>.result-cheer {margin-top:2px; font-size:18px}
  .shake-off .result-copy>#resultMessage {margin-top:6px; font-size:15.5px}
+}
+/* The narrowest sideways phones: the line of the trail gives way, so that three figures of treats fit. */
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape) {
+ .hud-strip {gap:8px; padding:0 11px}
+ .progress-track {min-width:30px; margin:0 8px}
 }
 /* A sideways phone whose browser keeps its bars. */
 @media(max-height:360px) and (orientation:landscape) {
