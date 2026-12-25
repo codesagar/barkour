@@ -228,6 +228,31 @@ test('the forelegs stand under the front of the chest, and the upper arm never f
   }
 });
 
+const within = (shape, x, y) => shape.reduce((odd, [bx, by], i) => { const [ax, ay] = shape.at(i - 1); return (ay > y) !== (by > y) && x < ax + (y - ay) / (by - ay) * (bx - ax) ? !odd : odd; }, false);
+// The breast runs on into the foreleg, and the rump into the thigh: where a leg begins it
+// lies on the body exactly, and from there down it stretches like skin, never tearing open.
+test('the top of every leg stays sewn to the body, running, planting and leaping', () => {
+  for (const id of ['neet', 'buddy']) {
+    const shell = DOG_SHELL_DATA[id], mesh = DogShell.mesh(shell), scale = shell.scale;
+    for (const { pose } of motion(DOG_BODIES[id], 7.5, .2, shell.material).filter((_, i) => i % 5 === 0)) {
+      const v = DogShell.vertices(shell, pose).vertices, trunk = [pose.hip, pose.spineMid, pose.neckBase, pose.head], bones = mesh.parts.body.bones, pull = DogShell.pull(bones, trunk, scale);
+      const flow = shell.coat ? { amount: shell.coat * Math.min(1.5, pose.wind), beat: pose.time * 8 } : null;
+      for (const slot of ['foreNear', 'foreFar', 'hindNear', 'hindFar']) {
+        const part = mesh.parts[slot.slice(0, 4)], from = mesh.ranges[slot], at = i => ({ x: v[(from + i) * 5], y: v[(from + i) * 5 + 1] }), label = `${id} ${slot} ${pose.mode}`;
+        let held = 0;
+        part.points.forEach((p, i) => { if (p.grip === 0) { held++; DogShell.put(p.base, bones, pull, trunk, scale, flow, 0, 0); assert.ok(Math.hypot(DogShell.spot.x - at(i).x, DogShell.spot.y - at(i).y) < .01, `${label} has come off the body`); } });
+        assert.ok(held > 40, `${label} hangs on the body by ${held} points`);
+        const { cut, box } = shell.parts[slot.slice(0, 4)], painted = p => within(cut.keep, (p.u - box[0]) / cut.zoom + cut.at[0], (p.v - box[1]) / cut.zoom + cut.at[1]);
+        for (let k = 0; k < part.index.length; k += 3) {
+          const [i, j] = [part.index[k], part.index[k + 1]], a = part.points[i], b = part.points[j]; if (a.grip === 1 || !painted(a) || !painted(b)) continue;
+          const rest = Math.hypot(a.u - b.u, a.v - b.v) * scale, now = Math.hypot(at(i).x - at(j).x, at(i).y - at(j).y);
+          assert.ok(now < rest * 4, `${label} is stretched ${(now / rest).toFixed(1)} times`);
+        }
+      }
+    }
+  }
+});
+
 test('the dogs turn their legs over at nearly the same rate and cover the same ground', () => {
   for (const speed of [6, 7.5, 9]) {
     const v = speed * 60 * K, rate = body => v / DogRig.stride(v, body), gap = rate(DOG_BODIES.neet) / rate(DOG_BODIES.buddy);

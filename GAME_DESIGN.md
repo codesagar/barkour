@@ -27,12 +27,14 @@ The physics moves one point. A skeleton (`js/dog-rig.js`) follows that point and
 
 The forelegs hang where a real dog's do: the point of the shoulder sits at the front of the chest, a still dog's forepaws stand under it, and the elbow stays close to the ribs. The upper arm folds back as the legs gather but doesn't reach level at a run.
 
+Chest and leg are one skin. Trunk and legs come from one painting of the standing dog, and the top of each leg hangs on the ribs and hands over to the leg's own bones on the way down, so the throat runs into the breast and the breast into the foreleg as one line in every pose. The trunk under it gives way with the legs. Buddy's coat hangs over the join; Neet's is short, so the shape itself has to be right.
+
 - Paws stay where they land until they leave the ground. They land on trail only. Past the end of a ledge or ramp a leg reaches out into the drop.
 - The last half second of the countdown is the dog's start. It waits about 70 px behind the line, crouches, pushes off and crosses the line at full speed as play begins. The clock, trail and records start at the line as before.
 - Landings, ramps and hills move the body over several steps, never in one.
 - Where WebGL2 is missing, or while it is lost, the earlier sprite dogs are drawn and the countdown ends without a run-up.
 
-To add a dog, give it a build in `js/dog-body.js`, a part sheet and its fit in `scripts/build-dog-shells.py` and `js/dog-shell-data.js`. It then runs, leaps and lands with no code of its own.
+To add a dog, give it a build in `js/dog-body.js`, a part sheet, a painting of it standing and one of its trunk without legs, and their fit in `scripts/build-dog-shells.py` and `js/dog-shell-data.js`. It then runs, leaps and lands with no code of its own.
 
 Replays under older rules (`legacyRules`, `historicalDynamic`) keep the equal body and the instant leap.
 

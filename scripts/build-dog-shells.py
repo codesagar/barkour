@@ -7,7 +7,9 @@
     uv run scripts/build-dog-shells.py            # writes js/dog-art.js
     uv run scripts/build-dog-shells.py --check D  # also writes joint overlays into folder D
 
-Each sheet in new-assets/dog-rig/ holds one dog as separate parts on flat magenta. This
+Each sheet in new-assets/dog-rig/ holds one dog as separate parts on flat magenta. Trunk and
+legs are cut from paintings of the whole standing dog instead (`cut` in the shell data), so
+they match where they meet. This
 removes the magenta (keeping soft fur edges and unmixing the colour from them) and melts
 the tops of the legs and the back of the head into the body they move over. Long loose
 hair (`hair` in the shell data) is drawn here, strand by strand, in the coat's colours.
@@ -109,12 +111,47 @@ def paint_eye(head, shell):
     return head
 
 
+def cut(part):
+    """A part that comes from a painting of the whole standing dog instead of the part sheet."""
+    _, _, w, h = part['box']
+    (x, y), zoom = part['cut']['at'], part['cut']['zoom']
+    art = Image.open(root / 'new-assets' / 'dog-rig' / part['cut']['source']).convert('RGB')
+    return art.resize((w, h), Image.LANCZOS, box=(x, y, x + w / zoom, y + h / zoom))
+
+
+def trim(alpha, part):
+    """Keep what lies inside `keep` (points on the painting), with a soft edge: coat over the
+    same coat, so nothing shows where a leg's art ends on the body."""
+    x, y, w, h = part['box']
+    (ox, oy), zoom, soft = part['cut']['at'], part['cut']['zoom'], part['cut']['soft']
+    pad = soft * 3
+    mask = Image.new('L', (w + pad * 2, h + pad * 2), 0)
+    # Past the sides of the box the shape simply goes on, so only its top is softened too.
+    ImageDraw.Draw(mask).polygon([((px - ox) * zoom + pad, (py - oy) * zoom + pad) for px, py in part['cut']['keep']], fill=255)
+    inside = np.asarray(mask).astype(np.float32) / 255
+    inside[:pad + soft * 2] = 0
+    alpha[y:y + h, x:x + w] *= np.clip(blur(inside, soft)[pad:-pad, pad:-pad] * 1.25 - .12, 0, 1)
+
+
+def match_coat(colour, part):
+    """Bring a part painted later to the coat of the head: its dark hair to one hue (`hold` is
+    how firmly), its pale hair by a slight tint. Light and shade stay as painted."""
+    x, y, w, h = part['box']
+    art, coat = colour[y:y + h, x:x + w], part['coat']
+    tone = (art @ np.array([.3, .59, .11], np.float32))[..., None]
+    pale = np.clip((tone - 70) / 80, 0, 1)
+    dark = art + (tone * np.array(coat['dark'], np.float32) - art) * coat['hold']
+    colour[y:y + h, x:x + w] = np.clip(dark * (1 - pale) + art * np.array(coat['light'], np.float32) * pale, 0, 255)
+
+
 def with_faces(sheet, shell):
     """Add the repainted heads below the parts. They were painted at three times the size,
     centred on a square, so they drop back onto exactly the same pixels as the plain head."""
     x, y, w, h = shell['parts']['head']['box']
     wide = Image.new('RGB', shell['textureSize'], (255, 0, 255))
-    wide.paste(sheet, (0, 0))
+    for part in shell['parts'].values():
+        px, py, pw, ph = part['box']
+        wide.paste(cut(part) if 'cut' in part else sheet.crop((px, py, px + pw, py + ph)), (px, py))
     ex, ey, er = shell['eye']
     yy, xx = np.mgrid[0:h, 0:w]
     lid = np.clip((er - np.hypot(xx - (ex - x), yy - (ey - y))) / 8, 0, 1)
@@ -173,11 +210,15 @@ def build(name, shell):
     colour, alpha = key(sheet)
     colour = clean_edges(colour, alpha)
     for part in shell['parts'].values():
+        if 'keep' in part.get('cut', {}):
+            trim(alpha, part)
         for rule in part.get('fade', []):
             fade(alpha, part['box'], *rule)
         if 'tint' in part:                                # painted a shade off the coat it grows from
             x, y, w, h = part['box']
             colour[y:y + h, x:x + w] = np.clip(colour[y:y + h, x:x + w] * np.array(part['tint'], np.float32), 0, 255)
+        if 'coat' in part:
+            match_coat(colour, part)
     head = shell['parts']['head']
     for face in shell['faces'].values():
         dx, dy = face['at'][0] - head['box'][0], face['at'][1] - head['box'][1]
