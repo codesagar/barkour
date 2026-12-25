@@ -402,7 +402,7 @@ class GameUI {
     }
     lessonText(g, run, { kind, item, x, since }, speed) {
         const lesson = TRAIL_LESSONS[kind], dog = g.character;
-        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'From here you can carry on';
+        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'You can carry on from here';
         if (!lesson.wait) return lesson.text;
         // The press has been made: nothing more to say about this one.
         if (dog && (kind === 'ramp' || kind === 'spring' ? g.kickAt != null : (dog.isJumping || dog.planting > 0) && g.lastTakeoff?.distance > since)) return '';
