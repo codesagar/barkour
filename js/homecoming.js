@@ -220,6 +220,17 @@ class Homecoming {
         if (this.tape) for (const end of this.tape) end.draw(ctx, gate, 600, g.course.track.accent);
     }
     drawFront(ctx) {
+        // The wish came true: a few hearts rise over the dog who made it.
+        if (this.phase === 'home' && this.mate && this.game.wish?.true) {
+            const g = this.game, x = g.course.screenX(g.course.length, this.view) + this.mateAt - 40, ground = g.floorAt(g.course.length + this.mateAt, 600);
+            for (let i = 0; i < 5; i++) {
+                const t = this.quiet ? .35 + i * .1 : (this.time - .5 - i * .34) / 2.1; if (t <= 0 || t >= 1) continue;
+                const size = 15 + i * 5 % 9, grown = Math.min(1, t * 6); ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 3);
+                ctx.translate(x + (i % 3 - 1) * 44 + Math.sin(t * 5 + i * 2) * 12, ground - 196 - t * 150); ctx.scale(size * grown / 10, size * grown / 10);
+                ctx.beginPath(); ctx.moveTo(0, 8.5); ctx.bezierCurveTo(-15, -2, -8.5, -13, 0, -5.5); ctx.bezierCurveTo(8.5, -13, 15, -2, 0, 8.5); ctx.closePath();
+                ctx.lineJoin = 'round'; ctx.lineWidth = 3.4; ctx.strokeStyle = '#FFF8E5'; ctx.stroke(); ctx.fillStyle = '#E2513F'; ctx.fill(); ctx.restore();
+            }
+        }
         if (!this.paper?.length) return;
         for (const p of this.paper) {
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.down ? p.tilt : Math.sin(p.turn * .8 + p.tilt) * .9); ctx.scale(1, p.down ? .5 : Math.max(.18, Math.abs(Math.cos(p.turn))));

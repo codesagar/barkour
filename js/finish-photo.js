@@ -43,6 +43,7 @@ class FinishPhoto {
         const tenths = Math.round(seconds * 10);
         return `${Math.floor(tenths/600)}:${String(Math.floor(tenths%600/10)).padStart(2,'0')}.${tenths%10}`;
     }
+    static day(photo) { return Number(/-day-([2-4])$/.exec(photo.courseLayoutId || '')?.[1] || 1); }
     static description(photo) {
         const track = TRACKS.find(t=>t.id===photo.track);
         const name = photo.petLabel || photo.dog || (typeof PetManifest !== 'undefined' && PetManifest.presentationFor({assetId:photo.assetId}).displayName) || photo.assetId;
@@ -63,7 +64,7 @@ class FinishPhoto {
         const background=new Background(canvas);background.lowQuality=true;background.skyTop=600-ground;
         background.recovery=recovery;background.journeyProgress=1;
         // Photos of today's trails show the evening the dog ran home in. Earlier ones keep their light.
-        background.daylight=/-recovery-5(-day-\d)?$/.test(photo.courseLayoutId || '');background.day=Storage.layoutDay(photo.courseLayoutId);background.viewWidth=worldWidth;
+        background.daylight=/-recovery-5(-day-\d)?$/.test(photo.courseLayoutId || '');background.day=this.day(photo);background.viewWidth=worldWidth;
         background.draw(ctx,track,photo.distance,0);
         const pawX=worldWidth/2+(presentation.pawRoot.x-presentation.focusPoint.x)*sourceScale;
         // The postcard uses the same GOOD DOG gate as the live crossing. The
@@ -80,7 +81,7 @@ class FinishPhoto {
         ctx.textAlign='left';ctx.fillStyle='#526357';ctx.font='600 23px system-ui';ctx.fillText('BARKOUR  /  FINISH MOMENTS',52,802);
         ctx.fillStyle='#293f36';ctx.font='42px Georgia';ctx.fillText(`${photo.petLabel || photo.dog || asset.displayName || asset.name} · ${track.name}`,52,861);
         ctx.font='28px system-ui';ctx.fillStyle='#536458';
-        ctx.fillText(CONFIG.DIFFICULTY[photo.difficulty].LABEL + (recovery ? '' : ` · ${photo.control==='fixed'?'Fixed leap':'Tap / hold'}`),52,913);
+        ctx.fillText(CONFIG.DIFFICULTY[photo.difficulty].LABEL + (recovery ? typeof TrailDays!=='undefined'&&this.day(photo)>1 ? ` · ${TrailDays.name(track.id,this.day(photo))}` : '' : ` · ${photo.control==='fixed'?'Fixed leap':'Tap / hold'}`),52,913);
         ctx.font='23px system-ui';ctx.fillText(new Date(photo.created).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),52,957);
         ctx.textAlign='right';ctx.font='600 54px system-ui';ctx.fillStyle=track.accent;ctx.fillText(this.time(photo.seconds),1148,957);
         if (!requested || photo.assetAvailable === false) { ctx.textAlign='left';ctx.font='20px system-ui';ctx.fillStyle='#7d5d43';ctx.fillText('Archived photo · original companion art unavailable',52,987); }

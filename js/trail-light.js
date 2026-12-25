@@ -45,9 +45,9 @@ const TRAIL_LIGHT = Object.freeze({
     coast: [null,
         [[0, { from: .96 }], [.28, { from: .78 }], [.5, { from: .62 }], [.74, { from: .45 }], [1, { from: .1 }]],
         // Pink sand and a green sea, at the hottest hour.
-        [[0, { from: .1, sky: ['#12AEEA', '#84E4F6', '#FFF6E0'], far: '#92B8F2', near: '#46B878', rim: ['#C4D8FA', '#92DC9C'], sea: ['#0CA8B8', '#38DCC2'], wave: '#A4F4E2', glint: '#F0FFF4',
+        [[0, { from: .1, sky: ['#12AEEA', '#84E4F6', '#FFF6E0'], far: '#92B8F2', near: '#46B878', rim: ['#C4D8FA', '#92DC9C'], sea: ['#0CA0B4', '#22C2B2'], wave: '#A4F4E2', glint: '#F0FFF4',
             ground: ['#FFDCCA', '#F2AC96'], edge: '#FFF4EC', fleck: ['#FFF0E8', '#F0B4A0'], bank: ['#FBCDB8', '#ECA894', '#FFF2EA', '#DE9684', '#BC7470'] }],
-        [.6, { from: .5, sky: ['#1C94E4', '#A0DCF8', '#FFF0C8'], far: '#92AEEA', near: '#3EA87C', rim: ['#CAD0F4', '#8CD0A0'], sea: ['#0C98B4', '#34CCBC'], wave: '#98ECDE',
+        [.6, { from: .5, sky: ['#1C94E4', '#A0DCF8', '#FFF0C8'], far: '#92AEEA', near: '#3EA87C', rim: ['#CAD0F4', '#8CD0A0'], sea: ['#0C92B0', '#26BCB0'], wave: '#98ECDE',
             ground: ['#FFD4BE', '#EEA088'], edge: '#FFEEE0', fleck: ['#FFE8DC', '#ECAA94'], bank: ['#F9C4AC', '#E89E88', '#FFECDE', '#DA8E7A', '#B66C68'] }],
         [1, { from: .8, ground: ['#FFC8A8', '#E08E7C'], edge: '#FFE0C4', fleck: ['#FFDCC0', '#DE9A86'], bank: ['#F4B496', '#DC8E7E', '#FFDEC4', '#CC7E72', '#A05E62'] }]],
         // Dark water, a bright moon in it, and lanterns going up.
@@ -73,9 +73,9 @@ const TRAIL_LIGHT = Object.freeze({
         [.22, { from: .92, ...NIGHT, sun: [.7, 420, 110], sky: ['#1F6C80', '#8CB878', '#FFD26A'], cloud: ['#C8C87C', '#86A070'], ray: '#FFE08A24', stars: .3, moon: [.34, 360, 28], fireflies: .4, far: '#7CA45C', mid: '#4C8258', near: '#326654', rim: ['#B4CC74', '#6CA468'], trunk: '#3E4440', leaf: ['#36694C', '#4C8654', '#74A65C'], plant: '#22524A',
             ground: ['#9A9A5C', '#5A6A4A'], edge: '#AECC62', fleck: ['#B4B46C', '#728250'], bank: ['#746048', '#544E40', '#B4D268', '#48423A', '#343230'] }],
         [.55, { from: 1, ...NIGHT, sky: ['#0E2C5C', '#1F6A7C', '#8CCC94'], cloud: ['#3C7888', '#2A5C78'], stars: .85, moon: [.4, 176, 38], fireflies: 1, far: '#388070', mid: '#26625E', near: '#1B4C54', rim: ['#74B890', '#3C8272'], trunk: '#22343E', leaf: ['#1C4E50', '#28685C', '#3C8A6C'], plant: '#143C48',
-            ground: ['#5E8062', '#304E52'], edge: '#8CCC82', fleck: ['#789A70', '#426258'], bank: ['#4C5450', '#384248', '#94D28A', '#2E383E', '#202A32'] }],
+            ground: ['#5E8062', '#304E52'], edge: '#8CCC82', fleck: ['#789A70', '#426258'], bank: ['#665A6C', '#484462', '#98D88E', '#3E3A54', '#2C2A42'] }],
         [1, { from: 1, ...NIGHT, sky: ['#0A2050', '#1C5478', '#6CC0A4'], cloud: ['#2E6484', '#244E74'], stars: 1, moon: [.46, 112, 42], fireflies: 1, far: '#2E7270', mid: '#20565C', near: '#174252', rim: ['#64AC94', '#347672'], trunk: '#1C2E3C', leaf: ['#17444C', '#215C5A', '#327C6A'], plant: '#103444',
-            ground: ['#527460', '#28444E'], edge: '#7CC484', fleck: ['#6A8E6E', '#385858'], bank: ['#444C4E', '#303C44', '#86CC8C', '#28323C', '#1A2430'] }]]
+            ground: ['#527460', '#28444E'], edge: '#7CC484', fleck: ['#6A8E6E', '#385858'], bank: ['#5C5268', '#40405E', '#8ED294', '#363650', '#26263E'] }]]
     ],
     ember: [null,
         // From the last of the night to sunrise.

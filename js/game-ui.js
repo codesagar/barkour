@@ -19,6 +19,7 @@ const TRAIL_LESSONS = Object.freeze({
 
 // Where each rosette hangs, by its letter in the trail's score (TRAIL_SCORES) and what stands there.
 const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High over the ramp', S: 'Off the top stair', P: { searock: 'Over the tide rocks', column: 'Off the last column', any: 'Over the stones' }, M: { vent: 'High over the vents', any: 'High over the mushrooms' },
+    L: { wash: 'High over the lake', melt: 'High over the icy lake', tide: 'High over the lagoon', brook: 'High over the pool', fissure: 'High over the glowing lake' },
     '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
@@ -38,18 +39,21 @@ class GameUI {
         this.elements = {};
         for (const id of ['stage','adventureMenu','loadingScreen','gameHUD','powerHUD','courseToast','countdown','runHint',
             'runHintText','runHintRing','hazardCue','resultPanel','resultCard','pausePanel','recordsPanel','optionsPanel','playButton','pauseButton','soundButton','hudHearts','hudAct','hudRosettes','hudTreats','hudTreatCount',
-            'hudPower','hudPowerFill','progressFill','progressBar','progressPaw','progressBowl','destinationRegion','destinationName','destinationTag','trailTally'])
+            'hudPower','hudPowerFill','progressFill','progressBar','progressPaw','progressBowl','destinationRegion','destinationName','destinationTag','trailTally','dayTitle','dayName','dayWish','pauseMessage'])
             this.elements[id] = document.getElementById(id);
         this.buildChoices();
         const on = (id, callback) => document.getElementById(id).addEventListener('click', () => callback());
         on('playButton', () => game.startGame());
         on('pauseButton', () => game.pause());
         on('resumeButton', () => game.resume());
-        on('pauseRestartButton', () => game.startGame(game.runContext?.kind === 'practice' ? {practiceId:game.runContext.practiceId} : {}));
+        on('pauseRestartButton', () => game.startGame(game.runContext?.kind === 'practice' ? {practiceId:game.runContext.practiceId} : {day:game.course.day}));
         on('soundButton', () => { game.audio.toggle(); this.updateSound(); });
         on('carryOnButton', () => game.carryOn());
-        on('easeButton', () => { game.selectedSpeedIndex = 0; Storage.write('barkour_difficulty', 'EASY'); this.updateSelection(); game.startGame(); });
-        on('retryButton', () => game.startGame(game.runContext?.kind === 'practice' ? {retry:true,practiceId:game.runContext.practiceId} : {retry:true}));
+        on('easeButton', () => { game.selectedSpeedIndex = 0; Storage.write('barkour_difficulty', 'EASY'); this.updateSelection(); game.startGame({day:game.course?.day}); });
+        // Home, the next day is up; out of hearts, the same one is tried again.
+        on('retryButton', () => game.startGame(game.runContext?.kind === 'practice' ? {retry:true,practiceId:game.runContext.practiceId} : game.state === 'COMPLETE' ? {} : {retry:true,day:game.course.day}));
+        on('sameDayButton', () => game.startGame({retry:true,day:game.course.day}));
+        document.querySelectorAll('.day-button').forEach(button => button.addEventListener('click', () => this.nextDay()));
         on('practiceButton', () => { if (game.lastFailure?.practiceId) game.startGame({practiceId:game.lastFailure.practiceId}); });
         on('fullTrailButton', () => game.startGame());
         on('menuButton', () => game.returnToMenu());
@@ -168,35 +172,58 @@ class GameUI {
             button.innerHTML = `<canvas class="track-view" width="400" height="140" aria-hidden="true"></canvas><canvas class="track-photo hidden" width="132" height="120" aria-hidden="true"></canvas><span class="track-label">${track.name}</span><span class="track-meta"><canvas class="track-rosettes" width="150" height="48" aria-hidden="true"></canvas><span class="track-stars"></span></span>`;
             button.addEventListener('click', () => game.selectTrack(index));
             document.getElementById('trackChoices').appendChild(button);
-            const ctx = button.querySelector('canvas').getContext('2d'); ctx.scale(.25, .25); ctx.translate(0, -155);
-            game.background.draw(ctx, track, 0, 0);
-            // What only this trail has.
-            if (track.id === 'coast') TrailArt.obstacle(ctx, 'crabs', 1240, 600, 340, 240, { time: 0, seed: 1, settled: true, quiet: true, ago: Infinity });
-            else if (track.id === 'forest') { ctx.translate(1240, 600); ctx.scale(2.9, 2.9); TrailArt.mushroom(ctx, 0, 0, 110, { ready: true, time: 0, quiet: true }); }
-            else Art.obstacle(ctx, track.types[0], 1240, 600, 160, 220);
+            this.paintCard(button, track, 1);
         });
     }
-    // What has been done on a trail in a mode: the best record that still counts, and rosettes ever brought home.
-    trailProgress(track, difficulty, records = Storage.getTodaysRecords()) {
-        return { record: records[Storage.recordKey(track.id, difficulty)] || null, rosettes: Storage.getRosettes(track.id, difficulty, Storage.todaysLayout(track.id)) };
+    // What has been done on a trail in a mode, on the day that is up there: the best record that still counts, and rosettes ever brought home.
+    trailProgress(track, difficulty, records = Storage.getTodaysRecords(), day = Storage.getDays(track.id, difficulty).up) {
+        return { record: records[Storage.recordKey(track.id, difficulty, 'fixed', day)] || null, rosettes: Storage.getRosettes(track.id, difficulty, Storage.todaysLayout(track.id, day)) };
+    }
+    // The other dog, who waits past the gate and has a wish for the day.
+    friend() { const game = this.game, asset = game.dogSprites.find((_, i) => i !== game.selectedCharacterIndex); return asset ? asset.displayName || asset.assetId : ''; }
+    // The day that is up on the chosen trail, by name, with a dot for each of the four.
+    updateDay() {
+        const game = this.game, track = TRACKS[game.selectedTrackIndex], days = Storage.getDays(track.id, game.speedOptions[game.selectedSpeedIndex]), many = days.open > 1, name = TrailDays.name(track.id, days.up);
+        const wishes = days.home[days.up - 1] || days.up > 1 ? 2 - days.wishes[days.up - 1] : 0;
+        this.elements.stage.classList.toggle('has-days', many);
+        document.querySelectorAll('.day-button').forEach(button => {
+            button.innerHTML = `<b>${name}</b><i aria-hidden="true">${days.home.map((n, i) => `<s class="${i + 1 === days.up ? 'up' : ''} ${n ? 'home' : ''} ${i < days.open ? '' : 'shut'}"></s>`).join('')}</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+            button.setAttribute('aria-label', `${name}, day ${days.up} of 4 on this trail. ${days.open > 1 ? 'Press for the next day.' : ''}`);
+        });
+        this.text('destinationTag', many ? wishes ? `${this.friend()} has a wish today.` : 'Every wish came true.' : track.tag);
+    }
+    nextDay() {
+        const game = this.game, track = TRACKS[game.selectedTrackIndex], difficulty = game.speedOptions[game.selectedSpeedIndex], days = Storage.getDays(track.id, difficulty);
+        if (days.open < 2) return; Storage.saveDays(track.id, difficulty, { ...days, up: days.up % days.open + 1 }); this.updateSelection();
+    }
+    // The little picture on a trail's card, in the light of the day that is up there.
+    paintCard(button, track, day) {
+        if (button.dataset.day === String(day)) return; button.dataset.day = String(day);
+        const { background } = this.game, was = background.day, ctx = button.querySelector('canvas').getContext('2d');
+        ctx.setTransform(.25, 0, 0, .25, 0, -38.75); background.day = day; background.draw(ctx, track, 0, 0); background.day = was;
+        // What only this trail has.
+        if (track.id === 'coast') TrailArt.obstacle(ctx, 'crabs', 1240, 600, 340, 240, { time: 0, seed: 1, settled: true, quiet: true, ago: Infinity });
+        else if (track.id === 'forest') { ctx.translate(1240, 600); ctx.scale(2.9, 2.9); TrailArt.mushroom(ctx, 0, 0, 110, { ready: true, time: 0, quiet: true }); }
+        else Art.obstacle(ctx, track.types[0], 1240, 600, 160, 220);
     }
     updateTrails() {
         const difficulty = this.game.speedOptions[this.game.selectedSpeedIndex], mode = CONFIG.DIFFICULTY[difficulty].LABEL, records = Storage.getTodaysRecords(), photos = Storage.getFittedFinishPhotos();
         let home = 0, finished = 0;
         this.freshPhotos = [];
         document.querySelectorAll('.track-choice').forEach((button, i) => {
-            const track = TRACKS[i], { record, rosettes } = this.trailProgress(track, difficulty, records), count = rosettes.filter(Boolean).length, stars = record?.stars || 0;
-            home += count; finished += Number(Boolean(record));
+            const track = TRACKS[i], { up } = Storage.getDays(track.id, difficulty), { record, rosettes } = this.trailProgress(track, difficulty, records, up), count = rosettes.filter(Boolean).length, stars = record?.stars || 0;
+            home += [1, 2, 3, 4].reduce((sum, day) => sum + Storage.getRosettes(track.id, difficulty, Storage.todaysLayout(track.id, day)).filter(Boolean).length, 0); finished += Number(Boolean(record) || up > 1);
+            this.paintCard(button, track, up);
             const ctx = button.querySelector('.track-rosettes').getContext('2d'); ctx.clearRect(0, 0, 150, 48);
             rosettes.forEach((found, slot) => GameUI.rosette(ctx, 25 + slot * 50, 24, 21, track.id, found ? 'found' : 'missing'));
-            button.querySelector('.track-stars').textContent = record ? this.stars(stars) : 'New';
+            button.querySelector('.track-stars').innerHTML = record ? this.stars(stars) : up > 1 ? 'New<span class="roomy"> day</span>' : 'New';
             button.classList.toggle('finished', Boolean(record));
-            button.setAttribute('aria-label', `${track.name}: ${track.tag}. ${record ? `Finished in ${mode} with ${stars} of 3 stars` : `Not finished in ${mode} yet`}, ${count} of 3 rosettes home.`);
+            button.setAttribute('aria-label', `${track.name}${up > 1 ? `, ${TrailDays.name(track.id, up)}` : ''}: ${track.tag}. ${record ? `Finished in ${mode} with ${stars} of 3 stars` : `Not finished in ${mode} yet`}, ${count} of 3 rosettes home.`);
             const photo = photos.find(item => item.track === track.id), view = button.querySelector('.track-photo');
             const fresh = photo && view.dataset.photo !== String(photo.created); if (fresh) this.freshPhotos.push([view, photo]);
             view.classList.toggle('hidden', !photo || fresh);
         });
-        this.text('trailTally', finished ? `${home} of ${TRACKS.length * 3} rosettes home in ${mode}` : 'Any order. About a minute each.');
+        this.text('trailTally', finished ? `${home} rosette${home === 1 ? '' : 's'} home in ${mode}` : 'Any order. About a minute each.');
         this.developPhotos();
         const known = Object.keys(Storage.getV4Records()).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
         const title = known ? 'Small paws. <br><em>Big adventures.</em>' : 'One press. <br><em>One big leap.</em>', h1 = document.getElementById('menuTitle');
@@ -241,8 +268,8 @@ class GameUI {
         document.querySelectorAll('.track-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedTrackIndex));
         const row = document.getElementById('trackChoices'), card = row.children[game.selectedTrackIndex]; // upright on a phone the row is wider than the screen
         if (card && row.scrollWidth > row.clientWidth) row.scrollLeft = card.offsetLeft - row.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
-        this.text('destinationRegion', track.region); this.text('destinationName', track.name); this.text('destinationTag', track.tag);
-        if (game.state === 'START' || game.state === 'LOADING') this.updateTrails();
+        this.text('destinationRegion', track.region); this.text('destinationName', track.name); this.updateDay();
+        if (game.state === 'START' || game.state === 'LOADING') { this.updateTrails(); game.background.day = Storage.getDays(track.id, game.speedOptions[game.selectedSpeedIndex]).up; }
         this.elements.stage.style.setProperty('--accent', track.accent);
         this.elements.stage.classList.toggle('night-theme', track.id === 'ember');
     }
@@ -263,7 +290,8 @@ class GameUI {
         this.show('pausePanel', state === 'PAUSED');
         if (state === 'START') this.show('optionsPanel', false);
         this.show('resultPanel', ended && !waiting);
-        this.show('countdown', state === 'COUNTDOWN');
+        this.show('countdown', state === 'COUNTDOWN'); this.showDay(state === 'COUNTDOWN');
+        if (state === 'PAUSED') this.text('pauseMessage', this.wishLine() || 'The trail will be right here.');
         this.show('courseToast', false); this.hint(''); this.show('hazardCue',false);
         if (state === 'START') { this.show('recordsPanel', false); this.titleLine = 0; this.updateSelection(); }
         if (ended && !waiting) this.showResult();
@@ -277,6 +305,16 @@ class GameUI {
         }
         else if (['COUNTDOWN','PLAYING'].includes(state)) this.focus('gameCanvas');
         else if (state === 'START') this.focus('playButton');
+    }
+    // What the dog past the gate is hoping for on this run, and whether it has come true yet.
+    wishLine() {
+        const { wish } = this.game; if (!wish) return ''; const line = wish.text('ask', this.game);
+        return wish.true ? `${this.friend()}’s wish has come true.` : `${this.friend()}’s wish: ${this.say(line)}.`;
+    }
+    // Under the count: which day it is, and the wish. Not on a quick second try, and not on anybody's first run.
+    showDay(counting) {
+        const g = this.game, days = counting && g.countdown > 1 && g.course?.fitted && g.days, on = Boolean(days && (days.open > 1 || g.wish)); this.show('dayTitle', on); if (!on) return;
+        this.text('dayName', TrailDays.name(g.course.track.id, g.course.day)); this.text('dayWish', this.wishLine()); this.elements.dayWish.classList.toggle('hidden', !g.wish);
     }
     stars(count) { const n = Math.max(0, Math.min(3, Math.floor(Number(count) || 0))); return '★'.repeat(n) + '☆'.repeat(3 - n); }
 
@@ -516,6 +554,7 @@ class GameUI {
     runStory() {
         const g = this.game, name = g.character.asset.displayName || g.character.asset.assetId, course = g.course, say = [], add = (weight, kind, text) => say.push({ weight, kind, text }), count = GameUI.count;
         const kicks = course.surfaces.filter(s => s.kicked).length, ledges = course.platforms.filter(p => !p.front), crossed = this.run?.course === course ? this.run.ledges.size : 0;
+        if (g.wish?.true) add(110, 'wish', `${`${this.friend()}’s wish came true.`.replace(/ /g, '\u00a0')} ${g.wish.text('done', g).replace(/ /g, '\u00a0')}`);
         const whisker = course.obstacles.find(o => o.passed && !o.hit && !o.gap && !o.over && o.spare < 6);
         if (!g.damage && g.souvenirs === 3) add(100, 'perfect', 'Every rosette and not one bump. What a run.');
         if (!g.damage) add(90, 'clean', 'Not one bump, from the gate to home.');
@@ -532,7 +571,7 @@ class GameUI {
         if (g.damage >= 6) add(35, 'bumps', `Bumps and all, ${name} never stopped running.`);
         add(10, 'home', `${name} made it home.`);
         say.sort((a, b) => b.weight - a.weight);
-        const pick = say[0].kind === this.lastStory && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
+        const pick = say[0].kind === this.lastStory && say[0].kind !== 'wish' && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
         return pick.text;
     }
     // The last bump in words, from what the game found out about it: `tip` looks back in a glance
@@ -582,13 +621,14 @@ class GameUI {
         document.getElementById('easeButton').classList.toggle('hidden', !(fitted && !finished && !g.checkpoint && g.selectedSpeedIndex > 0));
         document.getElementById('retryButton').classList.remove('primary-button');
         for (const id of ['lostHearts', 'resultCheer']) document.getElementById(id).classList.toggle('hidden', !(fitted && !finished));
+        document.getElementById('sameDayButton').classList.toggle('hidden', !(fitted && finished && g.days));
         if (!fitted) return this.showOlderResult();
         const next = document.getElementById('nextButton'), retry = document.getElementById('retryButton');
         next.classList.toggle('hidden', !finished);
         for (const id of ['practiceButton', 'fullTrailButton']) document.getElementById(id).classList.add('hidden');
         if (finished) this.showHome(next, retry);
         else {
-            document.getElementById('resultTitle').textContent = 'Out of hearts.';
+            document.getElementById('resultTitle').textContent = 'Out of hearts.'; document.getElementById('resultCheer').textContent = g.flag?.beaten && !g.flag.home ? 'Further than ever.' : 'Shake it off.';
             document.getElementById('resultMessage').textContent = this.say(this.failureTip());
             document.getElementById('lostHearts').innerHTML = HEART.repeat(g.maxHearts);
             retry.innerHTML = g.checkpoint ? 'Start over' : 'Try again'; retry.removeAttribute('aria-label'); retry.className = g.checkpoint ? 'secondary-button' : 'primary-button';
@@ -596,8 +636,8 @@ class GameUI {
         this.updateSelection();
     }
     static rosettePlace(course, prize) {
-        const score = TRAIL_SCORES[course.track.id], skin = TRAIL_SKINS[course.track.id], letter = score?.rosettes[prize.slot], places = ROSETTE_PLACES[letter];
-        return (typeof places === 'object' ? places[{ '=': skin.ledge, W: skin.giant, M: skin.spring, P: skin.P }[letter]] || places.any : places) || course.beatById[prize.beatId]?.name || '';
+        const skin = TRAIL_SKINS[course.track.id], letter = course.score?.rosettes[prize.slot], places = ROSETTE_PLACES[letter];
+        return (typeof places === 'object' ? places[{ '=': skin.ledge, W: skin.giant, M: skin.spring, P: skin.P, L: skin.G }[letter]] || places.any : places) || course.beatById[prize.beatId]?.name || '';
     }
     showHome(next, retry) {
         const g = this.game, course = g.course, name = g.character.asset.displayName || g.character.asset.assetId, count = GameUI.count;
@@ -617,12 +657,13 @@ class GameUI {
             item.className = found || had ? 'earned' : ''; item.append(icon, title, note); list.appendChild(item);
         }
         const best = Storage.recordsComparable(g.previousRecord, g.runContext) ? g.previousRecord : null, score = Math.floor(g.score);
-        document.getElementById('resultTally').innerHTML = `Score <b>${score.toLocaleString()}</b> · ${!best ? 'first time home on this trail' : score > best.score ? 'your best yet' : `best so far <b>${Math.floor(best.score).toLocaleString()}</b>`}`;
-        // Anything still to earn here makes another run as good an answer as the next trail.
-        const missing = [0, 1, 2].filter(slot => !now.includes(slot) && !before[slot]).length, stars = 3 - Math.max(best?.stars || 0, g.result.stars), left = missing ? `${count(missing)} rosette${missing > 1 ? 's' : ''} left` : stars ? `${count(stars)} star${stars > 1 ? 's' : ''} left` : '';
+        document.getElementById('resultTally').innerHTML = `Score <b>${score.toLocaleString()}</b> · ${!best ? course.day > 1 ? `first time home, ${TrailDays.name(course.track.id, course.day)}` : 'first time home on this trail' : score > best.score ? 'your best yet' : `best so far <b>${Math.floor(best.score).toLocaleString()}</b>`}`;
+        // Another run is another day. One that has just opened, or still has something to bring home, is as good an answer as the next trail.
+        const { difficulty } = g.runContext, days = g.daysNow || Storage.getDays(course.track.id, difficulty), day = days.up, ahead = this.trailProgress(course.track, difficulty, undefined, day);
+        const title = TrailDays.name(course.track.id, day), up = `${days.home[day - 1] ? 'Up next' : 'New day'}: ${title}`, left = days.wishes[day - 1] < 2 || !ahead.rosettes.every(Boolean) || (ahead.record?.stars || 0) < 3;
         const track = TRACKS[(g.selectedTrackIndex + 1) % TRACKS.length];
         next.innerHTML = `<span>Next<small>${track.name}</small></span>`; next.setAttribute('aria-label', `Next trail: ${track.name}`);
-        retry.innerHTML = left ? `<span>Run again<small>${left}</small></span>` : 'Run again'; retry.setAttribute('aria-label', left ? `Run again: ${left}` : 'Run again'); retry.className = left ? 'primary-button' : 'secondary-button';
+        retry.innerHTML = `<span>Run again<small>${up}</small></span>`; retry.setAttribute('aria-label', `Run again. ${up}`); retry.className = left ? 'primary-button' : 'secondary-button';
     }
     showOlderResult() {
         const g = this.game, finished = g.state === 'COMPLETE', practicing = g.runContext?.kind === 'practice';
@@ -670,7 +711,8 @@ class GameUI {
         if(document.getElementById('finishAlbum').open) this.drawFinishAlbum();
         const current = Storage.getTodaysRecords(), earlier = Storage.getEarlierRecords(), modes = this.game.speedOptions, cell = record => record
             ? `<span role="img" aria-label="${record.stars} of 3 stars">${this.stars(record.stars)}</span>${Math.floor(record.score).toLocaleString()}<small>${FinishPhoto.time(record.time)}</small>` : '–';
-        document.getElementById('recordsList').innerHTML = `<details open><summary>Best runs</summary><table class="best-runs"><thead><tr><th><span class="sr-only">Trail</span></th>${modes.map(mode => `<th scope="col">${CONFIG.DIFFICULTY[mode].LABEL}</th>`).join('')}</tr></thead><tbody>${TRACKS.map(track => `<tr><th scope="row">${track.name}</th>${modes.map(mode => `<td>${cell(current[Storage.recordKey(track.id, mode)])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`
+        const best = (track, mode) => [1, 2, 3, 4].map(day => current[Storage.recordKey(track.id, mode, 'fixed', day)]).filter(Boolean).sort((a, b) => b.score - a.score)[0];
+        document.getElementById('recordsList').innerHTML = `<details open><summary>Best runs</summary><table class="best-runs"><thead><tr><th><span class="sr-only">Trail</span></th>${modes.map(mode => `<th scope="col">${CONFIG.DIFFICULTY[mode].LABEL}</th>`).join('')}</tr></thead><tbody>${TRACKS.map(track => `<tr><th scope="row">${track.name}</th>${modes.map(mode => `<td>${cell(best(track, mode))}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`
             + (earlier.length ? `<details><summary>Earlier trails</summary><p class="muted">The trails have changed since these runs, so they are kept apart.</p>${GameUI.earlierRuns(earlier, count => this.stars(count))}</details>` : '');
         this.show('recordsPanel', true); document.querySelector('.header-actions').inert = true; this.elements.adventureMenu.inert = true; this.focus('closeRecordsButton');
     }

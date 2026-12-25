@@ -182,14 +182,17 @@ class Game {
     // the dog has once come home, where the furthest one ended. It stands on dry, level ground.
     plantFlag(days) {
         const best = days.best[this.course.day - 1], { length, obstacles } = this.course; if (best < length * .08 || best > length * .95) return null;
-        let x = best + 40; for (const o of obstacles) if (!o.smash && Math.abs(o.meetX - x) < o.width / 2 + 90) x = o.meetX + o.width / 2 + 90;
-        for (const p of this.course.platforms) if (x > p.worldStart - 60 && x < p.worldEnd + 60) x = p.worldEnd + 60;
+        let x = best + 40;
+        for (let moved = true; moved;) {
+            const o = obstacles.find(o => !o.smash && Math.abs(o.meetX - x) < o.width / 2 + 89), p = o ? null : this.course.platforms.find(p => x > p.worldStart - 60 && x < p.worldEnd + 59);
+            moved = Boolean(o || p); if (o) x = o.meetX + o.width / 2 + 90; else if (p) x = p.worldEnd + 60;
+        }
         return x < length * .97 ? { x, home: days.home[this.course.day - 1] > 0, at: null } : null;
     }
-    // Past the flag: further than ever, or, once the trail has been brought home, further without a bump.
+    // Past the flag: further than ever, or, once this day has been brought home, further without a bump.
     passFlag() {
         const flag = this.flag; if (!flag || flag.at !== null || this.distance < flag.x) return; flag.at = this.playTime;
-        if (!flag.home || !this.damage) { flag.beaten = true; this.audio.play('streak', 5); this.cheer = { words: 'Further than ever!', at: Math.max(this.playTime, this.rosetteAt + 1.8) }; }
+        if (!flag.home || !this.damage) { flag.beaten = true; this.audio.play('streak', 5); this.say(flag.home ? 'Best start yet!' : 'Further than ever!', 1.3); }
     }
     // The end of a run on this day, home or not: what it adds to the days, and which day is up next.
     closeDay(home) {
@@ -488,11 +491,13 @@ class Game {
         if (o.tutorial && !this.firstCleared) { this.firstCleared = true; this.notify('Good dog!', true); }
     }
     // Said beside the dog the moment it comes true.
-    wishTrue() { this.audio.play('streak', 10); this.cheer = { words: 'Wish come true!', at: Math.max(this.playTime, this.rosetteAt + 1.8) }; }
+    wishTrue() { this.audio.play('streak', 10); this.say('Wish come true!', 1.3); }
+    // One good word at a time by the dog's head, after the line about a rosette. The rare ones stay longer and are not talked over.
+    say(words, last = 0) { if (last || !(this.playTime < this.cheer?.at + this.cheer?.last)) this.cheer = { words, last, at: Math.max(this.playTime, this.rosetteAt + 1.8) }; }
     // Ten things in a row without a touch bring a lost heart back.
     heartBack() {
         if (this.forgivingExplorer || this.hearts >= this.maxHearts) return;
-        this.hearts++; this.cheer.words = 'A heart back!';
+        this.hearts++; this.say('A heart back!');
     }
     // Paws leave the ground ('off') or come down ('down', with the speed of the fall): the
     // moment for a thump and a kick of dust. Presentation only.
@@ -503,7 +508,7 @@ class Game {
     }
     praise(kind) {
         this.lastPraise = { kind, at: this.playTime }; if (kind !== 'kick') this.audio.play(kind, this.streak);
-        const words = kind === 'whisker' ? 'Close one!' : STREAKS[this.streak]; if (words && kind !== 'kick') this.cheer = { words, at: Math.max(this.playTime, this.rosetteAt + 1.8) }; // one good word at a time
+        const words = kind === 'whisker' ? 'Close one!' : STREAKS[this.streak]; if (words && kind !== 'kick') this.say(words);
     }
     // Running into something. Explorer always carries on; the thing gives way, never the run.
     bump(o) {
@@ -854,13 +859,14 @@ class Game {
             ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
         }
         this.background.draw(ctx, undefined, this.background.distance - lag);
-        if (lean) ctx.translate(-lean, 0);
+        this.leftEdge = lean; if (lean) ctx.translate(-lean, 0);
         const fitted = this.course.fitted && typeof TrailArt !== 'undefined', quiet = this.reducedMotion || this.lowQuality;
         const ago = at => at === undefined ? Infinity : this.playTime - at;
         Art.destinationEvent?.(ctx, this.course, at, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
         Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id, this.background.light);
         this.drawFinish(ctx, at);
         if (fitted) {
+            if (this.flag) { const x = this.course.screenX(this.flag.x, at); if (x > -120 && x < this.viewWidth + 120) TrailArt.flag(ctx, x, this.course.groundAt(this.flag.x), { time: this.playTime, passed: this.flag.at, quiet }); }
             for (const bowl of this.course.bowls) { const x = this.course.screenX(bowl.worldX, at); if (x > -120 && x < this.viewWidth + 120) TrailArt.bowl(ctx, x + 40, this.course.groundAt(bowl.worldX), { reached: bowl.reached, time: this.playTime, track: this.course.track.id, quiet }); }
             for (const o of this.course.obstacles) if (o.gap) { const x = this.course.screenX(o.worldX, at); if (x + o.width / 2 > -60 && x - o.width / 2 < this.viewWidth + 60) TrailArt.gap(ctx, o.type, x - o.width / 2, x + o.width / 2, o.baseY, { time: this.playTime, seed: o.seed, crossing: Boolean(o.crossing), quiet }); }
             for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < this.viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'back', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
@@ -985,7 +991,7 @@ class Game {
     drawPraise(ctx, at, dogY, quiet) {
         const since = this.struck ? this.playTime - this.struck.at + (this.homecoming?.view === undefined ? 0 : this.homecoming.time) : 9; // the run's clock stops with the last heart
         if (since < .3) TrailArt.bump?.(ctx, this.course.screenX(this.struck.worldX, at), this.struck.y, since, quiet);
-        if (this.state === 'PLAYING' && this.playTime >= this.cheer?.at && this.playTime - this.cheer.at < .8) TrailArt.cheer?.(ctx, this.character.x + 74, dogY - this.character.size * .78, this.cheer.words, this.playTime - this.cheer.at, quiet);
+        if (this.state === 'PLAYING' && this.playTime >= this.cheer?.at && this.playTime - this.cheer.at < Math.max(.8, this.cheer.last)) TrailArt.cheer?.(ctx, this.character.x + 74, dogY - this.character.size * .78, this.cheer.words, this.playTime - this.cheer.at, quiet, this.cheer.last || undefined, this.leftEdge);
     }
     drawFinish(ctx, at = this.viewDistance) {
         const x = this.course.screenX(this.course.length, at);

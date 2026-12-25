@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Barkour — Small paws. Big adventures.</title>
-    <link rel="stylesheet" href="css/style.css?v=af62c4e79161">
+    <link rel="stylesheet" href="css/style.css?v=b35d23487ca8">
 
     <!-- Adventure is entirely local; legacy account code is preserved but not loaded. -->
 </head>
@@ -36,8 +36,8 @@
                         <button id="playButton" class="primary-button">Go <span aria-hidden="true">→</span></button>
                     </div>
                 </div>
-                <div class="destination-caption"><span id="destinationRegion"></span><h2 id="destinationName"></h2><p id="destinationTag"></p></div>
-                <div class="trail-picker"><div class="trail-picker-label"><span>Choose a trail</span><span id="trailTally"></span></div><div id="trackChoices" class="track-choices" role="group" aria-label="Choose a trail"></div></div>
+                <div class="destination-caption"><span id="destinationRegion"></span><h2 id="destinationName"></h2><p id="destinationTag"></p><button class="day-button"></button></div>
+                <div class="trail-picker"><div class="trail-picker-label"><span>Choose a trail</span><span id="trailTally"></span><button class="day-button"></button></div><div id="trackChoices" class="track-choices" role="group" aria-label="Choose a trail"></div></div>
             </section>
             <section id="gameHUD" class="game-hud hidden" aria-label="This run">
                 <div class="hud-strip">
@@ -53,9 +53,10 @@
             <div id="powerHUD" class="power-hud hidden" aria-label="Active powers"></div>
             <div id="courseToast" class="course-toast hidden" role="status" aria-live="polite"></div>
             <div id="countdown" class="countdown hidden" aria-live="polite"></div>
+            <div id="dayTitle" class="day-title hidden" role="status"><strong id="dayName"></strong><span id="dayWish"></span></div>
             <div id="runHint" class="run-hint hidden" role="status" aria-live="polite"><i id="runHintRing" class="ring" aria-hidden="true"></i><span id="runHintText"></span></div>
             <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultMessage">
-                <div class="result-card" id="resultCard" tabindex="-1"><div class="result-details" tabindex="0" aria-label="Run result"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><div id="lostHearts" class="lost-hearts hidden" aria-hidden="true"></div><h2 id="resultTitle"></h2><p id="resultCheer" class="result-cheer hidden">Shake it off.</p><p id="resultMessage"></p><ul id="starRow" class="earned-row star-row hidden" aria-label="Stars"></ul><h3 id="rosetteHead" class="row-head hidden">Rosettes</h3><ul id="rosetteRow" class="earned-row rosette-row hidden" aria-labelledby="rosetteHead"></ul><p id="resultTally" class="result-tally hidden"></p><details id="runDetails"><summary>Run details</summary><div id="resultStars" class="result-stars"></div><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></details></div></div><div class="result-actions"><button id="carryOnButton" class="primary-button hidden">Carry on from the water bowl</button><button id="nextButton" class="primary-button">Next trail</button><button id="practiceButton" class="secondary-button hidden">Practice this part</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="retryButton" class="secondary-button">Run again</button><button id="easeButton" class="secondary-button hidden">Try it in Explorer</button><button id="downloadFinishPhoto" class="text-button">Save photo</button><button id="menuButton" class="text-button">Choose a trail</button></div></div>
+                <div class="result-card" id="resultCard" tabindex="-1"><div class="result-details" tabindex="0" aria-label="Run result"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><div id="lostHearts" class="lost-hearts hidden" aria-hidden="true"></div><h2 id="resultTitle"></h2><p id="resultCheer" class="result-cheer hidden">Shake it off.</p><p id="resultMessage"></p><ul id="starRow" class="earned-row star-row hidden" aria-label="Stars"></ul><h3 id="rosetteHead" class="row-head hidden">Rosettes</h3><ul id="rosetteRow" class="earned-row rosette-row hidden" aria-labelledby="rosetteHead"></ul><p id="resultTally" class="result-tally hidden"></p><details id="runDetails"><summary>Run details</summary><div id="resultStars" class="result-stars"></div><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></details></div></div><div class="result-actions"><button id="carryOnButton" class="primary-button hidden">Carry on from the water bowl</button><button id="nextButton" class="primary-button">Next trail</button><button id="practiceButton" class="secondary-button hidden">Practice this part</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="retryButton" class="secondary-button">Run again</button><button id="easeButton" class="secondary-button hidden">Try it in Explorer</button><button id="downloadFinishPhoto" class="text-button">Save photo</button><button id="sameDayButton" class="text-button hidden">Same day<span class="roomy"> again</span></button><button id="menuButton" class="text-button">Choose a trail</button></div></div>
             </section>
             <section id="optionsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="result-card options-card"><button id="closeOptionsButton" class="secondary-button">Back</button><h2 id="optionsTitle">Options</h2><label class="setting-row"><span><strong>Fewer effects</strong><small>A calmer picture, without the confetti</small></span><input id="qualityToggle" type="checkbox" role="switch"></label><label class="setting-row"><span><strong>Sound</strong><small>Paws, treats and a tune for each trail</small></span><input id="soundButton" type="checkbox" role="switch" checked></label><button id="fullscreenButton" class="setting-row setting-button"><span><strong>Full screen</strong><small>Fill the screen, or go back</small></span></button></div></section>
             <section id="pausePanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused"><div class="result-card pause-card"><h2>Taking a breather.</h2><p id="pauseMessage">The trail will be right here.</p><button id="resumeButton" class="primary-button">Back to the trail</button><div class="pause-more"><button id="pauseRestartButton" class="text-button">Start over</button><button id="pauseOptionsButton" class="text-button">Options</button><button id="pauseMenuButton" class="text-button">Choose a trail</button></div></div></section>
@@ -81,19 +82,19 @@
     <script src="js/character.js?v=a894619b25c1"></script>
     <script src="js/tracks.js?v=db3fe0fd6bfa"></script>
     <script src="js/trails.js?v=5bd02fea0593"></script>
-    <script src="js/trail-days.js?v=4e41e9cd803c"></script>
-    <script src="js/trail-light.js?v=3c08019d349b"></script>
+    <script src="js/trail-days.js?v=5b41a3a2afd7"></script>
+    <script src="js/trail-light.js?v=be320d6d3d05"></script>
     <script src="js/art.js?v=30a511af67cc"></script>
-    <script src="js/trail-art.js?v=11d73757074c"></script>
+    <script src="js/trail-art.js?v=ae52cca2773b"></script>
     <script src="js/trail-art-wild.js?v=527ace183828"></script>
     <script src="js/audio.js?v=ac0c7de4fc69"></script>
     <script src="js/background.js?v=a333356b91a4"></script>
     <script src="js/collision.js?v=aadcec846ae3"></script>
     <script src="js/input.js?v=99f52e9c1df0"></script>
-    <script src="js/homecoming.js?v=440ecae3896e"></script>
-    <script src="js/finish-photo.js?v=06623bc2df5d"></script>
-    <script src="js/game-ui.js?v=6792e121585b"></script>
+    <script src="js/homecoming.js?v=2e90d9c20153"></script>
+    <script src="js/finish-photo.js?v=176c3f49aa04"></script>
+    <script src="js/game-ui.js?v=bbd335758b6a"></script>
     <script src="js/trail-effects.js?v=6b5694c2d759"></script>
-    <script src="js/game.js?v=a485ba56e9a4"></script>
+    <script src="js/game.js?v=af6809fcacc6"></script>
 </body>
 </html>

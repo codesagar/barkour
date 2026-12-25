@@ -22,7 +22,7 @@ const TRAIL_DAYS = Object.freeze({
             act('stampede', 'Splash and dash',  '+',         '+',         '+'),
             act('home', 'Last crossing',        'G-W.T*',    'TG-W.T*',   'GTG.W.Tt*') ] },
         // Everything rolls, and the stampede runs all the way home.
-        { name: 'Tumbleweed wind', rosettes: ['^', 'S', 'W'], scatter: 'gusts', wishes: [['spare', 'tumbleweed'], ['smash']],
+        { name: 'Tumbleweed wind', rosettes: ['^', 'S', 'W'], scatter: 'gusts', wishes: [['spare', 'tumbleweed'], ['rosettes']],
             rush: { EASY: 'sSsSs.X', MEDIUM: 'sSssSSs.X', HARD: 'sSssSSssS.X', beat: [.8, .5] }, acts: [
             act('range', 'Open range',          'R-RT-',     'RR-TT-',    'RT-DRT-'),
             act('jump', 'The jump-off',         '^T-',       '^TT-',      '^TR-'),
@@ -97,7 +97,7 @@ const TRAIL_DAYS = Object.freeze({
             act('scatter', 'Washed ashore',     '+',         '+',         '+'),
             act('sunset', 'Long sands',         'T-W.T*',    'TT-W.C*',   'TtG.W.TC*') ] },
         // Crabs everywhere, beach balls with them, and the driftwood last of all.
-        { name: 'Crab parade', rosettes: ['^', '=', 'W'], scatter: 'gusts', wishes: [['spare', 'crabs'], ['smash']],
+        { name: 'Crab parade', rosettes: ['^', '=', 'W'], scatter: 'gusts', wishes: [['spare', 'crabs'], ['rosettes']],
             ledges: { up: 'ramp', tops: [176, 150, 176], more: [176, 150, 176, 150], dive: true },
             rush: { EASY: 'ss.SS.sX', MEDIUM: 'ss.SS.ssSX', HARD: 'ss.SS.ss.SSSX', beat: [.64, .5] }, acts: [
             act('march', 'The march past',      'C-CT-',     'CC-TC-',    'CCT-C-'),
@@ -135,7 +135,7 @@ const TRAIL_DAYS = Object.freeze({
             act('oak', 'Falling branches',      '+',         '+',         '+'),
             act('clearing', 'Sun comes out',    'T-MW.G*',   'TG-MW.T*',  'GTt.MW.TG*') ] },
         // Leaves come down: logs to clear, steps cut in a trunk, ramps instead of mushrooms.
-        { name: 'Falling leaves', rosettes: ['S', '^', 'W'], scatter: 'gusts', jumps: true, wishes: [['smash'], ['half', 'first']],
+        { name: 'Falling leaves', rosettes: ['S', '^', 'W'], scatter: 'gusts', jumps: true, wishes: [['half', 'first'], ['rosettes']],
             rush: { EASY: 's.Ss.SSX', MEDIUM: 's.Ss.SSs.SX', HARD: 's.Sss.SSss.SSX', beat: [.6, .52] }, acts: [
             act('logs', 'Log walk',             'BT-T-',     'BT-Bt-',    'BTB-Tt-'),
             act('steps', 'Up the old trunk',    'SS-R-',     'SSS-R-',    'SSS-D-'),
@@ -172,7 +172,7 @@ const TRAIL_DAYS = Object.freeze({
             act('glow', 'Through the glow',     '+',         '+',         '+'),
             act('home', 'Edge of the glow',     'G-W.T*',    'TG-W.G*',   'GTG.W.TG*') ] },
         // The hill shakes itself: rocks roll, cinders pile up, and the crystals break last.
-        { name: 'Rolling rocks', rosettes: ['S', 'M', 'W'], scatter: 'hops', wishes: [['spare', 'lavarock'], ['smash']],
+        { name: 'Rolling rocks', rosettes: ['S', 'M', 'W'], scatter: 'hops', wishes: [['spare', 'lavarock'], ['rosettes']],
             rush: { EASY: 'sSs.SS.X', MEDIUM: 'sSs.SSs.SX', HARD: 'sSss.SSs.SSX', beat: [.66, .5] }, acts: [
             act('shake', 'The first rumble',    'R-TR-',     'RT-R-',     'RT-DTR-'),
             act('steps', 'Column stairs',       'SS-B-',     'SSS-B-',    'SSS-BT-'),
@@ -216,7 +216,7 @@ const WISH_KINDS = Object.freeze({
     stones: { ask: () => 'dry paws on the stepping stones', done: () => 'Over the stones with dry paws.', now: g => { const stones = g.course.obstacles.filter(o => o.crossing); return stones.length > 0 && stones.every(o => o.passed) && !stones.some(o => o.wet) && !g.course.platforms.some(p => p.stone && p.climbed); } },
     kicks: { ask: g => g.course.surfaces.some(s => !s.climb) ? `a perfect ${g.course.track.id === 'ember' ? 'press at every vent' : 'bounce off every mushroom'}` : 'a perfect press at every ramp', done: () => 'Perfect timing, every time.', last: g => g.course.surfaces.every(s => s.kicked) },
     spare: { ask: ({ things }) => `get past ${things} without a touch`, done: ({ things }) => `Past ${things} without a touch.`, last: (g, { kind }) => !g.bumped.has(kind) },
-    smash: { ask: () => 'smash everything there is to smash', done: () => 'Nothing left to smash.', now: g => g.smashes > 0 && g.smashes >= g.course.obstacles.filter(o => o.smash).length },
+    rosettes: { ask: () => 'all three rosettes in one run', done: () => 'All three rosettes in one run.', now: g => g.souvenirs >= 3 },
     treats: { ask: ({ n }) => `bring home ${n} treats`, done: ({ n }) => `${n} treats, as promised.`, now: (g, { n }) => g.treats >= n },
     half: { ask: ({ part }) => part === 'first' ? 'no bumps before the water bowl' : 'no bumps after the water bowl', done: ({ part }) => part === 'first' ? 'Not one bump before the water bowl.' : 'Not one bump after the water bowl.',
         now: (g, { part }) => part === 'first' && g.course.bowls[0].reached && g.bumpsAtBowl === 0, last: (g, { part }) => part === 'second' && g.damage === g.bumpsAtBowl },

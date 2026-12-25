@@ -1004,23 +1004,24 @@ TrailArt.bump = (ctx, x, y, age, quiet) => {
 // a little tilt, a little hop, thick and dark round the edge so that it reads on any sky. It pops,
 // lifts and closes up again within `CHEER` seconds. (x, y) is a point above the dog's head.
 TrailArt.CHEER = .8; TrailArt.words = new Map();
-TrailArt.cheer = (ctx, x, y, words, age, quiet) => {
-    if (!(age >= 0 && age < TrailArt.CHEER) || !words) return;
+TrailArt.cheer = (ctx, x, y, words, age, quiet, last = TrailArt.CHEER, edge = 0) => {
+    if (!(age >= 0 && age < last) || !words) return;
     const size = words.length > 12 ? 50 : 58, font = `900 ${size}px "Chalkboard SE","Marker Felt","Comic Sans MS","Avenir Next","Segoe UI",system-ui,sans-serif`;
     let set = TrailArt.words.get(words);
     if (!set) { // measured once
         ctx.save(); ctx.font = font; const wide = [...words].map(l => ctx.measureText(l).width * (l === ' ' ? 1.25 : 1) + 2.5); ctx.restore();
         if (TrailArt.words.size > 24) TrailArt.words.clear(); TrailArt.words.set(words, set = { wide, w: wide.reduce((a, b) => a + b, 0) });
     }
-    const left = TrailArt.CHEER - age, pop = quiet ? 1 : age < .1 ? .35 + age * 8 : age < .2 ? 1.15 - (age - .1) * 1.5 : 1, k = Math.max(.02, pop * (quiet ? 1 : Math.min(1, left / .12))), W = set.w + 44, H = size * 1.9;
-    ctx.save(); ctx.translate(Math.max(x, W / 2 + 12), y - (quiet ? 12 : 30 * (1 - (1 - age / TrailArt.CHEER) ** 2.4))); ctx.rotate(quiet ? -.03 : -.05 + .02 * Math.sin(age * 9)); ctx.scale(k, k);
+    const left = last - age, pop = quiet ? 1 : age < .1 ? .35 + age * 8 : age < .2 ? 1.15 - (age - .1) * 1.5 : 1, k = Math.max(.02, pop * (quiet ? 1 : Math.min(1, left / .12))), W = set.w + 44, H = size * 1.9;
+    x = Math.max(x, edge + W * .57 + 4); // never over the left edge of the picture
+    ctx.save(); ctx.translate(x, y - (quiet ? 12 : 30 * (1 - (1 - age / last) ** 2.4))); ctx.rotate(quiet ? -.03 : -.05 + .02 * Math.sin(age * 9)); ctx.scale(k, k);
     TrailArt.stamp(ctx, `cheer${words}`, -W / 2, -H * .62, W, H, c => {
         c.font = font; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
         const letters = (color, thick, dx, dy) => { let px = -set.w / 2; [...words].forEach((l, i) => { const wide = set.wide[i], cx = px + wide / 2, bow = (cx / Math.max(120, set.w / 2)) ** 2 * 9; px += wide; if (l === ' ') return; c.save(); c.translate(cx + dx, size * .34 + bow + (i % 2 ? 2.4 : -2.4) + dy); c.rotate(cx / set.w * .12 + (TrailArt.pick(words.length, i) - .5) * .17); if (thick) { c.strokeStyle = color; c.lineWidth = thick; c.strokeText(l, 0, 0); } else { c.fillStyle = color; c.fillText(l, 0, 0); } c.restore(); }); };
         letters('#3A2433', 17, 1.5, 4); letters('#3A2433', 14, 0, 0); letters('#F0A93A', 0, 0, 2.4); letters('#FFF6DC', 0, -.6, -.8);
     }, k);
     ctx.restore();
-    if (!quiet && age < .5) for (const s of [-1, 1]) { const q = age / .5, size = .52 * Math.min(1, q * 5) * (1 - q) ** .6; TrailArt.bit(ctx, s > 0 ? 'spark1' : 'spark0', Math.max(x, W / 2 + 12) + s * (W / 2 + 4 + q * 34), y - 14 - q * 44 + s * 8, s * (1 + q * 3), size); }
+    if (!quiet && age < .5) for (const s of [-1, 1]) { const q = age / .5, size = .52 * Math.min(1, q * 5) * (1 - q) ** .6; TrailArt.bit(ctx, s > 0 ? 'spark1' : 'spark0', x + s * (W / 2 + 4 + q * 34), y - 14 - q * 44 + s * 8, s * (1 + q * 3), size); }
 };
 // What is left of a tumbleweed goes bounding on ahead as two little ones.
 TrailArt.breaks.tumbleweed.more = (ctx, k, quiet, drive) => {
@@ -1085,6 +1086,19 @@ Object.assign(TrailArt, {
     // `o.ground` is where the trail runs below it. Ledges stand 120 to 240 above that; without it, 150.
     ledge(ctx, style, x0, x1, top, o) { ctx.save(); TrailArt.ledges[style](ctx, x0, x1, top, o.ground ?? top + 150, o); ctx.restore(); },
     ramp(ctx, kind, x, ground, w, lip, o) { ctx.save(); TrailArt.ramps[kind](ctx, x, ground, w, lip, o); ctx.restore(); },
+    // The flag of the best run so far on this day: a paw on yellow, high enough to be seen from
+    // far off. Once the dog is past, it spins round and flies the other way.
+    flag(ctx, x, ground, { time = 0, passed = null, quiet = false } = {}) {
+        const since = passed === null ? 0 : time - passed, turn = passed === null ? 1 : quiet ? -1 : Math.cos(Math.min(since / .7, 1) * Math.PI * 3), wave = quiet ? 0 : 1, high = 172;
+        ctx.save(); ctx.translate(Math.round(x), ground); Art.ellipse(ctx, 0, 2, 17, 4, 'rgba(35,31,34,.2)');
+        TrailArt.pole(ctx, 0, 2, 0, -high, 7, ['#6B4631', '#9A6B49', '#C99467']); Art.ellipse(ctx, 0, -high - 3, 6.5, 6.5, '#FFF3D2');
+        const at = (u, v) => [turn * u * 88, -high + 8 + v * 56 + Math.sin(u * 5 - time * 6) * 4.5 * u * wave];
+        ctx.beginPath(); ctx.moveTo(...at(0, 0)); for (let i = 1; i <= 8; i++) ctx.lineTo(...at(i / 8, 0)); ctx.lineTo(...at(.8, .5)); for (let i = 8; i >= 0; i--) ctx.lineTo(...at(i / 8, 1)); ctx.closePath();
+        ctx.fillStyle = '#FFCB2E'; ctx.fill(); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#8A5A12'; ctx.stroke();
+        const [px, py] = at(.4, .5); ctx.translate(px, py); ctx.scale(Math.max(.05, Math.abs(turn)), 1);
+        Art.ellipse(ctx, 0, 6, 10, 8.5, '#6B3F12'); for (const [dx, dy] of [[-12, -3], [-4.6, -11], [4.6, -11], [12, -3]]) Art.ellipse(ctx, dx, dy, 4, 5.2, '#6B3F12');
+        ctx.restore();
+    },
     ledges: {
         'log-ledge'(ctx, x0, x1, top, ground, o) {
             const w = Math.round(x1 - x0), h = Math.round(ground - top); ctx.translate(x0, top);
