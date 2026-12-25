@@ -91,7 +91,7 @@ const DAYLIGHT = Object.freeze({
         [.70, { sky: ['#171B66', '#56389A', '#F06C74'], sun: [.70, 620, 96], disc: '#FFB868', ring: ['#FF846060', '#FF6C6038'], cloud: ['#7A4C9C', '#573E8C'], moon: [.62, 185, 36], stars: .85,
             far: '#74408E', mid: '#5E429A', near: '#6656B4', rim: ['#D86E80', '#7A62B6'], plant: '#51449C', glow: '#FFC25E', lava: '#FF7E46',
             ground: ['#8A62AC', '#493680'], edge: '#E48A90', fleck: ['#A27EAC', '#68528E'], bank: ['#76588E', '#4E3E7A', '#DC909A', '#42346E', '#322856'] }],
-        [1, { sky: ['#0D1450', '#372F90', '#FF7A6A'], sun: [.72, 700, 96], disc: '#FFB060', ring: ['#FF7A5C50', '#FF625C30'], cloud: ['#5A4698', '#443A88'], moon: [.70, 118, 40], stars: 1,
+        [1, { sky: ['#0D1450', '#4035A0', '#FF7A6A'], sun: [.72, 700, 96], disc: '#FFB060', ring: ['#FF7A5C50', '#FF625C30'], cloud: ['#5A4698', '#443A88'], moon: [.70, 118, 40], stars: 1,
             far: '#6A3E90', mid: '#54429C', near: '#6056B6', rim: ['#E87A7E', '#7466BA'], plant: '#4B449C', glow: '#FFCC66', lava: '#FF8248',
             ground: ['#7E60B2', '#3E3480'], edge: '#EC8E90', fleck: ['#9C7EB0', '#605292'], bank: ['#6E5692', '#483C7A', '#E8989C', '#3C326E', '#2C2654'] }]
     ]
@@ -585,7 +585,7 @@ class Background {
             ctx.globalAlpha = 1;
         }
         // Twice on the way home a star falls.
-        const p = this.recovery && time ? this.journeyProgress : 0, falls = p > .575 && p < .6 ? (p - .575) / .025 : p > .885 && p < .91 ? (p - .885) / .025 : -1;
+        const p = this.recovery && time && !low ? this.journeyProgress : 0, falls = p > .575 && p < .6 ? (p - .575) / .025 : p > .885 && p < .91 ? (p - .885) / .025 : -1;
         if (falls >= 0) {
             const fx = w * (.92 - falls * .34), fy = -20 + falls * 190, long = 120 * Math.sin(falls * Math.PI);
             ctx.fillStyle = '#FFF6DC'; ctx.beginPath(); ctx.moveTo(fx - 2, fy + 3); ctx.lineTo(fx + long, fy - long * .5); ctx.lineTo(fx + 2, fy - 3); ctx.closePath(); ctx.fill(); Art.star(ctx, fx, fy, 7 * Math.min(1, long / 60), '#FFF6DC');
