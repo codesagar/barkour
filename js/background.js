@@ -8,13 +8,13 @@
 //   bank  raised ground: body top and bottom, top line, seams, cut face
 const DAYLIGHT = Object.freeze({
     texas: [
-        [0, { sky: ['#2A97E8', '#86D2F6', '#FFF1CC'], sun: [.58, 205, 50], disc: '#FFF6C4', ring: ['#FFF3B45C', '#FFF3B42E'], cloud: ['#FFFFFF', '#DDEFF8'],
+        [0, { sky: ['#2A97E8', '#86D2F6', '#FFEAD2'], sun: [.58, 205, 50], disc: '#FFF6C4', ring: ['#FFF3B45C', '#FFF3B42E'], cloud: ['#FFFFFF', '#DDEFF8'],
             far: '#E88078', band: '#D96E69', mid: '#D9654F', near: '#B9533F', rim: ['#F6A183', '#D96F55'], plant: '#97402F',
             ground: ['#F3B66C', '#D18647'], edge: '#FFD794', fleck: ['#FFD08C', '#D9954F'], bank: ['#EBA65F', '#D98F4E', '#FFDC9A', '#C97F42', '#A85F35'] }],
-        [.42, { sky: ['#2889E2', '#7FC8F4', '#FFE9B0'], sun: [.61, 130, 50], disc: '#FFF3AE', ring: ['#FFEFA05C', '#FFEFA02E'], cloud: ['#FFFFFF', '#E6EEF2'],
+        [.42, { sky: ['#2889E2', '#7FC8F4', '#FFE4BE'], sun: [.61, 130, 50], disc: '#FFF3AE', ring: ['#FFEFA05C', '#FFEFA02E'], cloud: ['#FFFFFF', '#E6EEF2'],
             far: '#E87B6E', band: '#D9695F', mid: '#DB6148', near: '#BC4D3B', rim: ['#F8A56E', '#DE6C4A'], plant: '#993B2D',
             ground: ['#F5B463', '#D28140'], edge: '#FFD686', fleck: ['#FFCE80', '#DA8F47'], bank: ['#EDA355', '#DA8A46', '#FFDA8C', '#CA7A3C', '#A95A32'] }],
-        [.56, { sky: ['#3A86E6', '#A4CBF4', '#FFE48E'], sun: [.63, 190, 58], disc: '#FFF2A6', ring: ['#FFEC9861', '#FFE88A30'], cloud: ['#FFFAEE', '#F3DCCB'],
+        [.56, { sky: ['#3A86E6', '#A8C8F8', '#FFDCA0'], sun: [.63, 190, 58], disc: '#FFF2A6', ring: ['#FFEC9861', '#FFE88A30'], cloud: ['#FFFAEE', '#F3DCCB'],
             far: '#E77569', band: '#D8635B', mid: '#DB5C47', near: '#BD493C', rim: ['#FCAA70', '#E1694A'], plant: '#983730',
             ground: ['#F6B160', '#D27B3E'], edge: '#FFD482', fleck: ['#FFCA7A', '#D98A44'], bank: ['#EEA053', '#D98444', '#FFD888', '#C9753A', '#A75433'] }],
         [.64, { sky: ['#5C82EE', '#F6B6DE', '#FFDF80'], sun: [.64, 232, 70], disc: '#FFF0A0', ring: ['#FFEA9068', '#FFE37E36'], cloud: ['#FFF4E8', '#FBCFCB'],
@@ -37,8 +37,8 @@ const DAYLIGHT = Object.freeze({
         [.45, { sky: ['#1C78DC', '#62B4F4', '#E2F5FF'], sun: [.56, 92, 46], disc: '#FFF8D2', ring: ['#FFFBE066', '#FFFBE033'], cloud: ['#FFFFFF', '#DAEBF9'],
             far: '#76AAE0', farLit: '#A2CBF0', snow: '#FFFFFF', snowShade: '#C6DEF7', mid: '#548ECC', midLit: '#78ACE0', near: '#467EBC', rim: ['#FFFFFF', '#E4F2FF'], plant: '#295E8E',
             ground: ['#FFFFFF', '#CCE3F6'], edge: '#FFFFFF', fleck: ['#FFFFFF', '#D0E3F3'], bank: ['#F0F8FF', '#CFE4F6', '#FFFFFF', '#BAD5ED', '#88B0D8'] }],
-        [.72, { sky: ['#3F74DA', '#B3BCF6', '#FFE3C0'], sun: [.62, 170, 60], disc: '#FFF2B8', ring: ['#FFEFB866', '#FFE6B033'], cloud: ['#FFF3EC', '#F2D3E2'],
-            far: '#8C9FDC', farLit: '#D9B3D6', snow: '#FFE1D2', snowShade: '#C9C2F0', mid: '#6C82CA', midLit: '#A892D0', near: '#5C74BC', rim: ['#FFE4DA', '#EBDCF6'], plant: '#37528E',
+        [.72, { sky: ['#3A6EDE', '#A9B2FA', '#FFD9BC'], sun: [.62, 170, 60], disc: '#FFF2B8', ring: ['#FFEFB866', '#FFE6B033'], cloud: ['#FFF3EC', '#F2D3E2'],
+            far: '#7F96E2', farLit: '#E6A8D0', snow: '#FFE1D2', snowShade: '#C9C2F0', mid: '#5F7ACE', midLit: '#AC8AD6', near: '#526CC0', rim: ['#FFE4DA', '#EBDCF6'], plant: '#37528E',
             ground: ['#FFF8F2', '#D8DCF4'], edge: '#FFF6EC', fleck: ['#FFFFFF', '#DEDDF1'], bank: ['#FBF1F2', '#D9DAF1', '#FFF8F0', '#C6C8E8', '#96A0D2'] }],
         [1, { sky: ['#5A4FC4', '#EE7FBE', '#FFC98E'], sun: [.66, 262, 92], disc: '#FFEFA8', ring: ['#FFD58E70', '#FFB48A42'], cloud: ['#FFD0CC', '#EE9CC4'],
             far: '#8F78CC', farLit: '#F084A8', snow: '#FFB9A8', snowShade: '#C79BE0', mid: '#7664BE', midLit: '#CC6FAE', near: '#6A5CB4', rim: ['#FFC2B2', '#EFB4DC'], plant: '#45408A',
@@ -78,7 +78,7 @@ const DAYLIGHT = Object.freeze({
             far: '#B0CC52', mid: '#76AE4A', near: '#488A46', rim: ['#D6E070', '#86B250'], trunk: '#6A4F34', leaf: ['#5A8F3E', '#86B048', '#B4CC52'], plant: '#3E7238',
             ground: ['#D2B85A', '#94803E'], edge: '#BCCE4C', fleck: ['#E8CE70', '#B49C48'], bank: ['#A87344', '#845838', '#C6D456', '#724A33', '#583828'] }],
         [1, { sky: ['#8CC45C', '#FFDC52', '#FFF3AC'], sun: [.72, 292, 112], disc: '#FFFBC4', ring: ['#FFF39A80', '#FFE97A4D'], cloud: ['#FFEFA6', '#FFD774'], ray: '#FFF4965C',
-            far: '#EFC83E', mid: '#97B63C', near: '#5F953F', rim: ['#FFE070', '#C2CC50'], trunk: '#7A4B30', leaf: ['#93962E', '#D9AE36', '#F5CC50'], plant: '#578436',
+            far: '#EFC83E', mid: '#97B63C', near: '#5F953F', rim: ['#FFE070', '#C2CC50'], trunk: '#7A4B30', leaf: ['#A39C2C', '#EAB83A', '#FFDA60'], plant: '#578436',
             ground: ['#E4B253', '#A47838'], edge: '#DCCC4C', fleck: ['#F6C868', '#C6943F'], bank: ['#B06E3E', '#8A5334', '#E6D254', '#784530', '#5C3426'] }]
     ],
     ember: [
@@ -115,7 +115,7 @@ const Daylight = {
         const keys = DAYLIGHT[id], p = step / Daylight.STEPS;
         let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
         const [from, a] = keys[i], [to, b] = keys[i + 1], light = Daylight.mix(a, b, (p - from) / (to - from));
-        light.step = step; light.paint = {}; // gradients, made once for as long as this light lasts
+        light.step = step; light.place = Object.keys(DAYLIGHT).indexOf(id); light.paint = {}; // gradients, made once for as long as this light lasts
         return Daylight.made[id] = light;
     }
 };
@@ -129,7 +129,7 @@ const Scenery = {
         const y = x => base - Math.min(cap, waves.reduce((sum, [n, height, shift]) => sum + Math.sin(x / period * n * Math.PI * 2 + shift) * height, 0));
         const fill = new Path2D(), edge = new Path2D();
         fill.moveTo(-3, 604);
-        for (let x = -3; x <= period + 3; x += 6) { const h = y(x); fill.lineTo(x, h); if (x === -3) edge.moveTo(x, h); else edge.lineTo(x, h); }
+        for (let i = 0, n = Math.round(period / 14); i <= n; i++) { const x = -3 + (period + 6) * i / n, h = y(x); fill.lineTo(x, h); if (!i) edge.moveTo(x, h); else edge.lineTo(x, h); }
         fill.lineTo(period + 3, 604); fill.closePath();
         return { fill, edge, period, y };
     },
@@ -156,7 +156,7 @@ const Scenery = {
         }
         const base = Scenery.hills(2200, 468, [[2, 12, 0], [5, 6, 1]]);
         const cactus = (x, h) => {
-            const w = h * .56, at = (px, py) => [x + (px - 50) / 100 * w, 582 - h + py / 100 * h], line = (...c) => plants.lineTo(...at(...c));
+            const w = h * .56, at = (px, py) => [x + (px - 50) / 100 * w, 602 - h + py / 100 * h], line = (...c) => plants.lineTo(...at(...c));
             const curve = (a, b, c, d) => plants.quadraticCurveTo(...at(a, b), ...at(c, d));
             plants.moveTo(...at(37, 100)); line(37, 61); line(21, 61); curve(8, 61, 8, 46); line(8, 28); curve(18, 18, 27, 28); line(27, 43); line(37, 43); line(37, 12);
             plants.bezierCurveTo(...at(37, -5), ...at(66, -5), ...at(66, 12)); line(66, 57); line(77, 57); line(77, 38); curve(87, 28, 95, 38); line(95, 62); curve(95, 77, 66, 76); line(66, 100); plants.closePath();
@@ -176,7 +176,7 @@ const Scenery = {
             return { x, half, body, lit, snow, shade };
         };
         const pines = new Path2D();
-        const pine = (x, h) => { const w = h * .5, y = 584 - h; pines.rect(x - h * .05, y + h * .8, h * .1, h * .22);
+        const pine = (x, h) => { const w = h * .5, y = 598 - h; pines.rect(x - h * .05, y + h * .8, h * .1, h * .28);
             for (let i = 0; i < 3; i++) { const half = w * (.26 + i * .12), t = y + h * (.02 + i * .22); pines.moveTo(x, t); pines.lineTo(x + half, t + h * .4); pines.quadraticCurveTo(x, t + h * .47, x - half, t + h * .4); pines.closePath(); } };
         for (const [x, h] of [[70, 84], [118, 62], [470, 100], [890, 70], [936, 104], [984, 66], [1370, 88], [1700, 64], [1752, 96], [2010, 74]]) pine(x, h);
         return { pines, far: { period: 2350, peaks: [[760, 268, 235], [1260, 250, 240], [2160, 262, 230], [180, 226, 270], [500, 166, 330], [1020, 208, 290], [1540, 150, 345], [1880, 224, 270]].map(([x, y, half]) => peak(x, y, half, 560, .34)) },
@@ -204,7 +204,7 @@ const Scenery = {
             return { fill: path, period }; };
         const trees = [];
         for (let i = 0; i < 4; i++) { const trunk = new Path2D(), dark = new Path2D(), leaf = new Path2D(), lit = new Path2D(), top = [286, 244, 312, 262][i], lean = [8, -9, 5, -6][i], wide = [11, 14, 10, 12][i];
-            trunk.moveTo(-wide - 5, 584); trunk.quadraticCurveTo(-wide + 2, 520, lean - wide * .55, top); trunk.lineTo(lean + wide * .55, top); trunk.quadraticCurveTo(wide - 2, 520, wide + 5, 584); trunk.closePath();
+            trunk.moveTo(-wide - 5, 604); trunk.quadraticCurveTo(-wide + 2, 520, lean - wide * .55, top); trunk.lineTo(lean + wide * .55, top); trunk.quadraticCurveTo(wide - 2, 520, wide + 5, 604); trunk.closePath();
             let y = top + 82; trunk.moveTo(0, y + 26); trunk.quadraticCurveTo(-22, y + 8, -46, y - 26); trunk.lineTo(-38, y - 30); trunk.quadraticCurveTo(-16, y - 2, 0, y + 6); trunk.closePath();
             y += 20; trunk.moveTo(0, y + 6); trunk.quadraticCurveTo(16, y - 2, 38, y - 30); trunk.lineTo(46, y - 26); trunk.quadraticCurveTo(22, y + 8, 0, y + 26); trunk.closePath();
             const lobe = (path, x, y, r) => { path.moveTo(x + r, y); path.arc(x, y, r, 0, Math.PI * 2); };
@@ -213,7 +213,7 @@ const Scenery = {
             [[-22, -14, 22], [6, -24, 31], [34, -8, 26], [50, 8, 19]].forEach(([x, y, r]) => lobe(lit, x + lean + 3, top + y, r));
             trees.push({ trunk, dark, leaf, lit }); }
         const ferns = new Path2D();
-        for (const [x, size] of [[110, 1], [560, .8], [820, 1.15], [1240, .9], [1500, 1.05]]) for (let i = -3; i <= 3; i++) { const tip = x + i * 13 * size, y = 586 - (34 - Math.abs(i) * 6) * size; ferns.moveTo(x + i * 3 - 3, 590); ferns.quadraticCurveTo(x + i * 5 - 3, y + 8, tip, y); ferns.quadraticCurveTo(x + i * 7 + 3, y + 14, x + i * 3 + 4, 590); ferns.closePath(); }
+        for (const [x, size] of [[110, 1], [560, .8], [820, 1.15], [1240, .9], [1500, 1.05]]) for (let i = -3; i <= 3; i++) { const tip = x + i * 13 * size, y = 597 - (34 - Math.abs(i) * 6) * size; ferns.moveTo(x + i * 3 - 3, 604); ferns.quadraticCurveTo(x + i * 5 - 3, y + 8, tip, y); ferns.quadraticCurveTo(x + i * 7 + 3, y + 14, x + i * 3 + 4, 604); ferns.closePath(); }
         return { far: canopy(1680, 400, 62, 17, 13), mid: canopy(1540, 462, 58, 16, 11), near: Scenery.hills(1500, 532, [[1, 20, .6], [3, 9, 2]]), trees, ferns, spots: [[0, 1], [168, 0], [350, 2], [521, 3], [745, 1], [884, 2], [1100, 0], [1262, 3], [1475, 1], [1640, 2], [1868, 0], [2035, 3]], wood: 2190 };
     },
     // A sleeping volcano among ridges, stars in three groups that breathe in turn, and rocks.
@@ -229,7 +229,7 @@ const Scenery = {
         const from = a => Math.atan2(Math.sin(a) - cy, Math.cos(a) - cx);
         moon.arc(0, 0, 1, aim + half, aim - half + Math.PI * 2); moon.arc(cx, cy, inner, from(aim - half), from(aim + half), true); moon.closePath();
         const rocks = new Path2D();
-        for (const [x, w, h] of [[120, 120, 46], [560, 84, 58], [980, 138, 40], [1360, 92, 54], [1690, 124, 44]]) Scenery.trace(rocks, [[x - w / 2, 590], [x - w * .36, 584 - h * .55], [x - w * .1, 584 - h], [x + w * .16, 584 - h * .82], [x + w * .34, 584 - h * .4], [x + w / 2, 590]], 4);
+        for (const [x, w, h] of [[120, 120, 46], [560, 84, 58], [980, 138, 40], [1360, 92, 54], [1690, 124, 44]]) Scenery.trace(rocks, [[x - w / 2, 604], [x - w * .36, 598 - h * .55], [x - w * .1, 598 - h], [x + w * .16, 598 - h * .82], [x + w * .34, 598 - h * .4], [x + w / 2, 604]], 4);
         const cone = 1180, crater = new Path2D(), lava = new Path2D();
         Scenery.trace(crater, [[cone - 38, 283], [cone - 26, 270], [cone + 26, 270], [cone + 38, 283], [cone + 14, 290], [cone - 12, 288], [cone - 38, 283]], 3); crater.closePath();
         lava.moveTo(cone - 12, 286); lava.bezierCurveTo(cone - 8, 320, cone - 30, 336, cone - 22, 372); lava.moveTo(cone + 14, 287); lava.bezierCurveTo(cone + 10, 306, cone + 26, 322, cone + 24, 346);
@@ -251,8 +251,8 @@ const Scenery = {
         if (Scenery.flecks) return Scenery.flecks;
         const light = new Path2D(), dark = new Path2D(), edge = new Path2D(), foot = new Path2D();
         for (let i = 0; i < 74; i++) { const x = (i * 311 + 40) % 1800, y = 622 + (i * 47) % 300, path = i % 5 < 3 ? light : dark, long = 9 + (i * 13) % 26, thick = 2 + (i * 7) % 4 * .6; path.moveTo(x + long, y); path.ellipse(x, y, long, thick, 0, 0, Math.PI * 2); }
-        edge.moveTo(-3, 611); edge.lineTo(-3, 600); for (let x = -3; x <= 1803; x += 6) edge.lineTo(x, 598 + Math.sin(x / 1800 * Math.PI * 24) * 1.6); edge.lineTo(1803, 611);
-        for (let x = 1803; x >= -3; x -= 10) edge.lineTo(x, 609 + Math.sin(x / 1800 * Math.PI * 40) * 2.2 + Math.sin(x / 1800 * Math.PI * 14) * 1.6); edge.closePath();
+        edge.moveTo(-3, 611); edge.lineTo(-3, 600); for (let x = -3; x <= 1803; x += 14) edge.lineTo(x, 598 + Math.sin(x / 1800 * Math.PI * 24) * 1.6); edge.lineTo(1803, 611);
+        for (let x = 1803; x >= -3; x -= 14) edge.lineTo(x, 609 + Math.sin(x / 1800 * Math.PI * 40) * 2.2 + Math.sin(x / 1800 * Math.PI * 14) * 1.6); edge.closePath();
         foot.moveTo(-3, 616); for (let x = -3; x <= 1803; x += 8) foot.lineTo(x, 605 + Math.sin(x / 1800 * Math.PI * 44) * 2 + Math.sin(x / 1800 * Math.PI * 18 + 1) * 2.4); foot.lineTo(1803, 616); foot.closePath();
         return Scenery.flecks = { light, dark, edge, foot };
     }
@@ -491,11 +491,12 @@ class Background {
         const id = track.id, light = this.light = Daylight.at(id, this.hour(track)), scene = Scenery.of(id), low = Boolean(this.lowQuality);
         const w = this.viewWidth || 1600, top = Math.min(0, this.skyTop || 0), paint = light.paint;
         if (!paint.sky || paint.top !== top) {
-            paint.top = top; paint.sky = ctx.createLinearGradient(0, top * .62, 0, id === 'coast' ? 398 : 430);
+            paint.top = top; paint.moon = null; paint.sky = ctx.createLinearGradient(0, top * .62, 0, id === 'coast' ? 398 : 430);
             paint.sky.addColorStop(0, light.sky[0]); paint.sky.addColorStop(id === 'ember' ? .5 : .56, light.sky[1]); paint.sky.addColorStop(1, light.sky[2]);
             paint.ground = ctx.createLinearGradient(0, 604, 0, 790); paint.ground.addColorStop(0, light.ground[0]); paint.ground.addColorStop(1, light.ground[1]);
         }
-        ctx.fillStyle = paint.sky; ctx.fillRect(0, top, w, 604 - top);
+        // Only as far down as it can be seen: filling the sky is most of the work of a frame.
+        ctx.fillStyle = paint.sky; ctx.fillRect(0, top, w, { texas: 500, alpine: 568, coast: 400, forest: 440, ember: 450 }[id] - top);
         if (id === 'ember') this.nightSky(ctx, light, scene, distance, time, w, top, low);
         const [across, sunY, r] = light.sun, sunX = across * w;
         if (sunY < 560) { Art.ellipse(ctx, sunX, sunY, r * 1.95, r * 1.95, light.ring[1]); Art.ellipse(ctx, sunX, sunY, r * 1.42, r * 1.42, light.ring[0]); }
@@ -508,8 +509,8 @@ class Background {
         if (sunY < 560) Art.ellipse(ctx, sunX, sunY, r, r, light.disc);
         const clouds = Scenery.cloudShapes(), sky = w + 420;
         for (let row = 0, y = 96; row < 4 && y > top + 60; row++, y -= 380) for (let i = 0; i < (low ? 3 : 4); i++) {
-            const x = (((i * 487 + row * 260 + 90 + id.length * 173 - distance * (.012 + i % 3 * .006)) % sky) + sky) % sky - 210, size = [.95, .7, 1.12, .6][(i + row) % 4], cloud = clouds[(i + row) % 3];
-            ctx.save(); ctx.translate(x, y + [[40, 118, 4, 160], [96, 10, 150, 52], [8, 134, 70, 30]][id.length % 3][i] - (row ? 60 : 0)); ctx.scale(size, size); ctx.fillStyle = light.cloud[1]; ctx.fill(cloud.body); ctx.fillStyle = light.cloud[0]; ctx.fill(cloud.top); ctx.restore();
+            const x = (((i * 487 + row * 260 + 90 + light.place * 233 - distance * (.012 + i % 3 * .006)) % sky) + sky) % sky - 210, size = [.95, .7, 1.12, .6][(i + row + light.place) % 4], cloud = clouds[(i + row + light.place) % 3];
+            ctx.save(); ctx.translate(x, y + [[40, 118, 4, 160], [96, 10, 150, 52], [8, 134, 70, 30], [120, 36, 92, 8], [64, 150, 24, 104]][light.place][i] - (row ? 60 : 0)); ctx.scale(size, size); ctx.fillStyle = light.cloud[1]; ctx.fill(cloud.body); ctx.fillStyle = light.cloud[0]; ctx.fill(cloud.top); ctx.restore();
         }
         this[id](ctx, light, scene, distance, time, w, low);
         ctx.fillStyle = paint.ground; ctx.fillRect(0, 600, w, 2000);
@@ -554,7 +555,11 @@ class Background {
         ctx.fill();
         const boat = ((900 - distance * .035) % 2600 + 2600) % 2600 - 60;
         if (boat < w + 60) { ctx.save(); ctx.translate(boat, 409 + Math.sin(time * 1.1) * 1.5); ctx.rotate(Math.sin(time * .9) * .025); ctx.fillStyle = light.cloud[0]; ctx.fill(scene.sail); ctx.fillStyle = light.near; ctx.fill(scene.boat); ctx.restore(); }
-        ctx.strokeStyle = light.wave; ctx.lineCap = 'round';
+        // Three gulls on their way along the shore.
+        ctx.strokeStyle = light.cloud[0]; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+        for (let i = 0; i < 3; i++) { const x = ((620 + i * 58 + time * 14 - distance * .05) % (w + 500) + w + 500) % (w + 500) - 100, y = 262 + [0, -26, 14][i] + Math.sin(time * .7 + i) * 6, wing = 13 - i * 1.5, flap = Math.sin(time * 5 + i * 1.7) * 5; ctx.moveTo(x - wing, y - 5 - flap); ctx.quadraticCurveTo(x - wing * .4, y - 6 - flap * .5, x, y); ctx.quadraticCurveTo(x + wing * .4, y - 6 - flap * .5, x + wing, y - 5 - flap); }
+        ctx.stroke(); ctx.lineJoin = 'miter';
+        ctx.strokeStyle = light.wave;
         scene.waves.forEach((wave, row) => { if (low && row % 2) return; ctx.lineWidth = wave.line; Scenery.strip(ctx, wave.path, wave.period, distance * (.04 + row * .016) + time * (row % 2 ? 9 : -7) + row * 90, w, 1); });
         ctx.lineCap = 'butt';
     }
@@ -563,7 +568,7 @@ class Background {
         ctx.fillStyle = light.mid; Scenery.strip(ctx, scene.mid.fill, scene.mid.period, distance * .05, w);
         Scenery.layer(ctx, scene.near, light.near, light.rim[1], distance * .09, w);
         // The wood ends before the trail does: past this point there are no more trees, only light.
-        const at = distance * .13, last = this.recovery && this.journeyProgress > .5 ? distance / this.journeyProgress * .13 * .82 + 760 : Infinity;
+        const at = distance * .13, last = this.recovery && distance > 0 && this.journeyProgress > .15 ? distance / this.journeyProgress * .13 * .82 + 760 : Infinity;
         for (let i = 0; i < scene.spots.length; i++) {
             const [spot, kind] = scene.spots[i], place = at - 150 + (((spot - at + 150) % scene.wood) + scene.wood) % scene.wood, x = place - at;
             if (x > w + 130 || place > last || (low && i % 3 === 2)) continue;
@@ -579,9 +584,17 @@ class Background {
             for (let i = 0; i < (low ? 2 : 3); i++) { ctx.globalAlpha = Math.min(1, light.stars * (.8 + Math.sin(time * 1.3 + i * 2.1) * .2)); Scenery.strip(ctx, scene.stars[i], 1987, distance * .004, w); }
             ctx.globalAlpha = 1;
         }
+        // Twice on the way home a star falls.
+        const p = this.recovery && time ? this.journeyProgress : 0, falls = p > .575 && p < .6 ? (p - .575) / .025 : p > .885 && p < .91 ? (p - .885) / .025 : -1;
+        if (falls >= 0) {
+            const fx = w * (.92 - falls * .34), fy = -20 + falls * 190, long = 120 * Math.sin(falls * Math.PI);
+            ctx.fillStyle = '#FFF6DC'; ctx.beginPath(); ctx.moveTo(fx - 2, fy + 3); ctx.lineTo(fx + long, fy - long * .5); ctx.lineTo(fx + 2, fy - 3); ctx.closePath(); ctx.fill(); Art.star(ctx, fx, fy, 7 * Math.min(1, long / 60), '#FFF6DC');
+        }
         const [across, y, r] = light.moon, x = across * w;
         if (y > 430 || r < 4) return;
-        ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.fillStyle = '#FFF3CF'; ctx.fill(scene.moon); ctx.restore();
+        ctx.save(); ctx.translate(x, y); ctx.scale(r, r); // No star shines through its dark side.
+        const deep = Math.max(0, Math.min(2, (y - top * .62) / (430 - top * .62) * 2)), part = deep > 1 ? 1 : 0;
+        Art.ellipse(ctx, 0, 0, .97, .97, light.paint.moon ||= Daylight.mix(light.sky[part], light.sky[part + 1], deep - part)); ctx.fillStyle = '#FFF3CF'; ctx.fill(scene.moon); ctx.restore();
     }
     ember(ctx, light, scene, distance, time, w, low) {
         Scenery.layer(ctx, scene.far, light.far, light.rim[0], distance * .02, w);

@@ -782,7 +782,7 @@ class Game {
                 Art.ellipse(ctx, x, pickup.y + bob - 1, 19, 19, '#F1CB75');
                 Art.bone(ctx, x, pickup.y + bob - 1, 15);
             } else if (pickup.type === 'souvenir') Art.souvenir?.(ctx,x,pickup.y+ bob,28,this.course.track.id,this.reducedMotion ? 0 : this.playTime,this.course.recovery);
-            else Art.power(ctx, pickup.type, x, pickup.y + bob, 29, this.reducedMotion ? 0 : this.playTime);
+            else { if (fitted) Art.ellipse(ctx, x, pickup.y + bob, 31.5, 31.5, '#7A3E1C'); Art.power(ctx, pickup.type, x, pickup.y + bob, 29, this.reducedMotion ? 0 : this.playTime); }
         }
         for (const event of this.fractures || []) Art.fracture?.(ctx, event, this.reducedMotion || this.lowQuality);
         if (fitted) for (const thing of this.knocked || []) TrailArt.knocked(ctx, thing);
