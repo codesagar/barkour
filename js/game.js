@@ -311,7 +311,9 @@ class Game {
         if (this.character.motion) this.character.motion.slope = support ? 0
             : Math.atan(ramp ? ramp.slope + (this.course.slopeAt?.(this.distance) || 0) : (this.course.slopeAt?.(this.distance) || 0));
         this.character.powered = this.powers.star > 0;
+        const wasUp = this.character.isJumping, falling = this.character.velocityY;
         this.character.update(dt, this.gameSpeed);
+        if (this.course.fitted && wasUp !== this.character.isJumping) this.paws(this.character.isJumping ? 'off' : 'down', Math.abs(this.character.isJumping ? this.character.velocityY : falling));
         if (!this.character.isJumping) this.character.y = this.character.groundY;
         // A press held over from the air, landing just short of a launcher, becomes its kick.
         if (this.course.fitted && this.character.planting > 0 && this.launcherAhead()) { this.character.planting = 0; this.kickAt = this.playTime; }
@@ -399,6 +401,13 @@ class Game {
         this.addFlow('Clean clear');
         if (!o.gap && !o.over && o.spare < 6) { o.brushed = this.playTime; this.praise('whisker', o); }
         if (o.tutorial && !this.firstCleared) { this.firstCleared = true; this.notify('Good dog!', true); }
+    }
+    // Paws leave the ground ('off') or come down ('down', with the speed of the fall): the
+    // moment for a thump and a kick of dust. Presentation only.
+    paws(way, speed) {
+        this.lastPaws = { way, speed, at: this.playTime };
+        this.audio.play(way === 'off' ? 'leap' : 'land', speed);
+        this.puff?.(way, speed);
     }
     praise(kind, o = null) { this.lastPraise = { kind, at: this.playTime }; if (kind !== 'kick') this.audio.play(kind, this.streak); }
     // Running into something. Explorer always carries on; the thing gives way, never the run.
