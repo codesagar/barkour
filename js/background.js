@@ -230,10 +230,22 @@ const Scenery = {
         moon.arc(0, 0, 1, aim + half, aim - half + Math.PI * 2); moon.arc(cx, cy, inner, from(aim - half), from(aim + half), true); moon.closePath();
         const rocks = new Path2D();
         for (const [x, w, h] of [[120, 120, 46], [560, 84, 58], [980, 138, 40], [1360, 92, 54], [1690, 124, 44]]) Scenery.trace(rocks, [[x - w / 2, 604], [x - w * .36, 598 - h * .55], [x - w * .1, 598 - h], [x + w * .16, 598 - h * .82], [x + w * .34, 598 - h * .4], [x + w / 2, 604]], 4);
-        const cone = 1180, crater = new Path2D(), lava = new Path2D();
-        Scenery.trace(crater, [[cone - 38, 283], [cone - 26, 270], [cone + 26, 270], [cone + 38, 283], [cone + 14, 290], [cone - 12, 288], [cone - 38, 283]], 3); crater.closePath();
-        lava.moveTo(cone - 12, 286); lava.bezierCurveTo(cone - 8, 320, cone - 30, 336, cone - 22, 372); lava.moveTo(cone + 14, 287); lava.bezierCurveTo(cone + 10, 306, cone + 26, 322, cone + 24, 346);
-        return { stars, moon, rocks, crater, lava, far: ridge(2500, [[0, 402], [240, 338], [420, 392], [640, 354], [880, 404], [1010, 372], [cone - 34, 272], [cone + 34, 272], [1360, 380], [1560, 414], [1820, 330], [2040, 396], [2280, 360]], 26),
+        // The volcano. Its sides steepen towards the top, and `slope` says how far they stand from
+        // the middle at each height, so that the lava can run down along them and spread as it goes.
+        const cone = 1180, side = [[270, 36], [292, 48], [322, 76], [352, 116], [380, 172], [402, 240]], crater = new Path2D(), pool = new Path2D(), lava = new Path2D(), hot = new Path2D();
+        const slope = y => { let i = 1; while (i < side.length - 1 && side[i][0] < y) i++; const [y0, x0] = side[i - 1], [y1, x1] = side[i]; return x0 + (x1 - x0) * (y - y0) / (y1 - y0); };
+        // A bowl seen a little from above: the far rim, the lava lying in it, and the near rim in front.
+        crater.ellipse(cone, 274, 37.5, 9, 0, 0, Math.PI * 2); pool.ellipse(cone, 276, 32.5, 6.6, 0, 0, Math.PI * 2);
+        // Each stream starts at a notch in the near rim. `lane` is where on the slope it runs, -1 to 1,
+        // `wide` how much of the slope it takes, `foot` how far down it has come.
+        const stream = (path, lane, wide, foot, sway) => {
+            const at = (y, edge) => { const p = Math.max(0, (y - 280) / (foot - 280)); return cone + slope(y) * (lane * (.72 + .28 * p) + Math.sin(p * 4 + sway) * .035 * p + edge * wide * (.72 + .28 * p)); }, end = foot - 9;
+            path.moveTo(at(278, -1.7), 278); path.quadraticCurveTo(at(284, -1), 281, at(290, -1), 290); for (let y = 296; y <= end; y += 6) path.lineTo(at(y, -1), y);
+            const l = at(end, -1), r = at(end, 1), low = (r - l) * .62; path.bezierCurveTo(l - 1, end + low, r + 1, end + low, r, end); // a round, thick toe
+            for (let y = end - 6; y >= 293; y -= 6) path.lineTo(at(y, 1), y); path.lineTo(at(290, 1), 290); path.quadraticCurveTo(at(284, 1), 281, at(278, 1.7), 278); path.closePath();
+        };
+        for (const [lane, wide, foot, sway] of [[-.14, .16, 384, 0], [.46, .13, 350, 2], [-.62, .11, 326, 4]]) { stream(lava, lane, wide, foot, sway); stream(hot, lane - wide * .16, wide * .4, foot - 14, sway); }
+        return { stars, moon, rocks, crater, pool, lava, hot, far: ridge(2500, [[0, 402], [240, 338], [420, 392], [640, 354], [850, 408], ...side.map(([y, x]) => [cone - x, y]).reverse(), ...side.map(([y, x]) => [cone + x, y]), [1560, 416], [1820, 330], [2040, 396], [2280, 360]], 14),
             mid: ridge(2000, [[0, 474], [220, 420], [430, 466], [700, 402], [960, 470], [1240, 430], [1480, 478], [1760, 412]], 60), near: Scenery.hills(1500, 524, [[1, 22, 1.4], [2, 12, 0], [5, 4, 2]]) };
     },
     clouds: null, flecks: null,
@@ -603,8 +615,7 @@ class Background {
     }
     ember(ctx, light, scene, distance, time, w, low) {
         Scenery.layer(ctx, scene.far, light.far, light.rim[0], distance * .02, w);
-        ctx.fillStyle = light.glow; Scenery.strip(ctx, scene.crater, 2500, distance * .02, w);
-        ctx.strokeStyle = light.lava; ctx.lineWidth = 5; ctx.lineCap = 'round'; Scenery.strip(ctx, scene.lava, 2500, distance * .02, w, 1); ctx.lineCap = 'butt';
+        for (const [color, part] of [[light.mid, scene.crater], [light.lava, scene.pool], [light.lava, scene.lava], [light.glow, scene.hot]]) { ctx.fillStyle = color; Scenery.strip(ctx, part, 2500, distance * .02, w); }
         Scenery.layer(ctx, scene.mid, light.mid, light.rim[1], distance * .05, w);
         Scenery.layer(ctx, scene.near, light.near, null, distance * .09, w);
         ctx.fillStyle = light.plant; Scenery.strip(ctx, scene.rocks, 1800, distance * .13, w);

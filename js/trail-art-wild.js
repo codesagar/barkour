@@ -704,35 +704,38 @@
         foot.fill(LEAF[0], soft([-w / 2 - 14, 7, -w / 2 - 5, -9, -w * .28, -7, -w * .16, 6])); foot.fill(LEAF[1], soft([-w / 2 - 10, 3, -w / 2 - 4, -9, -w * .32, -8, -w * .24, 0]));
         foot.fill(LEAF[1], soft([w * .22, 7, w * .33, -5, w / 2 + 6, -6, w / 2 + 14, 7])); fern(foot, w * .42, 3, 27, 1); if (w > 100) fern(foot, -w * .4, 3, 24, -1);
     }, null, 62);
-    // The root plate of a fallen tree, tipped up on its edge.
+    // A bank where the path has washed away: bare earth in bands, thick turf hanging over the top,
+    // and the roots of the wood above holding it all up, down to the ground and out along it.
     stand('rootwall', ({ body, tips, foot }, w, h, seed) => {
-        const top = TOP - h, cy = top * .5, rx = w / 2 - 4, ry = -top / 2 + 2, around = 26, square = (c, s) => Math.pow(Math.abs(c) ** 4 + Math.abs(s) ** 4, -.25);
-        const edge = (grow, k0) => { const p = []; for (let i = 0; i < around; i++) { const a = i * TAU / around, c = Math.cos(a), s = Math.sin(a), sq = square(c, s), wob = .93 + some(k0, i) * .09; p.push(c * sq * (rx + grow) * wob, Math.max(top - 3, cy + s * sq * (ry + grow) * wob)); } return soft(p); };
-        const plate = edge(1, seed); body.fill('#3B2A22', edge(5, seed)); body.fill(body.grad(-rx, top, rx, 0, '#A87850', '#7C553A', '#4A3327'), plate); body.within(plate);
-        for (let i = 0; i < 20; i++) { const px = (some(seed, i + 110) - .5) * w, py = cy + (some(seed, i + 140) - .5) * -top, r = 9 + some(seed, i + 170) * 11; body.fill(i % 3 ? '#6A4732' : '#93684A', oval(px, py, r, r * .6, some(seed, i) * 3)); }
-        for (let i = 0; i < 8; i++) { const px = (some(seed, i + 30) - .5) * w * .84, py = cy + (some(seed, i + 50) - .5) * -top * .86, r = 4 + some(seed, i + 70) * 4.5; body.fill('#3B2A22', oval(px + 1, py + 2, r, r * .74)); body.fill(i % 3 ? '#C2AE8B' : '#E0D0AA', oval(px, py, r * .9, r * .62)); }
-        // The turf that used to be ground, still green down the far side.
-        body.fill(LEAF[0], soft([rx + 9, top - 8, rx - 12, top - 6, rx - 7, cy - 26, rx - 15, cy + 6, rx - 6, -18, rx - 10, 6, rx + 9, 6])); body.fill(LEAF[2], soft([rx + 9, top - 8, rx - 4, top - 6, rx - 1, cy - 26, rx - 7, cy + 6, rx, -18, rx - 3, 6, rx + 9, 6])); body.out();
-        // Roots wander out from the heart of it, thinning as they go, and fork.
-        const ox = -w * .05, oy = cy * .92, hold = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), dark = new Path2D(), mid = new Path2D(), light = new Path2D();
-        const root = (x0, y0, a0, far, wide, k0, forks) => {
-            const pts = [x0, y0]; let x = x0, y = y0, a = a0;
-            for (let k = 1; k <= 6; k++) { a += (some(k0, k) - .5) * 1.05; x = hold(x + Math.cos(a) * far / 6, 3 - w / 2, w / 2 - 6); y = hold(y + Math.sin(a) * far / 6, top - 2, 3); pts.push(x, y); }
-            const skin = grow => { const l = [], r = []; for (let k = 0; k <= 6; k++) { const i = k * 2, px = pts[Math.min(12, i + 2)] - pts[Math.max(0, i - 2)], py = pts[Math.min(12, i + 2) + 1] - pts[Math.max(0, i - 2) + 1], n = Math.hypot(px, py) || 1, half = wide / 2 * Math.pow(1 - k / 7, .85) + grow; l.push(pts[i] - py / n * half, pts[i + 1] + px / n * half); r.unshift(pts[i] + py / n * half, pts[i + 1] - px / n * half); } return soft([...l, ...r]); };
-            dark.addPath(skin(1.8)); mid.addPath(skin(0));
-            light.moveTo(pts[2] - 1.2, pts[3] - wide * .2); for (let k = 2; k < 6; k++) light.lineTo(pts[k * 2] - .8, pts[k * 2 + 1] - wide * .2 * (1 - k / 7));
-            if (forks) root(pts[6], pts[7], a0 + (some(k0, 9) > .5 ? 1 : -1) * (.7 + some(k0, 11) * .4), far * .5, wide * .56, k0 + 31, false);
-        };
-        const roots = Math.max(6, Math.round(w / 24));
-        for (let i = 0; i < roots; i++) { const a = -2.9 + i * TAU / roots + (some(seed, i + 90) - .5) * .5, c = Math.cos(a), s = Math.sin(a), sq = square(c, s), far = Math.hypot(c * sq * rx, s * sq * ry) * (.96 + some(seed, i + 8) * .2); root(ox + c * 8, oy + s * 8, a, far, 15 + some(seed, i + 6) * 7, seed + i * 5, true); }
-        body.fill('#3B2A22', dark); body.fill(body.grad(-rx, top, rx, 0, '#E2B27B', '#BB875A', '#8A5F40'), mid); body.line('#F6D6A0', 2.6, light);
-        const heart = [], r = hold(w * .15, 13, 21); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, q = r * (.86 + some(seed, i + 77) * .3); heart.push(ox + Math.cos(a) * q, oy + Math.sin(a) * q); } body.fill('#C08C5D', soft(heart));
-        body.fill('#8A5F40', oval(ox + r * .12, oy + r * .1, r * .5, r * .42, .4)); body.fill('#5B3E2D', oval(ox + r * .16, oy + r * .14, r * .3, r * .24, .4)); body.line('#F6D6A0', 2.4, bow(ox - r * .72, oy - r * .1, ox - r * .5, oy - r * .74, ox + r * .1, oy - r * .74));
-        // Fine rootlets and torn turf reach up where paws may brush.
-        for (let i = 0; i < Math.round(w / 17); i++) { const px = -w * .36 + (i + some(seed, i + 19) * .7) * w * .74 / Math.round(w / 17), up = -h + 1 + some(seed, i + 21) * 15, lean = (some(seed, i + 25) - .4) * 26, path = bow(px, top + 8, px - lean * .5, (top + up) / 2, px + lean, up), thin = some(seed, i + 28) * 1.6; tips.line('#6B4630', 5 - thin, path); tips.line('#E7BD87', 2.6 - thin * .6, path); }
-        tuft(tips, w * .36, top + 4, 22, [LEAF[1], LEAF[3], LEAF[2]], 5, 4);
-        foot.fill('#5F4433', soft([-w / 2 - 14, 7, -w / 2 - 2, -10, -w * .2, -4, w * .1, 0, w * .3, -8, w / 2 + 4, -7, w / 2 + 14, 7])); foot.fill('#8A6446', soft([-w / 2 - 8, 1, -w / 2, -9, -w * .24, -5, -w * .1, 0])); fern(foot, w * .44, 2, 30, 1); fern(foot, -w * .4, 2, 25, -1);
-        foot.fill(LEAF[1], soft([w * .16, 6, w * .3, -5, w / 2 + 6, -5, w / 2 + 12, 6]));
+        const top = TOP - h, a = w / 2, steps = Math.max(5, Math.round(-top / 26)), wob = (i, side) => (some(seed, i + side * 40) - .5) * 9;
+        // Ragged sides, a little narrower under the turf and broad at the foot.
+        const flank = (side, grow) => { const p = []; for (let i = 0; i <= steps; i++) { const q = i / steps, y = 5 + (top + 6) * q; p.push(side * (a + 3 + grow - 7 * Math.sin(q * Math.PI * .5) - (i % 2 ? 5 : 0)) + (i && i < steps ? wob(i, side) * .5 : 0), y); } return p; };
+        const back = p => { const q = []; for (let i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]); return q; }, bank = grow => run([...flank(-1, grow), ...back(flank(1, grow))], true);
+        body.fill('#4A3226', bank(1.5)); const earth = bank(-2); body.fill(body.grad(-a, 0, a, 0, '#C98F5C', '#B27A4C', '#8A5A3C'), earth); body.within(earth);
+        // Bands of soil, dark and rich under the grass, then clay with pebbles in it.
+        const band = (y, thick, color, k0) => { const p = [], q = []; for (let i = 0; i <= 8; i++) { const x = -a - 6 + (w + 12) * i / 8; p.push(x, y + (some(k0, i) - .5) * 11); q.unshift(x, y + thick + (some(k0, i + 20) - .5) * 11); } const flip = []; for (let i = 0; i < q.length; i += 2) flip.push(q[i], q[i + 1]); body.fill(color, run([...p, ...flip], true)); };
+        band(top - 8, 34, '#6B452F', seed); band(top * .52, -top * .13, '#DDAA72', seed + 3); band(top * .27, -top * .12, '#9A6643', seed + 5); band(-9, 18, '#6B452F', seed + 8);
+        for (let i = 0; i < Math.round(w * -top / 1500); i++) { const x = (some(seed, i + 110) - .5) * w * .92, y = top * (.1 + .72 * some(seed, i + 140)), r = 3.6 + some(seed, i + 170) * 4.6; body.fill('#5E3E2C', oval(x + 1, y + 1.8, r, r * .74)); body.fill(i % 3 ? '#D9C6A2' : '#F1E2C0', oval(x, y, r * .9, r * .62)); }
+        body.out();
+        // Roots: each comes out from under the turf, wanders down the face and spreads its toes.
+        const n = w < 95 ? 2 : Math.min(6, Math.round(w / 42)), ROOT = ['#F3CE98', '#C58F5E', '#6B4630'], limbs = [];
+        for (let i = 0; i < n; i++) {
+            const q = n === 1 ? 0 : i / (n - 1) * 2 - 1, x0 = q * a * .66 + (some(seed, i + 7) - .5) * 10, x3 = q * (a + 2) + (some(seed, i + 9) - .5) * 8, r = 6.2 + some(seed, i + 4) * 3.4 + Math.min(2, w / 120), sway = (some(seed, i + 13) > .5 ? 1 : -1) * (9 + some(seed, i + 15) * 9), pts = [];
+            for (let k = 0; k <= 9; k++) { const t = k / 9; pts.push(x0 + (x3 - x0) * t * t + Math.sin(t * 5.2 + i) * sway * (1 - t * .5), top + 2 + (3 - top) * t); }
+            limbs.push([pts, r]);
+            const out = q < -.2 ? -1 : q > .2 ? 1 : i % 2 ? 1 : -1, ex = pts[18], ey = pts[19]; limbs.push([[pts[14], pts[15], ex + out * 3, ey - 9, ex + out * 14, ey - 1, ex + out * 25, ey + 3], r * .62], [[pts[14], pts[15], ex - out * 4, ey - 8, ex - out * 11, ey + 1, ex - out * 18, ey + 4], r * .55]);
+            const f = 6 + (i % 2) * 2, side = q < -.3 ? 1 : q > .3 ? -1 : i % 2 ? 1 : -1; if (w > 95) limbs.push([[pts[f], pts[f + 1], pts[f] + side * 10, pts[f + 1] + 13, pts[f] + side * 15, pts[f + 1] + 30, pts[f] + side * 24, pts[f + 1] + 42], r * .46]);
+        }
+        const skin = (pts, r, grow, dx, dy) => { const l = [], q = [], m = pts.length / 2 - 1; for (let k = 0; k <= m; k++) { const i = k * 2, px = pts[Math.min(m, k + 1) * 2] - pts[Math.max(0, k - 1) * 2], py = pts[Math.min(m, k + 1) * 2 + 1] - pts[Math.max(0, k - 1) * 2 + 1], d = Math.hypot(px, py) || 1, half = r * (1 - k / m * .55) + grow; l.push(pts[i] - py / d * half + dx, pts[i + 1] + px / d * half + dy); q.push([pts[i] + py / d * half + dx, pts[i + 1] - px / d * half + dy]); } return run([...l, ...q.reverse().flat()], true); };
+        limbs.sort((p, q) => p[1] - q[1]);
+        for (const [pts, r] of limbs) body.fill(ROOT[2], skin(pts, r, 2.4, .8, .8)); for (const [pts, r] of limbs) { body.fill(ROOT[1], skin(pts, r, 0, 0, 0)); body.line(ROOT[0], r * .46, run(pts.map((v, i) => i % 2 ? v : v - r * .36), false)); }
+        // The turf: a thick mat of grass that folds over the edge, longest at both ends.
+        const over = a + 9, m = Math.max(6, Math.round(w / 15)), mat = (deep, lift, k0) => { const p = [-over, top + 7 + lift]; p.push(-over + 6, top - 3 + lift); for (let i = 0; i <= 6; i++) p.push(-a + w * i / 6, top - 5 + lift + (some(k0, i) - .5) * 5); p.push(over - 6, top - 3 + lift, over, top + 7 + lift); for (let i = m; i >= 0; i--) { const x = -over + 4 + (over * 2 - 8) * i / m, end = Math.abs(i / m * 2 - 1); p.push(x, top + 9 + lift + (i % 2 ? deep * (.6 + some(k0, i + 9) * .6 + end * .3) : 1)); } return soft(p); };
+        body.fill('#3E6630', mat(24, 3, seed)); body.fill(LEAF[1], mat(19, 0, seed)); body.fill(LEAF[2], mat(8, -1, seed + 4)); body.line(LEAF[3], 2.6, bow(-a * .8, top - 2, 0, top - 5, a * .7, top - 3));
+        // Blades, a flower or two and one toadstool stand on it, where paws may brush.
+        for (let i = 0; i < Math.max(2, Math.round(w / 42)); i++) tuft(tips, -a * .78 + w * .78 * (i + some(seed, i + 60) * .6) / Math.max(2, Math.round(w / 42)), top - 1, 17 + 8 * some(seed, i + 65), [LEAF[1], LEAF[3], LEAF[2]], 5, (some(seed, i + 70) - .5) * 9);
+        for (const [f, tone] of w > 95 ? [[-.34, '#FFF6E0'], [.12, '#F7B3BE'], [.42, '#FFF6E0']] : [[.22, '#FFF6E0']]) { const x = a * 2 * f, y = top - 15; tips.line(LEAF[0], 2, line(x, top, x, y)); for (let k = 0; k < 5; k++) tips.fill(tone, oval(x + Math.cos(k * 1.257) * 3.8, y + Math.sin(k * 1.257) * 3.8, 2.9)); tips.fill('#F2B84B', oval(x, y, 2.4)); }
+        foot.fill(LEAF[0], soft([-a - 16, 8, -a - 6, -5, -a * .7, 1, -a * .5, 8])); foot.fill(LEAF[1], soft([a * .55, 8, a * .75, 0, a + 6, -5, a + 16, 8])); fern(foot, a + 5, 4, 27, 1); fern(foot, -a - 3, 4, 23, -1);
     });
     // A pyramid of cut logs, the stoutest at the bottom, with moss on their backs and toadstools
     // on the shoulders.
@@ -913,6 +916,11 @@
         for (let i = 0; i < 3; i++) { const p = (o.time * .34 + i * .37) % 1; Art.ellipse(ctx, w * (i * .16 - .16) + Math.sin(o.time * 2 + i * 2) * 5, 8 - h * (i === 1 ? 1 : .9) - p * 40, 2.6 * (1 - p) + .4, 2.6 * (1 - p) + .4, '#FFC277'); }
     };
 
+    // One puff of warm air: a soft cloud bent like a bow, coral below and golden where it is lit.
+    const puff = c => {
+        const cloud = (color, lobes, dx, dy, k) => { c.fillStyle = color; c.beginPath(); for (const [x, y, r] of lobes) { c.moveTo(x + dx + r * k, y + dy); c.arc(x + dx, y + dy, r * k, 0, TAU); } c.fill(); }, whole = [[-37, 15, 12], [37, 15, 12], [-29, 8, 13], [29, 8, 13], [-17, 0, 18], [17, 0, 18], [0, -9, 22]];
+        cloud('#E06A50', whole, 0, 3.4, 1); cloud('#FF9E62', whole, 0, 0, .96); cloud('#FFC07A', whole.slice(2), -1, -4, .82); cloud('#FFE2A6', whole.slice(4), -3, -8, .56);
+    };
     // A round stone mouth that breathes warm air and lifts the dog.
     TrailArt.vent = (ctx, x, ground, w, o) => {
         const t = calm(o), kick = o.rebound || 0;
@@ -929,16 +937,18 @@
         });
         ctx.save(); ctx.translate(x, ground); Art.ellipse(ctx, 4, 7, w * .56, 8, 'rgba(35,31,34,0.18)');
         ctx.scale(1 - kick * .04, 1 + kick * .12); made.body.draw(ctx); made.tips.draw(ctx);
-        // Breath: rings of warm air going up and opening out, steady while the vent is ready and
-        // a great gust just after it has lifted the dog. Petals ride on it.
-        const reach = o.ready ? 118 : 34 + kick * 210; ctx.strokeStyle = '#FFE9D2';
-        for (let i = 0; i < 4; i++) {
-            const p = o.quiet ? .16 + i * .22 : (t * (.4 + kick * .3) + i / 4) % 1, thick = (o.ready ? 4.4 : 3) * Math.min(1, p * 5) * (1 - p); if (thick < .5) continue;
-            ctx.lineWidth = thick; ctx.beginPath(); const turn = t * 2.6 + i * 1.9; ctx.ellipse(Math.sin(p * 4 + i) * 3, -30 - p * reach, w * (.2 + p * .15), 6 + p * 4, 0, turn, turn + 4.5); ctx.stroke();
+        // Its breath: plump puffs, each bent like an arrow head, that swell out of the mouth, go up
+        // one behind the other and shrink to nothing. Solid all through, so the picture behind stays
+        // clear, and always pointing up. Just after it has lifted the dog, one great gust.
+        const reach = o.ready ? 178 : 60 + kick * 230, puffs = 3;
+        for (let i = 0; i < puffs; i++) {
+            const p = o.quiet ? (.12 + i * .3) : (t * (.52 + kick * .5) + i / puffs) % 1, size = w / 150 * (.66 + .5 * p) * Math.min(1, p * 7) * Math.min(1, (1 - p) * 2.6); if (size < .06) continue;
+            ctx.save(); ctx.translate(Math.sin(p * 5 + i * 1.7) * (o.quiet ? 0 : 5), -26 - p * reach); ctx.scale(size, size * (1 + kick * .2)); TrailArt.stamp(ctx, 'puff', -58, -36, 116, 76, puff, 1.1); ctx.restore();
         }
-        for (let i = 0; i < (o.quiet ? 0 : 6); i++) {
-            const p = (t * (.34 + kick * .1) + i * .171) % 1, size = 5 * Math.min(1, (1 - p) * 2.4), px = Math.sin(t * 2 + i * 2.4) * w * (.1 + p * .17), y = -30 - p * (reach + 46);
-            ctx.fillStyle = i % 2 ? '#FFC39A' : '#F0866A'; ctx.beginPath(); ctx.ellipse(px, y, size, size * .52, t * 2.4 + i * 1.7, 0, TAU); ctx.fill();
+        // A few sparks ride up on the sides.
+        for (let i = 0; i < (o.quiet ? 3 : 7); i++) {
+            const p = o.quiet ? .3 + i * .2 : (t * (.62 + kick * .3) + i * .147) % 1, side = i % 2 ? 1 : -1, px = side * w * (.2 + .13 * some(3, i) + p * .08) + Math.sin(t * 3 + i * 2) * 3;
+            glint(ctx, px, -30 - p * (reach + 30), (5 + 4 * some(5, i)) * Math.min(1, p * 6, (1 - p) * 2.6), i % 3 ? '#FFD66E' : '#FFF6DC');
         }
         made.foot.draw(ctx); ctx.restore();
     };
