@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 function runtime() {
   const context = vm.createContext({ console, window: { addEventListener() {} }, document: {}, localStorage: { getItem() { return null; }, setItem() {} } });
-  for (const file of ['config','pet-manifest','storage','character-assets','character','tracks'])
+  for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks'])
     vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
   return vm.runInContext('({CONFIG,TRACKS,Course,Character,CHARACTER_ASSETS,RECOVERY_2_MANIFESTS,RECOVERY_MANIFESTS})', context);
 }
@@ -20,9 +20,10 @@ test('recovery-3 changes only the approved traversal trails and preserves recove
   }
   for (const id of ['coast','ember']) assert.equal(api.RECOVERY_MANIFESTS[id], api.RECOVERY_2_MANIFESTS[id]);
   const difficulty = api.CONFIG.DIFFICULTY.EASY;
-  assert.equal(new api.Course(api.TRACKS[0], difficulty, { recovery: true }).layoutId, 'texas-v3-recovery-3');
+  assert.equal(new api.Course(api.TRACKS[0], difficulty, { recovery: true, recoveryRevision: 3 }).layoutId, 'texas-v3-recovery-3');
+  assert.equal(new api.Course(api.TRACKS[0], difficulty, { recovery: true }).layoutId, 'texas-v3-recovery-4');
   assert.equal(new api.Course(api.TRACKS[0], difficulty, { recovery: true, recoveryRevision: 2 }).layoutId, 'texas-v3-recovery-2');
-  assert.equal(new api.Course(api.TRACKS[2], difficulty, { recovery: true }).layoutId, 'coast-v3-recovery-2');
+  assert.equal(new api.Course(api.TRACKS[2], difficulty, { recovery: true, recoveryRevision: 3 }).layoutId, 'coast-v3-recovery-2');
 });
 
 test('tall routes use natural launchers, supported 450 ledges, short gaps, and a safe floor bypass', () => {
@@ -33,7 +34,7 @@ test('tall routes use natural launchers, supported 450 ledges, short gaps, and a
     forest: { beat: 'second-rebound', launcher: 'canopy', platform: 'canopy' }
   };
   for (const [id, contract] of Object.entries(expected)) for (const difficulty of Object.values(api.CONFIG.DIFFICULTY)) {
-    const course = new api.Course(api.TRACKS.find(track => track.id === id), difficulty, { recovery: true });
+    const course = new api.Course(api.TRACKS.find(track => track.id === id), difficulty, { recovery: true, recoveryRevision: 3 });
     const surface = course.surfaces.find(item => item.beatId === contract.beat);
     const ledges = course.platforms.filter(item => item.beatId === contract.beat);
     assert.equal(surface.kind, contract.launcher); assert.equal(surface.velocity, -1240);
@@ -60,7 +61,7 @@ test('tall routes use natural launchers, supported 450 ledges, short gaps, and a
 test('the Alpine mountain snowball has one fixed source, a noncolliding descent, and a HARD jump window', () => {
   const api = runtime();
   for (const difficulty of Object.values(api.CONFIG.DIFFICULTY)) {
-    const course = new api.Course(api.TRACKS[1], difficulty, { recovery: true });
+    const course = new api.Course(api.TRACKS[1], difficulty, { recovery: true, recoveryRevision: 3 });
     const balls = course.obstacles.filter(item => item.mechanism === 'mountain-snowball');
     assert.equal(balls.length, 1);
     const ball = balls[0], width = ball.width, height = ball.height;
@@ -94,7 +95,7 @@ test('grounded tall launches meet their authored apex rewards on every difficult
     { track: 'forest', beat: 'first-rebound', phrase: 'first-canopy', slot: 0 }
   ];
   for (const episode of episodes) for (const difficulty of Object.values(api.CONFIG.DIFFICULTY)) {
-    const course = new api.Course(api.TRACKS.find(track => track.id === episode.track), difficulty, { recovery: true });
+    const course = new api.Course(api.TRACKS.find(track => track.id === episode.track), difficulty, { recovery: true, recoveryRevision: 3 });
     const surface = course.surfaces.find(item => item.beatId === episode.beat);
     const targets = [...course.phrases[episode.phrase].pickups,
       course.pickups.find(item => item.type === 'souvenir' && item.slot === episode.slot)];

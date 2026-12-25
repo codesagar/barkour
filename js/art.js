@@ -116,6 +116,100 @@ const Art = {
         ctx.strokeStyle = '#FFF7DC'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-2, -2, size * .91, Math.PI * 1.05, Math.PI * 1.64); ctx.stroke();
         ctx.restore();
     },
+    // Rolling trail ground above the base line. Benches, banks and dunes share
+    // one body; a vertical knot pair renders as a cut face the dog drops from.
+    terrain(ctx, course, distance, viewWidth, trackId) {
+        if (!course?.terrain) return;
+        const x0 = -60, x1 = viewWidth + 60, step = 8, world = x => distance + x - CONFIG.CHARACTER.X_POSITION;
+        const points = [];
+        for (let x = x0; x <= x1; x += step) points.push([x, course.liftAt(world(x))]);
+        if (!points.some(([, h]) => h > .5)) return;
+        // Insert exact drop faces so cut banks stay vertical at any camera offset.
+        const faces = [];
+        for (let i = 1; i < course.terrain.length; i++) {
+            const a = course.terrain[i - 1], b = course.terrain[i];
+            if (a.x === b.x && a.h !== b.h) faces.push({ x: course.screenX(a.x, distance), top: a.h, bottom: b.h });
+        }
+        const palette = {
+            texas: { body: ['#D9A16C', '#B9784F'], top: '#E8BE84', line: '#A8673F55', face: '#9E5F3C' },
+            alpine: { body: ['#E9F2F2', '#BCD3DC'], top: '#FFFFFF', line: '#8FB3C433', face: '#9FBBC8' },
+            coast: { body: ['#EBD3A2', '#D5B47D'], top: '#F6E6BE', line: '#B8955F44', face: '#C29F69' },
+            forest: { body: ['#7E6A4C', '#5E4C37'], top: '#7E9365', line: '#3F322333', face: '#4F3F2E' },
+            ember: { body: ['#5D4B4F', '#3E3237'], top: '#8A6E66', line: '#F0A35A33', face: '#2E2529' }
+        }[trackId] || { body: ['#C8A57A', '#A88158'], top: '#DDBF92', line: '#00000022', face: '#8C6A48' };
+        const surface = () => {
+            ctx.beginPath(); ctx.moveTo(x0, 612);
+            for (const [x, h] of points) {
+                const face = faces.find(f => f.x > x - step && f.x <= x);
+                if (face) { ctx.lineTo(face.x, 600 - face.top); ctx.lineTo(face.x, 600 - face.bottom); }
+                ctx.lineTo(x, 600 - h);
+            }
+            ctx.lineTo(x1, 612); ctx.closePath();
+        };
+        ctx.save();
+        const body = ctx.createLinearGradient(0, 470, 0, 612); body.addColorStop(0, palette.body[0]); body.addColorStop(1, palette.body[1]);
+        surface(); ctx.fillStyle = body; ctx.fill();
+        ctx.clip();
+        // Strata follow the surface so a bench reads as layered ground, not a box.
+        ctx.strokeStyle = palette.line; ctx.lineWidth = 3;
+        for (const depth of [22, 46]) {
+            ctx.beginPath(); let open = false;
+            for (const [x, h] of points) {
+                if (h - depth < 4) { open = false; continue; }
+                if (!open) { ctx.moveTo(x, 600 - h + depth); open = true; } else ctx.lineTo(x, 600 - h + depth);
+            }
+            ctx.stroke();
+        }
+        for (const face of faces) {
+            if (face.x < x0 || face.x > x1) continue;
+            const shade = ctx.createLinearGradient(face.x - 26, 0, face.x + 2, 0); shade.addColorStop(0, '#00000000'); shade.addColorStop(1, palette.face + '88');
+            ctx.fillStyle = shade; ctx.fillRect(face.x - 26, 600 - face.top, 28, face.top - face.bottom + 12);
+        }
+        ctx.restore();
+        // Walkable top edge.
+        ctx.save(); ctx.strokeStyle = palette.top; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.beginPath(); let open = false;
+        for (const [x, h] of points) {
+            if (h < .5) { open = false; continue; }
+            const face = faces.find(f => f.x > x - step && f.x <= x);
+            if (face && open) { ctx.lineTo(face.x, 600 - face.top); open = false; }
+            if (!open) { ctx.moveTo(face && face.bottom > .5 ? face.x : x, 600 - (face && face.bottom > .5 ? face.bottom : h)); open = true; }
+            ctx.lineTo(x, 600 - h);
+        }
+        ctx.stroke(); ctx.restore();
+    },
+    // A ramp the dog climbs. The drawn face is exactly the support profile.
+    climbRamp(ctx, x, ground, width, lip, kind, ready = true) {
+        const left = -width / 2, profile = t => lip * Math.pow(t, 1.35);
+        ctx.save(); ctx.translate(x, ground);
+        this.ellipse(ctx, 6, 3, width * .55, 5, '#263C3320');
+        const face = (offset = 0) => { ctx.beginPath(); ctx.moveTo(left, 1);
+            for (let i = 0; i <= 16; i++) { const t = i / 16; ctx.lineTo(left + width * t, -profile(t) - offset); }
+            ctx.lineTo(width / 2 + 40, -lip - offset); };
+        const body = (fill) => { face(); ctx.lineTo(width / 2 + 40, 2); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+        if (kind === 'snow-ramp') {
+            body('#BED9DF');
+            ctx.save(); face(); ctx.lineTo(width / 2 + 40, 2); ctx.closePath(); ctx.clip();
+            this.ellipse(ctx, width * .1, -lip * .1, width * .55, lip * .45, '#D6EAEC'); ctx.restore();
+            ctx.strokeStyle = '#F8FCF8'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; face(); ctx.stroke();
+            if (ready) { ctx.strokeStyle = '#D9F1F0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(width / 2 + 34, -lip - 9); ctx.quadraticCurveTo(width / 2 + 48, -lip - 6, width / 2 + 54, -lip + 4); ctx.stroke(); }
+        } else if (kind === 'sand-ramp') {
+            body('#D9BD86');
+            ctx.strokeStyle = '#8F6A47'; ctx.lineWidth = 4;
+            for (const t of [.45, .7, .92]) { const px = left + width * t; ctx.beginPath(); ctx.moveTo(px, -profile(t) + 2); ctx.lineTo(px + 3, 1); ctx.stroke(); }
+            ctx.strokeStyle = '#B68D5E'; ctx.lineWidth = 6; ctx.lineJoin = 'round'; face(); ctx.stroke();
+            ctx.strokeStyle = '#F2E0B6'; ctx.lineWidth = 2; face(3); ctx.stroke();
+        } else {
+            // Timber: a split log laid as a plank face, cut end toward the lip.
+            body('#6E5442');
+            ctx.strokeStyle = '#987658'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; face(2); ctx.stroke();
+            ctx.strokeStyle = '#C4A77B'; ctx.lineWidth = 2.5; face(5); ctx.stroke();
+            ctx.strokeStyle = '#4E3C30'; ctx.lineWidth = 2;
+            for (const t of [.3, .55, .8]) { const px = left + width * t; ctx.beginPath(); ctx.moveTo(px, -profile(t) - 5); ctx.lineTo(px - 2, -profile(t) + 6); ctx.stroke(); }
+            this.ellipse(ctx, width / 2 + 40, -lip / 2 + 1, 7, lip / 2, '#C9A57A'); this.ellipse(ctx, width / 2 + 40, -lip / 2 + 1, 3.5, lip / 4, '#A07A55');
+            if (ready) { this.ellipse(ctx, width / 2 + 30, -lip - 6, 12, 5, '#80946A'); this.ellipse(ctx, width / 2 + 40, -lip - 9, 9, 4, '#93A878'); }
+        }
+        ctx.restore();
+    },
     launch(ctx, x, ground, width = 110, kind = 'spring', ready = true, surface = {}, recovery = false) {
         ctx.save(); ctx.translate(x, ground);
         if (kind === 'pipeline' || kind === 'photo') {
@@ -229,6 +323,20 @@ const Art = {
             ctx.strokeStyle = '#B38D62'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(start + 10, top); ctx.quadraticCurveTo(center, top - 2, end - 10, top + 1); ctx.stroke();
             ctx.strokeStyle = '#4B4938'; ctx.lineWidth = 7; for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(supportX, 584); ctx.quadraticCurveTo(supportX + side * 22, 590, supportX + side * 47, 600); ctx.stroke(); }
             for (const px of [start + 24, end - 27]) { this.ellipse(ctx, px, top - 5, 21, 10, '#74845D'); this.ellipse(ctx, px + (px < center ? 14 : -14), top - 12, 14, 8, '#8A9B6D'); }
+            ctx.restore(); return;
+        }
+        if (recovery && style === 'pier') {
+            // Sun-bleached boardwalk on driftwood piles; the deck top is `top`.
+            this.ellipse(ctx, center, 604, Math.max(60, width * .45), 7, '#3E5A5A22');
+            ctx.strokeStyle = '#7C5E44'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+            const piles = Math.max(2, Math.round(width / 150));
+            for (let i = 0; i <= piles; i++) { const px = start + 16 + (width - 32) * i / piles; ctx.beginPath(); ctx.moveTo(px, top + 14); ctx.lineTo(px + (i % 2 ? 3 : -3), 602); ctx.stroke(); }
+            ctx.strokeStyle = '#9C7B5A'; ctx.lineWidth = 4;
+            for (let i = 0; i < piles; i++) { const a = start + 16 + (width - 32) * i / piles, b = start + 16 + (width - 32) * (i + 1) / piles; ctx.beginPath(); ctx.moveTo(a, top + 20); ctx.lineTo(b, top + 62); ctx.stroke(); }
+            this.rounded(ctx, start, top, width, 15, 4, '#B9946A');
+            ctx.fillStyle = '#E0C79C'; ctx.fillRect(start + 3, top, width - 6, 4);
+            ctx.strokeStyle = '#8A6A4B'; ctx.lineWidth = 1.5;
+            for (let x = start + 22; x < end - 8; x += 22) { ctx.beginPath(); ctx.moveTo(x, top + 2); ctx.lineTo(x, top + 14); ctx.stroke(); }
             ctx.restore(); return;
         }
         if (style === 'canopy' && recovery) {

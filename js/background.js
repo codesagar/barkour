@@ -5,6 +5,38 @@ class Background {
         if (this.reducedMotion) return;
         this.distance += travel; this.time += dt;
     }
+    // Sunbeams between the hills and the trees. They come in from the top of the picture and
+    // are gone before the ground, so nothing the dog runs past is seen through them.
+    // `edge` holds the x of one beam's corners: two at y 0, two at y 590.
+    beams(ctx, count, step, edge, strength, spread = 0) {
+        const top = Math.min(0, this.skyTop || 0), light = ctx.createLinearGradient(0, top, 0, 590), full = `rgba(255,240,176,${strength})`;
+        light.addColorStop(0, 'rgba(255,240,176,0)'); light.addColorStop(.3, full); light.addColorStop(.6, full); light.addColorStop(1, 'rgba(255,240,176,0)');
+        const left = edge[0] + (edge[0] - edge[3]) * -top / 590, right = edge[1] + (edge[1] - edge[2]) * -top / 590;
+        ctx.fillStyle = light;
+        for (let i = 0; i < count; i++) {
+            const x = i * step; ctx.beginPath(); ctx.moveTo(left + x - spread, top); ctx.lineTo(right + x + spread, top);
+            ctx.lineTo(edge[2] + x + spread, 590); ctx.lineTo(edge[3] + x - spread, 590); ctx.fill();
+        }
+    }
+    // Plants and rocks far behind the trail: one flat, solid tone a step darker than the
+    // nearest hill. Solid keeps the picture clean; flat keeps them from looking like
+    // something to jump over.
+    silhouette(ctx, id, x, ground, width, height) {
+        ctx.save(); ctx.translate(x - width / 2, ground - height); ctx.scale(width / 100, height / 100); ctx.beginPath();
+        if (id === 'texas') {
+            ctx.fillStyle = '#8F5743';
+            ctx.moveTo(37, 100); ctx.lineTo(37, 61); ctx.lineTo(21, 61); ctx.quadraticCurveTo(8, 61, 8, 46); ctx.lineTo(8, 28); ctx.quadraticCurveTo(18, 18, 27, 28);
+            ctx.lineTo(27, 43); ctx.lineTo(37, 43); ctx.lineTo(37, 12); ctx.bezierCurveTo(37, -5, 66, -5, 66, 12); ctx.lineTo(66, 57); ctx.lineTo(77, 57);
+            ctx.lineTo(77, 38); ctx.quadraticCurveTo(87, 28, 95, 38); ctx.lineTo(95, 62); ctx.quadraticCurveTo(95, 77, 66, 76); ctx.lineTo(66, 100);
+        } else if (id === 'alpine') {
+            ctx.fillStyle = '#6A93A8'; ctx.rect(44, 73, 13, 27);
+            for (let i = 0; i < 3; i++) { const y = 3 + i * 23, inset = 27 - i * 10; ctx.moveTo(50, y); ctx.lineTo(100 - inset, y + 40); ctx.quadraticCurveTo(50, y + 49, inset, y + 40); ctx.closePath(); }
+        } else {
+            ctx.fillStyle = '#3F4059';
+            ctx.moveTo(-14, 112); ctx.lineTo(6, 58); ctx.lineTo(24, 44); ctx.lineTo(38, 8); ctx.lineTo(56, 0); ctx.lineTo(70, 30); ctx.lineTo(88, 52); ctx.lineTo(112, 112);
+        }
+        ctx.fill(); ctx.restore();
+    }
     draw(ctx, track = this.track, distance = this.distance, time = this.time) {
         // Callers may pass explicit offsets (postcards and camera previews).
         // Reduced motion therefore also gates draw-time values.
@@ -72,10 +104,6 @@ class Background {
                 ctx.restore();
             }
         }
-        // Atmospheric veil softens distant edges without washing out playable objects.
-        const haze = ctx.createLinearGradient(0, 360, 0, ground);
-        haze.addColorStop(0, '#FFF1D300'); haze.addColorStop(.7, track.id === 'ember' ? '#C9AFC016' : '#FFF2D529'); haze.addColorStop(1, '#FFF1D300');
-        ctx.fillStyle = haze; ctx.fillRect(0, 360, w, ground - 360);
         if (track.id === 'coast') {
             const sea = ctx.createLinearGradient(0, 375, 0, 600); sea.addColorStop(0, '#5FA8A9'); sea.addColorStop(1, '#91CBC0');
             ctx.fillStyle = sea; ctx.fillRect(0, 395, w, 205);
@@ -89,6 +117,7 @@ class Background {
         }
         if (track.id === 'forest' && this.recovery) {
             const clearing = Math.max(0, Math.min(1, (this.journeyProgress - .82) / .18));
+            this.beams(ctx, 4, 330, [300, 390, 190, 55], .055 + clearing * .055, clearing * 34);
             const trees = low ? [0, 2, 4, 6, 8, 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
             const spacing = [0, 151, 326, 518, 701, 889, 1086, 1254, 1461, 1635, 1843, 2021];
             for (const i of trees) {
@@ -108,9 +137,8 @@ class Background {
                 Art.ellipse(ctx, x + (i % 3 - 1) * 18, crownY - 58, 43 + i % 4 * 4, 42 + i % 2 * 7, '#718F70');
                 ctx.restore();
             }
-            ctx.fillStyle = `rgba(255,240,176,${.055 + clearing * .055})`;
-            for (let i = 0; i < 4; i++) { const spread = clearing * 34; ctx.beginPath(); ctx.moveTo(300 + i * 330 - spread, 0); ctx.lineTo(390 + i * 330 + spread, 0); ctx.lineTo(190 + i * 330 + spread, 590); ctx.lineTo(55 + i * 330 - spread, 590); ctx.fill(); }
         } else if (track.id === 'forest') {
+            this.beams(ctx, 5, 290, [400, 500, 220, 30], .078);
             for (let i = 0; i < (low ? 6 : 12); i++) {
                 const x = ((i * 173 - distance * .13) % 2076 + 2076) % 2076 - 170;
                 const height = 220 + i % 3 * 45;
@@ -118,13 +146,10 @@ class Background {
                 Art.rounded(ctx, x + 3, 566 - height, 4, height - 12, 2, '#B5C49D22');
                 for (let j = 0; j < 4; j++) Art.ellipse(ctx, x + 10 + (j % 2 ? 25 : -25), 365 - i % 3 * 35 - j * 35, 73, 67, j % 2 ? '#557D64' : '#65896B');
             }
-            ctx.fillStyle = '#FFF0B014';
-            for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(400 + i * 290, 0); ctx.lineTo(500 + i * 290, 0); ctx.lineTo(220 + i * 290, 590); ctx.lineTo(30 + i * 290, 590); ctx.fill(); }
         } else if (track.id !== 'coast') {
             for (let i = 0; i < (low ? 3 : 7); i++) {
                 const x = ((i * 287 - distance * .13) % 2009 + 2009) % 2009 - 170;
-                ctx.save(); ctx.globalAlpha = .18;
-                Art.obstacle(ctx, track.id === 'texas' ? 'cactus' : track.id === 'alpine' ? 'pine' : 'basalt', x, 578, 35 + i % 3 * 10, 65 + i % 3 * 20); ctx.restore();
+                this.silhouette(ctx, track.id, x, 578, 35 + i % 3 * 10, 65 + i % 3 * 20);
             }
         }
         const path = ctx.createLinearGradient(0, ground, 0, 800); path.addColorStop(0, track.ground[0]); path.addColorStop(1, track.ground[1]);

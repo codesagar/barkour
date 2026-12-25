@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Barkour motion sheet</title>
+<style>body { margin: 0; background: #F7F1E4; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="sheet"></canvas>
+<!-- Numbered frames in play order for review: the start once, then the loop.
+     ?dog=neet|buddy|bones|both  ?speed=6  ?start=5 ?loop=12  ?scene=run|leap  ?over=1 (bones over the coat) -->
+<script src="../../js/dog-body.js"></script>
+<script src="../../js/dog-rig.js"></script>
+<script src="../../js/dog-shell-data.js"></script>
+<script src="../../js/dog-shell.js"></script>
+<script src="../../js/dog-art.js"></script>
+<script src="../../js/dog-stage.js"></script>
+<script>
+'use strict';
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
+const K = 512 / 224, speed = +get('speed', 6) * 60 * K, dt = 1 / 480;
+const NAMES = { hindFar: 'far hind', hindNear: 'near hind', foreNear: 'near fore', foreFar: 'far fore' };
+const copy = pose => JSON.parse(JSON.stringify(pose));
+
+function record(shell, scene) {
+  const body = DogBody.of(shell?.id), rig = new DogRig(shell?.material, body), plant = DogBody.plantTime(body), profile = DogRig.startProfile(speed), log = [], x0 = -profile.distance, idle = .5;
+  rig.reset(x0, 0);
+  let started = false, y = 0, vy = 0, air = false, leapt = false, push = 0;
+  for (let i = 0; i * dt < idle + profile.duration + 4; i++) {
+    const ts = i * dt - idle;
+    if (ts >= 0 && !started) { rig.start(speed); started = true; }
+    if (scene === 'leap' && !leapt && ts > profile.duration + .8) leapt = true;
+    if (leapt && push < 1 && !air && (push += dt / plant) >= 1) { air = true; vy = -960 * K * DogBody.leap(body); }
+    if (air) { const v = vy; vy += 1650 * K * dt; y += (v + vy) / 2 * dt; if (y >= 0) { y = 0; vy = 0; air = false; } }
+    const pose = rig.step(dt, { x: ts < 0 ? x0 : x0 + profile.x(ts), y, vy, airborne: air, speed: ts >= profile.duration ? speed : 0, push: leapt && push < 1 ? push : 0, pushTime: plant });
+    log.push({ ts, pose: copy(pose) });
+  }
+  return { log, profile };
+}
+const nearest = (log, ts) => log.reduce((a, b) => Math.abs(b.ts - ts) < Math.abs(a.ts - ts) ? b : a);
+
+function frames(shell, scene) {
+  const { log, profile } = record(shell, scene), out = [];
+  if (scene === 'leap') {
+    const first = log.findIndex(l => l.pose.mode === 'air'), n = +get('n', 18), step = +get('ms', 80) / 1000;
+    for (let i = 0; i < n; i++) { const l = nearest(log, log[first].ts + (i - 2) * step); out.push({ pose: l.pose, label: `${i + 1}`, group: l.pose.mode }); }
+    return out;
+  }
+  const S = +get('start', 5), L = +get('loop', 12);
+  for (let i = 0; i < S; i++) out.push({ pose: nearest(log, profile.duration * i / S).pose, label: `${i + 1}`, group: 'start (once)' });
+  // One steady stride, from the near forepaw's touch-down, where the start hands over.
+  const later = log.filter(l => l.ts > profile.duration + 1.5), p0 = DOG_GALLOP.legs[2].down;
+  let i0 = later.findIndex((l, i) => i && RigMath.frac(l.pose.phase - p0) < RigMath.frac(later[i - 1].pose.phase - p0));
+  const stride = DogRig.stride(speed) / speed;
+  for (let i = 0; i < L; i++) out.push({ pose: nearest(later, later[i0].ts + stride * i / L).pose, label: `${S + i + 1}`, group: 'loop' });
+  return out;
+}
+
+function sheet() {
+  const which = get('dog', 'both'), rows = which === 'both' ? ['bones', 'neet', 'buddy'] : which.split(','), scene = get('scene', 'run');
+  const W = +get('w', 300), H = Math.round(W * .9), cols = +get('cols', 6), dpr = +get('dpr', 2), size = W * 512 / +get('span', 520);
+  const sets = rows.map(id => ({ id, list: frames(DOG_SHELL_DATA[id] || DOG_SHELL_DATA.neet, scene) }));
+  const lines = Math.ceil(sets[0].list.length / cols), pad = 14, head = 34;
+  const canvas = document.getElementById('sheet'), width = cols * W + pad * 2, height = sets.length * (head + lines * H) + pad;
+  canvas.width = width * dpr; canvas.height = height * dpr; canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr); ctx.fillStyle = '#F7F1E4'; ctx.fillRect(0, 0, width, height);
+  let top = 0;
+  for (const set of sets) {
+    ctx.fillStyle = '#243A38'; ctx.font = '600 17px system-ui'; ctx.fillText(set.id === 'bones' ? 'Skeleton (shared by every dog)' : DOG_SHELL_DATA[set.id].name, pad, top + 24);
+    set.list.forEach((f, i) => {
+      const x = pad + (i % cols) * W, y = top + head + Math.floor(i / cols) * H, floor = y + H - 26;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 2, W - 4, H - 4); ctx.clip();
+      const cx = x + W * +get('at', .52), high = f.pose.mode === 'air', cy = high ? floor - 16 : floor + f.pose.rootY * size / 512;
+      ctx.fillStyle = f.group.startsWith('start') ? '#FFF7E3' : '#fff'; ctx.fillRect(x, y, W, H);
+      if (!high) { ctx.fillStyle = '#E6F0E8'; ctx.fillRect(x, floor, W, 40); ctx.fillStyle = '#2F8F57'; ctx.fillRect(x, floor, W, 1.5); }
+      if (set.id === 'bones') DogShell.bones(ctx, DOG_SHELL_DATA[set.dog || 'buddy'], f.pose, cx, cy, size);
+      else { DogShell.draw(ctx, DOG_SHELL_DATA[set.id], f.pose, cx, cy, size); if (get('over')) DogShell.bones(ctx, DOG_SHELL_DATA[set.id], f.pose, cx, cy, size, { alpha: .6 }); }
+      for (const leg of f.pose.legs) if (leg.planted && f.pose.mode !== 'air') { ctx.fillStyle = leg.side === 'near' ? '#D2261C' : '#E58A84'; ctx.beginPath(); ctx.arc(cx + (leg.plant.x - f.pose.rootX) * size / 512, floor + 3, 3.4, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#243A38'; ctx.font = '700 14px system-ui'; ctx.fillText(f.label, x + 9, y + 20); ctx.font = '11px system-ui'; ctx.fillStyle = '#6b7a74'; ctx.fillText(f.group, x + 32, y + 19);
+      const down = f.pose.legs.filter(l => l.planted).map(l => NAMES[l.id]).join(' + ') || (high ? `leaping, paws ${Math.round(-f.pose.rootY / 208 * 100)}% of dog height up` : 'all paws off the ground');
+      ctx.fillStyle = '#4f5f5b'; ctx.fillText(down, x + 9, y + H - 9); ctx.restore();
+    });
+    top += head + lines * H;
+  }
+}
+(async () => {
+  await DogStage.load();
+  sheet(); document.title = 'ready';
+})();
+</script>
+</body>
+</html>

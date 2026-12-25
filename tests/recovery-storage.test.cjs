@@ -82,7 +82,7 @@ test('layout readers accept only matching recovery ids and bucket rejects cross-
     photo('texas-v3-dynamic-2', 1), photo('coast-v3-recovery-1', 2), photo('texas-v3-recovery-1', 3)
   ]) });
   assert.equal(api.Storage.saveCourse('texas', 'EASY', result('coast-v3-recovery-1')), null);
-  assert.equal(api.Storage.saveCourse('texas', 'EASY', result('texas-v3-recovery-4')), null);
+  assert.equal(api.Storage.saveCourse('texas', 'EASY', result('texas-v3-recovery-5')), null);
   assert.equal(api.Storage.saveCourse('coast', 'EASY', result('coast-v3-recovery-3')), null);
   assert.equal(api.Storage.getRecoveryFinishPhotos().length, 1);
   assert.equal(api.Storage.getRecoveryFinishPhotos()[0].created, 3);

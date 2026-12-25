@@ -29,9 +29,9 @@ function photoRenderer() {
 
 test('recovery postcard contains both companions at ground, ordinary apex and maximum stored height',()=>{
   const api=photoRenderer();
-  for(const asset of api.CHARACTER_ASSETS) for(const height of [0,140,279.27,400]) for(const clip of ['run','jump','idle']) {
+  for(const layout of [2,4]) for(const asset of api.CHARACTER_ASSETS) for(const height of [0,140,279.27,400]) for(const clip of ['run','jump','idle']) {
     const pose={state:clip==='jump'?'apex':clip,clip,frame:clip==='jump'?3:0,normalizedHeight:height/400};
-    const photo={version:4,track:'texas',assetId:asset.assetId,petLabel:asset.displayName,pose,seconds:50,created:1,distance:20000,difficulty:'EASY',control:'fixed',courseLayoutId:'texas-v3-recovery-2'};
+    const photo={version:4,track:'texas',assetId:asset.assetId,petLabel:asset.displayName,pose,seconds:50,created:1,distance:20000,difficulty:'EASY',control:'fixed',courseLayoutId:`texas-v3-recovery-${layout}`};
     const before=JSON.stringify(photo),r=api.render(photo);
     assert.ok(r.left>=32&&r.right<=1168&&r.top>=32&&r.bottom<=752,`${asset.assetId}/${height}/${clip}: ${JSON.stringify(r)}`);
     assert.equal(r.frame,pose.frame);assert.equal(r.animation,asset.animations[clip]);assert.equal(JSON.stringify(photo),before);

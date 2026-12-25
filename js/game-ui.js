@@ -189,7 +189,8 @@ class GameUI {
     drawCompanions() {
         document.querySelectorAll('.dog-choice canvas').forEach((canvas, i) => {
             const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
-            Character.drawPose(ctx, this.game.dogSprites[i], 'idle', this.game.menuTime, 63, 104, 123);
+            // A long dog with a long tail needs to stand a little further forward to fit.
+            Character.drawIdle(ctx, this.game.dogSprites[i], this.game.menuTime, 63 + 34 * (Character.drawnLength(this.game.dogSprites[i]) - 1), 104, 118);
         });
     }
     async downloadHomecomingPhoto(photo) {
@@ -315,9 +316,9 @@ class GameUI {
     drawFinishAlbum() {
         const grid=document.getElementById('finishAlbumGrid');grid.replaceChildren();
         const buckets=Storage.getFinishPhotoBuckets();
-        const unchangedTrail = photo => ['coast','ember'].includes(photo.track);
-        const current = [...(buckets.traversal || []), ...(buckets.refined || []).filter(unchangedTrail)].sort((a,b)=>b.created-a.created);
-        const groups=[['Trail memories',current],['Earlier trail memories',(buckets.refined || []).filter(photo=>!unchangedTrail(photo))],['Previous trail memories',buckets.recovery || []],['Earlier dynamic trail memories',buckets.dynamic || []],['Earlier adventure memories (v4)',buckets.next || []],['Original adventure memories (v3)',buckets.current || []],['Previous finish memories (v2)',buckets.previous || []],['Classic finish memories (v1)',buckets.classic || []]];
+        // Every trail changed in terrain-1, so all earlier current-era photos move to one archive group.
+        const earlier = [...(buckets.traversal || []), ...(buckets.refined || [])].sort((a,b)=>b.created-a.created);
+        const groups=[['Trail memories',buckets.terrain || []],['Earlier trail memories',earlier],['Previous trail memories',buckets.recovery || []],['Earlier dynamic trail memories',buckets.dynamic || []],['Earlier adventure memories (v4)',buckets.next || []],['Original adventure memories (v3)',buckets.current || []],['Previous finish memories (v2)',buckets.previous || []],['Classic finish memories (v1)',buckets.classic || []]];
         if(!groups.some(([,photos])=>photos.length)){const p=document.createElement('p');p.textContent='Finish a trail to capture your first photo beneath GOOD DOG.';grid.appendChild(p);}
         for(const [label, photos] of groups) {
             if (!photos.length) continue;

@@ -73,7 +73,7 @@ Recommendation: add depth through a small number of authored foreground composit
 
 ### P2 — The dog and results presentation are the strongest recovered elements
 
-Neet’s original closed-mouth expression looks natural in idle, running, leap, landing and finish frames at tablet gameplay size. There is no floating tongue or face overlay. Her upright ears, compact stride and silhouette remain recognizable throughout motion. Buddy also reads as a separate individual; his softer ears and longer body are stable in jump and run frames. Neither dog showed registration jumps, stretched facial anatomy or obvious sprite-edge mismatch during these passes.
+Neet’s original closed-mouth expression looks natural in idle, running, leap, landing and finish frames at tablet gameplay size. There is no floating tongue or face overlay. His upright ears, compact stride and silhouette remain recognizable throughout motion. Buddy also reads as a separate individual; his softer ears and longer body are stable in jump and run frames. Neither dog showed registration jumps, stretched facial anatomy or obvious sprite-edge mismatch during these passes.
 
 The results overlay is polished and emotionally appropriate. The automatic finish photo is prominent, both dogs are caught clearly under the GOOD DOG arch, the proud-moment line now reflects the run (“You burst through the powder,” “You bounded through the fallen branches,” “You broke through the crystal glow”), and the primary action names the next destination. “Run again,” “Save photo” and “Choose a trail” are well ordered. The finish image is more rewarding than most mid-course moments, which is both a success and a sign that the run needs one or two stronger peaks.
 

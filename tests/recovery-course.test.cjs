@@ -6,7 +6,7 @@ const vm = require('node:vm');
 function runtime() {
     const context = vm.createContext({ console, window: { addEventListener() {} }, document: {},
         localStorage: { getItem() { return null; }, setItem() {} } });
-    for (const file of ['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
         vm.runInContext(fs.readFileSync(`js/${file}.js`, 'utf8'), context);
     return vm.runInContext('({CONFIG,Course,TRACKS,V3_MANIFESTS,DYNAMIC_MANIFESTS,RECOVERY_1_MANIFESTS,RECOVERY_2_MANIFESTS,RECOVERY_MANIFESTS,CHARACTER_ASSETS,Character,Background,Game})', context);
 }
@@ -96,7 +96,7 @@ test('wind-brush power cluster has a fair single-leap fallback and a distinct rh
 
 test('real accelerated Game trace clears missed-power Texas fallback across timing and difficulty', () => {
     const api = runtime();
-    for (const difficulty of [0,1,2]) for (const lead of [.42,.5,.57,.65,.72]) {
+    for (const difficulty of [0,1,2]) for (const lead of [.64,.72,.79,.87,.94]) { // earlier than for the old instant leap: the dog takes .26 s to leave the ground
         const game = driveMissedPower(gameFor(api, difficulty), lead);
         assert.equal(game.state, 'COMPLETE', `${difficulty}/${lead} must finish`);
         assert.equal(game.damage, 0, `${difficulty}/${lead} must clear all recovery hazards`);
@@ -140,7 +140,7 @@ test('recovery-2 applies only the scoped pacing shifts over frozen recovery-1', 
         .find(item => item.phrase === 'foam-pearls');
     assert.equal(Array.from(foam.heights).join(','), '95,145,215,275');
     assert.equal(foam.offset, 4); assert.equal(foam.optional, true);
-    assert.throws(() => new api.Course(api.TRACKS[0], api.CONFIG.DIFFICULTY.EASY, { recovery: true, recoveryRevision: 4 }),
+    assert.throws(() => new api.Course(api.TRACKS[0], api.CONFIG.DIFFICULTY.EASY, { recovery: true, recoveryRevision: 5 }),
         /Unsupported recovery revision/);
 });
 
@@ -156,7 +156,7 @@ test('final optional souvenir is physically collectible and photographs an airbo
         const target = finalPhrase.pickups.at(-1);
         let jumped = false;
         for (let step = 0; step < 20000 && game.state === 'PLAYING'; step++) {
-            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .55) {
+            if (!jumped && target.worldX > game.distance && target.worldX - game.distance < game.gameSpeed * 60 * .72) { // .26 s of it is the take-off
                 game.jump(); jumped = true;
             }
             game.updatePlaying(1 / 120);

@@ -9,7 +9,7 @@ function runtime() {
   const saved = new Map();
   const context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: {},
     localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key,value) => saved.set(key,value) } });
-  for (const file of ['config','pet-manifest','storage','character-assets','character','tracks','art','background','collision','finish-photo','game','game-ui'])
+  for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','art','background','collision','finish-photo','game','game-ui'])
     vm.runInContext(fs.readFileSync(path.join(root,'js',`${file}.js`),'utf8'),context);
   return vm.runInContext('({CONFIG,TRACKS,Course,CHARACTER_ASSETS,Character,Background,Game})',context);
 }
@@ -74,7 +74,7 @@ test('mountain snowball descent is noncolliding and leaves a grounded ordinary-l
     for(let i=0;i<2400&&game.state==='PLAYING'&&!ball.passed;i++){
       if(ball.state==='descending'){descentTicks++;assert.equal(ball.active,false);assert.equal(game.damage,0);}
       if(ball.active&&landTime===null)landTime=game.playTime;
-      if(ball.active&&!jumped&&!game.character.isJumping&&ball.worldX-game.distance<game.gameSpeed*60*.57){game.jump();jumped=true;}
+      if(ball.active&&!jumped&&!game.character.isJumping&&ball.worldX-game.distance<game.gameSpeed*60*.71){game.jump();jumped=true;}
       game.updatePlaying(1/120);
     }
     assert.ok(descentTicks>100&&landTime!==null&&jumped,`${difficulty}/${dog}`);assert.equal(game.damage,0,`${difficulty}/${dog}`);assert.equal(ball.hit,false,`${difficulty}/${dog}`);
@@ -87,13 +87,13 @@ test('changed trails retain clean missed-power ordinary fallback and Coast/Ember
     const game=gameFor(api,track,difficulty,dog);
     for(let i=0;i<20000&&game.state==='PLAYING';i++){
       const obstacle=game.course.obstacles.find(o=>!o.hit&&!o.passed&&o.active!==false&&o.worldX>game.distance-60),star=game.course.pickups.find(p=>p.type==='star'&&!p.collected&&!p.missed);
-      const candidates=[];if(obstacle)candidates.push({x:obstacle.worldX,lead:.57});if(star)candidates.push({x:star.worldX,lead:.72});candidates.sort((a,b)=>a.x-b.x);const target=candidates[0];
+      const candidates=[];if(obstacle)candidates.push({x:obstacle.worldX,lead:.63});if(star)candidates.push({x:star.worldX,lead:.78});candidates.sort((a,b)=>a.x-b.x);const target=candidates[0];
       if(target&&!game.character.isJumping&&target.x>game.distance&&target.x-game.distance<game.gameSpeed*60*target.lead)game.jump();game.updatePlaying(1/120);
     }
     assert.equal(game.state,'COMPLETE',`${track}/${difficulty}/${dog}`);assert.equal(game.damage,0,`${track}/${difficulty}/${dog}`);assert.equal(game.smashes,0);assert.equal(game.course.pickups.find(p=>p.type==='star').collected,false);
   }
   for(const track of [2,4])for(const difficulty of Object.values(api.CONFIG.DIFFICULTY)){
-    const current=new api.Course(api.TRACKS[track],difficulty,{recovery:true}),frozen=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:2});
+    const current=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:3}),frozen=new api.Course(api.TRACKS[track],difficulty,{recovery:true,recoveryRevision:2});
     const geometry=course=>JSON.stringify({layout:course.layoutId,length:course.length,obstacles:course.obstacles,pickups:course.pickups,surfaces:course.surfaces,platforms:course.platforms});
     assert.equal(geometry(current),geometry(frozen),api.TRACKS[track].id);
   }

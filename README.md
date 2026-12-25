@@ -36,7 +36,7 @@ Missing Super Paws leaves ordinary-leap solutions. Optional high rewards are saf
 
 ## Dogs, power and framing
 
-Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle. The rejected Canvas tongue overlay is removed. Original source sheets, manifests, pivots and equal gameplay bodies are preserved.
+Both dogs use their original raster expressions and animation frames. Buddy retains his integrated pant; Neet has an alert closed muzzle. The rejected Canvas tongue overlay is removed. Original source sheets, manifests and pivots are preserved.
 
 Super Paws lasts six seconds with an eased 20% speed boost. Contact produces material-specific fragments and harmless aftermath. The dog stays visible and the camera stays steady. Reduced effects retain the essential contact response; the ring, timer and expiry cue also work without sound.
 
@@ -46,9 +46,9 @@ Each photo preserves the exact crossing frame and height. Its still composition 
 
 ## Local history
 
-Current results use version 4 and explicit Explorer/challenge rules. Texas, Alpine and Mosswood use `<track>-v3-recovery-3`; unchanged Coast and Ember retain recovery-2. Earlier elevation-1, dynamic-2, recovery-1 and recovery-2 geometry remains selectable for historical verification. Incompatible results never compare. Replacement first archives the old record; failed archive writes prevent replacement. Historical awards are not recomputed.
+Current results use version 4 and explicit Explorer/challenge rules. All five trails use `<track>-v3-recovery-4` (rolling terrain and climbable ramps). Earlier elevation-1, dynamic-2, recovery-1, recovery-2 and recovery-3 geometry remains selectable for historical verification. Incompatible results never compare. Replacement first archives the old record; failed archive writes prevent replacement. Historical awards are not recomputed.
 
-Changed-trail photos use the separate `barkour_finish_photos_v4_recovery_3` bucket; Coast and Ember retain their recovery-2 bucket. Earlier buckets and readers remain available in the album. Blocked storage still permits play and downloading the current photo.
+Current photos use the separate `barkour_finish_photos_v4_recovery_4` bucket. Earlier buckets and readers remain available in the album. Blocked storage still permits play and downloading the current photo.
 
 ## Development
 
@@ -74,7 +74,13 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 |---|---|
 | `js/tracks.js` | Historical and current manifests, moving collision geometry, branch support |
 | `js/game.js` | Fixed-step integration, collisions, effects and steady camera |
-| `js/character.js` | Equal-body physics, original sprite selection and local reactions |
+| `js/dog-body.js` | Each dog's build, and what it does to the skeleton and the leap |
+| `js/character.js` | Leap physics, reactions, and drawing the dog: painted where the browser can, sprites elsewhere |
+| `js/dog-rig.js` | The skeleton every dog runs on: gallop, start, gathering, leap, landing, ears and tail |
+| `js/dog-shell.js`, `js/dog-shell-data.js` | Stretches a dog's painted parts over the skeleton with WebGL2; how each dog's parts fit it |
+| `js/dog-art.js` | The painted parts themselves, written by `scripts/build-dog-shells.py`; do not edit by hand |
+| `js/dog-stage.js` | Puts the painted dogs on the trail, in the menus and in finish photos |
+| `js/dog-motion.js` | Motion of the sprite dogs, for browsers without WebGL2 |
 | `js/art.js`, `js/background.js` | Natural materials, contact fragments and scenery |
 | `js/game-ui.js`, `css/style.css` | Menus, overlays, results, records and album |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |
@@ -84,6 +90,6 @@ Historical fixtures are preserved. The historical uplift suite explicitly select
 
 ## Verification and limits
 
-The release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Review notes from earlier rounds are under `evidence/`. Their screenshots and recordings are archived outside the repository. Earlier briefs are in [docs/history/](docs/history/).
+The October 2026 release passed 147 automated tests covering both dogs, all five trails and difficulties, input ownership, traversal, timing and historical storage. The packaged game was also checked under a `/barkour/` URL prefix at desktop and tablet viewport sizes. Review notes from earlier rounds are under `evidence/`. Their screenshots and recordings are archived outside the repository. Earlier briefs are in [docs/history/](docs/history/).
 
 Browser viewport emulation does not establish physical iPad touch/audio/GPU behavior. Deterministic checks and recorded desktop runs do not prove human enjoyment or voluntary replay. Audible mix and screen-reader gameplay require hands-on evaluation.

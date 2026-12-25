@@ -12,13 +12,14 @@ const FINISH_PHOTOS_DYNAMIC_KEY = 'barkour_finish_photos_v4_dynamic_2';
 const FINISH_PHOTOS_RECOVERY_KEY = 'barkour_finish_photos_v4_recovery_1';
 const FINISH_PHOTOS_REFINED_KEY = 'barkour_finish_photos_v4_recovery_2';
 const FINISH_PHOTOS_TRAVERSAL_KEY = 'barkour_finish_photos_v4_recovery_3';
+const FINISH_PHOTOS_TERRAIN_KEY = 'barkour_finish_photos_v4_recovery_4';
 const FINISH_HEIGHT_RANGE = 400;
 const knownPetAssetIds = () => typeof PetManifest !== 'undefined' ? PetManifest.knownAssetIds : [];
 const petDisplayName = assetId => typeof PetManifest !== 'undefined' ? PetManifest.presentationFor({ assetId }).displayName : assetId;
 
 const Storage = {
     RECORD_KEYS: Object.freeze({ v2: ADVENTURE_RECORDS_V2_KEY, v3: ADVENTURE_RECORDS_V3_KEY, v3Archive: ADVENTURE_RECORDS_V3_ARCHIVE_KEY, v4: ADVENTURE_RECORDS_V4_KEY, v4Archive: ADVENTURE_RECORDS_V4_ARCHIVE_KEY }),
-    PHOTO_KEYS: Object.freeze({ v1: FINISH_PHOTOS_V1_KEY, v2: FINISH_PHOTOS_V2_KEY, v3: FINISH_PHOTOS_V3_KEY, v4: FINISH_PHOTOS_V4_KEY, dynamic: FINISH_PHOTOS_DYNAMIC_KEY, recovery: FINISH_PHOTOS_RECOVERY_KEY, refined: FINISH_PHOTOS_REFINED_KEY, traversal: FINISH_PHOTOS_TRAVERSAL_KEY }),
+    PHOTO_KEYS: Object.freeze({ v1: FINISH_PHOTOS_V1_KEY, v2: FINISH_PHOTOS_V2_KEY, v3: FINISH_PHOTOS_V3_KEY, v4: FINISH_PHOTOS_V4_KEY, dynamic: FINISH_PHOTOS_DYNAMIC_KEY, recovery: FINISH_PHOTOS_RECOVERY_KEY, refined: FINISH_PHOTOS_REFINED_KEY, traversal: FINISH_PHOTOS_TRAVERSAL_KEY, terrain: FINISH_PHOTOS_TERRAIN_KEY }),
     read(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch (_) { return fallback; } },
     write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } },
     number(value, max = 1e9) { return Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : 0; },
@@ -28,9 +29,9 @@ const Storage = {
     recordsKey(courseVersion) { const version = this.recordVersion(courseVersion); return version ? this.RECORD_KEYS[`v${version}`] : null; },
     recordKey(trackId, difficulty, control = 'fixed') { return `${trackId}:${difficulty}:${control}`; },
     knownRulesId(value) { return value === 'explorer-recovery-v1' || value === 'heart-challenge-v1'; },
-    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value); },
+    knownCourseLayoutId(value) { return /^(texas|alpine|coast|forest|ember)-v3-(elevation-1|dynamic-2|recovery-[12])$/.test(value) || /^(texas|alpine|forest)-v3-recovery-3$/.test(value) || /^(texas|alpine|coast|forest|ember)-v3-recovery-4$/.test(value); },
     layoutMatchesTrack(trackId, layoutId) { return this.knownCourseLayoutId(layoutId) && layoutId.startsWith(`${trackId}-v3-`); },
-    knownCapabilityProfile(value) { return value === 'equal-pet-v1'; },
+    knownCapabilityProfile(value) { return value === 'equal-pet-v1' || value === 'dog-bodies-v1'; },
     rulesMatchDifficulty(rulesId, difficulty) {
         return (difficulty === 'EASY' && rulesId === 'explorer-recovery-v1')
             || ((difficulty === 'MEDIUM' || difficulty === 'HARD') && rulesId === 'heart-challenge-v1');
@@ -172,8 +173,19 @@ const Storage = {
         if (!photo || photo.version !== 2 || !/^(texas|alpine|coast|forest|ember)$/.test(photo.track) || !/^[a-z][a-z0-9-]{1,63}$/.test(photo.assetId) || !pose || !['idle', 'run', 'takeoff', 'rise', 'apex', 'fall', 'land'].includes(pose.state) || !clips[pose.clip] || !Number.isInteger(pose.frame) || pose.frame < 0 || pose.frame >= clips[pose.clip] || !Number.isFinite(pose.normalizedHeight) || pose.normalizedHeight < 0 || pose.normalizedHeight > 1 || !Number.isFinite(photo.seconds) || photo.seconds < 0 || photo.seconds >= 86400 || !Number.isFinite(photo.created) || photo.created <= 0 || !Number.isFinite(photo.distance) || photo.distance < 0 || !['EASY', 'MEDIUM', 'HARD'].includes(photo.difficulty) || !['fixed', 'variable'].includes(photo.control)) return null;
         const available = knownPetAssetIds().includes(photo.assetId);
         const displayName = typeof photo.petLabel === 'string' && photo.petLabel.trim() ? photo.petLabel.slice(0, 80) : (typeof photo.dog === 'string' && photo.dog.trim() ? photo.dog.slice(0, 80) : available ? petDisplayName(photo.assetId) : photo.assetId);
-        return { version: 2, track: photo.track, assetId: photo.assetId, dog: displayName, petLabel: displayName, assetAvailable: available, archived: true, pose: { state: pose.state, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight }, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, height: pose.normalizedHeight * FINISH_HEIGHT_RANGE, seconds: photo.seconds, created: photo.created, distance: photo.distance, difficulty: photo.difficulty, control: photo.control };
+        return { version: 2, track: photo.track, assetId: photo.assetId, dog: displayName, petLabel: displayName, assetAvailable: available, archived: true, pose: { state: pose.state, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, ...(this.normalizeMotionPose(pose.motion) ? { motion: this.normalizeMotionPose(pose.motion) } : {}), ...(this.normalizeRigPose(pose.rig) ? { rig: this.normalizeRigPose(pose.rig) } : {}) }, clip: pose.clip, frame: pose.frame, normalizedHeight: pose.normalizedHeight, height: pose.normalizedHeight * FINISH_HEIGHT_RANGE, seconds: photo.seconds, created: photo.created, distance: photo.distance, difficulty: photo.difficulty, control: photo.control };
     },
+    // Optional drawn-body pose. Anything malformed is dropped; the sprite frame still renders.
+    normalizeMotionPose(motion) {
+        const clips = { run: 12, jump: 8, idle: 6 };
+        if (!motion || typeof motion !== 'object' || !clips[motion.clip] || !Number.isInteger(motion.frame) || motion.frame < 0 || motion.frame >= clips[motion.clip]) return null;
+        const bounded = (value, limit) => Number.isFinite(value) && Math.abs(value) <= limit;
+        if (!bounded(motion.dx, 200) || !bounded(motion.dy, 200) || !bounded(motion.rotation, .6) || !bounded(motion.pivotX, 400) || !bounded(motion.pivotY, 400)
+            || !(motion.sx >= .7 && motion.sx <= 1.3) || !(motion.sy >= .7 && motion.sy <= 1.3) || !(motion.clipScale >= .7 && motion.clipScale <= 1.3)) return null;
+        return { clip: motion.clip, frame: motion.frame, dx: motion.dx, dy: motion.dy, rotation: motion.rotation, pivotX: motion.pivotX, pivotY: motion.pivotY, sx: motion.sx, sy: motion.sy, clipScale: motion.clipScale };
+    },
+    // The painted dog's pose (DogStage.pack), only ever a short list of modest numbers.
+    normalizeRigPose(rig) { return Array.isArray(rig) && rig.length > 0 && rig.length <= 200 && rig.every(value => Number.isFinite(value) && Math.abs(value) <= 2000) ? rig.slice() : null; },
     normalizeV3Photo(photo) {
         const base = this.normalizeV2Photo({ ...photo, version: 2 });
         if (!base || photo?.version !== 3) return null;
@@ -216,13 +228,17 @@ const Storage = {
         const photos = this.read(FINISH_PHOTOS_TRAVERSAL_KEY, []);
         return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && photo.courseLayoutId.endsWith('-recovery-3')).slice(0, 24) : [];
     },
+    getTerrainFinishPhotos() {
+        const photos = this.read(FINISH_PHOTOS_TERRAIN_KEY, []);
+        return Array.isArray(photos) ? photos.map(photo => this.normalizeV4Photo(photo)).filter(photo => photo && photo.courseLayoutId.endsWith('-recovery-4')).slice(0, 24) : [];
+    },
     getPreviousFinishPhotos() {
         const photos = this.read(FINISH_PHOTOS_V2_KEY, []);
         return Array.isArray(photos) ? photos.map(photo => this.normalizeV2Photo(photo)).filter(Boolean).slice(0, 24) : [];
     },
-    getFinishPhotoBuckets() { return { traversal: this.getTraversalFinishPhotos(), refined: this.getRefinedFinishPhotos(), recovery: this.getRecoveryFinishPhotos(), dynamic: this.getDynamicFinishPhotos(), next: this.getV4FinishPhotos(), current: this.getCurrentFinishPhotos(), previous: this.getPreviousFinishPhotos(), classic: this.getLegacyFinishPhotos() }; },
+    getFinishPhotoBuckets() { return { terrain: this.getTerrainFinishPhotos(), traversal: this.getTraversalFinishPhotos(), refined: this.getRefinedFinishPhotos(), recovery: this.getRecoveryFinishPhotos(), dynamic: this.getDynamicFinishPhotos(), next: this.getV4FinishPhotos(), current: this.getCurrentFinishPhotos(), previous: this.getPreviousFinishPhotos(), classic: this.getLegacyFinishPhotos() }; },
     // Compatibility helper. UI uses independent buckets so a full current album never hides archives.
-    getFinishPhotos() { const buckets = this.getFinishPhotoBuckets(); return buckets.traversal.concat(buckets.refined, buckets.recovery, buckets.dynamic, buckets.next, buckets.current, buckets.previous, buckets.classic); },
+    getFinishPhotos() { const buckets = this.getFinishPhotoBuckets(); return buckets.terrain.concat(buckets.traversal, buckets.refined, buckets.recovery, buckets.dynamic, buckets.next, buckets.current, buckets.previous, buckets.classic); },
     saveFinishPhoto(photo) {
         if (photo?.version === 4) return this.saveV4FinishPhoto(photo);
         const normalized = this.normalizeV3Photo(photo);
@@ -241,11 +257,12 @@ const Storage = {
         const recovery = normalized.courseLayoutId.endsWith('-recovery-1');
         const refined = normalized.courseLayoutId.endsWith('-recovery-2');
         const traversal = normalized.courseLayoutId.endsWith('-recovery-3');
+        const terrain = normalized.courseLayoutId.endsWith('-recovery-4');
         const dynamic = normalized.courseLayoutId.endsWith('-dynamic-2');
-        const current = (traversal ? this.getTraversalFinishPhotos() : refined ? this.getRefinedFinishPhotos() : recovery ? this.getRecoveryFinishPhotos() : dynamic ? this.getDynamicFinishPhotos() : this.getV4FinishPhotos()).map(item => ({ version: 4, track: item.track, rulesId: item.rulesId, courseVersion: item.courseVersion,
+        const current = (terrain ? this.getTerrainFinishPhotos() : traversal ? this.getTraversalFinishPhotos() : refined ? this.getRefinedFinishPhotos() : recovery ? this.getRecoveryFinishPhotos() : dynamic ? this.getDynamicFinishPhotos() : this.getV4FinishPhotos()).map(item => ({ version: 4, track: item.track, rulesId: item.rulesId, courseVersion: item.courseVersion,
             courseLayoutId: item.courseLayoutId, capabilityProfile: item.capabilityProfile, assetId: item.assetId, petLabel: item.petLabel,
             pose: item.pose, seconds: item.seconds, created: item.created, distance: item.distance, difficulty: item.difficulty, control: item.control }));
-        return this.write(traversal ? FINISH_PHOTOS_TRAVERSAL_KEY : refined ? FINISH_PHOTOS_REFINED_KEY : recovery ? FINISH_PHOTOS_RECOVERY_KEY : dynamic ? FINISH_PHOTOS_DYNAMIC_KEY : FINISH_PHOTOS_V4_KEY, [stored, ...current].slice(0, 24));
+        return this.write(terrain ? FINISH_PHOTOS_TERRAIN_KEY : traversal ? FINISH_PHOTOS_TRAVERSAL_KEY : refined ? FINISH_PHOTOS_REFINED_KEY : recovery ? FINISH_PHOTOS_RECOVERY_KEY : dynamic ? FINISH_PHOTOS_DYNAMIC_KEY : FINISH_PHOTOS_V4_KEY, [stored, ...current].slice(0, 24));
     },
     getHighScore() { return Number(this.read('barkour_highscore', 0)) || 0; },
     saveHighScore(score) { this.write('barkour_highscore', score); },

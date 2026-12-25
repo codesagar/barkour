@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barkour dog motion lab</title>
+<style>
+  :root { color-scheme: light; --ink:#243A38; --soft:#5B6B66; --cream:#F7F1E4; --line:#D9CDB4; --near:#C2571A; --fore:#1D5FA8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--cream); }
+  main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 28px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 12px; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; }
+  button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid #B9AC90; background: #FFFBF2; color: var(--ink); cursor: pointer; }
+  button[aria-pressed="true"], button.main { background: var(--ink); color: #FFF8EA; border-color: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #D98A2B; outline-offset: 2px; }
+  label { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; }
+  output { font-variant-numeric: tabular-nums; min-width: 2.4em; }
+  .lanes { display: grid; gap: 10px; }
+  #lanes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+  .about { margin: 0 0 10px; color: var(--soft); }
+  canvas { display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  h2 { font-size: 16px; margin: 14px 0 0; }
+  h2 + .about { margin: 2px 0 8px; }
+  #now { min-height: 1.5em; margin: 10px 0 0; color: var(--soft); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two dogs, each with its own build</h1>
+  <div class="controls">
+    <button class="main" id="again">Start again</button>
+    <div class="group"><button id="play">Pause</button><button id="step" title="Forward one sixtieth of a second (right arrow)">Next frame</button></div>
+    <div class="group" id="rates" role="group" aria-label="Playback speed"></div>
+    <div class="group"><button id="leap">Leap</button><button id="twice" title="The second leap is asked for just before landing">Leap twice in a row</button><button id="halt" title="They run on, slow down and stand">Slow to a stop</button></div>
+    <label>Running speed <input type="range" id="speed" min="6" max="9" step=".5" value="6"><output id="speedOut">6</output></label>
+    <label><input type="checkbox" id="bones"> Skeleton over the dogs</label>
+  </div>
+  <p class="about">Both dogs run at the same speed and cover the same ground. Buddy's strides are a little longer, so Buddy takes slightly fewer.</p>
+  <div class="lanes" id="lanes"></div>
+  <h2>Leap paths</h2>
+  <div class="lanes"><canvas id="paths" role="img" aria-label="The path of each dog's leaps, drawn over one another"></canvas></div>
+  <h2>Paws on the ground</h2>
+  <div class="lanes"><canvas id="strip" role="img" aria-label="Which paws are on the ground over time, for each dog"></canvas></div>
+  <p id="now"></p>
+</main>
+<script src="../../js/config.js"></script>
+<script src="../../js/pet-manifest.js"></script>
+<script src="../../js/character-assets.js"></script>
+<script src="../../js/dog-body.js"></script>
+<script src="../../js/character.js"></script>
+<script src="../../js/dog-rig.js"></script>
+<script src="../../js/dog-shell-data.js"></script>
+<script src="../../js/dog-shell.js"></script>
+<script src="../../js/dog-art.js"></script>
+<script src="../../js/dog-stage.js"></script>
+<script>
+'use strict';
+// Each lane is one dog: the game's own Character decides the leap, the rig follows it.
+// Both dogs get the same presses at the game's fixed 120 Hz. They stand, start once while
+// the camera holds still, and are at running speed exactly when the world begins to scroll.
+const K = 512 / CONFIG.CHARACTER.DISPLAY_SIZE, STEP = CONFIG.PHYSICS.FIXED_STEP, WAIT = .9, FLOOR = CONFIG.GROUND.Y_POSITION, params = new URLSearchParams(location.search);
+const PAWS = [['hindFar', 'far hind'], ['hindNear', 'near hind'], ['foreNear', 'near fore'], ['foreFar', 'far fore']], INK = { neet: '#C77416', buddy: '#4A3F52' };
+const STANDARD = CONFIG.PHYSICS.JUMP_VELOCITY ** 2 / 2 / CONFIG.PHYSICS.GRAVITY; // height of the average dog's full leap
+const state = { rate: +(params.get('rate') || 1), playing: !params.has('paused'), speed: +(params.get('speed') || 6), bones: params.has('bones'), t: 0 };
+const lanes = ['neet', 'buddy'].map(id => {
+  const canvas = document.createElement('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', DOG_SHELL_DATA[id].name + ' running, with the skeleton beside');
+  document.getElementById('lanes').append(canvas);
+  return { id, canvas, shell: DOG_SHELL_DATA[id], body: DOG_BODIES[id], asset: CHARACTER_ASSETS.find(a => a.assetId === id) };
+});
+let profile;
+
+function restart() {
+  const v = state.speed * 60 * K; profile = DogRig.startProfile(v); Object.assign(state, { t: 0, v, x: -profile.distance, started: false, slowing: 0 });
+  for (const lane of lanes) {
+    lane.dog = new Character(lane.asset, 260); lane.dog.setBody(lane.body); lane.rig = new DogRig(lane.shell.material, lane.body); lane.rig.reset(state.x, 0);
+    lane.prints = []; lane.history = []; lane.leaps = []; lane.again = false;
+  }
+  advance(1);
+}
+function advance(n) {
+  for (let i = 0; i < n; i++) {
+    state.t += STEP; const run = state.t - WAIT, running = run >= profile.duration;
+    if (run >= 0 && !state.started) { state.started = true; for (const lane of lanes) lane.rig.start(state.v); }
+    // Slowing down: an even brake over a second and a half, shown only here for now.
+    const pace = state.slowing ? Math.max(0, 1 - (state.t - state.slowing) / 1.5) : 1, v = state.v * pace;
+    state.x = state.slowing ? state.x + v * STEP : run < 0 ? -profile.distance : -profile.distance + profile.x(run);
+    for (const lane of lanes) {
+      const dog = lane.dog, was = dog.isJumping; dog.update(STEP, running ? state.speed * pace : 0);
+      if (dog.isJumping && !was) lane.leaps.push({ from: state.x, points: [], top: 0 });
+      const leap = lane.leaps.at(-1), up = FLOOR - dog.y;
+      if (dog.isJumping || (was && leap)) { leap.points.push([(state.x - leap.from) / K, up]); leap.top = Math.max(leap.top, up); }
+      if (lane.again && dog.isJumping && dog.velocityY > 0 && up < 60) { lane.again = false; dog.jump(); }
+      lane.pose = lane.rig.step(STEP, { x: state.x, y: -up * K, vy: dog.velocityY * K, airborne: dog.isJumping, speed: running ? v : 0,
+        push: dog.planting > 0 ? 1 - dog.planting / dog.plantTime + 1e-9 : 0, pushTime: dog.plantTime });
+      for (const e of lane.rig.drainEvents()) if (e.type === 'footfall') { lane.prints.push(e); if (lane.prints.length > 24) lane.prints.shift(); }
+      lane.history.push(PAWS.map(([id]) => lane.pose.legs.find(l => l.id === id).planted)); if (lane.history.length > 360) lane.history.shift();
+    }
+  }
+}
+function leap(twice) {
+  if (state.t < WAIT + profile.duration || state.slowing || lanes.some(l => l.dog.isJumping || l.dog.planting > 0)) return;
+  for (const lane of lanes) { lane.leaps = []; lane.again = twice === true; lane.dog.jump(); }
+}
+
+function halt() { if (state.t >= WAIT + profile.duration && !state.slowing && lanes.every(l => !l.dog.isJumping && !(l.dog.planting > 0))) state.slowing = state.t; }
+
+function fit(canvas, height) {
+  const w = canvas.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(height * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(height * dpr); canvas.style.height = height + 'px'; }
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, height); return [ctx, w];
+}
+const doing = lane => ({ idle: 'standing', start: 'starting (plays once)', gallop: state.slowing ? 'slowing down' : 'galloping', push: 'gathering to leap', air: 'leaping' }[lane.pose.mode]);
+// The ground stays put and the frame is tall enough for the highest leap, so the gap
+// between the paws, the shadow and the ground is always there to see.
+const CLEAR = STANDARD * 1.14 * K, TALLEST = 390;
+function draw() {
+  for (const lane of lanes) {
+    const wide = lane.canvas.clientWidth > 520, u = Math.min(.38, lane.canvas.clientWidth / (wide ? 1590 : 900)), under = 34, H = Math.round((CLEAR + TALLEST) * u + under);
+    const [ctx, W] = fit(lane.canvas, H), pose = lane.pose, size = 512 * u, floor = H - under, home = Math.max(W * (wide ? .27 : .47), (profile.distance + 330) * u);
+    // The camera holds still through the start, then follows.
+    const camera = Math.max(0, pose.rootX), sx = x => home + (x - camera) * u, up = -pose.rootY, beside = W * .47;
+    ctx.fillStyle = '#E6F0E8'; ctx.fillRect(0, floor, W, under); ctx.fillStyle = '#2F8F57'; ctx.fillRect(0, floor, W, 1.5);
+    ctx.fillStyle = '#A9C9B4'; const gap = 118; for (let x = Math.floor((camera - home / u) / gap) * gap; sx(x) < W; x += gap) ctx.fillRect(sx(x), floor + 17, 12, 3);
+    const mark = floor - STANDARD * K * u; ctx.strokeStyle = '#C9BFA6'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(0, mark); ctx.lineTo(W, mark); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '12px system-ui'; ctx.fillStyle = '#5B6B66'; ctx.textAlign = 'right'; ctx.fillText("an average dog's leap", W - 10, mark + 15); ctx.textAlign = 'left';
+    const far = Math.min(1, up / CLEAR), spread = (150 * lane.body.trunk) * u * (1 - .35 * far);
+    for (const x of wide ? [0, beside] : [0]) { ctx.fillStyle = `rgba(36,58,56,${.2 - .12 * far})`; ctx.beginPath(); ctx.ellipse(sx(pose.rootX) + x, floor + 4, spread, 5 - 1.5 * far, 0, 0, 7); ctx.fill(); }
+    for (const p of lane.prints) { ctx.fillStyle = p.side === 'near' ? '#D2261C' : '#E9A19C'; ctx.beginPath(); ctx.ellipse(sx(p.x), floor + 5, 4, 2, 0, 0, 7); ctx.fill(); }
+    const y = floor + pose.rootY * u;
+    DogShell.draw(ctx, lane.shell, pose, sx(pose.rootX), y, size); if (state.bones) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX), y, size, { alpha: .65 });
+    if (wide) DogShell.bones(ctx, lane.shell, pose, sx(pose.rootX) + beside, y, size);
+    ctx.fillStyle = '#243A38'; ctx.font = '600 14px system-ui'; ctx.fillText(lane.shell.name, 12, 24); ctx.font = '13px system-ui'; ctx.fillStyle = '#5B6B66'; ctx.fillText(doing(lane), 12, 42);
+    if (!state.slowing) ctx.fillText(`${(state.v / DogRig.stride(state.v, lane.body)).toFixed(2)} strides a second`, 12, 60);
+  }
+  drawPaths(); drawStrip();
+  document.getElementById('now').textContent = lanes.map(l => `${l.shell.name} is ${doing(l)}.`).join(' ');
+}
+// Both dogs' leaps at the same scale, with the height of each against an average dog's.
+function drawPaths() {
+  const [ctx, W] = fit(document.getElementById('paths'), 236), floor = 218, length = 60 * state.speed * 1.3, scale = Math.min(.62, (W - 40) / length / 2.05);
+  ctx.fillStyle = '#2F8F57'; ctx.fillRect(0, floor, W, 1.5); ctx.font = '13px system-ui';
+  if (!lanes.some(l => l.leaps.length)) { ctx.fillStyle = '#5B6B66'; ctx.fillText('Press Leap to compare the two dogs.', 12, 24); }
+  lanes.forEach((lane, row) => lane.leaps.forEach((leap, i) => {
+    const left = 20 + i * length * scale * 1.04; ctx.strokeStyle = ctx.fillStyle = INK[lane.id]; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath();
+    leap.points.forEach(([x, up], j) => ctx[j ? 'lineTo' : 'moveTo'](left + x * scale, floor - up * scale)); ctx.stroke();
+    const middle = left + length * scale * .44; ctx.textAlign = 'center';
+    if (leap.top > FLOOR - lane.dog.y + 1 || leap !== lane.leaps.at(-1)) ctx.fillText(`${lane.shell.name} ${Math.round(leap.top / STANDARD * 100)}%`, middle, floor - 34 + row * 18);
+    if (!row) { ctx.fillStyle = '#5B6B66'; ctx.fillText(i ? 'Straight after' : 'First leap', middle, floor - 54); } ctx.textAlign = 'left';
+  }));
+  if (lanes.some(l => l.leaps.length)) { ctx.fillStyle = '#5B6B66'; ctx.textAlign = 'right'; ctx.fillText('100% is an average dog at full stride', W - 12, 20); ctx.textAlign = 'left'; }
+}
+function drawStrip() {
+  const [ctx, W] = fit(document.getElementById('strip'), 190), left = 124, dx = (W - left - 12) / 360; ctx.font = '12px system-ui';
+  lanes.forEach((lane, group) => PAWS.forEach(([, name], row) => {
+    const y = 10 + group * 90 + row * 20; ctx.fillStyle = '#5B6B66'; ctx.fillText(`${lane.shell.name}, ${name}`, 12, y + 11); ctx.fillStyle = '#F1EBDD'; ctx.fillRect(left, y, W - left - 12, 14);
+    ctx.fillStyle = row < 2 ? '#C2571A' : '#1D5FA8'; lane.history.forEach((h, i) => { if (h[row]) ctx.fillRect(left + i * dx, y, dx + .5, 14); });
+  }));
+}
+
+const $ = id => document.getElementById(id);
+function sync() { $('play').textContent = state.playing ? 'Pause' : 'Play'; for (const b of $('rates').children) b.setAttribute('aria-pressed', String(+b.dataset.rate === state.rate)); }
+for (const [rate, name] of [[1, 'Full speed'], [.5, 'Half'], [.25, 'Quarter'], [.1, 'Tenth']]) { const b = document.createElement('button'); b.textContent = name; b.dataset.rate = rate; b.onclick = () => { state.rate = rate; sync(); }; $('rates').append(b); }
+const next = () => { state.playing = false; advance(2); sync(); draw(); };
+$('again').onclick = () => { restart(); state.playing = true; sync(); }; $('play').onclick = () => { state.playing = !state.playing; sync(); }; $('step').onclick = next;
+$('leap').onclick = () => leap(); $('twice').onclick = () => leap(true); $('halt').onclick = halt;
+$('speed').value = state.speed; $('speedOut').textContent = state.speed; $('speed').oninput = e => { state.speed = +e.target.value; $('speedOut').textContent = e.target.value; restart(); };
+$('bones').checked = state.bones; $('bones').onchange = e => { state.bones = e.target.checked; draw(); };
+addEventListener('keydown', e => { if (e.target.tagName === 'BUTTON' && e.code === 'Space') return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) leap(); } else if (e.code === 'ArrowRight' && e.target.type !== 'range') next(); });
+addEventListener('resize', draw);
+
+(async () => {
+  await DogStage.load();
+  restart();
+  // For review shots: at = seconds, leap / twice = when to press, both from the page's start.
+  const press = params.has('twice') ? +params.get('twice') : +(params.get('leap') || 0);
+  if (press) { advance(Math.round(press / STEP)); leap(params.has('twice')); }
+  if (params.has('halt')) { advance(Math.round(+params.get('halt') / STEP)); halt(); }
+  if (params.has('at')) advance(Math.max(0, Math.round((+params.get('at') - press - +(params.get('halt') || 0)) / STEP)));
+  sync(); draw();
+  window.lab = { state, lanes, advance, draw, restart, leap };
+  let last = performance.now(), owed = 0;
+  requestAnimationFrame(function frame(now) {
+    if (state.playing) { owed += Math.min(.1, (now - last) / 1000) * state.rate; const n = Math.floor(owed / STEP + 1e-6); owed -= n * STEP; if (n) advance(n); draw(); } else owed = 0;
+    last = now; requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>

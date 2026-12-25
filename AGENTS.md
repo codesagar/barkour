@@ -28,10 +28,11 @@ CI runs the tests on every pull request. Merging to `main` tests, packages and d
 ## Working rules
 
 - Work on a branch and open a pull request. Never push to `main` directly.
-- Keep the core contract in PRODUCT.md: one deliberate action, a deterministic 120 Hz simulation, equal bodies for both dogs and a steady camera. Changing it is a design decision for the owner.
+- Keep the core contract in PRODUCT.md: one deliberate action, a deterministic 120 Hz simulation, small and bounded differences between the dogs' builds (`js/dog-body.js`) and a steady camera. Changing it is a design decision for the owner.
 - Gameplay changes need tests. Existing record and photo versions stay readable. Add a new layout version instead of silently changing an old one.
 - Keep the game portable to a mobile app shell. Use relative asset URLs only, make no runtime network requests, keep touch, pointer and keyboard on the same input path, and keep all persistence behind `js/storage.js`.
 - Everything in the game stays original. Don't add characters, art, sounds or themes from existing games or brands.
 - Screenshots, recordings and other review media go under `evidence/`, which Git ignores for media. Commit only text notes. Older media lives outside the repo in `../barkour-archive/`.
-- Original character art lives in `new-assets/` (source) and `assets/characters/` (runtime). Keep frame order, pivots and the 512 px sources.
+- Keep player-facing text identity-neutral: name the dog or say "your dog", never he/she. The game is heading toward players' own dogs as characters; see "Future Direction" in PRODUCT.md.
+- Original character art lives in `new-assets/` (source) and `assets/characters/` (runtime). Keep frame order, pivots and the 512 px sources. The painted dogs in `js/dog-art.js` are generated from the part sheets in `new-assets/dog-rig/` by `python3 scripts/build-dog-shells.py`; change the script, not the file.
 - The 2025 Supabase accounts and leaderboard were removed (setup notes in `docs/history/`). Don't add accounts, a backend or network requests back; that is an owner decision (see `docs/PLATFORM.md`).

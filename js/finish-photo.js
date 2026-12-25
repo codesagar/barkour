@@ -10,12 +10,23 @@ class FinishPhoto {
         const version = context.resultVersion === 4 ? 4 : 3;
         const photo = {version,track:game.course.track.id,courseVersion:game.course.version,assetId:dog.asset.assetId,petLabel:dog.asset.displayName || dog.asset.assetId,
             pose:Object.freeze({state:dog.animationState,clip,frame:Character.frameAt(dog.asset,dog.animationState,dog.animationTime),
-                normalizedHeight:Math.min(1,Math.max(0,dog.groundY-dog.y)/FINISH_HEIGHT_RANGE)}),
+                normalizedHeight:Math.min(1,Math.max(0,dog.groundY-dog.y)/FINISH_HEIGHT_RANGE),
+                // The body as drawn at the crossing: frame, pitch and squash from the motion layer.
+                ...(FinishPhoto.motionPose(dog) ? { motion: FinishPhoto.motionPose(dog) } : {}),
+                // The painted dog's own pose; the sprite frame above stays for browsers without it.
+                ...(dog.shell && dog.runner.pose ? { rig: Object.freeze(DogStage.pack(dog.runner.pose)) } : {})}),
             seconds:game.wallTime || game.playTime,
             created:Date.now(),distance:game.background.distance || 0,
             difficulty:context.difficulty || game.speedOptions[game.selectedSpeedIndex],control:context.control || 'fixed'};
         if (version === 4) Object.assign(photo, { rulesId: context.rulesId, courseLayoutId: context.courseLayoutId, capabilityProfile: context.capabilityProfile });
         return Object.freeze(photo);
+    }
+    static motionPose(dog) {
+        const pose = dog.currentPose?.(dog.y);
+        if (!pose) return null;
+        const round = (value, places = 4) => Math.round((value || 0) * 10 ** places) / 10 ** places;
+        return Object.freeze({ clip: pose.clip, frame: pose.frame, dx: round(pose.dx, 2), dy: round(pose.dy, 2), rotation: round(pose.rotation),
+            pivotX: round(pose.pivotX, 2), pivotY: round(pose.pivotY, 2), sx: round(pose.sx || 1), sy: round(pose.sy || 1), clipScale: round(pose.clipScale || 1) });
     }
     static time(seconds) {
         const tenths = Math.round(seconds * 10);
@@ -31,7 +42,7 @@ class FinishPhoto {
         ctx.setTransform(canvas.width/1200,0,0,canvas.height/1000,0,0);
         ctx.fillStyle='#faf7ee';ctx.fillRect(0,0,1200,1000);
         ctx.save();ctx.beginPath();ctx.rect(32,32,1136,720);ctx.clip();ctx.translate(32,32);
-        const recovery=/-recovery-[123]$/.test(photo.courseLayoutId || '');
+        const recovery=/-recovery-[1-4]$/.test(photo.courseLayoutId || '');
         const sourceScale=CONFIG.CHARACTER.DISPLAY_SIZE/asset.frameSize.w*presentation.presentation.scale;
         const headroom=(presentation.pawRoot.y-presentation.visualBounds.y)*sourceScale;
         // A still photo can frame its captured height; the live camera stays
@@ -47,8 +58,12 @@ class FinishPhoto {
         // selected runner is drawn last, preserving the exact captured pose.
         Art.finishGate(ctx,pawX,600,track.accent,{celebrate:true});
         const proximity=Math.max(.25,1-height/280);
-        Art.ellipse(ctx,pawX+5,603,57*proximity,7*proximity,'#26362933');
-        Character.drawFrame(ctx,asset,asset.animations[pose.clip],pose.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE);
+        const painted=Boolean(requested&&pose.rig&&typeof DogStage!=='undefined'&&DogStage.shellFor(asset)),long=painted?Character.drawnLength(asset):1;
+        Art.ellipse(ctx,pawX+5,603,57*long*proximity,7*proximity,'#26362933');
+        const motion = pose.motion && asset.animations[pose.motion.clip] ? pose.motion : null;
+        if (painted && Character.drawSaved(ctx,asset,pose.rig,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE)) { /* painted */ }
+        else if (motion) Character.drawFrame(ctx,asset,asset.animations[motion.clip],motion.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE,motion);
+        else Character.drawFrame(ctx,asset,asset.animations[pose.clip],pose.frame,pawX,600-height,CONFIG.CHARACTER.DISPLAY_SIZE);
         ctx.restore();
         ctx.textAlign='left';ctx.fillStyle='#526357';ctx.font='600 23px system-ui';ctx.fillText('BARKOUR  /  FINISH MOMENTS',52,802);
         ctx.fillStyle='#293f36';ctx.font='42px Georgia';ctx.fillText(`${photo.petLabel || photo.dog || asset.displayName || asset.name} · ${track.name}`,52,861);
