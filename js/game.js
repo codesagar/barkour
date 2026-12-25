@@ -246,6 +246,7 @@ class Game {
         this.background.lowQuality = this.lowQuality;
         this.course.update(dt, this.distance, this.playTime);
         for (const event of this.course.drainEvents?.() || []) {
+            if (event.kind === 'rise') this.audio.play('rise', event.order);
             if (event.kind !== 'anticipation') continue;
             const voice = { piston: 'piston', surf: 'surf', 'tidal-drift': 'surf',
                 'avalanche-bank': 'avalanche', 'snowball-growth': 'avalanche',
