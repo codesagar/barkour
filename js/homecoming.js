@@ -10,7 +10,7 @@ class WaitingDog {
     // it in one line with the paws, well ahead of the chest, and the head comes down over them, looking
     // up at the other dog. The hind legs stay up. Heights and lengths as in js/dog-rig.js, angles in degrees.
     // Buddy's arms are thick with hair, so his bones lie a little higher.
-    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, blade: 50, look: -16, ...(id === 'buddy' ? { withers: 115, pastern: 66, neck: 123 } : { withers: 102, pastern: 80, neck: 114, breast: '#F1D9BB' }) }; }
+    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, blade: 50, look: -16, ...(id === 'buddy' ? { withers: 115, pastern: 66, neck: 123 } : { withers: 102, pastern: 80, neck: 114, breast: ['#E6C09C', '#F6DBC1'] }) }; }
     constructor(asset) {
         this.asset = asset; this.bowing = false; this.low = this.sinking = this.out = this.reaching = 0; this.wag = true;
         if (typeof DogRig === 'undefined' || typeof DogStage === 'undefined' || !DogStage.shellFor(asset)) return; // drawn from sprites instead
@@ -49,7 +49,11 @@ class WaitingDog {
         // With the chin right down on the arms, a short coat leaves a chink between throat and breast. This is the breast behind it.
         if (this.rig && this.bow.breast) {
             const { head, legs } = this.rig.pose, [, shoulder] = legs.find(leg => leg.id === 'foreNear').joints, k = size / 512, shut = Math.max(0, Math.min(1, (head.y - shoulder.y - 5) / 7));
-            if (shut) { ctx.fillStyle = this.bow.breast; ctx.beginPath(); ctx.arc((shoulder.x - 18) * k, y + (shoulder.y + 9) * k, 17 * shut * k, 0, Math.PI * 2); ctx.fill(); }
+            if (shut) {
+                const px = (shoulder.x - 18) * k, py = y + (shoulder.y + 9) * k, r = 17 * k, shade = ctx.createLinearGradient(px + r * .5, py - r * .8, px - r * .5, py + r * .7); // in the shade of the jaw
+                shade.addColorStop(0, this.bow.breast[0]); shade.addColorStop(1, this.bow.breast[1]);
+                ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(px, py, r * shut, 0, Math.PI * 2); ctx.fill();
+            }
         }
         if (!this.rig || !DogShell.draw(ctx, this.shell, this.rig.pose, 0, y, size)) Character.drawIdle(ctx, this.asset, elapsed, 0, y, size);
         ctx.restore();
