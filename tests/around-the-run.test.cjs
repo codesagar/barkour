@@ -14,7 +14,7 @@ function runtime() {
     for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','art','background','collision','homecoming','finish-photo','game-ui','game'])
         vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
     const api = vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,GameUI,Homecoming,TREAT_STAR,TRAIL_LESSONS})', context);
-    return Object.assign(api, { saved, clock });
+    return Object.assign(api, { saved, clock, context });
 }
 function gameFor(api, track = 0, mode = 0, dog = 0, options = {}) {
     const game = Object.create(api.Game.prototype);
@@ -206,8 +206,21 @@ test('the line of help says wait, then now for exactly as long as a press works,
     seen.lesson = null; g.lastTakeoff = { distance: 100 }; assert.deepEqual(at(450), ['Now!', 'now']); g.character.isJumping = false;
     // A ramp is answered by a kick, which the dog keeps until the top.
     g.course.obstacles = []; seen.lesson = null; g.course.surfaces = [{ climb: true, width: 156, worldX: 622, kind: 'log-ramp', press: [500, 690] }];
-    assert.equal(at(300)[0], 'A ramp. Press at the top to fly higher'); assert.deepEqual(at(520), ['Now!', 'now']); g.kickAt = 1; assert.deepEqual(at(530), ['', '']);
+    assert.equal(at(300)[0], 'A ramp. Wait for the top…'); assert.deepEqual(at(520), ['Now!', 'now']); g.kickAt = 1; assert.deepEqual(at(530), ['', '']);
     // Where the trail does not say when a press works, the plain line waits for the last second.
     g.course.surfaces = []; g.kickAt = null; seen.lesson = null; g.course.obstacles = [{ type: 'fence', meetX: 1700, worldX: 1700 }];
     assert.deepEqual(at(1200), ['', '']); assert.deepEqual(at(1400), ['Press once to leap', '']);
+});
+
+test('the line of help stands ahead of the dog and above whatever it is about, on every screen', () => {
+    const api = runtime(), kinds = vm.runInContext('TRAIL_KINDS', api.context), tallest = Math.max(...Object.values(kinds).map(kind => (kind.h || kind.round)[1]));
+    // Trail units to pixels at 390x844, 844x390, 1024x768 and 1440x900, as Game.render sets them.
+    for (const [scale, ground, dog, height] of [[.39, 692, 62, 844], [.476, 343, 95, 390], [.826, 676, 165, 768], [1.098, 792, 220, 900]]) {
+        const style = {}, ui = Object.create(api.GameUI.prototype);
+        ui.elements = { runHint: { dataset: {}, classList: { add() {} }, style: { setProperty: (name, value) => { style[name] = parseFloat(value); } } } };
+        ui.placeHint({ camera: { scale, groundScreenY: ground, dogScreenX: dog } });
+        assert.ok(style['--hint-x'] > dog + 110 * scale, 'past the nose'); assert.ok(style['--hint-x'] < dog + 200 * scale, 'and not far from it');
+        assert.ok(style['--hint-y'] < ground - (tallest + 84 + 40) * scale, 'above what stands on raised ground');
+        assert.ok(style['--hint-y'] - 34 > (height > 500 ? 60 : 42), 'below the strip along the top');
+    }
 });

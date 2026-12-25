@@ -10,12 +10,12 @@ const MODE_LINES = Object.freeze({ EASY: 'Wide timing. Never stops you.', MEDIUM
 // press works. Without that, `text` alone shows for the last second.
 const TRAIL_LESSONS = Object.freeze({
     leap: { text: 'Press once to leap', wait: 'Wait for it…', times: 4 },
-    ramp: { text: 'Press at the top to fly higher', wait: 'Press at the top to fly higher', times: 3 },
-    spring: { text: 'Press just before it to bounce higher', wait: 'Press just before it to bounce higher', times: 3 },
+    ramp: { text: 'Press at the top to fly higher', wait: 'Wait for the top…', times: 3 },
+    spring: { text: 'Press just before it to bounce higher', wait: 'Wait for it…', times: 3 },
     step: { text: 'Press to leap up', wait: 'Wait for it…', times: 2 },
     bough: { text: 'Stay low', times: 3 },
     bowl: { text: 'A drink wins a heart back', times: 2 },
-    star: { text: 'Run right through', times: 2 }
+    star: { text: 'A star. Run right into it', times: 2 }
 });
 
 // What stands on the trails, in words.
@@ -267,7 +267,7 @@ class GameUI {
     }
     startHUD(g) {
         // What this strip has already shown, and what the player has met, for one run.
-        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0 };
+        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false };
         this.hadRosettes = g.course.fitted && g.runContext ? Storage.getRosettes(g.course.track.id, g.runContext.difficulty, g.course.layoutId) : [false, false, false];
         this.lessons = Storage.getLessons();
         const bowl = g.course.bowls?.[0]; this.show('progressBowl', Boolean(bowl));
@@ -324,6 +324,14 @@ class GameUI {
         if (playing) this.coach(g, run); else this.hint('');
         this.show('courseToast', false); this.show('hazardCue', false);
     }
+    // The line stands where the eye already is: in the open sky just ahead of the dog, above
+    // the tallest thing on the trail and the treats over it, and clear of the dog's own leap
+    // because the dog never leaves its column. Measured from the ground, so every screen agrees.
+    placeHint(g) {
+        const view = g.camera, el = this.elements.runHint; if (!view || el.dataset.view === `${view.scale}:${view.groundScreenY}`) return;
+        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead');
+        el.style.setProperty('--hint-x', `${Math.round(view.dogScreenX + 150 * view.scale)}px`); el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY - 430 * view.scale)}px`);
+    }
     // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment comes), 'now' or nothing.
     hint(text, state = '', part = 0) {
         const el = this.elements; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
@@ -331,15 +339,17 @@ class GameUI {
         if (state === 'wait') el.runHintRing.style.setProperty('--part', part.toFixed(3));
     }
     coach(g, run) {
+        this.placeHint(g);
         const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
-        if (g.toast !== run.toast || g.toastTime > run.toastLeft) run.toastAt = g.playTime;
+        if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
         run.toast = g.toast; run.toastLeft = g.toastTime;
-        if (state !== 'now' && g.toastTime > 0 && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
+        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
             // What has just happened comes before what is next, and a line that has been learned stays away.
             // Praise makes way after a moment; what to do better next time stays up.
             const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message;
             if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = g.toast; state = ''; }
         }
+        run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
         this.hint(line, state, run.cuePart);
     }
     // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
