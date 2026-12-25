@@ -2,7 +2,7 @@
 // the top, the one line of help at the bottom, and the cards for pausing, stopping and coming home.
 
 // How the three modes differ, in one plain line each.
-const MODE_LINES = Object.freeze({ EASY: 'Easy timing. You can’t lose.', MEDIUM: 'Three hearts. More leaps in a row.', HARD: 'Tight timing. The big leap needs a kick.' });
+const MODE_LINES = Object.freeze({ EASY: 'Easy timing. You can’t lose.', MEDIUM: 'Three hearts. More leaps in a row.', HARD: 'Tight timing. One leap needs a kick.' });
 
 // One short line the first few times something is met, then never again. `times` is how many
 // good meetings it takes; a bump counts for less, so whoever needs the line keeps it longer.
@@ -204,8 +204,8 @@ class GameUI {
             try {
                 FinishPhoto.draw(sheet, photo, this.game.dogSprites);
                 // Close up on the dog: the postcard (1200 by 1000, see FinishPhoto.draw) scales its picture by how high the dog is.
-                const high = FinishPhoto.height(photo), zoom = Math.min(1136 / 700, 684 / (high + 190)), half = 150 * zoom, unit = sheet.width / 1200;
-                const x = Math.max(32 + half, Math.min(1168 - half, 600)), y = Math.max(32 + half * .91, Math.min(752 - half * .91, 716 - (high + 88) * zoom));
+                const { lift: high, scale: zoom } = FinishPhoto.view(photo), half = 135 * zoom, unit = sheet.width / 1200;
+                const x = Math.max(32 + half, Math.min(1168 - half, 600)), y = Math.max(32 + half * .91, Math.min(752 - half * .91, 716 - (high + 74) * zoom));
                 view.getContext('2d').drawImage(sheet, (x - half) * unit, (y - half * .91) * unit, 2 * half * unit, 1.82 * half * unit, 0, 0, 132, 120); view.dataset.photo = String(photo.created); view.classList.remove('hidden');
             } catch (_) { /* the trail's own picture will do */ }
             this.developPhotos();

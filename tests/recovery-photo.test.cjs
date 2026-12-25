@@ -43,3 +43,15 @@ test('historical photos retain their original framing',()=>{
   const r=api.render({version:4,track:'texas',assetId:asset.assetId,pose:{state:'run',clip:'run',frame:2,normalizedHeight:0},seconds:50,created:1,distance:20000,difficulty:'EASY',control:'fixed',courseLayoutId:'texas-v3-dynamic-2'});
   assert.equal(r.scale,1136/900);
 });
+
+test('on the trails of today the dog leaps between the tape and the sign, so both can be read',()=>{
+  const api=photoRenderer(),SIGN=332,LETTERS=414; // Art.finishGate: the underside and the top of GOOD DOG!, above the ground
+  for(const asset of api.CHARACTER_ASSETS) for(const height of [0,60,138,200,279.27,400]) {
+    const photo={version:4,track:'coast',assetId:asset.assetId,petLabel:asset.displayName,pose:{state:'apex',clip:'jump',frame:3,normalizedHeight:height/400},seconds:50,created:1,distance:20000,difficulty:'EASY',control:'fixed',courseLayoutId:'coast-v3-recovery-5'};
+    const before=JSON.stringify(photo),view=api.FinishPhoto.view(photo),r=api.render(photo);
+    assert.ok(view.lift+188<=SIGN,'ears and tail stay under the sign');assert.equal(view.lift,Math.min(height,138));
+    assert.ok(LETTERS*view.scale<=720*.95-20,'the whole sign is in the picture');
+    assert.ok(r.left>=32&&r.right<=1168&&r.top>=32+(720*.95-SIGN*view.scale)&&r.bottom<=752,`${asset.assetId}/${height}: ${JSON.stringify(r)}`);
+    assert.equal(JSON.stringify(photo),before,'the photo keeps the height it was taken at');
+  }
+});
