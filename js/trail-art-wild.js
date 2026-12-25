@@ -3,7 +3,8 @@
 //
 // Everything that keeps its shape is worked out once for its size and kept as an `Ink`, a
 // short list of shapes to fill and stroke, drawn round x = 0 with the ground at y = 0 and up
-// as minus. A frame then only replays the list and adds the few parts that move.
+// as minus. What stands on the trail is then stamped (js/trail-art.js), so a frame costs one
+// picture and the few parts that move; gaps and doorways replay the list.
 //
 // Two rules keep the picture honest. A tall thing is solid across its width up to 26 below
 // its top, and only light things (a pole, a twig, a moss tuft, a crystal tip) reach higher,
@@ -65,17 +66,19 @@
     };
     const shadow = (ctx, w) => { Art.ellipse(ctx, w * .14, 4, w * .64, 7, 'rgba(35,31,34,0.10)'); Art.ellipse(ctx, 2, 1, w * .46, 3, 'rgba(35,31,34,0.20)'); };
     // The usual thing on the trail: shadow, body, the light part on top that rattles, the foot.
-    const stand = (kind, make, live) => {
+    // `spread` is how far its low feet reach past the size it was given. A narrow tall thing needs
+    // them to look planted, and they are never solid.
+    const stand = (kind, make, live, spread = 34) => {
         TrailArt.kinds[kind] = (ctx, x, ground, w, h, o) => {
-            const made = keep(ctx, kind, w, h, o.seed || 0, make), shake = shiver(o);
+            const seed = (o.seed || 0) % 6, made = keep(ctx, kind, w, h, seed, make), shake = shiver(o), key = kind + w + 'x' + h + 's' + seed;
             ctx.translate(x, ground);
             if (!o.knocked) shadow(ctx, w);
             if (made.tips.list.length || live) {
                 ctx.save(); ctx.translate(shake * 4, TOP - h); ctx.rotate(shake * .08); ctx.translate(0, h - TOP);
-                made.tips.draw(ctx); live?.(ctx, w, h, o, made); ctx.restore();
+                if (made.tips.list.length) TrailArt.stamp(ctx, 't' + key, -w / 2 - 34, -h - 14, w + 68, TOP + 52, c => made.tips.draw(c));
+                live?.(ctx, w, h, o, made); ctx.restore();
             }
-            made.body.draw(ctx);
-            if (!o.knocked) made.foot.draw(ctx);
+            TrailArt.stamp(ctx, key, -w / 2 - spread, -h - 14, w + spread * 2, h + 34, c => { made.body.draw(c); made.foot.draw(c); });
         };
     };
 
@@ -122,6 +125,14 @@
             const px = w * f + some(seed, 40) * 8, up = f < 0 ? 0 : 7;
             tips.line('#8C6A49', 8, line(px, top + 26, px + 2, up - h + 3)); tips.line('#F3E2B8', 4.6, line(px - 1.4, top + 26, px + .6, up - h + 3));
         }
+        // The rest of the old row, worn down by the sea, with a slack rope from post to post.
+        for (const s of [-1, 1]) {
+            const x0 = s * (w / 2 - 4), x1 = s * (w / 2 + 19), x2 = s * (w / 2 + 43), y1 = -Math.min(h * .34, 66) - some(seed, s + 3) * 8, y2 = -Math.min(h * .19, 36) - some(seed, s + 5) * 6;
+            for (const [dy, color, wide] of [[0, '#94714A', 6.4], [-.8, '#F1DDAE', 3.8]]) { body.line(color, wide, bow(x0, top * .42 + dy, (x0 + x1) / 2, y1 + 24 + dy, x1, y1 + 11 + dy)); body.line(color, wide, bow(x1, y1 + 11 + dy, (x1 + x2) / 2, y2 + 24 + dy, x2, y2 + 10 + dy)); }
+            post(body, x2, 5, y2, 14, s * 3, POSTS[(seed + 1) % 3]); post(body, x1, 4, y1, 16, s * 2, POSTS[(seed + 2) % 3]);
+            for (const [px, y] of [[x1 + s, y1], [x2 + s * 2, y2]]) { body.line('#94714A', 6.6, line(px - 8, y + 11, px + 8, y + 10)); body.line('#F1DDAE', 4, line(px - 8, y + 10.4, px + 8, y + 9.4)); }
+            body.fill('#D9BE88', soft([x1 - 14, 9, x1 - 8, 0, x1 + 8, 0, x1 + 14, 9])); body.fill('#D9BE88', soft([x2 - 13, 9, x2 - 7, 1, x2 + 7, 1, x2 + 13, 9]));
+        }
         body.fill('#5F4131', box(-w / 2 + pitch * .5, top + 18, w - pitch, -top - 18, 4));
         for (let i = 0; i < count; i++) {
             const px = -w / 2 + pitch * (i + .5), tallest = Math.abs(i - (count - 1) / 2) < 1; xs.push(px);
@@ -147,7 +158,7 @@
         const t = calm(o), px = (w > 118 ? -.24 : -.12) * w + some(o.seed || 0, 40) * 8 + 3, flap = Math.sin(t * 5 + (o.seed || 0)) * 2.4, y = 3 - h;
         ctx.fillStyle = '#C9503A'; ctx.beginPath(); ctx.moveTo(px, y); ctx.quadraticCurveTo(px + 13, y + 1 + flap, px + 28, y + 9 + flap); ctx.quadraticCurveTo(px + 12, y + 14 - flap * .4, px, y + 18); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#F58A62'; ctx.beginPath(); ctx.moveTo(px, y + .5); ctx.quadraticCurveTo(px + 13, y + 1 + flap, px + 27, y + 8.5 + flap); ctx.quadraticCurveTo(px + 12, y + 9 - flap * .2, px, y + 9); ctx.closePath(); ctx.fill();
-    });
+    }, 62);
 
     const starfish = (ink, x, y, r, dark, light) => { const p = [], q = []; for (let i = 0; i < 10; i++) { const a = -1.3 + i * TAU / 10, d = i % 2 ? r * .46 : r * 1.22; p.push(x + Math.cos(a) * d, y + Math.sin(a) * d); q.push(x - r * .08 + Math.cos(a) * d * .72, y - r * .1 + Math.sin(a) * d * .72); } ink.fill(dark, soft(p)); ink.fill(light, soft(q)); };
     // Bare branches that reach up out of a pile.
@@ -575,6 +586,12 @@
     stand('stump', ({ body, tips, foot }, w, h, seed) => {
         const count = w < 108 ? 1 : w < 166 ? 2 : 3, top = TOP - h, wide = count === 1 ? w : w * (count === 2 ? .62 : .46);
         const order = count === 1 ? [0] : count === 2 ? [1, 0] : [0, 2, 1];
+        // Roots spread along the ground on both sides, mossy where they leave the trunk.
+        for (const s of [-1, 1]) {
+            const root = (up, out, wide, tone) => { const x0 = s * (w / 2 - 12), x1 = s * (w / 2 + out); body.fill(tone[2], soft([x0, -up, s * (w / 2 - 3), -up * .72, s * (w / 2 + out * .3), -up * .3 - 6, x1, -3, x1 + s * 4, 5, s * (w / 2 + out * .4), 8, x0, 8])); body.fill(s < 0 ? tone[0] : tone[1], soft([x0, -up + 6, s * (w / 2 - 4), -up * .64, s * (w / 2 + out * .28), -up * .26 - 4, x1 - s * 7, -3, s * (w / 2 + out * .35), 0, x0, -4])); body.line(tone[2], 2.4, bow(s * (w / 2 - 6), -up * .4, s * (w / 2 + out * .16), -9, s * (w / 2 + out * .6), -1)); };
+            const up = Math.min(h * .42, 84); root(up * .66, 52, 0, BARK[1]); root(up, 28, 0, BARK[0]);
+            if (s < 0) { body.fill(LEAF[0], soft([-w / 2 + 8, -up * .8, -w / 2 - 4, -up * .56, -w / 2 - 17, -up * .22 - 5, -w / 2 - 30, -7, -w / 2 - 14, -7, -w / 2 - 2, -up * .3, -w / 2 + 8, -up * .4])); body.fill(LEAF[2], soft([-w / 2 + 6, -up * .78, -w / 2 - 4, -up * .56, -w / 2 - 16, -up * .24 - 5, -w / 2 - 24, -10, -w / 2 - 10, -up * .26, -w / 2 + 4, -up * .52])); }
+        }
         for (const i of order) {
             const x = count === 1 ? 0 : -w / 2 + wide / 2 + (w - wide) * i / (count - 1), near = i === order.at(-1), low = near ? 0 : 5 + some(seed, i) * 7;
             trunk(body, tips, x, wide, top + low, h, seed + i, BARK[near ? 0 : 1]);
@@ -596,7 +613,7 @@
         tuft(tips, -w * .27, top + 2, 21, [LEAF[1], LEAF[3], LEAF[2]], 5);
         foot.fill(LEAF[0], soft([-w / 2 - 14, 7, -w / 2 - 5, -9, -w * .28, -7, -w * .16, 6])); foot.fill(LEAF[1], soft([-w / 2 - 10, 3, -w / 2 - 4, -9, -w * .32, -8, -w * .24, 0]));
         foot.fill(LEAF[1], soft([w * .22, 7, w * .33, -5, w / 2 + 6, -6, w / 2 + 14, 7])); fern(foot, w * .42, 3, 27, 1); if (w > 100) fern(foot, -w * .4, 3, 24, -1);
-    });
+    }, null, 62);
     // The root plate of a fallen tree, tipped up on its edge.
     stand('rootwall', ({ body, tips, foot }, w, h, seed) => {
         const top = TOP - h, cy = top * .5, rx = w / 2 - 4, ry = -top / 2 + 2, around = 26, square = (c, s) => Math.pow(Math.abs(c) ** 4 + Math.abs(s) ** 4, -.25);
@@ -663,7 +680,7 @@
     const glint = (ctx, x, y, r, color = '#FFFFFF') => { if (r < .8) return; ctx.fillStyle = color; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; if (i) ctx.quadraticCurveTo(x, y, x + Math.sin(a) * r * .72, y - Math.cos(a) * r); else ctx.moveTo(x, y - r); } ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); };
     // Rises out of the ground: the height given already grows, so one drawing is stretched to it.
     TrailArt.kinds.crystal = (ctx, x, ground, w, h, o) => {
-        const small = h < 100 && o.grown >= 1, full = small ? 70 : 180, seed = o.seed || 0, t = calm(o), up = Math.max(0, Math.min(1, o.grown));
+        const small = h < 100 && o.grown >= 1, full = small ? 70 : 180, seed = (o.seed || 0) % 6, t = calm(o), up = Math.max(0, Math.min(1, o.grown));
         const made = keep(ctx, 'crystal', w, full, seed, (made) => {
             const { body, foot } = made, inner = w - 40, widths = []; made.points = [];
             for (let at = 0, i = 0; at < inner - 9; i++) { const wide = Math.min(inner - at, 24 + some(seed, i + 100) * 19); widths.push([at + wide / 2 - inner / 2, wide]); at += wide; }
@@ -683,9 +700,9 @@
         });
         const rising = up > 0 && up < 1 ? Math.sin(o.time * 70) * (1 - up) * (o.quiet ? .6 : 2.4) : 0, shake = shiver(o);
         ctx.translate(x, ground); if (!o.knocked) shadow(ctx, w);
-        ctx.save(); ctx.translate(rising + shake * 1.6, 0); ctx.scale(1, h / full); made.body.draw(ctx); ctx.restore();
+        ctx.save(); ctx.translate(rising + shake * 1.6, 0); ctx.scale(1, h / full); TrailArt.stamp(ctx, `crystal${w}x${full}s${seed}`, -w / 2 - 16, -full - 6, w + 32, full + 16, c => made.body.draw(c)); ctx.restore();
         if (o.knocked) return;
-        ctx.save(); ctx.translate(-rising * .7, 0); made.foot.draw(ctx); ctx.restore();
+        ctx.save(); ctx.translate(-rising * .7, 0); TrailArt.stamp(ctx, `gemfoot${w}s${seed}`, -w / 2 - 20, -20, w + 40, 34, c => made.foot.draw(c)); ctx.restore();
         // A flash as it finishes growing, a ring when paws brush it, and now and then a twinkle.
         const done = up > .55 ? Math.sin((up - .55) / .45 * Math.PI) : 0, ring = o.ago < .6 ? Math.sin(o.ago / .6 * Math.PI) : 0;
         for (let i = 0; i < made.points.length; i += 2) {
@@ -741,6 +758,8 @@
             for (let k = 0; k < 2; k++) { const yy = y * (.72 - k * .34) + some(seed, x + k) * 12; body.line('#4B3F55', 1.7, line(x - a, yy - d, x - a * .46, yy, x + a * .5, yy, x + a, yy - d)); }
         };
         const tone = [STONE.lit, '#A08A9E', STONE.dark, '#F2DAD2'];
+        // Broken ones step down to the ground on both sides.
+        for (const s of [-1, 1]) { const y1 = -Math.min(h * .3, 56) - some(seed, s + 3) * 9, y2 = -Math.min(h * .14, 24) - some(seed, s + 5) * 7; hex(s * (w / 2 + 8), y1, 25, tone); hex(s * (w / 2 + 30), y2, 23, ['#DCC2C9', '#AE97A8', '#66556F', '#FFE7DC']); }
         for (let i = 0; i < count; i++) hex(-w / 2 + gap * (i + .5), top + (Math.abs(i - (count - 1) / 2) < 1 ? 5 : 6 + some(seed, i) * 9), gap * 1.05, tone);
         if (w > 96) { const near = Math.max(2, count - 2), g = (w - gap * 1.1) / near; for (let i = 0; i < near; i++) hex(-w / 2 + gap * .55 + g * (i + .5), top * (.3 + some(seed, i + 40) * .26), Math.min(g * .92, 38), ['#DCC2C9', '#AE97A8', '#66556F', '#FFE7DC']); }
         // Warmth in the cracks at the foot.
@@ -752,8 +771,8 @@
             tuft(tips, x - 3, top + 3, tall, ['#E9D6A2', '#C9A877', '#F4E8C0'], 6, 5);
             for (let k = 0; k < 7; k++) { const px = x - 15 + k * 5, py = top - 3 - some(seed, k + i * 9 + 20) * 11; tips.fill(k % 2 ? '#F0B7D2' : '#D584AE', oval(px, py, 3.6, 3)); }
         }
-        foot.fill('#574A60', soft([-w / 2 - 12, 7, -w / 2 - 3, -10, -w * .3, -4, -w * .1, 4, w * .14, -5, w * .34, -2, w / 2 + 3, -9, w / 2 + 13, 7])); foot.fill('#8E7A8B', soft([-w / 2 - 8, 2, -w / 2 - 2, -9, -w * .36, -6, -w * .3, 1])); foot.fill('#8E7A8B', soft([w * .04, 2, w * .14, -4, w * .24, 1]));
-    });
+        foot.fill('#574A60', soft([-w / 2 - 56, 8, -w / 2 - 46, -6, -w / 2 - 20, -2, -w * .3, -5, -w * .1, 4, w * .14, -5, w * .34, -2, w / 2 + 20, -5, w / 2 + 48, -4, w / 2 + 57, 8])); foot.fill('#8E7A8B', soft([-w / 2 - 50, 2, -w / 2 - 42, -6, -w / 2 - 18, -4, -w / 2 - 10, 1])); foot.fill('#8E7A8B', soft([w * .04, 2, w * .14, -4, w * .24, 1]));
+    }, null, 62);
     // A broad bank of cinders, still warm inside.
     stand('cinders', ({ body, foot }, w, h, seed) => {
         const tall = h - 8, lumps = [];
