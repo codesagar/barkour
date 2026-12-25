@@ -115,6 +115,15 @@ test('a missed press never costs two hearts: the next leap is still there at the
     }
 });
 
+test('the first bump of a trail is free, and the next one costs a heart', () => {
+    everywhere((track, mode, dog, name) => {
+        if (mode === 0) return; // nothing costs a heart in Explorer
+        const game = gameFor(track, mode, dog), hearts = game.hearts, after = [];
+        for (let i = 0; i < 120 * 40 && game.state === 'PLAYING' && after.length < 2; i++) { const before = game.damage; game.updatePlaying(STEP); if (game.damage > before) after.push([game.hearts, game.lastBumpFree]); }
+        assert.deepEqual(after, [[hearts, true], [hearts - 1, false]], name);
+    });
+});
+
 test('one late press costs one bump, and the next leap can still be made', () => {
     for (const track of TRACKS) for (const dog of DOGS) {
         const plan = pressed(gameFor(track, 2, dog).course), pairs = plan.slice(0, -1).map((item, i) => [item, plan[i + 1]]).filter(([a, b]) => [a, b].every(o => o.height && !o.gap && !o.move && !o.dome) && b.meetX - a.meetX < 1000);

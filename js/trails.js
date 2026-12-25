@@ -251,7 +251,8 @@ const FittedCourse = {
             const letters = part[key], from = t;
             for (let i = 0; i < letters.length; i++, done++) {
                 const letter = letters[i], p = done / total, slot = mix(mode.slot, p), room = mix(mode.room, p);
-                const item = { letter, t, slot, room, p, act: part.id, first: acts.length === 0 && !items.some(other => !'-.@/\\|'.includes(other.letter)) };
+                // The first thing a dog can bump: not a launch that flies by itself, and not a rest.
+                const calm = mode.step < 3 ? '-.@/\\|^ML' : '-.@/\\|^M', item = { letter, t, slot, room, p, act: part.id, first: acts.length === 0 && !calm.includes(letter) && !items.some(other => !calm.includes(other.letter)) };
                 let run = 1; while (letters[i + run] === letter) run++;
                 if (letter === '/' ) { const to = level + 84; ground.push([t - slot * .55, level], [t + slot * .25, to]); level = to; items.push(item); t += slot; }
                 else if (letter === '\\') { ground.push([t - slot * .45, level], [t + slot * .3, 0]); level = 0; items.push(item); t += slot * .95; }

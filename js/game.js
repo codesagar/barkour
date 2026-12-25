@@ -483,12 +483,13 @@ class Game {
         // press used to carry it on through the air and down on top of the next thing as well.
         if (!o.step && !o.over) { dog.planting = 0; dog.jumpBuffer = 0; if (dog.isJumping && dog.velocityY < -260) dog.velocityY = -260; }
         if (spared) return;
-        this.firstCleared ||= Boolean(o.tutorial); this.recordFailure(o);
-        this.gameSpeed *= .52; this.streak = 0; this.invulnerable = 1.6; this.stunned = o.step || o.crossing ? 0 : .18; this.lastBumpFree = Boolean(o.tutorial); this.character.react?.('bump');
-        if (o.tutorial) for (const item of [...this.course.obstacles, ...this.course.platforms]) item.tutorial = false; // one is free, not every stone of a crossing
+        const free = Boolean(o.tutorial); // read before the flags are cleared: this may be the one that is free
+        this.firstCleared ||= free; this.recordFailure(o);
+        this.gameSpeed *= .52; this.streak = 0; this.invulnerable = 1.6; this.stunned = o.step || o.crossing ? 0 : .18; this.lastBumpFree = free; this.character.react?.('bump');
+        if (free) for (const item of [...this.course.obstacles, ...this.course.platforms]) item.tutorial = false; // one is free, not every stone of a crossing
         this.audio.play(o.gap ? 'splash' : o.over ? 'rustle' : 'hit', o.type);
         if (!o.gap) { const box = dog.getBounds(); this.struck = { worldX: this.distance + box.x + box.width - 12 - CONFIG.CHARACTER.X_POSITION, y: o.over && !o.step ? box.y + 10 : Math.min(box.y + box.height * .6, (o.baseY ?? 600) - 30), at: this.playTime }; }
-        this.damage++; if (!this.forgivingExplorer && !o.tutorial) this.hearts--;
+        this.damage++; if (!this.forgivingExplorer && !free) this.hearts--;
         this.flow.phrase = 0; this.flow.idle = 0; this.combo = 0; this.multiplier = 1; this.comboTime = 0;
         if (o.gap || o.over) this.splashes?.(this.character.x + 20, this.character.groundY, o.gap ? o.type : o.step ? 'edge' : 'leaves');
         if (this.hearts <= 0) { if (o.gap && !o.crossing) this.hopOut(o); this.audio.stop?.(); this.audio.play('hit'); this.state = this.runContext?.kind === 'practice' ? 'PRACTICE_GAME_OVER' : 'GAME_OVER'; this.ui?.syncState(); }
