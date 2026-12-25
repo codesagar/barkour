@@ -24,6 +24,10 @@ test('a run that stops early changes nothing about which day is up, and the same
     const again = toTheLine(gameFor(api, 2, 2, 0, { day: 1 })); assert.equal(again.course.day, 1); assert.equal(api.Storage.getDays('coast', 'HARD').up, 2);
 });
 
+test('where nothing can be saved, the days still come round until the game is closed', () => {
+    const api = runtime(); api.Storage.write = () => false; const seen = []; for (let run = 0; run < 5; run++) seen.push(toTheLine(gameFor(api, 0, 1, 0)).course.day); assert.deepEqual(seen, [1, 2, 3, 4, 1]); assert.equal(api.saved.size, 0);
+});
+
 test('carrying on from the bowl stays on the same day', () => {
     const api = runtime(); toTheLine(gameFor(api, 1, 1, 0)); const game = gameFor(api, 1, 1, 0), bowl = game.course.bowls[0];
     game.distance = bowl.worldX - 40; for (const o of game.course.obstacles) if (o.worldX < bowl.worldX + 400) o.passed = true; for (let i = 0; i < 60; i++) game.updatePlaying(STEP);

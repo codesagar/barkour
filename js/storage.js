@@ -203,7 +203,7 @@ const Storage = {
     // been brought home, how many of its wishes have come true, and the best stretch run on it.
     // The next day opens with the first homecoming on the one before, in any mode, and is open in all of them.
     getDays(trackId, difficulty) {
-        const kept = this.read(TRAIL_DAYS_KEY, {}) || {}, records = this.getV4Records(), four = (list, max) => [0, 1, 2, 3].map(i => Math.floor(this.number(Array.isArray(list) ? list[i] : 0, max)));
+        const kept = this.keptDays(), records = this.getV4Records(), four = (list, max) => [0, 1, 2, 3].map(i => Math.floor(this.number(Array.isArray(list) ? list[i] : 0, max)));
         const home = mode => {
             const saved = kept[`${trackId}:${mode}`], list = four(saved?.home, 9999);
             if (!saved && this.isTodays(trackId, records[this.recordKey(trackId, mode)]?.courseLayoutId)) list[0] = 1; // came home here before there were days
@@ -213,9 +213,10 @@ const Storage = {
         return { home: mine, open, up: Math.min(Math.floor(this.number(saved?.up, 4)) || (mine[0] ? 2 : 1), open), wishes: four(saved?.wishes, 2), best: four(saved?.best, 1e6) };
     },
     saveDays(trackId, difficulty, days) {
-        const all = this.read(TRAIL_DAYS_KEY, {}), kept = all && typeof all === 'object' && !Array.isArray(all) ? all : {};
-        return this.write(TRAIL_DAYS_KEY, { ...kept, [`${trackId}:${difficulty}`]: { up: days.up, home: days.home, wishes: days.wishes, best: days.best } });
+        const all = { ...this.keptDays(), [`${trackId}:${difficulty}`]: { up: days.up, home: days.home, wishes: days.wishes, best: days.best } }, saved = this.write(TRAIL_DAYS_KEY, all);
+        this.daysHere = saved ? null : all; return saved; // where nothing can be saved, the days still come round until the game is closed
     },
+    keptDays() { const all = this.daysHere || this.read(TRAIL_DAYS_KEY, {}); return all && typeof all === 'object' && !Array.isArray(all) ? all : {}; },
     // How often each thing on a trail has been met, so that its one line of help can stop.
     getLessons() {
         const saved = this.read(TRAIL_LESSONS_KEY, {});
