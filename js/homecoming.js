@@ -10,7 +10,7 @@ class WaitingDog {
     // it in one line with the paws, well ahead of the chest, and the head comes down over them, looking
     // up at the other dog. The hind legs stay up. Heights and lengths as in js/dog-rig.js, angles in degrees.
     // Buddy's arms are thick with hair, so his bones lie a little higher.
-    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, blade: 50, look: -16, ...(id === 'buddy' ? { withers: 115, pastern: 66, neck: 123 } : { withers: 102, pastern: 80, neck: 114, breast: ['#E6C09C', '#F6DBC1'] }) }; }
+    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, blade: 50, look: -16, ...(id === 'buddy' ? { withers: 115, pastern: 66, neck: 123 } : { withers: 102, pastern: 80, neck: 114, breast: ['241,202,166', '232,172,116'] }) }; }
     constructor(asset) {
         this.asset = asset; this.bowing = false; this.low = this.sinking = this.out = this.reaching = 0; this.wag = true;
         if (typeof DogRig === 'undefined' || typeof DogStage === 'undefined' || !DogStage.shellFor(asset)) return; // drawn from sprites instead
@@ -46,17 +46,24 @@ class WaitingDog {
         const long = Character.drawnLength(this.asset);
         ctx.fillStyle = 'rgba(35,38,25,.2)'; ctx.beginPath(); ctx.ellipse(x - (4 + 20 * this.low * size / 224), y + 3, (57 * long + 16 * this.low) * size / 224, 7 * size / 224, 0, 0, Math.PI * 2); ctx.fill(); // it reaches out with the paws
         ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1);
-        // With the chin right down on the arms, a short coat leaves a chink between throat and breast. This is the breast behind it.
-        if (this.rig && this.bow.breast) {
-            const { head, legs } = this.rig.pose, [, shoulder] = legs.find(leg => leg.id === 'foreNear').joints, k = size / 512, shut = Math.max(0, Math.min(1, (head.y - shoulder.y - 5) / 7));
-            if (shut) {
-                const px = (shoulder.x - 18) * k, py = y + (shoulder.y + 9) * k, r = 17 * k, shade = ctx.createLinearGradient(px + r * .5, py - r * .8, px - r * .5, py + r * .7); // in the shade of the jaw
-                shade.addColorStop(0, this.bow.breast[0]); shade.addColorStop(1, this.bow.breast[1]);
-                ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(px, py, r * shut, 0, Math.PI * 2); ctx.fill();
-            }
-        }
-        if (!this.rig || !DogShell.draw(ctx, this.shell, this.rig.pose, 0, y, size)) Character.drawIdle(ctx, this.asset, elapsed, 0, y, size);
+        if (!this.rig || !this.drawBow(ctx, y, size)) Character.drawIdle(ctx, this.asset, elapsed, 0, y, size);
         ctx.restore();
+    }
+    // The skin of the throat is held by the neck. With the chin right down on the arms that folds a short coat over the
+    // cheek and leaves a chink under the jaw, so as the throat closes on the breast the head takes that skin along whole.
+    drawBow(ctx, y, size) {
+        const { pose } = this.rig, draw = () => DogShell.draw(ctx, this.shell, pose, 0, y, size), coat = this.bow.breast; if (!coat || !DogShell.ready(this.shell)) return draw();
+        const { head, legs } = pose, [, shoulder] = legs.find(leg => leg.id === 'foreNear').joints, t = Math.max(0, Math.min(1, (head.y - shoulder.y - 1) / 5)), shut = t * t * (3 - 2 * t); if (!shut) return draw();
+        const k = size / 512, skin = DogShell.mesh(this.shell).parts.head.points, held = skin.map(p => p.grip), c = Math.cos(head.angle), s = Math.sin(head.angle);
+        const dab = (px, py, r, solid, alpha, colour) => { // a soft dab of coat, placed on the skeleton
+            const X = (px - pose.rootX) * k, Y = y + (py - pose.rootY) * k, g = ctx.createRadialGradient(X, Y, 0, X, Y, r * k); g.addColorStop(solid, `rgba(${colour},${alpha})`); g.addColorStop(1, `rgba(${colour},0)`);
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r * k, 0, Math.PI * 2); ctx.fill();
+        };
+        dab(shoulder.x - 13, shoulder.y + 12, 19, .85, Math.min(1, shut * 3), coat[0]);
+        for (const p of skin) p.grip += (1 - p.grip) * shut;
+        try { draw(); } finally { skin.forEach((p, i) => { p.grip = held[i]; }); }
+        dab(head.x - 39 * c - 11 * s, head.y - 39 * s + 11 * c, 8, .1, .8 * shut, coat[1]); // where the fold behind the cheek runs out
+        return true;
     }
 }
 

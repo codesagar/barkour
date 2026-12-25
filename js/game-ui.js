@@ -406,7 +406,7 @@ class GameUI {
         const phone = view.scale < .6, upright = phone && g.portrait;
         el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead', 'low');
         el.style.setProperty('--hint-x', `${Math.round(upright ? 14 : view.dogScreenX + (phone ? 150 : -64) * view.scale)}px`);
-        el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY + (upright ? 24 : phone ? 6 : 22))}px`); this.fitHint();
+        el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY + (upright ? 24 : phone ? 4 : 22))}px`); this.fitHint();
     }
     // As wide as its longest line: words that wrap would leave the rest of the box empty.
     fitHint() {

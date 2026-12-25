@@ -41,3 +41,14 @@ test('the bow belongs to the waiting dog alone: the shared skeleton and every ot
     const kept = JSON.stringify(api.DOG_SKELETON), asset = api.CHARACTER_ASSETS[0], run = () => { const rig = new api.DogRig(api.DOG_SHELL_DATA[asset.assetId].material, api.DogBody.of(asset.assetId)); let x = 0; for (let i = 0; i < 400; i++) { if (i > 60) x += 3; rig.step(STEP, { x, y: 0, speed: i > 60 ? 360 : 0 }); } return JSON.stringify(rig.pose); };
     const before = run(), dog = new api.WaitingDog(asset); dog.bowing = true; wait(dog, 1); assert.equal(JSON.stringify(api.DOG_SKELETON), kept); assert.equal(run(), before);
 });
+
+// Neet's coat is short: folded, it drew a line across the cheek and left a pale patch with an edge under the chin.
+test('with the chin down the skin of the throat goes with the head for that one picture, and is given back to the neck', () => {
+    const DogShell = vm.runInContext('DogShell', context), dab = { addColorStop() {} }, ctx = new Proxy({ createRadialGradient: () => dab }, { get: (o, k) => o[k] || (() => {}), set: () => true });
+    for (const asset of api.CHARACTER_ASSETS) {
+        const dog = new api.WaitingDog(asset), skin = DogShell.mesh(dog.shell).parts.head.points, own = JSON.stringify(skin.map(p => p.grip)), seen = []; DogShell.draw = () => { seen.push(skin.map(p => p.grip)); return true; };
+        wait(dog, .5); dog.draw(ctx, 0, 0, 224); dog.bowing = true; wait(dog, 1.5); dog.draw(ctx, 0, 0, 224); assert.equal(JSON.stringify(seen[0]), own, `${asset.assetId}, standing`);
+        if (asset.assetId === 'neet') assert.ok(seen[1].every(grip => grip > .999), 'no fold left'); else assert.equal(JSON.stringify(seen[1]), own, 'long hair hides it');
+        assert.equal(JSON.stringify(skin.map(p => p.grip)), own, `${asset.assetId}: the dog who runs has the same neck as ever`);
+    }
+});

@@ -237,12 +237,12 @@ test('the line of help says wait, then now for as long as a press works, then no
 
 test('the line of help never stands on a prize: it lies under the trail on every screen', () => {
     const api = runtime();
-    // Trail units to pixels at 390x844, 844x390, 1024x768 and 1440x900, as Game.render sets them.
-    for (const [scale, ground, dog, height, portrait] of [[.39, 650, 62, 844, true], [.476, 343, 95, 390, false], [.826, 676, 165, 768, false], [1.098, 792, 220, 900, false]]) {
+    // Trail units to pixels at 390x844, 844x390, 852x340, 844x300, 1024x768 and 1440x900, as Game.render sets them.
+    for (const [scale, ground, dog, height, portrait] of [[.39, 650, 62, 844, true], [.476, 342, 95, 390, false], [.415, 292, 83, 340, false], [.366, 252, 73, 300, false], [.826, 676, 165, 768, false], [1.098, 792, 220, 900, false]]) {
         const style = {}, seen = {}, ui = Object.create(api.GameUI.prototype), phone = scale < .6;
         ui.elements = { runHint: { dataset: {}, classList: { add: (...names) => { for (const name of names) seen[name] = true; } }, style: { setProperty: (name, value) => { style[name] = parseFloat(value); } } } };
         ui.placeHint({ portrait, camera: { scale, groundScreenY: ground, dogScreenX: dog } }); assert.equal(seen.low, true);
-        assert.ok(style['--hint-y'] >= ground + 6, 'under the paws'); assert.ok(style['--hint-y'] + (phone ? 36 : 56) <= height, 'and all of it in the picture');
+        assert.ok(style['--hint-y'] >= ground + 4, 'under the paws'); assert.ok(style['--hint-y'] + (phone ? 28 : 56) <= height - (phone ? 13 : 0), 'and all of it in the picture, clear of the home bar of a phone');
         if (portrait) assert.equal(style['--hint-x'], 14, 'with the whole width to itself'); else assert.ok(Math.abs(style['--hint-x'] - dog) < 200 * scale, 'close to the dog');
     }
 });

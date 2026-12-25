@@ -160,6 +160,17 @@ test('camera transform remains stable through leaps, launches, boosts, contact a
   }
 });
 
+test('a phone on its side keeps ground enough under the dog for the help line, and no other screen gives up sky for it', () => {
+  const api = runtime(), noop = () => {}, colour = { addColorStop: noop };
+  const ctx = new Proxy({ measureText: text => ({ width: String(text).length * 8 }), createLinearGradient: () => colour, createRadialGradient: () => colour }, { get: (target, key) => key in target ? target[key] : noop, set: () => true });
+  for (const [width, height] of [[852, 340], [844, 300], [667, 331], [852, 393], [1024, 768], [1280, 720], [1366, 640]]) {
+    const game = gameFor(api, 1, 0, 1); game.startGame(); game.state = 'PLAYING'; game.ctx = ctx; game.canvas.getBoundingClientRect = () => ({ width, height }); game.render();
+    const { groundScreenY: ground, groundFraction } = game.camera, below = height - ground;
+    assert.match(game.course.layoutId, /-recovery-[45]/);
+    assert.ok(below >= 48 - 1e-6, `${width}×${height}: ${below.toFixed(1)}px under the trail`); if (height > 400) assert.equal(groundFraction, .88, `${width}×${height}`);
+  }
+});
+
 test('highest elevated ordinary leap keeps both dogs below the HUD with an eight-pixel gap', () => {
   const api = runtime(), hudBottom = 62, clearance = 8;
   const platforms = api.TRACKS.flatMap(track => new api.Course(track, api.CONFIG.DIFFICULTY.EASY, { dynamic: true }).platforms);

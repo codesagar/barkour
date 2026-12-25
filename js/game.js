@@ -840,9 +840,10 @@ class Game {
         ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
         ctx.scale(backingWidth/viewWidth,backingWidth/viewWidth);
         // Taller authored launches get air space from a fixed lower ground line,
-        // without shrinking the dog or moving the camera during the leap.
+        // without shrinking the dog or moving the camera during the leap. A phone on its side
+        // keeps enough ground under the dog for the help line to clear the home bar.
         const tallTraversal = /-recovery-([34]|5(-day-\d)?)$/.test(this.course?.layoutId || '');
-        const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : fast ? .77 : .82;
+        const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? Math.min(.88, 1 - 48 / Math.max(300, rect.height)) : fast ? .77 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
             scale: rect.width / viewWidth, dogScreenX: (this.character.x - lean) * rect.width / viewWidth };
