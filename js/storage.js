@@ -14,6 +14,8 @@ const FINISH_PHOTOS_REFINED_KEY = 'barkour_finish_photos_v4_recovery_2';
 const FINISH_PHOTOS_TRAVERSAL_KEY = 'barkour_finish_photos_v4_recovery_3';
 const FINISH_PHOTOS_TERRAIN_KEY = 'barkour_finish_photos_v4_recovery_4';
 const FINISH_PHOTOS_FITTED_KEY = 'barkour_finish_photos_v4_recovery_5';
+const TRAIL_ROSETTES_KEY = 'barkour_trail_rosettes_v1';
+const TRAIL_LESSONS_KEY = 'barkour_trail_lessons_v1';
 const FINISH_HEIGHT_RANGE = 400;
 const knownPetAssetIds = () => typeof PetManifest !== 'undefined' ? PetManifest.knownAssetIds : [];
 const petDisplayName = assetId => typeof PetManifest !== 'undefined' ? PetManifest.presentationFor({ assetId }).displayName : assetId;
@@ -161,6 +163,26 @@ const Storage = {
         const nextRecords = { ...records, [key]: record };
         return { saved: this.write(ADVENTURE_RECORDS_V4_KEY, nextRecords), record, archived };
     },
+    // Which of a trail's three rosettes have ever been brought home, for each mode. Kept apart
+    // from the records, which only know how many one run found.
+    getRosettes(trackId, difficulty, layoutId) {
+        const entry = this.read(TRAIL_ROSETTES_KEY, {})?.[`${trackId}:${difficulty}`];
+        const found = entry && entry.layout === layoutId && Array.isArray(entry.found) ? entry.found : [];
+        return [0, 1, 2].map(slot => found.includes(slot));
+    },
+    // Adds a run's rosettes and answers with those that were there before it.
+    saveRosettes(trackId, difficulty, layoutId, slots) {
+        const before = this.getRosettes(trackId, difficulty, layoutId), found = [0, 1, 2].filter(slot => before[slot] || slots.includes(slot));
+        const all = this.read(TRAIL_ROSETTES_KEY, {}), kept = all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+        if (this.layoutMatchesTrack(trackId, layoutId)) this.write(TRAIL_ROSETTES_KEY, { ...kept, [`${trackId}:${difficulty}`]: { layout: layoutId, found } });
+        return before;
+    },
+    // How often each thing on a trail has been met, so that its one line of help can stop.
+    getLessons() {
+        const saved = this.read(TRAIL_LESSONS_KEY, {});
+        return saved && typeof saved === 'object' && !Array.isArray(saved) ? Object.fromEntries(Object.entries(saved).filter(([, n]) => Number.isFinite(n)).map(([name, n]) => [name, this.number(n, 99)])) : {};
+    },
+    saveLessons(lessons) { return this.write(TRAIL_LESSONS_KEY, lessons); },
     bestStars(trackId, courseVersion) { return Math.max(0, ...Object.entries(this.getRecords(courseVersion)).filter(([key]) => key.startsWith(trackId + ':')).map(([, value]) => value.stars)); },
 
     normalizeV1Photo(photo) {

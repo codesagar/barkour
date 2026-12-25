@@ -1,3 +1,6 @@
+// The share of a trail's treats that earns the second star. On the fitted trails a dog left
+// to run by itself passes through as many as 63 in 100, so the star asks for leaping.
+const TREAT_STAR = Object.freeze({ fitted: .7, earlier: .6 });
 class Game {
     constructor() {
         this.canvas = document.getElementById('gameCanvas');
@@ -125,6 +128,7 @@ class Game {
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
         this.knocked = []; this.kickAt = null; this.pressedAt = -Infinity; this.streak = 0; this.bestStreak = 0; this.checkpoint = null; this.carried = 0;
         if (carryOn) this.restore(carryOn);
+        this.homecoming = typeof Homecoming !== 'undefined' ? Homecoming.for(this) : null;
         this.accumulator = 0; this.lastTime = null; this.running = false; this.waitAtStart(0);
         this.ui?.show('recordsPanel', false); this.ui?.syncState();
     }
@@ -193,6 +197,8 @@ class Game {
     // Where along the trail the picture is taken. It differs from `distance` only before the
     // start, while the dog waits a little behind the line and then runs up to it.
     get viewDistance() {
+        const home = this.homecoming?.view;
+        if (home !== undefined) return home;
         const waiting = this.state === 'COUNTDOWN' || (this.state === 'PAUSED' && this.resumeState === 'COUNTDOWN');
         return this.distance + (waiting ? this.runUp || 0 : 0);
     }
@@ -234,6 +240,9 @@ class Game {
                 this.accumulator = Math.max(0, this.accumulator - step);
                 this.updatePlaying(step);
             }
+        } else if (this.homecoming && ['COMPLETE', 'GAME_OVER'].includes(this.state)) {
+            if (this.state === 'GAME_OVER' && this.homecoming.phase === 'run') this.homecoming.rest();
+            this.homecoming.update(dt);
         } else if (this.state === 'COMPLETE') this.updateEffects(dt);
         this.uiTime += dt;
         if (this.uiTime >= .08) { this.ui?.updateHUD(); this.uiTime = 0; }
@@ -548,7 +557,7 @@ class Game {
     }
     nextGoal() {
         if (this.state === 'GAME_OVER') return { kind: 'retry', label: 'Try the full trail again with that obstacle in view.', practiceId: this.lastFailure?.practiceId || null };
-        const treatTarget = Math.ceil(this.course.totalTreats * .6);
+        const treatTarget = this.treatTarget;
         if (this.treats < treatTarget) return { kind: 'treat-star', label: `Find ${Math.max(1, treatTarget - this.treats)} more treats for your next star.` };
         if (this.damage > 0) return { kind: 'clean-star', label: 'Finish without a damaging bump for your clean-run star.' };
         if (this.souvenirs < 3) return { kind: 'rosette', label: this.course.recovery ? 'Follow the high treats to find another rosette.' : this.course.track.id === 'texas' ? 'Take the high canyon line for another rosette.' : `Find another ${this.course.journey.souvenir.toLowerCase()}.` };
@@ -562,6 +571,10 @@ class Game {
         if (this.course.version === 3 && this.flow.total < 2) return { kind: 'flow', label: 'Carry a stronger Flow phrase through the next section.' };
         return { kind: 'favorite', label: 'Run your favorite trail again.' };
     }
+    // Treats that earn the second star. The texts read it here too.
+    get treatTarget() { return Math.ceil(this.course.totalTreats * (this.course.fitted ? TREAT_STAR.fitted : TREAT_STAR.earlier)); }
+    // Which of the trail's three rosettes this run has picked up.
+    get rosettesFound() { return this.course.pickups.filter(item => item.type === 'souvenir' && item.collected).map(item => item.slot); }
     finish() {
         if (this.state !== 'PLAYING') return;
         this.distance = this.runContext.endX;
@@ -570,14 +583,16 @@ class Game {
         }
         this.score += 500;
         this.sectionScores.push(Math.floor(this.score - this.sectionStartScore));
-        this.result = { version: this.runContext.resultVersion, rulesId: this.runContext.rulesId, courseVersion: this.course.version, damage: this.damage, courseLayoutId: this.course.layoutId, capabilityProfile: this.runContext.capabilityProfile, control: 'fixed', souvenirs: this.souvenirs, sections: this.sectionScores, stars: 1 + Number(this.treats >= Math.ceil(this.course.totalTreats * .6)) + Number(this.damage === 0), score: Math.floor(this.score), time: this.playTime, wallTime: this.wallTime, proudMoment: this.proudMoment() };
+        this.result = { version: this.runContext.resultVersion, rulesId: this.runContext.rulesId, courseVersion: this.course.version, damage: this.damage, courseLayoutId: this.course.layoutId, capabilityProfile: this.runContext.capabilityProfile, control: 'fixed', souvenirs: this.souvenirs, sections: this.sectionScores, stars: 1 + Number(this.treats >= this.treatTarget) + Number(this.damage === 0), score: Math.floor(this.score), time: this.playTime, wallTime: this.wallTime, proudMoment: this.proudMoment() };
         const recordWrite = Storage.saveCourse(this.course.track.id, this.runContext.difficulty, this.result);
+        if (this.course.fitted) this.rosettesBefore = Storage.saveRosettes(this.course.track.id, this.runContext.difficulty, this.course.layoutId, this.rosettesFound);
         this.finishPhoto = FinishPhoto.capture(this);
         this.finishPhotoSaved = Storage.saveFinishPhoto(this.finishPhoto);
         this.persistence = { recordSaved: Boolean(recordWrite?.saved), photoSaved: this.finishPhotoSaved };
         this.state = 'COMPLETE'; this.audio.stop?.(); this.audio.play('finish');
         if (this.runContext.resultVersion !== 4) this.result.nextGoal = this.nextGoal();
-        if (!this.reducedMotion && !this.lowQuality) for (let i = 0; i < 60; i++) this.effects.push({ x: 380 + Math.random() * 850, y: 20 + Math.random() * 200,
+        if (this.homecoming) this.homecoming.begin();
+        else if (!this.reducedMotion && !this.lowQuality) for (let i = 0; i < 60; i++) this.effects.push({ x: 380 + Math.random() * 850, y: 20 + Math.random() * 200,
             vx: (Math.random() - .5) * 180, vy: Math.random() * 80, life: 3.5, maxLife: 3.5, color: ['#EDC86B','#95B9A1','#E6B596','#ECF0D9'][i % 4], confetti: true });
         this.ui?.syncState();
     }
@@ -663,7 +678,8 @@ class Game {
         const aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
         this.portrait = aspect < 1;
         const menu = this.state === 'START';
-        const viewWidth = menu ? 1600 : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
+        const narrow = menu && window.innerHeight > window.innerWidth; // the stylesheet stacks the title then
+        const viewWidth = menu ? narrow ? 1040 : 1600 : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
         const viewHeight = viewWidth / aspect;
         // As sharp as the screen itself, up to 5K. A smaller picture stretched to fit looks hazy.
         const backingWidth = Math.min(this.lowQuality ? 1000 : 5120,Math.max(640,Math.round(rect.width*(window.devicePixelRatio||1))));
@@ -675,7 +691,7 @@ class Game {
         // Taller authored launches get air space from a fixed lower ground line,
         // without shrinking the dog or moving the camera during the leap.
         const tallTraversal = /-recovery-[345]$/.test(this.course?.layoutId || '');
-        const groundFraction = menu ? .72 : tallTraversal && !this.portrait ? .88 : .82;
+        const groundFraction = menu ? this.ui?.titleGround?.(narrow) ?? .72 : tallTraversal && !this.portrait ? .88 : .82;
         this.cameraGroundFraction = groundFraction;
         this.camera = { viewWidth, viewHeight, groundFraction, groundScreenY: rect.height * groundFraction,
             scale: rect.width / viewWidth, dogScreenX: this.character.x * rect.width / viewWidth };
@@ -688,13 +704,7 @@ class Game {
         if (this.state === 'START') {
             ctx.fillStyle=TRACKS[this.selectedTrackIndex].ground[1];ctx.fillRect(0,-2000,2000,viewHeight+3000);
             this.background.draw(ctx, TRACKS[this.selectedTrackIndex], 0, this.menuTime / 1000);
-            // The partner is part of the destination illustration, at the same paw pivot.
-            const narrow = this.canvas.clientWidth / this.canvas.clientHeight < 1.3;
-            const heroX = narrow ? 900 : 1150, heroY = 600, heroSize = narrow ? 500 : 460;
-            {
-                Art.ellipse(ctx, heroX + 10, heroY + 3, heroSize * .3, heroSize * .033, '#40332220');
-                Character.drawIdle(ctx, this.character.asset, this.menuTime, heroX, heroY, heroSize);
-            }
+            Homecoming.drawTitle(ctx, this, narrow);
             this.ui.drawCompanions();
             return;
         }
@@ -793,6 +803,7 @@ class Game {
             const focus = this.character.getFocusPoint(), back = this.character.getBubble().rx + 5; focus.y += dogY - this.character.y;
             for (let i = 0; i < 6; i++) Art.star(ctx, focus.x - back - i * 17, focus.y + 18 + Math.sin(this.playTime * 7 + i) * 30, 3 + i % 3, '#FFE9A0');
         }
+        this.homecoming?.drawBehind(ctx, at);
         ctx.save();
         if (this.invulnerable > 0 && !this.reducedMotion && !this.course.fitted) ctx.globalAlpha = .6 + Math.sin(this.playTime * 25) * .25;
         this.character.draw(ctx, alpha); ctx.restore();
@@ -804,12 +815,13 @@ class Game {
             else Art.ellipse(ctx, p.x, p.y, 3, 3, p.color);
             ctx.restore();
         }
+        this.homecoming?.drawFront(ctx);
         ctx.restore();
     }
     drawFinish(ctx, at = this.viewDistance) {
         const x = this.course.screenX(this.course.length, at);
         if (x > this.viewWidth + 150) return;
-        Art.finishGate?.(ctx,x,600,this.course.track.accent);
+        Art.finishGate?.(ctx,x,600,this.course.track.accent,{tape:!this.homecoming?.tape});
     }
 }
 window.addEventListener('load', () => { window.barkourGame = new Game(); });
