@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Barkour — Small paws. Big adventures.</title>
-    <link rel="stylesheet" href="css/style.css?v=ba9fb098906e">
+    <link rel="stylesheet" href="css/style.css?v=379d4e2737e7">
 
     <!-- Adventure is entirely local; legacy account code is preserved but not loaded. -->
 </head>
@@ -54,12 +54,12 @@
             <div id="courseToast" class="course-toast hidden" role="status" aria-live="polite"></div>
             <div id="countdown" class="countdown hidden" aria-live="polite"></div>
             <div id="runHint" class="run-hint hidden" role="status" aria-live="polite">Press once for a full leap · no holding</div>
-            <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Course results">
+            <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultMessage">
                 <div class="result-card" id="resultCard" tabindex="-1"><div class="result-details" tabindex="0" aria-label="Run result"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><h2 id="resultTitle"></h2><p id="resultMessage"></p><ul id="starRow" class="earned-row star-row hidden" aria-label="Stars"></ul><ul id="rosetteRow" class="earned-row rosette-row hidden" aria-label="Rosettes"></ul><p id="resultTally" class="result-tally hidden"></p><details id="runDetails"><summary>Run details</summary><div id="resultStars" class="result-stars"></div><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></details></div></div><div class="result-actions"><button id="carryOnButton" class="primary-button hidden">Carry on from the water bowl</button><button id="nextButton" class="primary-button">Next trail</button><button id="practiceButton" class="secondary-button hidden">Practice this part</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="retryButton" class="secondary-button">Run again</button><button id="downloadFinishPhoto" class="text-button">Save photo</button><button id="menuButton" class="text-button">Choose a trail</button></div></div>
             </section>
             <section id="optionsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="result-card options-card"><button id="closeOptionsButton" class="secondary-button">Back</button><h2 id="optionsTitle">Options</h2><label class="setting-row"><span><strong>Fewer effects</strong><small>Quieter motion and celebration</small></span><input id="qualityToggle" type="checkbox"></label><button id="soundButton" class="setting-row setting-button" aria-pressed="true"><span><strong>Sound</strong><small id="soundStatus">On</small></span></button><button id="fullscreenButton" class="setting-row setting-button"><span><strong>Full screen</strong><small>Fill the whole screen, or go back</small></span></button></div></section>
             <section id="pausePanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused"><div class="result-card pause-card"><h2>Taking a breather.</h2><p id="pauseMessage">The trail will be right here.</p><button id="resumeButton" class="primary-button">Back to the trail</button><div class="pause-more"><button id="pauseRestartButton" class="text-button">Start over</button><button id="pauseOptionsButton" class="text-button">Options</button><button id="pauseMenuButton" class="text-button">Choose a trail</button></div></div></section>
-            <section id="recordsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Photo album and best runs"><div class="result-card records-card"><button id="closeRecordsButton" class="secondary-button">Back</button><h2>Photo album</h2><details id="finishAlbum" open><summary id="finishAlbumSummary">Finish photos</summary><p>Saved on this device. Download favorites to keep them.</p><div id="finishAlbumGrid"></div></details><h2 class="records-title">Best runs</h2><div id="recordsList"></div><p class="muted">Earlier adventures stay separate because their rules or trails differ.</p></div></section>
+            <section id="recordsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Photo album and best runs"><div class="result-card records-card"><div class="records-head"><button id="closeRecordsButton" class="secondary-button">Back</button><h2>Photo album</h2></div><div class="records-scroll" tabindex="0" aria-label="Photos and best runs"><details id="finishAlbum" open><summary id="finishAlbumSummary">Finish photos</summary><p>Saved on this device. Download favorites to keep them.</p><div id="finishAlbumGrid"></div></details><div id="recordsList"></div><p id="recordsNote" class="muted">Earlier adventures stay separate because their rules or trails differ.</p></div></div></section>
         </section>
         <footer class="app-footer"><span><b>MADE FOR THE JOY OF THE RUN.</b> A little courage. A lot of treats.</span><span>Leap <kbd>Space</kbd> / <kbd>↑</kbd> &nbsp; Pause <kbd>Esc</kbd></span></footer>
     </main>
@@ -87,9 +87,9 @@
     <script src="js/background.js?v=3420a5235faa"></script>
     <script src="js/collision.js?v=aadcec846ae3"></script>
     <script src="js/input.js?v=6894339bc63d"></script>
-    <script src="js/homecoming.js?v=21907fd7b74e"></script>
+    <script src="js/homecoming.js?v=cb24c22b5e57"></script>
     <script src="js/finish-photo.js?v=9cea19638f0c"></script>
-    <script src="js/game-ui.js?v=7b2de4ceb680"></script>
+    <script src="js/game-ui.js?v=ac3e9291556b"></script>
     <script src="js/game.js?v=865a3187a3b7"></script>
 </body>
 </html>

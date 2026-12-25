@@ -118,7 +118,7 @@ class Homecoming {
     // Out of hearts: the same dog slows down and stands, instead of freezing where it was.
     rest() {
         const g = this.game; let far = 130 + (g.character.isJumping ? 90 : 0);
-        for (const o of g.course.obstacles) if (o.gap && o.worldX + o.width / 2 > g.distance - 40 && o.worldX - o.width / 2 < g.distance + far) far = Math.max(far, o.worldX + o.width / 2 + 90 - g.distance);
+        for (const o of g.course.obstacles) if (o.gap && o.worldX + o.width / 2 > g.distance - 40 && o.worldX - o.width / 2 < g.distance + far) far = Math.min(430, Math.max(far, o.worldX + o.width / 2 + 90 - g.distance)); // out of the water, unless it is a whole crossing
         // Nothing solid is run through on the way to a stand.
         for (const o of g.course.obstacles) if (!o.gap && !o.over && !o.hit && !o.passed && o.worldX > g.distance) { far = Math.min(far, Math.max(24, o.worldX - o.width / 2 - 130 - g.distance)); break; }
         this.coast(far); this.phase = 'rest';
@@ -174,9 +174,9 @@ class Homecoming {
     throwPaper(wide) {
         const top = Math.min(0, this.game.background.skyTop || 0), count = this.game.portrait ? 84 : 120, colors = ['#E8A93A', '#3F8A74', '#D7653F', '#FFF3D2', '#4F83BE'];
         return Array.from({ length: count }, (_, i) => {
-            const thrown = i % 3 === 0, r = Math.random;
+            const thrown = this.game.portrait ? i % 3 > 0 : i % 3 === 0, r = Math.random; // upright, the top of the sky is a long way up
             return { x: thrown ? CONFIG.CHARACTER.X_POSITION + (r() < .5 ? -154 : 154) : r() * (wide + 260), y: thrown ? 176 : top - 10 - r() * 400,
-                vx: thrown ? (r() - .35) * 420 : 0, vy: thrown ? -160 - r() * 330 : 260 + r() * 160, thrown, rest: 598 + r() * 26,
+                vx: thrown ? (r() - .3) * 560 : 0, vy: thrown ? -220 - r() * (this.game.portrait ? 760 : 420) : 260 + r() * 160, thrown, rest: 598 + r() * 26,
                 spin: 3 + r() * 6, turn: r() * 6, tilt: r() * 6, w: 9 + r() * 6, h: 6 + r() * 3, color: colors[i % colors.length], down: false };
         });
     }
@@ -216,7 +216,9 @@ class Homecoming {
 
     // ---- The title: the chosen dog in front, the other one asking it to play.
     static drawTitle(ctx, game, narrow) {
-        const chosen = game.character.asset, friend = game.dogSprites.find(asset => asset.assetId !== chosen.assetId), size = narrow ? 430 : 405, heroX = narrow ? 370 : 1000, ground = 600;
+        const chosen = game.character.asset, friend = game.dogSprites.find(asset => asset.assetId !== chosen.assetId), ground = 600;
+        // The pair takes up about twice its size; it stands in the middle of what the choices leave free.
+        const left = narrow ? 0 : 1600 * (game.ui?.titleLeft || 0), free = (narrow ? 1040 : 1600) - left, size = Math.min(430, free * .48), heroX = left + free / 2 - size * .44;
         if (friend) {
             const waiting = Homecoming.title ||= new Map(); let dog = waiting.get(friend.assetId);
             if (!dog) waiting.set(friend.assetId, dog = new WaitingDog(friend));

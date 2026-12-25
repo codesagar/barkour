@@ -1,0 +1,188 @@
+// Everything around a run on the fitted trails: what earns the second star, which rosettes are
+// remembered, carrying on from the water bowl, the trot home, and a card that can't be hit by accident.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+
+function runtime() {
+    const saved = new Map(), clock = { now: 1000 };
+    const context = vm.createContext({ console, window: { addEventListener() {}, devicePixelRatio: 1 }, document: { addEventListener() {} }, performance: { now: () => clock.now },
+        setTimeout: () => 0, clearTimeout() {}, localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } });
+    for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','art','background','collision','homecoming','finish-photo','game-ui','game'])
+        vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
+    const api = vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,GameUI,Homecoming,TREAT_STAR,TRAIL_LESSONS})', context);
+    return Object.assign(api, { saved, clock });
+}
+function gameFor(api, track = 0, mode = 0, dog = 0, options = {}) {
+    const game = Object.create(api.Game.prototype);
+    Object.assign(game, { canvas: { width: 1600, height: 800, clientHeight: 800 }, viewWidth: 1400, selectedTrackIndex: track, selectedSpeedIndex: mode, selectedCharacterIndex: dog, speedOptions: ['EASY','MEDIUM','HARD'],
+        dogSprites: api.CHARACTER_ASSETS, character: new api.Character(api.CHARACTER_ASSETS[dog], 260), background: new api.Background({ width: 1600, height: 800 }),
+        audio: { unlock() {}, play() {}, stop() {}, pause() {}, update() {} }, uiTime: 0, reducedMotion: false, lowQuality: false });
+    game.startGame(options); game.state = 'PLAYING'; game.character.setState('run');
+    return game;
+}
+const STEP = 1 / 120;
+// Runs to the end. `leaps` presses for everything that has to be leapt, in the middle of its room.
+function run(game, leaps = false) {
+    const things = game.course.obstacles.filter(o => !o.over && !o.smash && !o.crossing).map(o => o.meetX);
+    for (const p of game.course.platforms) if (p.front && !p.stone) things.push(p.worldStart + 60);
+    things.sort((a, b) => a - b); let next = 0;
+    for (let i = 0; i < 120 * 130 && game.state === 'PLAYING'; i++) {
+        const speed = game.gameSpeed * 60;
+        while (next < things.length && things[next] < game.distance) next++;
+        if (leaps && next < things.length && !game.character.isJumping && !(game.character.planting > 0) && things[next] - game.distance < speed * .82) game.jump();
+        game.updatePlaying(STEP);
+    }
+    return game;
+}
+const toTheLine = (game, short = 300) => { // skip to just before the gate
+    for (const o of game.course.obstacles) o.passed = true;
+    for (const s of game.course.surfaces) s.used = true;
+    for (const p of game.course.pickups) p.missed = !p.collected;
+    game.distance = game.course.length - short;
+};
+const cross = game => { for (let i = 0; i < 400 && game.state === 'PLAYING'; i++) game.updatePlaying(STEP); };
+
+test('the second star asks for a fair share of the treats, and a dog left to run by itself never gets it', () => {
+    const api = runtime();
+    for (let track = 0; track < 5; track++) for (const dog of [0, 1]) {
+        const game = run(gameFor(api, track, 0, dog));
+        assert.equal(game.state, 'COMPLETE');
+        assert.equal(game.treatTarget, Math.ceil(game.course.totalTreats * api.TREAT_STAR.fitted));
+        assert.ok(game.treats <= game.treatTarget - 5, `${game.course.track.id}: ${game.treats} of ${game.treatTarget} without a press`);
+        assert.equal(game.result.stars, 1);
+    }
+    const texas = run(gameFor(api, 0, 0, 1), true);
+    assert.ok(texas.treats >= texas.treatTarget, `leaping gets ${texas.treats} of ${texas.treatTarget}`);
+    // One treat either side of the line, and the older trails keep the share their records were made under.
+    for (const [short, stars] of [[1, 2], [0, 3]]) { const game = gameFor(api); toTheLine(game); game.treats = game.treatTarget - short; cross(game); assert.equal(game.result.stars, stars); }
+    const older = Object.create(api.Game.prototype); older.course = { totalTreats: 101 }; assert.equal(older.treatTarget, 61);
+});
+
+test('rosettes are remembered by trail and mode, across runs, without touching the records', () => {
+    const api = runtime(), { Storage } = api, layout = 'texas-v3-recovery-5', list = value => Array.from(value);
+    const home = (slots, mode = 0) => { const game = gameFor(api, 0, mode); toTheLine(game); game.course.pickups.filter(p => p.type === 'souvenir').forEach(p => { if (slots.includes(p.slot)) { p.collected = true; p.missed = false; game.souvenirs++; } }); cross(game); return game; };
+    const first = home([1]);
+    assert.deepEqual(list(first.rosettesBefore), [false, false, false]); assert.deepEqual(list(first.rosettesFound), [1]);
+    const second = home([0]);
+    assert.deepEqual(list(second.rosettesBefore), [false, true, false], 'the card can tell a new one from an old one');
+    assert.deepEqual(list(Storage.getRosettes('texas', 'EASY', layout)), [true, true, false]);
+    assert.deepEqual(list(Storage.getRosettes('texas', 'MEDIUM', layout)), [false, false, false]);
+    assert.equal(Storage.getV4Records()['texas:EASY:fixed'].souvenirs, 1, 'a record still says how many one run found');
+    // Another layout, another trail or a damaged entry is simply nothing found yet.
+    assert.deepEqual(list(Storage.getRosettes('texas', 'EASY', 'texas-v3-recovery-6')), [false, false, false]);
+    assert.deepEqual(list(Storage.getRosettes('coast', 'EASY', 'coast-v3-recovery-5')), [false, false, false]);
+    for (const bad of ['[]', 'null', '"x"', '{"texas:EASY":7}', '{"texas:EASY":{"layout":"texas-v3-recovery-5","found":"all"}}']) {
+        api.saved.set('barkour_trail_rosettes_v1', bad);
+        assert.deepEqual(list(Storage.getRosettes('texas', 'EASY', layout)), [false, false, false]);
+        Storage.saveRosettes('texas', 'EASY', layout, [2]); assert.deepEqual(list(Storage.getRosettes('texas', 'EASY', layout)), [false, false, true]);
+    }
+    // A practice section and a run that stops early bring nothing home.
+    api.saved.delete('barkour_trail_rosettes_v1');
+    const lost = gameFor(api, 0, 1); lost.course.pickups.find(p => p.type === 'souvenir').collected = true; lost.hearts = 1; lost.invulnerable = 0;
+    lost.bump(lost.course.obstacles[1]); assert.equal(lost.state, 'GAME_OVER');
+    assert.equal(api.saved.has('barkour_trail_rosettes_v1'), false);
+});
+
+test('out of hearts, the run carries on from the water bowl with what it had there', () => {
+    const api = runtime(), game = gameFor(api, 1, 1), course = game.course, bowl = course.bowls[0];
+    game.carryOn(); assert.equal(game.course, course, 'nothing happens while running');
+    for (const o of course.obstacles) if (o.worldX < bowl.worldX) o.passed = true;
+    game.distance = bowl.worldX; game.hearts = 2; game.treats = 31; game.score = 1500;
+    const rosette = course.pickups.find(p => p.type === 'souvenir'); rosette.collected = true; game.souvenirs = 1;
+    game.reachBowl(bowl); assert.equal(game.hearts, 3);
+    game.treats = 40; game.hearts = 1; game.distance += 900;
+    game.bump(course.obstacles.find(o => o.worldX > game.distance && !o.gap && !o.over));
+    assert.equal(game.state, 'GAME_OVER');
+    // The dog slows to a stand rather than freezing, and the card waits for a moment of that.
+    const at = game.distance; assert.equal(game.homecoming.shown, false);
+    for (let i = 0; i < 120; i++) game.update(1000 / 60);
+    assert.equal(game.homecoming.shown, true); assert.equal(game.homecoming.speed, 0); assert.equal(game.distance, at, 'the run itself stays where it stopped');
+    game.carryOn();
+    assert.equal(game.state, 'COUNTDOWN'); assert.ok(game.countdown <= .6, 'back running within a second');
+    assert.equal(game.distance, bowl.worldX); assert.equal(game.hearts, game.maxHearts); assert.equal(game.treats, 31); assert.equal(game.carried, 1);
+    assert.deepEqual(Array.from(game.rosettesFound), [rosette.slot]); assert.equal(game.homecoming.phase, 'run'); assert.equal(game.character.x, api.CONFIG.CHARACTER.X_POSITION);
+    // With no bowl reached there is nothing to carry on from.
+    const early = gameFor(api, 1, 1); early.hearts = 1; early.bump(early.course.obstacles[1]); const same = early.course; early.carryOn(); assert.equal(early.course, same); assert.equal(early.state, 'GAME_OVER');
+});
+
+test('the dog trots home after the line, and nothing about the run changes on the way', () => {
+    const api = runtime();
+    for (const mode of [0, 1, 2]) for (const leapAt of [null, 40, 250]) for (const quiet of [false, true]) {
+        const game = gameFor(api, 3, mode, mode % 2); game.lowQuality = quiet; toTheLine(game, 420);
+        const end = game.course.length; let pressed = false;
+        while (game.state === 'PLAYING') { if (leapAt && !pressed && end - game.distance < leapAt) { game.jump(); pressed = true; } game.updatePlaying(STEP); }
+        const home = game.homecoming, before = JSON.stringify([game.result, game.finishPhoto, game.score, game.treats, game.playTime, game.wallTime, game.distance]);
+        assert.equal(game.state, 'COMPLETE'); assert.equal(home.phase, 'home'); assert.equal(game.viewDistance, end);
+        let shownAt = null, seen = -Infinity;
+        for (let i = 0; i < 60 * 4; i++) { game.update(1000 / 60); assert.ok(game.viewDistance >= seen - 1e-9, 'the trail never rolls back'); seen = game.viewDistance; if (home.shown && shownAt === null) shownAt = home.time; }
+        assert.ok(quiet ? shownAt < 1.5 : shownAt >= 1.99 && shownAt <= 2.75, `card after ${shownAt}`);
+        assert.equal(home.speed, 0); assert.equal(game.character.isJumping, false);
+        assert.ok(home.gone <= home.room + 2 && home.gone > home.room - 40, `stops ${home.room - home.gone} short, mode ${mode}, leap ${leapAt}`);
+        assert.equal(JSON.stringify([game.result, game.finishPhoto, game.score, game.treats, game.playTime, game.wallTime, game.distance]), before);
+        if (quiet) assert.equal(home.paper.length, 0);
+    }
+});
+
+test('a press brings the card only after the first moments of the trot home', () => {
+    const api = runtime(), game = gameFor(api); toTheLine(game); cross(game); const home = game.homecoming, go = seconds => { for (let i = 0; i < Math.round(seconds * 120); i++) game.update(1000 / 120); };
+    home.press(); go(.4); home.press(); go(.35); home.press(); assert.equal(home.shown, false, 'the last presses of the run call nothing up');
+    go(.1); home.press(); assert.equal(home.shown, true);
+});
+
+test('a card that has just come up takes no press, and neither does a key held from the run', () => {
+    const api = runtime(), { clock } = api, pressed = [];
+    const node = () => ({ listeners: {}, addEventListener(type, call, capture) { (this.listeners[type] ||= []).push([call, capture]); }, focus() {}, contains: () => true });
+    const ui = Object.create(api.GameUI.prototype), panel = node(), stage = node();
+    ui.elements = { resultPanel: panel, resultCard: node(), stage }; ui.game = { state: 'COMPLETE', homecoming: { shown: true, press() { pressed.push('early'); } } };
+    ui.hushPresses();
+    // The panel hears an event first (capture); the button under it only if the panel lets it through.
+    const send = (type, extra = {}) => { let stopped = false, prevented = false; const event = { ...extra, preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } }; for (const [call] of panel.listeners[type] || []) call(event); return !(stopped || prevented); };
+    const tap = () => { const down = send('pointerdown', { isPrimary: true }); clock.now += 20; return send('click') && down; };
+    const key = (code = 'Space') => { const down = send('keydown', { code }); clock.now += 20; const up = send('keyup', { code }); return down && up; };
+    ui.lockCard(.4, 'nextButton');
+    assert.equal(tap(), false); clock.now += 100; assert.equal(key(), false); assert.equal(key('Enter'), false);
+    clock.now += 700; assert.equal(tap(), true); assert.equal(key(), true);
+    // Someone still drumming is waited for, but not for ever.
+    ui.lockCard(.4, 'nextButton'); let drummed = 0; while (!key()) { clock.now += 50; drummed += 70; assert.ok(drummed < 1700); } assert.ok(drummed > 700);
+    // Held down since the run: the repeats are not presses, nor is letting go.
+    ui.lockCard(.4, 'nextButton'); send('keydown', { code: 'Space' }); clock.now += 2000;
+    assert.equal(send('keydown', { code: 'Space', repeat: true }), false); assert.equal(send('keyup', { code: 'Space' }), false); assert.equal(key(), true);
+    // A tap that began while the card was shut does nothing when it ends after.
+    ui.lockCard(.4, 'nextButton'); send('pointerdown', {}); clock.now += 2000; assert.equal(send('click'), false); assert.equal(tap(), true);
+    // Tab always works.
+    ui.lockCard(.4, 'nextButton'); assert.equal(send('keydown', { code: 'Tab' }), true);
+});
+
+test('the sentence on the card is true of the run', () => {
+    const api = runtime(), ui = Object.create(api.GameUI.prototype), say = change => { const game = gameFor(api, 0, 0, 1); game.damage = 3; change(game); ui.game = game; ui.run = { course: game.course, ledges: new Set(game.crossed || []) }; ui.lastStory = null; return ui.runStory(); };
+    assert.match(say(g => { g.damage = 0; g.souvenirs = 3; }), /Every rosette and not one bump/);
+    assert.match(say(g => { g.damage = 0; }), /Not one bump/);
+    assert.match(say(g => { g.crossed = g.course.platforms.filter(p => !p.front); }), /^Log ledges, end to end/);
+    assert.doesNotMatch(say(g => { g.crossed = g.course.platforms.filter(p => !p.front).slice(1); }), /end to end/);
+    assert.match(say(g => { g.course.surfaces[0].kicked = true; }), /One perfectly timed kick/);
+    assert.match(say(g => { g.bestStreak = 11; }), /Eleven in a row/);
+    assert.match(say(g => { Object.assign(g.course.obstacles[0], { passed: true, spare: 2 }); }), /by a whisker/);
+    assert.match(say(g => { g.damage = 9; }), /Bumps and all, Neet/);
+    assert.match(say(() => {}), /^Neet made it home\.$/);
+    // Not the same thing twice running when there is something else to say.
+    const game = gameFor(api, 0, 0, 0); game.damage = 0; game.bestStreak = 14; ui.game = game; ui.run = null; ui.lastStory = null;
+    assert.notEqual(ui.runStory(), ui.runStory());
+});
+
+test('each line of help is shown until its thing has been met well a few times, then never again', () => {
+    const api = runtime(), ui = Object.create(api.GameUI.prototype), g = { gameSpeed: 6, distance: 0, damage: 0, forgivingExplorer: true, course: { obstacles: [], surfaces: [], platforms: [], bowls: [], pickups: [] } };
+    ui.lessons = api.Storage.getLessons(); const seen = { lesson: null }; let shown = 0;
+    for (let i = 0; i < 10; i++) {
+        const o = { meetX: g.distance + 500, worldX: g.distance + 500 }; g.course.obstacles = [o];
+        if (ui.lessonLine(g, seen)) { shown++; assert.equal(ui.lessonLine(g, seen), 'Press once to leap'); }
+        o.passed = true; g.distance += 600; g.course.obstacles = []; assert.equal(ui.lessonLine(g, seen), '');
+    }
+    assert.equal(shown, api.TRAIL_LESSONS.leap.times); assert.equal(api.Storage.getLessons().leap, shown);
+    // Bumping into it keeps the line for longer. A bowl gives no heart back in Explorer, so nothing is said of it there.
+    const bough = { meetX: g.distance + 500, worldX: g.distance + 500, over: 170 }; g.course.obstacles = [bough]; assert.equal(ui.lessonLine(g, seen), 'Stay low'); g.damage++; bough.passed = true; ui.lessonLine(g, seen); assert.ok(api.Storage.getLessons().bough < 1);
+    g.course.obstacles = []; g.course.bowls = [{ worldX: g.distance + 400 }]; assert.equal(ui.lessonLine(g, seen), ''); g.forgivingExplorer = false; assert.equal(ui.lessonLine(g, seen), 'A drink wins a heart back');
+});

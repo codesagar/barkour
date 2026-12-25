@@ -165,8 +165,8 @@ class GameUI {
             button.classList.toggle('finished', Boolean(record));
             button.setAttribute('aria-label', `${track.name}: ${track.tag}. ${record ? `Finished in ${mode} with ${stars} of 3 stars` : `Not finished in ${mode} yet`}, ${count} of 3 rosettes home.`);
             const photo = photos.find(item => item.track === track.id), view = button.querySelector('.track-photo');
-            view.classList.toggle('hidden', !photo);
-            if (photo && view.dataset.photo !== String(photo.created)) this.freshPhotos.push([view, photo]);
+            const fresh = photo && view.dataset.photo !== String(photo.created); if (fresh) this.freshPhotos.push([view, photo]);
+            view.classList.toggle('hidden', !photo || fresh);
         });
         this.text('trailTally', finished ? `${home} of ${TRACKS.length * 3} rosettes home in ${mode}` : 'Any order. About a minute each.');
         this.developPhotos();
@@ -182,17 +182,21 @@ class GameUI {
             const [view, photo] = next, sheet = this.photoSheet ||= Object.assign(document.createElement('canvas'), { width: 480, height: 400 });
             try {
                 FinishPhoto.draw(sheet, photo, this.game.dogSprites);
-                // The picture part of the postcard, close up on the dog.
-                view.getContext('2d').drawImage(sheet, 240 - 141, 44, 282, 256, 0, 0, 132, 120); view.dataset.photo = String(photo.created);
-            } catch (_) { view.classList.add('hidden'); }
+                // Close up on the dog: the postcard (1200 by 1000, see FinishPhoto.draw) scales its picture by how high the dog is.
+                const high = FinishPhoto.height(photo), zoom = Math.min(1136 / 700, 684 / (high + 190)), half = 150 * zoom, unit = sheet.width / 1200;
+                const x = Math.max(32 + half, Math.min(1168 - half, 600)), y = Math.max(32 + half * .91, Math.min(752 - half * .91, 716 - (high + 88) * zoom));
+                view.getContext('2d').drawImage(sheet, (x - half) * unit, (y - half * .91) * unit, 2 * half * unit, 1.82 * half * unit, 0, 0, 132, 120); view.dataset.photo = String(photo.created); view.classList.remove('hidden');
+            } catch (_) { /* the trail's own picture will do */ }
             this.developPhotos();
         }, 60);
     }
-    // Where the ground of the title's picture lies: just above whatever covers its foot.
+    // Where the ground of the title's picture lies: just above whatever covers its foot. `titleLeft`
+    // is how much of its width the choices take up beside it.
     titleGround(narrow) {
         const now = performance.now(); if (this.titleLine && now - this.titleLineAt < 400) return this.titleLine;
-        const stage = this.elements.stage.getBoundingClientRect(), below = document.querySelector(narrow ? '.menu-controls' : '.trail-picker')?.getBoundingClientRect();
-        this.titleLineAt = now; return this.titleLine = stage.height && below?.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow ? 18 : 40)) / stage.height)) : .72;
+        const stage = this.elements.stage.getBoundingClientRect(), box = name => document.querySelector(name).getBoundingClientRect(), below = box(narrow ? '.menu-controls' : '.trail-picker');
+        this.titleLeft = narrow || !stage.width ? 0 : (box('.menu-copy').right - stage.left) / stage.width;
+        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow ? 18 : 40)) / stage.height)) : .72;
     }
     updateSelection() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex];
@@ -309,7 +313,7 @@ class GameUI {
         this.elements.hudAct.classList.toggle('on', playing && g.playTime < run.actUntil);
         const ledge = playing && !g.character.isJumping && g.course.supportAt(g.distance, g.character.y); if (ledge && !ledge.front) run.ledges.add(ledge);
         let line = playing ? this.lessonLine(g, run) : '';
-        if (playing && g.toastTime > 0) {
+        if (playing && g.toastTime > 0 && !sections.some(section => section.name === g.toast)) { // the act's name has its own place
             // What has just happened comes before what is next, and a line that has been learned stays away.
             const starred = g.toast.startsWith('Super Paws!');
             if ((g.toastPriority >= 80 || !line) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) line = g.toast;
@@ -392,7 +396,7 @@ class GameUI {
         });
     }
     async downloadHomecomingPhoto(photo) {
-        const status = document.getElementById('finishPhotoStatus');
+        const status = document.getElementById('finishPhotoStatus'); status.classList.remove('usual');
         try {
             const result = await FinishPhoto.download(photo, this.game.dogSprites);
             if (photo === this.game.finishPhoto) status.textContent = result?.requested
@@ -441,7 +445,8 @@ class GameUI {
         if (hasPhoto) {
             this.prepareResult();
             document.getElementById('finishPhotoCanvas').setAttribute('aria-label', FinishPhoto.description(g.finishPhoto));
-            document.getElementById('finishPhotoStatus').textContent = g.persistence?.recordSaved === false || !g.finishPhotoSaved ? 'This finish could not be saved here. Save photo to keep it.' : 'Saved in your photo album.';
+            const kept = g.persistence?.recordSaved !== false && g.finishPhotoSaved, status = document.getElementById('finishPhotoStatus');
+            status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept));
         }
         for (const id of ['starRow', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
@@ -537,16 +542,13 @@ class GameUI {
         document.getElementById('finishAlbum').open = true;
         document.getElementById('finishAlbumGrid').replaceChildren();
         if(document.getElementById('finishAlbum').open) this.drawFinishAlbum();
-        const recordSets = [
-            {version:4,label:'New adventure · v4',records:Storage.getV4Records ? Storage.getV4Records() : Storage.getRecords(4)},
-            {version:3,label:'Original adventure · v3',records:Storage.getRecords(3)},
-            {version:2,label:'Earlier adventure · v2',records:Storage.getRecords(2)}
-        ];
-        document.getElementById('recordsList').innerHTML = recordSets.map(set => {
-            const hasAny = Object.keys(set.records).length;
-            const trails = TRACKS.map(track => `<section class="record-row"><strong>${track.name}</strong>${GameUI.renderRecordRows(GameUI.recordGroups(track,set.version,set.records).current,count=>this.stars(count),true)}</section>`).join('');
-            return `<details ${set.version===4?'open':''}><summary>${set.label}${hasAny?'':' · no runs yet'}</summary>${trails}</details>`;
-        }).join('');
+        const current = Storage.getV4Records(), modes = this.game.speedOptions, cell = record => record
+            ? `<span role="img" aria-label="${record.stars} of 3 stars">${this.stars(record.stars)}</span>${Math.floor(record.score).toLocaleString()}<small>${FinishPhoto.time(record.time)}</small>` : '–';
+        document.getElementById('recordsList').innerHTML = `<details open><summary>Best runs</summary><table class="best-runs"><thead><tr><th><span class="sr-only">Trail</span></th>${modes.map(mode => `<th scope="col">${CONFIG.DIFFICULTY[mode].LABEL}</th>`).join('')}</tr></thead><tbody>${TRACKS.map(track => `<tr><th scope="row">${track.name}</th>${modes.map(mode => `<td>${cell(current[Storage.recordKey(track.id, mode)])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`
+            + [{version:3,label:'Original adventure'},{version:2,label:'Earlier adventure'}].map(set => {
+                const records = Storage.getRecords(set.version); if (!Object.keys(records).length) return '';
+                return `<details><summary>${set.label}</summary>${TRACKS.map(track => `<section class="record-row"><strong>${track.name}</strong>${GameUI.renderRecordRows(GameUI.recordGroups(track,set.version,records).current,count=>this.stars(count),true)}</section>`).join('')}</details>`;
+            }).join('');
         const earlierV4 = Storage.getArchivedV4Records();
         if (earlierV4.length) {
             const archive = document.createElement('details'), summary = document.createElement('summary');
@@ -582,6 +584,7 @@ class GameUI {
             }
             document.getElementById('recordsList').appendChild(archive);
         }
+        document.getElementById('recordsNote').classList.toggle('hidden', document.getElementById('recordsList').childElementCount < 2);
         this.show('recordsPanel', true); document.querySelector('.header-actions').inert = true; this.elements.adventureMenu.inert = true; this.focus('closeRecordsButton');
     }
     drawFinishAlbum() {

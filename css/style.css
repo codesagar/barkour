@@ -10,6 +10,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,[
 #gameCanvas:focus-visible {outline:none} /* it is the whole window while it has the keys */
 ul {list-style:none}
 .hidden {display:none!important}
+.sr-only {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 ::selection {background:#D8C796; color:var(--ink)}
 kbd {font:inherit; border:1px solid #81918577; border-radius:5px; padding:1px 5px}
 
@@ -35,7 +36,7 @@ kbd {font:inherit; border:1px solid #81918577; border-radius:5px; padding:1px 5p
 .loading-screen p {font-size:15px; color:var(--muted)}
 
 /* The stage: a framed picture on the title, the whole window while running. */
-.game-container {position:relative; overflow:hidden; isolation:isolate; background:#E0C5A3; width:100%}
+.game-container {position:relative; overflow:hidden; overflow:clip; isolation:isolate; background:#E0C5A3; width:100%}
 .game-container.menu-open {height:clamp(604px,calc(100svh - 122px),780px); border-radius:24px}
 #gameCanvas {display:block; width:100%; height:100%; touch-action:none}
 .game-container:not(.menu-open) {position:fixed; inset:0; height:100dvh}
@@ -121,7 +122,7 @@ h1 em {color:#886344}
 .hazard-cue canvas {width:45px; height:36px; flex-shrink:0}
 
 /* ---- The cards ---- */
-.panel-overlay {position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:16px; background:#23352F88}
+.panel-overlay {position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:16px; background:#23352F88}
 .result-card {display:flex; flex-direction:column; width:min(460px,100%); max-height:100%; padding:26px 28px; background:var(--cream); border-radius:24px; text-align:center; overflow:hidden; box-shadow:0 12px 40px #16281D44}
 .result-card:focus {outline:none}
 .result-card h2 {font-family:var(--serif); font-size:32px; font-weight:400; line-height:1.1; letter-spacing:-.02em}
@@ -143,6 +144,7 @@ h1 em {color:#886344}
 .quiet .hud-act {transition:none}
 .coming-home.panel-overlay {justify-content:flex-end; padding:14px 3vw 14px 14px}
 .coming-home .result-card {width:min(500px,46vw); padding:18px 26px 12px}
+.finish-memory p:not(.usual) {font-weight:650; color:#8A3F2B}
 .finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(176px,calc(100dvh - 522px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
 .finish-memory p {margin-top:4px; font-size:12.5px}
 .coming-home h2 {margin-top:8px}
@@ -179,7 +181,7 @@ h1 em {color:#886344}
 
 /* Options */
 .options-card {text-align:left; overflow:auto}
-.options-card>#closeOptionsButton,.records-card>#closeRecordsButton {align-self:flex-start; margin-bottom:12px; flex-shrink:0}
+.options-card>#closeOptionsButton {align-self:flex-start; margin-bottom:12px; flex-shrink:0}
 .options-card h2 {margin-bottom:12px}
 .setting-row {display:flex; align-items:center; justify-content:space-between; width:100%; min-height:60px; padding:10px 0; border-top:1px solid #DED8C7; border-radius:0; background:transparent; text-align:left; color:#354B40; cursor:pointer}
 .setting-row span {display:flex; flex-direction:column}
@@ -187,10 +189,17 @@ h1 em {color:#886344}
 .setting-row input {width:22px; height:22px; accent-color:#365C4A}
 
 /* Album and best runs */
-.records-card {display:block; width:min(680px,100%); overflow:auto; text-align:left; scrollbar-width:thin; scrollbar-color:#8D9C89 #F4F0E5}
-.records-card>#closeRecordsButton {position:sticky; top:0; z-index:2}
-.records-title {margin-top:26px}
+.records-card {width:min(680px,100%); text-align:left; padding-bottom:0}
+.records-head {display:flex; align-items:center; gap:16px; padding-bottom:12px; border-bottom:1px solid #E6DEC9}
+.records-scroll {min-height:0; overflow:auto; padding:6px 4px 26px; margin:0 -4px; scrollbar-width:thin; scrollbar-color:#8D9C89 #F4F0E5}
+.records-scroll:focus-visible {outline-offset:-3px}
 .records-card .muted {margin-top:15px; font-size:13px}
+.best-runs {width:100%; border-collapse:collapse; font-size:13.5px}
+.best-runs th,.best-runs td {padding:9px 4px; border-top:1px solid #E6E2D6; text-align:left; vertical-align:top; line-height:1.35}
+.best-runs thead th {border-top:0; font-size:12.5px; color:#4F6056}
+.best-runs tbody th {font-family:var(--serif); font-size:17px; font-weight:400; width:31%}
+.best-runs td span {display:block; font-size:14px; letter-spacing:1px; color:#9A6A12}
+.best-runs td small {display:block; font-size:12.5px; color:#56645B}
 .records-card summary {min-height:44px; padding:12px 0; cursor:pointer; font-weight:700}
 #finishAlbumGrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-top:10px}
 #finishAlbumGrid figure {text-align:center}
@@ -204,9 +213,11 @@ h1 em {color:#886344}
 /* ---- Middle sizes ---- */
 @media(max-width:1100px) and (orientation:landscape) {
  .menu-copy {width:360px}
+ .difficulty-choice {grid-template-columns:84px 1fr; gap:6px; padding-inline:10px 8px}
+ .difficulty-choice small {font-size:12px}
  .destination-caption h2 {font-size:28px}
 }
-@media(max-height:760px) and (min-height:551px) and (orientation:landscape) {
+@media(max-height:800px) and (min-height:551px) and (orientation:landscape) {
  .app-header {height:60px}
  .app-shell {padding-bottom:0}
  .app-footer {padding-top:8px}
@@ -223,7 +234,7 @@ h1 em {color:#886344}
 @media(orientation:portrait) {
  .app-shell {padding:0 12px 10px}
  .app-header {height:64px}
- .game-container.menu-open {height:clamp(690px,calc(100svh - 74px),1080px)}
+ .game-container.menu-open {height:clamp(716px,calc(100svh - 74px),1080px)}
  .adventure-menu {display:flex; flex-direction:column; gap:10px; padding:16px 12px 12px}
  .game-hud {left:14px; justify-content:flex-start}
  .hud-strip {order:0; width:min(520px,66vw)}
@@ -239,6 +250,12 @@ h1 em {color:#886344}
  .coming-home .result-card {width:min(560px,100%); padding:16px 18px 8px}
  .finish-memory canvas {height:clamp(130px,calc(70dvh - 396px),300px)}
 }
+@media(orientation:portrait) and (min-width:601px) {
+ h1 {font-size:54px}
+ .menu-intro {font-size:17px}
+ .difficulty-choices {grid-template-columns:repeat(3,1fr); gap:8px}
+ .difficulty-choice {grid-template-columns:1fr; gap:1px; padding:9px 14px}
+}
 @media(max-width:600px) {
  .brand {font-size:18px; gap:9px; letter-spacing:1.5px}
  .brand-mark {width:36px; height:36px; font-size:30px; border-radius:12px}
@@ -249,13 +266,20 @@ h1 em {color:#886344}
 }
 @media(max-width:600px) and (orientation:portrait) {
  h1 {font-size:35px}
+ .result-card {padding:22px 18px}
+ .records-card {padding-bottom:0}
+ .best-runs {font-size:13px}
+ .best-runs thead th {font-size:11.5px; padding-inline:2px}
+ .best-runs tbody th {font-size:15.5px; width:28%}
  .menu-intro {font-size:14px}
  .dog-choice {min-height:50px}
  .difficulty-choices {margin:7px 0 9px; gap:5px}
- .difficulty-choice {grid-template-columns:86px 1fr; padding:4px 10px}
+ .difficulty-choice {grid-template-columns:84px 1fr; gap:6px; padding:4px 8px 4px 10px}
+ .difficulty-choice small {font-size:12px}
  .track-choices {display:flex; overflow-x:auto; padding:2px 2px 4px; scroll-snap-type:x proximity; scrollbar-width:none}
  .track-choice {flex:0 0 142px; scroll-snap-align:center}
  .track-choice .track-view {height:42px}
+ .track-choice .track-photo {width:40px; height:37px; top:4px; right:5px; border-width:2px}
  .trail-picker {padding:9px 10px 8px}
  .game-hud {left:10px; right:62px; top:max(10px,env(safe-area-inset-top)); flex-wrap:wrap; justify-content:flex-start; gap:8px}
  .hud-strip {order:0; width:100%; height:44px; gap:8px; padding:0 12px; border-radius:22px}
@@ -271,7 +295,7 @@ h1 em {color:#886344}
  .run-hint {font-size:16px; padding:9px 16px; bottom:max(22px,env(safe-area-inset-bottom))}
  .coming-home h2 {font-size:27px; margin-top:4px}
  .coming-home .result-copy>p {font-size:15px}
- .finish-memory p {display:none}
+ .finish-memory p.usual {display:none}
  .earned-row {margin-top:8px; padding-top:8px; gap:6px}
  .earned-row .star {font-size:30px}
  .earned-row canvas {width:31px; height:31px}
@@ -289,14 +313,15 @@ h1 em {color:#886344}
  .brand {font-size:17px}
  .brand-mark {width:34px; height:34px; font-size:28px; border-radius:11px}
  .game-container.menu-open {height:472px; border-radius:18px}
- .menu-copy {top:10px; left:10px; width:392px; padding:12px 14px}
+ .menu-copy {top:10px; left:10px; width:354px; padding:12px 14px}
  h1 {font-size:25px}
  h1 br {display:none}
- .menu-intro {font-size:13px; margin:4px 0 8px}
+ .menu-intro {font-size:13px; margin:2px 0 6px}
  .dog-choice {min-height:46px}
  .dog-choice canvas {width:54px; height:44px}
- .difficulty-choices {margin:6px 0 8px; gap:4px}
- .difficulty-choice {padding:2px 10px}
+ .difficulty-choices {margin:5px 0 6px; gap:4px}
+ .difficulty-choice {grid-template-columns:84px 1fr; gap:6px; padding:2px 8px 2px 10px}
+ .difficulty-choice small {font-size:12px}
  #playButton {min-height:46px}
  .destination-caption {right:18px; top:16px}
  .destination-caption h2 {font-size:24px}
@@ -319,10 +344,14 @@ h1 em {color:#886344}
  .course-toast {top:auto; bottom:44px; font-size:13px}
  .panel-overlay,.coming-home.panel-overlay {padding:8px; justify-content:center}
  .result-card {padding:16px 22px}
+ .records-card {padding-bottom:0}
+ .options-card {display:grid; grid-template-columns:auto 1fr; column-gap:16px; align-items:center}
+ .options-card>:is(h2,button:first-child) {margin-bottom:6px}
+ .options-card>.setting-row {grid-column:1/-1; min-height:52px; padding:6px 0}
  .coming-home .result-card {width:min(720px,100%); padding:12px 18px 6px}
  .coming-home .result-details {display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center}
  .finish-memory canvas {height:clamp(150px,calc(100dvh - 142px),270px)}
- .finish-memory p {display:none}
+ .finish-memory p.usual {display:none}
  .coming-home h2 {font-size:24px; margin-top:0}
  .coming-home .result-copy>p {font-size:14.5px; margin-top:2px}
  .earned-row {margin-top:6px; padding-top:6px}
