@@ -237,3 +237,21 @@ test('a bump says what to do next time, and the first one of a run says that it 
     game.lastFailure = { obstacleId: 'tide', message: 'Leap over the water.' }; assert.equal(ui.failureTip(), 'Leap over the water.');
     game.lastFailure = null; assert.equal(ui.failureTip(), 'Another go?');
 });
+
+test('best runs hold only runs on the trails of today, and every earlier run stays readable apart',()=>{
+ const api=runtime(),{Storage,GameUI}=api,put=(key,value)=>api.saved.set(key,JSON.stringify(value));
+ assert.equal(Storage.getEarlierRecords().length,0);
+ const v4=(layout,score,capabilityProfile='dog-bodies-v1')=>({version:4,rulesId:'explorer-recovery-v1',courseVersion:3,courseLayoutId:layout,capabilityProfile,stars:2,score,time:61.2,souvenirs:1,completions:1,sections:[]});
+ const today=Storage.todaysLayout('texas');
+ put('barkour_adventure_records_v4',{'texas:EASY:fixed':v4(today,7001),'coast:EASY:fixed':v4('coast-v3-recovery-4',5005)});
+ put('barkour_adventure_records_v4_archive',[{key:'texas:EASY:fixed',archivedAt:5,record:v4('texas-v3-recovery-4',4004)}]);
+ put('barkour_adventure_records_v3',{'texas:EASY:variable':{version:3,stars:2,score:321,souvenirs:1,time:48}});
+ put('barkour_adventure_records_v2',{'texas:HARD:fixed':{version:2,stars:1,score:80,souvenirs:0,time:66}});
+ put('barkour_adventure_records_v1',{'ember:MEDIUM':{score:55,stars:3},'texas:EASY:nonsense':{score:1},'texas:HARD':null});
+ const before=JSON.stringify([...api.saved]);
+ assert.deepEqual(Object.keys(Storage.getTodaysRecords()),['texas:EASY:fixed']);assert.equal(Storage.getTodaysRecords()['texas:EASY:fixed'].score,7001);
+ assert.deepEqual(Array.from(Storage.getEarlierRecords(),run=>run.score),[5005,4004,321,80,55]);
+ const markup=GameUI.earlierRuns(Storage.getEarlierRecords(),count=>`S${count}`);
+ for(const text of [/5,005/,/4,004/,/holding to leap/,/1:06\.0/,/>55</,/S3/])assert.match(markup,text);
+ assert.doesNotMatch(markup,/7,001|Mosswood/);assert.equal(JSON.stringify([...api.saved]),before,'reading changes nothing');
+});

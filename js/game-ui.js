@@ -159,12 +159,11 @@ class GameUI {
         });
     }
     // What has been done on a trail in a mode: the best record that still counts, and rosettes ever brought home.
-    trailProgress(track, difficulty, records = Storage.getV4Records()) {
-        const layout = typeof TRAIL_LAYOUT_REVISION === 'number' ? `${track.id}-v3-recovery-${TRAIL_LAYOUT_REVISION}` : null, record = records[Storage.recordKey(track.id, difficulty)];
-        return { record: record && record.courseLayoutId === layout ? record : null, rosettes: Storage.getRosettes(track.id, difficulty, layout) };
+    trailProgress(track, difficulty, records = Storage.getTodaysRecords()) {
+        return { record: records[Storage.recordKey(track.id, difficulty)] || null, rosettes: Storage.getRosettes(track.id, difficulty, Storage.todaysLayout(track.id)) };
     }
     updateTrails() {
-        const difficulty = this.game.speedOptions[this.game.selectedSpeedIndex], mode = CONFIG.DIFFICULTY[difficulty].LABEL, records = Storage.getV4Records(), photos = Storage.getFittedFinishPhotos();
+        const difficulty = this.game.speedOptions[this.game.selectedSpeedIndex], mode = CONFIG.DIFFICULTY[difficulty].LABEL, records = Storage.getTodaysRecords(), photos = Storage.getFittedFinishPhotos();
         let home = 0, finished = 0;
         this.freshPhotos = [];
         document.querySelectorAll('.track-choice').forEach((button, i) => {
@@ -181,7 +180,7 @@ class GameUI {
         });
         this.text('trailTally', finished ? `${home} of ${TRACKS.length * 3} rosettes home in ${mode}` : 'Any order. About a minute each.');
         this.developPhotos();
-        const known = Object.keys(records).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
+        const known = Object.keys(Storage.getV4Records()).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
         const title = known ? 'Small paws. <br><em>Big adventures.</em>' : 'One press. <br><em>One big leap.</em>', h1 = document.getElementById('menuTitle');
         if (h1.dataset.known !== String(known)) { h1.dataset.known = String(known); h1.innerHTML = title; }
         document.getElementById('controlHint').textContent = known ? 'Press once to leap: Space, tap or click.' : 'Space, tap or click: your dog leaps.';
@@ -577,20 +576,11 @@ class GameUI {
         const retry = document.getElementById('retryButton'); retry.className = 'secondary-button'; retry.removeAttribute('aria-label'); next.removeAttribute('aria-label'); retry.textContent = practicing ? 'Practice again' : finished ? 'Run again' : 'Try again';
         this.updateSelection();
     }
-    static recordGroups(track, activeVersion, activeRecords, v2Records = {}) {
-        const rowsFor = records => ['EASY','MEDIUM','HARD'].map(level => ({ level, modes: (activeVersion === 4 ? ['fixed'] : ['variable','fixed']).map(mode => ({ mode, record: records[Storage.recordKey(track.id,level,mode)] || null })) }));
-        const archive = activeVersion === 3 && Object.keys(v2Records).some(key => key.startsWith(track.id + ':')) ? rowsFor(v2Records) : null;
-        return { current: rowsFor(activeRecords), archive };
-    }
-    static renderRecordRows(rows, stars, includeTime = false) {
-        return rows.map(({ level, modes }) => {
-            const lines = modes.map(({ mode, record }) => {
-                const label = mode === 'fixed' ? 'Fixed leap' : 'Tap / hold';
-                if (!record) return `${label}: No run yet`;
-                const time = includeTime && Number.isFinite(record.time) ? ` · ${record.time.toFixed(1)}s` : '';
-                return `${label}: ${stars(record.stars)} · ${Math.floor(record.score).toLocaleString()} · ◈ ${record.souvenirs}/3${time}`;
-            });
-            return `<small><b>${CONFIG.DIFFICULTY[level].LABEL}</b><br>${lines.join('<br>')}</small>`;
+    // Runs on trails as they used to be, trail by trail.
+    static earlierRuns(records, stars) {
+        return TRACKS.map(track => {
+            const runs = records.filter(run => run.track === track.id).map(run => `<li><span>${CONFIG.DIFFICULTY[run.difficulty].LABEL}${run.control === 'variable' ? ', holding to leap' : ''}</span><span role="img" aria-label="${run.stars} of 3 stars">${stars(run.stars)}</span><span>${run.score.toLocaleString()}</span><span>${run.time ? FinishPhoto.time(run.time) : ''}</span></li>`);
+            return runs.length ? `<section class="record-row"><strong>${track.name}</strong><ul>${runs.join('')}</ul></section>` : '';
         }).join('');
     }
     showRecords() {
@@ -601,49 +591,10 @@ class GameUI {
         document.getElementById('finishAlbum').open = true;
         document.getElementById('finishAlbumGrid').replaceChildren();
         if(document.getElementById('finishAlbum').open) this.drawFinishAlbum();
-        const current = Storage.getV4Records(), modes = this.game.speedOptions, cell = record => record
+        const current = Storage.getTodaysRecords(), earlier = Storage.getEarlierRecords(), modes = this.game.speedOptions, cell = record => record
             ? `<span role="img" aria-label="${record.stars} of 3 stars">${this.stars(record.stars)}</span>${Math.floor(record.score).toLocaleString()}<small>${FinishPhoto.time(record.time)}</small>` : '–';
         document.getElementById('recordsList').innerHTML = `<details open><summary>Best runs</summary><table class="best-runs"><thead><tr><th><span class="sr-only">Trail</span></th>${modes.map(mode => `<th scope="col">${CONFIG.DIFFICULTY[mode].LABEL}</th>`).join('')}</tr></thead><tbody>${TRACKS.map(track => `<tr><th scope="row">${track.name}</th>${modes.map(mode => `<td>${cell(current[Storage.recordKey(track.id, mode)])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`
-            + [{version:3,label:'Original adventure'},{version:2,label:'Earlier adventure'}].map(set => {
-                const records = Storage.getRecords(set.version); if (!Object.keys(records).length) return '';
-                return `<details><summary>${set.label}</summary>${TRACKS.map(track => `<section class="record-row"><strong>${track.name}</strong>${GameUI.renderRecordRows(GameUI.recordGroups(track,set.version,records).current,count=>this.stars(count),true)}</section>`).join('')}</details>`;
-            }).join('');
-        const earlierV4 = Storage.getArchivedV4Records();
-        if (earlierV4.length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent = 'Earlier v4 records · not comparable'; archive.appendChild(summary);
-            for (const entry of earlierV4) {
-                const [trackId, difficulty, control] = entry.key.split(':'), track = TRACKS.find(item => item.id === trackId);
-                const line = document.createElement('p');
-                line.textContent = `${track?.name || trackId} · ${CONFIG.DIFFICULTY[difficulty]?.LABEL || difficulty} · ${control === 'fixed' ? 'Fixed leap' : 'Tap / hold'}: ${this.stars(entry.record.stars)} · ${Storage.number(entry.record.score).toLocaleString()} · preserved, not comparable`;
-                archive.appendChild(line);
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        const earlierV3 = Storage.getArchivedV3Records();
-        if (earlierV3.length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent = 'Earlier Barkour Next records · not comparable'; archive.appendChild(summary);
-            for (const entry of earlierV3) {
-                const [trackId, difficulty, control] = entry.key.split(':'), track = TRACKS.find(item => item.id === trackId), line = document.createElement('small');
-                line.textContent = `${track?.name || trackId} · ${CONFIG.DIFFICULTY[difficulty]?.LABEL || difficulty} · ${control === 'fixed' ? 'Fixed leap' : 'Tap / hold'}: ${this.stars(entry.record.stars)} · ${Math.floor(entry.record.score).toLocaleString()} · archived, not comparable`;
-                archive.appendChild(line); archive.appendChild(document.createElement('br'));
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        const legacy = Storage.getLegacyRecords();
-        if (legacy && typeof legacy === 'object' && Object.keys(legacy).length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent='Previous adventure records (v1)'; archive.appendChild(summary);
-            for (const track of TRACKS) for (const level of ['EASY','MEDIUM','HARD']) {
-                const r=legacy[`${track.id}:${level}`]; if (!r || typeof r!=='object') continue;
-                const line=document.createElement('p'), score=Number.isFinite(r.score)?Math.floor(r.score):0;
-                line.textContent=`${track.name} · ${CONFIG.DIFFICULTY[level].LABEL}: ${score.toLocaleString()} · ${Math.max(0,Math.min(3,Number(r.stars)||0))} stars`;
-                archive.appendChild(line);
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        document.getElementById('recordsNote').classList.toggle('hidden', document.getElementById('recordsList').childElementCount < 2);
+            + (earlier.length ? `<details><summary>Earlier trails</summary><p class="muted">The trails have changed since these runs, so they are kept apart.</p>${GameUI.earlierRuns(earlier, count => this.stars(count))}</details>` : '');
         this.show('recordsPanel', true); document.querySelector('.header-actions').inert = true; this.elements.adventureMenu.inert = true; this.focus('closeRecordsButton');
     }
     drawFinishAlbum() {

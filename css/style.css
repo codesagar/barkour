@@ -204,7 +204,7 @@ h1 em {color:#886344}
 .records-head {display:flex; align-items:center; gap:16px; padding-bottom:12px; border-bottom:1px solid #E6DEC9}
 .records-scroll {min-height:0; overflow:auto; padding:6px 4px 26px; margin:0 -4px; scrollbar-width:thin; scrollbar-color:#8D9C89 #F4F0E5}
 .records-scroll:focus-visible {outline-offset:-3px}
-.records-card .muted {margin-top:15px; font-size:13px}
+.records-card .muted {margin-bottom:4px; font-size:13.5px}
 .best-runs {width:100%; border-collapse:collapse; font-size:13.5px}
 .best-runs th,.best-runs td {padding:9px 4px; border-top:1px solid #E6E2D6; text-align:left; vertical-align:top; line-height:1.35}
 .best-runs thead th {border-top:0; font-size:12.5px; color:#4F6056}
@@ -219,7 +219,9 @@ h1 em {color:#886344}
 .album-version-heading {grid-column:1/-1; margin:14px 0 0; font-size:14px; color:#526B58}
 .record-row {padding:12px 0; border-bottom:1px solid #E6E2D6; font-size:13px}
 .record-row>strong {display:block; font-family:var(--serif); font-size:20px; font-weight:400}
-.record-row small {display:inline-block; vertical-align:top; width:32%; min-width:170px; margin-top:6px; font-size:13px; line-height:1.5; color:#4F6056}
+.record-row li {display:grid; grid-template-columns:minmax(0,2.2fr) 1fr 1fr 1fr; gap:8px; padding:4px 0; color:#4F6056; font-variant-numeric:tabular-nums}
+.record-row li span:nth-child(2) {color:#9A6A12; letter-spacing:1px}
+.record-row li span:nth-child(n+3) {text-align:right}
 
 /* ---- Middle sizes ---- */
 @media(max-width:1100px) and (orientation:landscape) {
