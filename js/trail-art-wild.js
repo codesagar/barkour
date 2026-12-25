@@ -187,41 +187,56 @@
     });
 
     // Crabs: they run to and fro, then stop with their claws up and look at the dog.
-    const CRABS = [['#C4492F', '#F07F57', '#FFC79C'], ['#B93F3A', '#E96C5C', '#FFBFA0'], ['#CB6227', '#F69A52', '#FFDCA6']];
-    const crab = (ctx, tone, scale) => keep(ctx, 'crab', scale * 100, tone, 0, ({ body }) => {
-        const [dark, mid, lit] = CRABS[tone];
-        for (const s of [-1, 1]) body.line(dark, 4.6, line(s * 8, -32, s * 9.5, -45));
-        body.fill(dark, soft([-27, -25, -21, -39, 0, -43, 21, -39, 27, -25, 17, -9, 0, -5, -17, -9]));
-        body.fill(mid, soft([-26, -26, -20, -39, 0, -42.5, 20, -39, 25, -27, 16, -14, 0, -12, -17, -14]));
-        body.fill(lit, soft([-19, -31, -15, -38, -4, -40.5, 6, -39, 0, -35, -10, -33]));
-        body.fill('#FFE3BF', soft([-15, -14, 0, -19, 15, -14, 9, -6.5, 0, -5, -9, -6.5]));
-        for (const [px, py, r] of [[13, -33, 1.8], [18, -28, 1.4], [8, -36.5, 1.3]]) body.fill(dark, oval(px, py, r));
-        body.line('#5B2A26', 2.2, bow(-8.5, -24, -2.5, -18.5, 3.5, -24)); // a small smile
-        for (const px of [-13, 8]) body.fill('#FFAE8C', oval(px, -23.5, 2.8, 1.8));
-        for (const s of [-1, 1]) { body.fill(dark, oval(s * 9.5, -47, 7)); body.fill('#FFFDF4', oval(s * 9.5, -47, 5.8)); body.fill('#33282C', oval(s * 9.5 - 1.8, -46.4, 3.4)); body.fill('#FFFFFF', oval(s * 9.5 - 2.9, -47.8, 1.2)); }
-    });
-    // One crab, about 62 wide and 60 high at `scale` 1. `go` 1 scuttles; at rest the claws go up.
-    const onecrab = (ctx, tone, scale, t, go, wave, i = 0, legs = true) => {
-        const [dark, mid, lit] = CRABS[tone], beat = t * 17 + i * 2.1, made = crab(ctx, tone, scale);
-        const bob = go ? Math.abs(Math.sin(beat)) * -2.4 : Math.sin(t * 5 + i) * .8;
+    const CRABS = [['#C4492F', '#F07F57', '#FFC79C'], ['#A8324C', '#E65C74', '#FFBCC0'], ['#CB6227', '#F69A52', '#FFDCA6']];
+    const crab = (c, tone) => {
+        const [dark, mid, lit] = CRABS[tone], fill = (color, path) => { c.fillStyle = color; c.fill(path); }, rule = (color, width, path) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(path); };
+        for (const s of [-1, 1]) rule(dark, 4.6, line(s * 8, -32, s * 9.5, -45));
+        fill(dark, soft([-27, -25, -21, -39, 0, -43, 21, -39, 27, -25, 17, -9, 0, -5, -17, -9]));
+        fill(mid, soft([-26, -26, -20, -39, 0, -42.5, 20, -39, 25, -27, 16, -14, 0, -12, -17, -14]));
+        fill(lit, soft([-19, -31, -15, -38, -4, -40.5, 6, -39, 0, -35, -10, -33]));
+        fill('#FFE3BF', soft([-15, -14, 0, -19, 15, -14, 9, -6.5, 0, -5, -9, -6.5]));
+        for (const [px, py, r] of [[13, -33, 1.8], [18, -28, 1.4], [8, -36.5, 1.3]]) fill(dark, oval(px, py, r));
+        rule('#5B2A26', 2.2, bow(-8.5, -24, -2.5, -18.5, 3.5, -24)); // a small smile
+        for (const px of [-13, 8]) fill('#FFAE8C', oval(px, -23.5, 2.8, 1.8));
+        for (const s of [-1, 1]) { fill(dark, oval(s * 9.5, -47, 7)); fill('#FFFDF4', oval(s * 9.5, -47, 5.8)); fill('#33282C', oval(s * 9.5 - 1.8, -46.4, 3.4)); fill('#FFFFFF', oval(s * 9.5 - 2.9, -47.8, 1.2)); }
+    };
+    const claw = (c, tone, snap) => {
+        const [dark, mid, lit] = CRABS[tone]; Art.ellipse(c, 0, 0, 8.4, 8.8, dark); Art.ellipse(c, -.7, .2, 7, 7.2, mid);
+        for (const j of [-1, 1]) { c.save(); c.rotate(j * (.12 + snap)); c.fillStyle = dark; c.beginPath(); c.moveTo(j * 7.8, 0); c.quadraticCurveTo(j * 9, -11, j * 1.8, -14); c.quadraticCurveTo(j * 3.4, -8, j * .4, -3); c.closePath(); c.fill(); c.fillStyle = mid; c.beginPath(); c.moveTo(j * 6.2, -1); c.quadraticCurveTo(j * 7.4, -9.6, j * 2.8, -12.4); c.quadraticCurveTo(j * 4, -7, j * 1.6, -2); c.closePath(); c.fill(); c.restore(); }
+        c.save(); c.translate(-2.6, 0); c.rotate(.3); Art.ellipse(c, 0, 0, 2.4, 3.2, lit); c.restore();
+    };
+    // One crab standing at the origin, about 62 wide and 60 high. `go` scuttles; at rest its
+    // claws go up, and with `wave` the right one says hello.
+    const onecrab = (ctx, tone, t, go, wave, i = 0) => {
+        const dark = CRABS[tone][0], beat = t * 17 + i * 2.1, bob = go ? Math.abs(Math.sin(beat)) * -2.4 : Math.sin(t * 5 + i) * .8;
         ctx.strokeStyle = dark; ctx.lineWidth = 4.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
-        if (legs) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const swing = go * Math.sin(beat + k * 2.1 + s); ctx.moveTo(s * 17, -17 + k * 2); ctx.lineTo(s * (29 - k * 3.4) + swing * 2, -19 + k * 4 + bob); ctx.lineTo(s * (31.5 - k * 6.5) + swing * 4.5, -1.6 - Math.max(0, go * Math.cos(beat + k * 2.1 + s)) * 4); }
+        for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const swing = go * Math.sin(beat + k * 2.1 + s); ctx.moveTo(s * 17, -17 + k * 2); ctx.lineTo(s * (29 - k * 3.4) + swing * 2, -19 + k * 4 + bob); ctx.lineTo(s * (31.5 - k * 6.5) + swing * 4.5, -1.6 - Math.max(0, go * Math.cos(beat + k * 2.1 + s)) * 4); }
         ctx.stroke(); ctx.save(); ctx.translate(0, bob);
         for (const s of [-1, 1]) { // claws, tucked in on the run and up in the air at rest
-            const hello = wave && s > 0, snap = go ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.7 + s)) * .26, sway = hello ? Math.sin(t * 7) * .34 : 0, cx = s * (go ? 24 : 24.5) + (hello ? 7 + sway * 16 : 0), cy = go && !hello ? -27 : hello ? -57 : -42;
-            ctx.strokeStyle = dark; ctx.lineWidth = 5.4; ctx.beginPath(); ctx.moveTo(s * 18, -27); ctx.lineTo(s * (hello ? 32 : 28), go && !hello ? -22 : -30); ctx.lineTo(cx, cy + 5); ctx.stroke();
-            ctx.save(); ctx.translate(cx, cy); ctx.scale(s * .86, .92); ctx.rotate(go && !hello ? -.5 : -.12 + sway);
-            ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(0, 0, 8.4, 8.8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.ellipse(-.7, .2, 7, 7.2, 0, 0, TAU); ctx.fill();
-            for (const j of [-1, 1]) { ctx.save(); ctx.rotate(j * (.12 + snap)); ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(j * 7.8, 0); ctx.quadraticCurveTo(j * 9, -11, j * 1.8, -14); ctx.quadraticCurveTo(j * 3.4, -8, j * .4, -3); ctx.closePath(); ctx.fill(); ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(j * 6.2, -1); ctx.quadraticCurveTo(j * 7.4, -9.6, j * 2.8, -12.4); ctx.quadraticCurveTo(j * 4, -7, j * 1.6, -2); ctx.closePath(); ctx.fill(); ctx.restore(); }
-            ctx.fillStyle = lit; ctx.beginPath(); ctx.ellipse(-2.6, 0, 2.4, 3.2, .3, 0, TAU); ctx.fill(); ctx.restore();
+            const hello = wave && s > 0, low = go && !hello, open = !go && Math.sin(t * 6 + i * 1.7 + s) > .3, sway = hello ? Math.sin(t * 7) * .34 : 0, cx = s * (go ? 24 : 24.5) + (hello ? 7 + sway * 16 : 0), cy = low ? -27 : hello ? -57 : -42;
+            ctx.lineWidth = 5.4; ctx.beginPath(); ctx.moveTo(s * 18, -27); ctx.lineTo(s * (hello ? 32 : 28), low ? -22 : -30); ctx.lineTo(cx, cy + 5); ctx.stroke();
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(s * .86, .92); ctx.rotate(low ? -.5 : -.12 + sway); TrailArt.stamp(ctx, `claw${tone}${open}`, -14, -18, 28, 28, c => claw(c, tone, open ? .24 : 0)); ctx.restore();
         }
-        made.body.draw(ctx); ctx.restore();
+        TrailArt.stamp(ctx, `crab${tone}`, -30, -57, 60, 54, c => crab(c, tone)); ctx.restore();
+    };
+    // A cheerful heap of them: a broad row at the bottom, fewer above, and one on top who waves.
+    // `heap` works out who stands where, as [x, height, size] from the top down, to fill the dome.
+    const heaps = new Map();
+    const heap = (w, h) => {
+        const key = w * 1000 + h; let all = heaps.get(key); if (all) return all;
+        const k = h / 126, lift = 35 * k, wide = 57 * k; all = [];
+        const bottom = Math.max(2, Math.round((w - 4 * k) / wide)), middle = Math.max(1, Math.min(bottom - 1, Math.round(w * .8 / wide)));
+        all.push([0, lift * 2, k]);
+        for (const [row, n] of [[1, middle], [0, bottom]]) { const span = Math.min(row ? w * .8 - wide * .7 : w - 62 * k, (n - 1) * wide * 1.12); for (let i = 0; i < n; i++) all.push([n > 1 ? -span / 2 + span * i / (n - 1) : 0, lift * row - (row && n > 2 && (i === 0 || i === n - 1) ? 5 * k : 0), k]); }
+        if (heaps.size > 40) heaps.clear(); heaps.set(key, all); return all;
     };
     TrailArt.kinds.crabs = (ctx, x, ground, w, h, o) => {
-        const count = Math.max(1, Math.round(w / 66)), t = calm(o); ctx.translate(x, ground);
+        const t = calm(o), all = heap(w, h), go = o.settled ? 0 : 1, seed = o.seed || 0; ctx.translate(x, ground);
         if (!o.knocked) shadow(ctx, w);
-        for (let i = 0; i < count; i++) { const scale = h / 56; ctx.save(); ctx.translate((i - (count - 1) / 2) * w / count, 0); ctx.scale(Math.min(scale * 1.08, w / count / 62), scale); onecrab(ctx, (i + (o.seed || 0)) % 3, scale, t, o.settled ? 0 : 1, false, i); ctx.restore(); }
+        // On the move the whole heap sways, more the higher you sit.
+        all.forEach(([px, up, k], i) => { ctx.save(); ctx.translate(px + go * Math.sin(t * 8.5) * (2 + up * .07), -up); ctx.scale(k, k); onecrab(ctx, (i + seed) % 3, t, up && go ? .35 : go, i === 0, i); ctx.restore(); });
     };
+
     // ---- The giants: one for each trail, all filling the dome in js/trail-art.js ------------
     // Painted around x = 0 with the ground at 0, 420 wide and 315 high, then kept as a picture.
     const paint = c => {
@@ -293,7 +308,7 @@
         const t = calm(o);
         for (const [px, y, s, k] of [[-147, -131, .62, 0], [148, -131, .62, 1], [-87, -229, .74, 1], [88, -229, .74, 0]]) even(px, y, () => { const [dark, lit] = k ? ['#1F7F8E', '#46C0C4'] : ['#D98A1E', '#FFC94A'], flap = Math.sin(t * 4 + px) * 2.6; c.strokeStyle = '#8C6A49'; c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, -50); c.stroke(); c.fillStyle = dark; c.beginPath(); c.moveTo(1, -50); c.quadraticCurveTo(18, -48 + flap, 38, -36 + flap); c.quadraticCurveTo(18, -30 + flap * .4, 1, -23); c.fill(); c.fillStyle = lit; c.beginPath(); c.moveTo(1, -49); c.quadraticCurveTo(18, -47 + flap, 36, -37 + flap); c.quadraticCurveTo(18, -37 + flap * .4, 1, -33); c.fill(); }, s);
         even(0, -308, () => { c.rotate(shake * .1); TrailArt.banner(c, 58, t, o.quiet, ['#B23A33', '#F0604D', '#FF9A7C']); }, .95);
-        even(-46, -139, () => { c.scale(.74, .74); if (!o.quiet) c.translate(0, Math.abs(Math.sin(t * 2.4)) * -3); onecrab(c, 1, 1, t, 0, true); c.fillStyle = '#D98A1E'; c.beginPath(); c.moveTo(-13, -56); c.lineTo(-16, -78); c.lineTo(-7, -68); c.lineTo(0, -82); c.lineTo(7, -68); c.lineTo(16, -78); c.lineTo(13, -56); c.fill(); c.fillStyle = '#FFD84E'; c.beginPath(); c.moveTo(-12, -58); c.lineTo(-14, -74); c.lineTo(-6.5, -66); c.lineTo(0, -78); c.lineTo(5, -67); c.lineTo(8, -58); c.fill(); });
+        even(-46, -139, () => { c.scale(.74, .74); if (!o.quiet) c.translate(0, Math.abs(Math.sin(t * 2.4)) * -3); onecrab(c, 1, t, 0, true); c.fillStyle = '#D98A1E'; c.beginPath(); c.moveTo(-13, -56); c.lineTo(-16, -78); c.lineTo(-7, -68); c.lineTo(0, -82); c.lineTo(7, -68); c.lineTo(16, -78); c.lineTo(13, -56); c.fill(); c.fillStyle = '#FFD84E'; c.beginPath(); c.moveTo(-12, -58); c.lineTo(-14, -74); c.lineTo(-6.5, -66); c.lineTo(0, -78); c.lineTo(5, -67); c.lineTo(8, -58); c.fill(); });
     });
 
     // An oak that came down long ago. What is left has a doorway, a garden and one tenant.
