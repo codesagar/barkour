@@ -14,12 +14,11 @@ const TRAIL_LESSONS = Object.freeze({
     spring: { text: 'Press just before it to bounce higher', wait: 'Wait for it…', times: 3 },
     step: { text: 'Press to leap up', wait: 'Wait for it…', times: 3 },
     bough: { text: 'Stay low', times: 3 },
-    bowl: { text: 'A drink wins a heart back', times: 2 },
     star: { text: 'A star. Run right into it', times: 2 }
 });
 
 // Where each rosette hangs, by its letter in the trail's score (TRAIL_SCORES) and what stands there.
-const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High over the ramp', S: 'Off the top stair', P: { searock: 'Over the tide rocks', any: 'Over the stones' }, M: { vent: 'High over the vents', any: 'High over the mushrooms' },
+const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High over the ramp', S: 'Off the top stair', P: { searock: 'Over the tide rocks', column: 'Off the last column', any: 'Over the stones' }, M: { vent: 'High over the vents', any: 'High over the mushrooms' },
     '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
@@ -49,6 +48,7 @@ class GameUI {
         on('pauseRestartButton', () => game.startGame(game.runContext?.kind === 'practice' ? {practiceId:game.runContext.practiceId} : {}));
         on('soundButton', () => { game.audio.toggle(); this.updateSound(); });
         on('carryOnButton', () => game.carryOn());
+        on('easeButton', () => { game.selectedSpeedIndex = 0; Storage.write('barkour_difficulty', 'EASY'); this.updateSelection(); game.startGame(); });
         on('retryButton', () => game.startGame(game.runContext?.kind === 'practice' ? {retry:true,practiceId:game.runContext.practiceId} : {retry:true}));
         on('practiceButton', () => { if (game.lastFailure?.practiceId) game.startGame({practiceId:game.lastFailure.practiceId}); });
         on('fullTrailButton', () => game.startGame());
@@ -170,7 +170,10 @@ class GameUI {
             document.getElementById('trackChoices').appendChild(button);
             const ctx = button.querySelector('canvas').getContext('2d'); ctx.scale(.25, .25); ctx.translate(0, -155);
             game.background.draw(ctx, track, 0, 0);
-            Art.obstacle(ctx, track.types[0], 1240, 600, 160, 220);
+            // What only this trail has.
+            if (track.id === 'coast') TrailArt.obstacle(ctx, 'crabs', 1240, 600, 340, 240, { time: 0, seed: 1, settled: true, quiet: true, ago: Infinity });
+            else if (track.id === 'forest') { ctx.translate(1240, 600); ctx.scale(2.9, 2.9); TrailArt.mushroom(ctx, 0, 0, 110, { ready: true, time: 0, quiet: true }); }
+            else Art.obstacle(ctx, track.types[0], 1240, 600, 160, 220);
         });
     }
     // What has been done on a trail in a mode: the best record that still counts, and rosettes ever brought home.
@@ -351,17 +354,13 @@ class GameUI {
         if (this.running(g)) this.coach(g, run); else this.hint('');
         this.show('courseToast', false); this.show('hazardCue', false);
     }
-    // The line stands where the eye already is: in the open sky just ahead of the dog, above
-    // the tallest thing on the trail and the treats over it, and clear of the dog's own leap
-    // because the dog never leaves its column. Measured from the ground, so every screen agrees.
-    // On a phone the words are large beside the picture and would stand on the rosettes, so
-    // there the line lies on the ground, right under what it is about, where nothing ever hangs.
+    // It lies on the ground right under the dog, where the eye is and where nothing ever hangs.
     placeHint(g) {
         const view = g.camera, el = this.elements.runHint; if (!view || el.dataset.view === `${view.scale}:${view.groundScreenY}`) return;
-        const low = view.scale < .6, upright = low && g.portrait;
-        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead'); el.classList.toggle('low', low);
-        el.style.setProperty('--hint-x', `${Math.round(upright ? 14 : view.dogScreenX + 150 * view.scale)}px`);
-        el.style.setProperty('--hint-y', `${Math.round(low ? view.groundScreenY + (upright ? 24 : 6) : view.groundScreenY - 430 * view.scale)}px`); this.fitHint();
+        const phone = view.scale < .6, upright = phone && g.portrait;
+        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead', 'low');
+        el.style.setProperty('--hint-x', `${Math.round(upright ? 14 : view.dogScreenX + (phone ? 150 : -64) * view.scale)}px`);
+        el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY + (upright ? 24 : phone ? 6 : 22))}px`); this.fitHint();
     }
     // As wide as its longest line: words that wrap would leave the rest of the box empty.
     fitHint() {
@@ -382,7 +381,7 @@ class GameUI {
     running(g) { return g.state === 'PLAYING' || g.resumeIn > 0 && g.state !== 'PAUSED'; }
     coach(g, run) {
         this.placeHint(g);
-        if (g.resumeIn > 0) { run.resume = Math.max(run.resume || 0, g.resumeIn); return this.hint(String(Math.ceil(g.resumeIn)), 'ready', 1 - g.resumeIn / run.resume); }
+        if (g.resumeIn > 0) { run.resume = Math.max(run.resume || 0, g.resumeIn); return this.hint(run.resume > 1 ? String(Math.ceil(g.resumeIn)) : 'Ready…', 'ready', 1 - g.resumeIn / run.resume); }
         run.resume = 0;
         const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
         if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
@@ -394,8 +393,8 @@ class GameUI {
             // Praise makes way for the next thing after a moment, and a line that has been learned stays
             // away. A word on the last bump looks back, so it is short and never stands in front of what is coming.
             const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message, age = g.playTime - run.toastAt, free = tip && g.lastBumpFree && !g.forgivingExplorer;
-            const shows = tip ? !line && age < (free ? 1.9 : 1.5) : !line || g.toastPriority >= 80 && (!state || age < .9);
-            if (shows && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip ? `${free ? 'That one’s free.\n' : ''}${this.bumpWords().tip}` : g.toast; state = ''; }
+            const shows = tip ? age < .8 || !line && age < (free ? 1.9 : 1.5) : !line || g.toastPriority >= 80 && (!state || age < .9);
+            if (shows && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip ? free ? `That one’s free.\n${g.lastFailure.diagnosis === 'no-jump' ? 'Press to leap the next one.' : this.bumpWords().tip}` : this.bumpWords().tip : g.toast; state = ''; }
         }
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
         const since = g.playTime - run.rosetteAt; if (since < (state ? .9 : 1.7) && state !== 'now') { line = `Rosette ${g.souvenirs} of 3`; state = 'prize'; }
@@ -424,7 +423,6 @@ class GameUI {
             }
             for (const s of g.course.surfaces) if (!s.used) meet(s.climb ? 'ramp' : 'spring', s, s.worldX + (s.climb ? s.width / 2 : 0));
             for (const p of g.course.platforms) if (p.front) meet('step', p, p.worldStart);
-            if (!g.forgivingExplorer) for (const b of g.course.bowls) if (!b.reached) meet('bowl', b, b.worldX);
             for (const p of g.course.pickups) if (p.type === 'star' && !p.collected && !p.missed) meet('star', p, p.worldX);
             if (next && !known(next)) run.lesson = next;
         }
@@ -432,14 +430,14 @@ class GameUI {
     }
     lessonText(g, run, { kind, item, x, since }, speed) {
         const lesson = TRAIL_LESSONS[kind], dog = g.character;
-        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'Saved here';
         if (!lesson.wait) return lesson.text;
         // The press has been made: nothing more to say about this one.
         if (dog && (kind === 'ramp' || kind === 'spring' ? g.kickAt != null : (dog.isJumping || dog.planting > 0) && g.lastTakeoff?.distance > since)) return '';
         if (!item.press) return x - g.distance < speed ? lesson.text : '';
         // The picture and the touch take their time, so the line turns a twentieth of a second early.
-        const [from, to] = item.press, now = g.distance + speed * .05;
-        if (g.distance > to) return '';
+        // Down on the trail below a ledge the water has to be leapt from its bank, not from the ledge's end.
+        const [from, to] = item.pressLow && dog?.y > g.course.groundAt(g.distance) - 60 ? item.pressLow : item.press, now = g.distance + speed * .05;
+        if (g.distance > to - speed * .05) return ''; // nor does it say "now" when it is too late for a thumb
         if (now >= from) { run.cue = 'now'; return this.lessons.leap >= 1 ? 'Now!' : 'Press now!'; } // the first one says what to do
         run.cue = 'wait'; run.cuePart = Math.max(0, Math.min(1, (now - since) / Math.max(1, from - since)));
         if (item.needsKick) return `${GameUI.label(WIDE_THINGS[item.over] || TRAIL_THINGS[item.over] || 'a big one')}. Press ${kind === 'ramp' ? 'at the top of the ramp' : `just before the ${item.kind === 'vent' ? 'vent' : 'mushroom'}`}…`;
@@ -581,6 +579,7 @@ class GameUI {
         for (const id of ['starRow', 'rosetteHead', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
         document.getElementById('carryOnButton').classList.toggle('hidden', !(fitted && !finished && g.checkpoint));
+        document.getElementById('easeButton').classList.toggle('hidden', !(fitted && !finished && !g.checkpoint && g.selectedSpeedIndex > 0));
         document.getElementById('retryButton').classList.remove('primary-button');
         for (const id of ['lostHearts', 'resultCheer']) document.getElementById(id).classList.toggle('hidden', !(fitted && !finished));
         if (!fitted) return this.showOlderResult();

@@ -153,3 +153,53 @@ test('carrying on from the bowl keeps the bumps that led there', () => {
     assert.equal(game.state, 'GAME_OVER'); const { damage } = game; assert.ok(damage >= 3);
     game.carryOn(); assert.equal(game.damage, damage); assert.equal(game.carried, 1); assert.equal(game.distance, bowl.worldX); assert.equal(game.hearts, game.maxHearts);
 });
+
+test('lakes: the launch carries the dog over by itself, and on Trailblazer only with a kick', () => {
+    everywhere((track, mode, dog, name) => {
+        const { course } = gameFor(track, mode, dog), lakes = course.obstacles.filter(o => o.lake);
+        for (const lake of lakes) { assert.ok(lake.width > 300, `${name}: a lake ${lake.width} wide`); assert.equal(lake.launcher.needsKick, mode === 2); assert.equal(lake.launcher.over, lake.type); }
+        // Nobody can leap off too early and come down in it: from there on the press belongs to the ramp.
+        for (const lake of lakes.slice(0, 1)) for (const before of [1.25, .9, .6]) {
+            const game = gameFor(track, mode, dog), from = lake.launcher, lip = from.worldX + (from.climb ? from.width / 2 : -from.triggerRadius), speed = 60 * course.paceAt(lip), ramp = game.course.surfaces[course.surfaces.indexOf(from)];
+            game.distance = lip - speed * before; game.gameSpeed = game.baseSpeed = speed / 60;
+            for (const o of game.course.obstacles) if (o.worldX < game.distance + 60) o.passed = true; for (const s of game.course.surfaces) if (s.worldX < game.distance) s.used = true;
+            game.jump(); while (game.distance < lip + 20) game.updatePlaying(STEP); assert.ok(ramp.used, `${name}: pressed ${before} s before the top, the ramp still launches`);
+        }
+    });
+});
+
+test('a fall between two ledges: soft in Explorer, a splash and one heart after that, and a way back up', () => {
+    for (const track of [0, 1, 2, 3]) for (const mode of [0, 1, 2]) for (const dog of DOGS) {
+        const game = gameFor(track, mode, dog), { course } = game, [first, second] = course.platforms.filter(p => p.style !== 'step'), name = `${api.TRACKS[track].id}/${MODES[mode]}`;
+        game.distance = first.worldEnd - 120; game.gameSpeed = game.baseSpeed = course.paceAt(game.distance); game.character.y = game.character.previousY = game.character.groundY = first.y;
+        for (const o of course.obstacles) if (o.worldX < game.distance) o.passed = true; for (const s of course.surfaces) if (s.worldX < game.distance) s.used = true;
+        while (game.distance < second.worldStart + 60) game.updatePlaying(STEP);
+        assert.equal(game.damage, mode ? 1 : 0, name); if (mode) { assert.equal(game.hearts, 2); assert.equal(game.lastFailure.diagnosis, 'no-jump', `${name}: nothing was pressed`); }
+        // From under the ledge a leap goes up through it and lands on top.
+        const landing = course.platforms.find(p => p.style !== 'step' && p.worldStart > first.worldEnd && p.worldEnd > game.distance + 500) || null; if (!landing) continue;
+        while (game.character.isJumping || game.stunned > 0) game.updatePlaying(STEP); if (landing.worldEnd - game.distance < 480) continue;
+        game.jump(); let top = Infinity; for (let i = 0; i < 170; i++) { const up = game.character.velocityY; game.updatePlaying(STEP); if (!game.character.isJumping && up < -60 && top < Infinity) assert.fail(`${name}: stopped dead on the way up`); if (game.character.isJumping) top = Math.min(top, game.character.y); }
+        assert.ok(top < landing.y, name);
+    }
+});
+
+test('ten clean leaps in a row bring a lost heart back, in the modes that count them', () => {
+    for (const mode of [0, 1]) {
+        const game = gameFor(0, mode, 0); game.hearts = 2; for (let i = 0; i < 9; i++) game.cleared({ gap: true }); assert.equal(game.hearts, 2);
+        game.cleared({ gap: true }); assert.equal(game.hearts, mode ? 3 : 2); assert.equal(game.cheer.words, mode ? 'A heart back!' : 'Ten in a row!'); game.cleared({ gap: true }); assert.equal(game.hearts, mode ? 3 : 2);
+    }
+});
+
+test('the picture moves as evenly as the clock, at any frame rate', () => {
+    const even = (times, rate) => {
+        const game = gameFor(0, 1, 0), seen = []; game.audio.update = () => {}; game.course.obstacles = []; let last = 0;
+        for (const at of times) { game.update(game.evenly(at - last)); last = at; seen.push(game.viewDistance - game.behind()); }
+        const steps = seen.slice(61).map((x, i) => x - seen[60 + i]), mean = steps.reduce((a, b) => a + b) / steps.length;
+        return Math.max(...steps.map(s => Math.abs(s - mean))) / mean;
+    };
+    const clock = (rate, round = x => x) => Array.from({ length: 240 }, (_, i) => round((i + 1) * 1000 / rate));
+    for (const rate of [60, 90, 120, 144]) assert.ok(even(clock(rate)) < .03, `${rate} a second`);
+    for (const rate of [60, 120]) assert.ok(even(clock(rate, Math.round)) < .03, `${rate} a second on a clock of whole milliseconds`);
+    // What was rounded is not lost: a minute on such a clock is a minute.
+    const game = gameFor(0, 1, 0); let sum = 0, last = 0; for (let i = 1; i <= 3600; i++) { const at = Math.round(i * 1000 / 59.94); sum += game.evenly(at - last); last = at; } assert.ok(Math.abs(sum - last) < 20);
+});

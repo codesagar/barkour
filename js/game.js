@@ -158,7 +158,8 @@ class Game {
     // later means carrying on from here instead of from the gate.
     reachBowl(bowl) {
         bowl.reached = true;
-        if (!this.forgivingExplorer && this.hearts < this.maxHearts) this.hearts++;
+        const thirsty = !this.forgivingExplorer && this.hearts < this.maxHearts; if (thirsty) this.hearts++;
+        if (!this.forgivingExplorer) this.notify(thirsty ? 'A heart back. Saved here.' : 'Saved here.', { priority: 80, duration: 1.5 });
         this.audio.play('drink'); this.splashes?.(this.character.x + 40, this.character.groundY, 'bowl');
         this.checkpoint = Object.freeze({ distance: bowl.worldX, wallTime: this.wallTime, carried: this.carried,
             ...Object.fromEntries(['playTime','score','treats','mainTreats','souvenirs','smashes','jumps','damage','sectionScores','sectionIndex','sectionStartScore','bestStreak'].map(key => [key, Array.isArray(this[key]) ? [...this[key]] : this[key]])),

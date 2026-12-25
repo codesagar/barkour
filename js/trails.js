@@ -36,7 +36,7 @@ const TRAIL_LAYOUT_REVISION = 5;
 //   kick   how long before the top of a ramp a press still counts as a kick
 const TRAIL_MODES = Object.freeze({
     EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.42, .30], roll: .24, land: 1.00, kick: .6, step: 1, steps: 124, hearts: 3 }),
-    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .25], roll: .28, land: .74, kick: .48, step: 2, steps: 134, hearts: 3 }),
+    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .26], roll: .28, land: .74, kick: .48, step: 2, steps: 134, hearts: 3 }),
     HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], roll: .30, land: .56, kick: .38, step: 3, steps: 142, hearts: 3 })
 });
 
@@ -299,7 +299,7 @@ const FittedCourse = {
                     item.until = item.hits.at(-1)[1]; items.push(item); t = item.until + 1.5;
                 } else {
                     // One tall, one wide: the same leap, asked two ways.
-                    if (item.first) { item.room += .1; item.grown = .5; tall++; } // the first of all is low, with time to find the button
+                    if (item.first) { item.room += mode.step > 1 ? .1 : .04; item.grown = .5; tall++; } // the first of all is low, with time to find the button
                     else item.grown = tall++ % 2 ? .6 + .35 * p : .86 + .14 * p;
                     // How far the dog has got its breath back since the last leap decides how high this one goes.
                     item.breath = this.body ? DogBody.momentum(this.body, Math.max(DogBody.LEAP.plantTired, t - air / 2 - landed)) : 1; landed = t + air / 2;

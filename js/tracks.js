@@ -16,7 +16,7 @@ const TRACKS = [
       description: 'Wander beneath the redwoods, where sunbeams find the trail and the mushrooms grow a little too big.',
       length: 20800, seed: 84, accent: '#53754B', sky: ['#759F92', '#DCE2B0'], ground: ['#B9B17F', '#828964'],
       hills: ['#95AD8C', '#6E967C', '#4C7867'], types: ['log', 'mushroom', 'stump'], icon: '04', courseVersion: 3 },
-    { id: 'ember', name: 'Ember Ridge', region: 'ONE LAST ADVENTURE', tag: 'Obsidian & glowing crystals',
+    { id: 'ember', name: 'Ember Ridge', region: 'WHERE THE GROUND GLOWS', tag: 'Obsidian & glowing crystals',
       description: 'A twilight sprint over ancient volcanic stone. Follow the fireflies and bring this adventure home.',
       length: 22200, seed: 105, accent: '#BD726F', sky: ['#373952', '#BA8787'], ground: ['#706778', '#48495E'],
       hills: ['#817487', '#625B77', '#474961'], types: ['crystal', 'basalt', 'emberstone'], icon: '05', courseVersion: 3 }
