@@ -121,7 +121,7 @@ class Game {
         this.powers = { shield: 0, magnet: 0, star: 0 };
         this.invulnerable = 0; this.combo = 0; this.comboTime = 0; this.multiplier = 1;
         this.flow = { phrase: 0, total: 0, idle: 0, lastEvent: '' };
-        this.toast = ''; this.toastTime = 0; this.toastPriority = 0; this.teachingTime = 0; this.effects = []; this.fractures = []; this.shake = 0; this.milestone = 0; this.cameraGroundFraction = null;
+        this.toast = ''; this.toastTime = 0; this.toastPriority = 0; this.teachingTime = 0; this.effects = []; this.fractures = []; this.grains = null; this.shake = 0; this.milestone = 0; this.cameraGroundFraction = null;
         this.countdown = retry ? .6 : 2.4; this.state = 'COUNTDOWN'; this.result = null; this.finishPhoto = null; this.persistence = { recordSaved: null, photoSaved: null };
         this.knocked = []; this.kickAt = null; this.pressedAt = -Infinity; this.streak = 0; this.bestStreak = 0; this.checkpoint = null; this.carried = 0;
         if (carryOn) this.restore(carryOn);
@@ -241,7 +241,7 @@ class Game {
     updatePlaying(dt) {
         this.playTime += dt;
         this.character.reducedMotion = this.reducedMotion || this.lowQuality;
-        this.character.terrainColor = this.course.track.ground[0] + '99';
+        this.character.terrainColor = (this.course.fitted && this.hourLight?.() || this.course.track).ground[0] + (this.course.fitted ? '' : '99');
         this.background.reducedMotion = this.reducedMotion;
         this.background.lowQuality = this.lowQuality;
         this.course.update(dt, this.distance, this.playTime);
@@ -335,7 +335,7 @@ class Game {
                 else if (surface.kind === 'pipeline') this.notify('Pipeline flyover! Run the first pipe, then leap the gap.');
                 else if (!this.course.recovery) this.notify(surface.kind === 'canopy' ? 'Into the canopy! Leap near the branch edge.' : this.firstCleared ? 'Up we go!' : 'Lift off! Grounded paws trigger the spring.', { priority: 60, duration: 1.8 });
                 if (surface.beatId === this.course.beats?.[0].id) this.firstCleared = true;
-                this.burst(this.character.x, this.character.groundY - 5, this.course.track.ground[0], 12);
+                if (this.course.fitted) this.launchBurst?.(surface, kicked); else this.burst(this.character.x, this.character.groundY - 5, this.course.track.ground[0], 12);
             }
         }
         this.background.update(travel, dt);
@@ -422,7 +422,7 @@ class Game {
         this.audio.play(o.gap ? 'splash' : o.over ? 'rustle' : 'hit', o.type);
         this.damage++; if (!this.forgivingExplorer && !o.tutorial) this.hearts--;
         this.flow.phrase = 0; this.flow.idle = 0; this.combo = 0; this.multiplier = 1; this.comboTime = 0;
-        if (o.gap || o.over) this.splashes?.(this.character.x + 20, this.character.groundY, o.gap ? o.type : 'leaves');
+        if (o.gap || o.over) this.splashes?.(this.character.x + 20, this.character.groundY, o.gap ? o.type : o.step ? 'edge' : 'leaves');
         if (this.hearts <= 0) { this.audio.stop?.(); this.audio.play('hit'); this.state = this.runContext?.kind === 'practice' ? 'PRACTICE_GAME_OVER' : 'GAME_OVER'; this.ui?.syncState(); }
         else this.notify(this.lastFailure.message, true);
     }
@@ -642,6 +642,7 @@ class Game {
             life: .4 + Math.random() * .3, maxLife: .7, color });
     }
     updateEffects(dt, travel = 0) {
+        this.updateGround?.(dt, travel);
         this.knocked = (this.knocked || []).filter(k => {
             k.age += dt; k.x += k.vx * dt - travel; k.vy += 1500 * dt; k.y += k.vy * dt; k.angle += k.spin * dt;
             if (k.y > k.floor) { k.y = k.floor; k.vy *= -.38; k.vx *= .72; k.spin *= .6; }
@@ -684,6 +685,7 @@ class Game {
         this.viewWidth = viewWidth; this.background.viewWidth = viewWidth;
         this.background.reducedMotion = this.reducedMotion; this.background.lowQuality = this.lowQuality;
         this.background.recovery = this.state !== 'START' && Boolean(this.course?.recovery);
+        this.background.daylight = this.state === 'START' || Boolean(this.course?.fitted);
         this.background.journeyProgress = this.course ? Math.min(1, at / this.course.length) : 0;
         if (this.state === 'START') {
             ctx.fillStyle=TRACKS[this.selectedTrackIndex].ground[1];ctx.fillRect(0,-2000,2000,viewHeight+3000);
@@ -701,13 +703,15 @@ class Game {
         if (!this.course) return;
         ctx.save();
         // Impacts stay local: the stage and ground never shake.
-        ctx.fillStyle=this.course.track.sky[0]; ctx.fillRect(0,-2000,viewWidth,2600);
-        ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
+        if (!this.course.fitted) {
+            ctx.fillStyle=this.course.track.sky[0]; ctx.fillRect(0,-2000,viewWidth,2600);
+            ctx.fillStyle=this.course.track.ground[1]; ctx.fillRect(0,600,viewWidth,Math.max(2000,viewHeight));
+        }
         this.background.draw(ctx);
         const fitted = this.course.fitted && typeof TrailArt !== 'undefined', quiet = this.reducedMotion || this.lowQuality;
         const ago = at => at === undefined ? Infinity : this.playTime - at;
         Art.destinationEvent?.(ctx, this.course, at, this.playTime, this.viewWidth, this.reducedMotion || this.lowQuality);
-        Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id);
+        Art.terrain?.(ctx, this.course, at, this.viewWidth, this.course.track.id, this.background.light);
         this.drawFinish(ctx);
         if (fitted) {
             for (const bowl of this.course.bowls) { const x = this.course.screenX(bowl.worldX, at); if (x > -120 && x < viewWidth + 120) TrailArt.bowl(ctx, x + 40, this.course.groundAt(bowl.worldX), { reached: bowl.reached, time: this.playTime, track: this.course.track.id, quiet }); }
@@ -772,7 +776,8 @@ class Game {
             const x = this.course.screenX(pickup.worldX, at);
             if (pickup.collected || x < -50 || x > this.viewWidth + 60) continue;
             const bob = this.reducedMotion ? 0 : Math.sin(this.playTime * 3 + pickup.worldX / 100) * 3;
-            if (pickup.type === 'treat') {
+            if (pickup.type === 'treat' && fitted) Art.treat(ctx, x, pickup.y + bob);
+            else if (pickup.type === 'treat') {
                 Art.ellipse(ctx, x, pickup.y + bob, 22, 22, '#D59E4666');
                 Art.ellipse(ctx, x, pickup.y + bob - 1, 19, 19, '#F1CB75');
                 Art.bone(ctx, x, pickup.y + bob - 1, 15);
@@ -787,15 +792,18 @@ class Game {
             const bubble = this.character.getBubble(), color = this.powers.star ? '#FFF0A0' : '#8EE0E8';
             ctx.save(); ctx.globalAlpha = .65; ctx.strokeStyle = color; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(bubble.x, bubble.y + dogY - this.character.y, bubble.rx, bubble.ry, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = .12;
-            ctx.fillStyle = color; ctx.fill(); ctx.restore();
+            // Today's trails keep the ring and leave out the pale fill: nothing lies over the picture.
+            ctx.fillStyle = color; if (!fitted) ctx.fill(); ctx.restore();
         }
         if (this.powers.star && !this.reducedMotion) {
             const focus = this.character.getFocusPoint(), back = this.character.getBubble().rx + 5; focus.y += dogY - this.character.y;
             for (let i = 0; i < 6; i++) Art.star(ctx, focus.x - back - i * 17, focus.y + 18 + Math.sin(this.playTime * 7 + i) * 30, 3 + i % 3, '#FFE9A0');
         }
+        this.drawGround?.(ctx, false);
         ctx.save();
         if (this.invulnerable > 0 && !this.reducedMotion && !this.course.fitted) ctx.globalAlpha = .6 + Math.sin(this.playTime * 25) * .25;
         this.character.draw(ctx, alpha); ctx.restore();
+        this.drawGround?.(ctx, true);
         if (fitted) for (const o of this.course.obstacles) if (o.over) { const x = this.course.screenX(o.worldX, at); if (x > -400 && x < viewWidth + 400) TrailArt.over(ctx, o.type, x, o.baseY, o.width, o.over, { layer: 'front', time: this.playTime, seed: o.seed, ago: ago(o.brushed), quiet }); }
         for (const p of this.effects) {
             ctx.save(); ctx.globalAlpha = Math.min(1, p.life / Math.min(.3, p.maxLife));
@@ -812,4 +820,5 @@ class Game {
         Art.finishGate?.(ctx,x,600,this.course.track.accent);
     }
 }
+if (typeof TrailEffects !== 'undefined') TrailEffects.install(Game);
 window.addEventListener('load', () => { window.barkourGame = new Game(); });

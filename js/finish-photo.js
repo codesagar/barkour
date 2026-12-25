@@ -52,6 +52,8 @@ class FinishPhoto {
         ctx.scale(scale,scale);ctx.translate(0,ground-600);
         const background=new Background(canvas);background.lowQuality=true;background.skyTop=600-ground;
         background.recovery=recovery;background.journeyProgress=1;
+        // Photos of today's trails show the evening the dog ran home in. Earlier ones keep their light.
+        background.daylight=/-recovery-5$/.test(photo.courseLayoutId || '');background.viewWidth=worldWidth;
         background.draw(ctx,track,photo.distance,0);
         const pawX=worldWidth/2+(presentation.pawRoot.x-presentation.focusPoint.x)*sourceScale;
         // The postcard uses the same GOOD DOG gate as the live crossing. The
