@@ -2,7 +2,7 @@
 // the top, the one line of help at the bottom, and the cards for pausing, stopping and coming home.
 
 // How the three modes differ, in one plain line each.
-const MODE_LINES = Object.freeze({ EASY: 'Easy timing. You can’t lose.', MEDIUM: 'Three hearts. More leaps in a row.', HARD: 'Tight timing. One leap needs a kick.' });
+const MODE_LINES = Object.freeze({ EASY: 'You can’t lose. The ramps do the big flights.', MEDIUM: 'Three hearts. Water under the high ledges.', HARD: 'Fast. Big flights need a perfectly timed press.' });
 
 // One short line the first few times something is met, then never again. `times` is how many
 // good meetings it takes; a bump counts for less, so whoever needs the line keeps it longer.
@@ -18,18 +18,28 @@ const TRAIL_LESSONS = Object.freeze({
     star: { text: 'A star. Run right into it', times: 2 }
 });
 
+// Where each rosette hangs, by its letter in the trail's score (TRAIL_SCORES) and what stands there.
+const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High over the ramp', S: 'Off the top stair', P: { searock: 'Over the tide rocks', any: 'Over the stones' }, M: { vent: 'High over the vents', any: 'High over the mushrooms' },
+    '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
-const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
-    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank' });
+const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a stack of hay', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowdrift', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a pile of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'a mound of cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
+    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank',
+    mesquite: 'a low mesquite branch', snowbough: 'a low snowy branch', driftarch: 'a driftwood arch', bough: 'a low branch', stonearch: 'a low stone arch' });
+// Two rolling as one, and water too wide for a leap, which only a ramp or a mushroom gets a dog across.
+const TWIN_THINGS = Object.freeze({ tumbleweed: 'two tumbleweeds', snowball: 'two snowballs' }), WIDE_THINGS = Object.freeze({ wash: 'a lake', melt: 'an icy lake', tide: 'a lagoon', brook: 'a wide pool', fissure: 'a wide glow' });
+const MANY_THINGS = new Set(['the beach posts', 'the crabs', ...Object.values(TWIN_THINGS)]);
 
 class GameUI {
+    // An obstacle in words, and the start of a sentence made from them: "Beach posts".
+    static thing(o) { return o?.twin && TWIN_THINGS[o.type] || TRAIL_THINGS[o?.type]; }
+    static label(words) { const bare = words.replace(/^the /, ''); return bare[0].toUpperCase() + bare.slice(1); }
     constructor(game) {
         this.game = game;
         this.elements = {};
         for (const id of ['stage','adventureMenu','loadingScreen','gameHUD','powerHUD','courseToast','countdown','runHint',
             'runHintText','runHintRing','hazardCue','resultPanel','resultCard','pausePanel','recordsPanel','optionsPanel','playButton','pauseButton','soundButton','hudHearts','hudAct','hudRosettes','hudTreats','hudTreatCount',
-            'hudPower','hudPowerFill','progressFill','progressBar','progressPaw','progressBowl','soundStatus','destinationRegion','destinationName','destinationTag','trailTally'])
+            'hudPower','hudPowerFill','progressFill','progressBar','progressPaw','progressBowl','destinationRegion','destinationName','destinationTag','trailTally'])
             this.elements[id] = document.getElementById(id);
         this.buildChoices();
         const on = (id, callback) => document.getElementById(id).addEventListener('click', () => callback());
@@ -149,8 +159,7 @@ class GameUI {
         });
         game.speedOptions.forEach((key, index) => {
             const button = document.createElement('button'); button.className = 'difficulty-choice';
-            button.innerHTML = `<b>${CONFIG.DIFFICULTY[key].LABEL}</b><small>${MODE_LINES[key]}</small>`;
-            button.setAttribute('aria-label', `${CONFIG.DIFFICULTY[key].LABEL}. ${MODE_LINES[key]}`);
+            button.innerHTML = `<b>${CONFIG.DIFFICULTY[key].LABEL}</b><small></small>`;
             button.addEventListener('click', () => { game.selectedSpeedIndex = index; Storage.write('barkour_difficulty', key); this.updateSelection(); });
             document.getElementById('difficultyChoices').appendChild(button);
         });
@@ -194,6 +203,9 @@ class GameUI {
     say(line) { return this.touch ? line.replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap') : line; }
     sayControls() {
         const first = !this.known; document.querySelector('.app-footer .keys').classList.toggle('hidden', this.touch);
+        document.querySelectorAll('.difficulty-choice').forEach((button, i) => {
+            const key = this.game.speedOptions[i], line = this.say(MODE_LINES[key]); button.lastElementChild.textContent = line; button.setAttribute('aria-label', `${CONFIG.DIFFICULTY[key].LABEL}. ${line}`);
+        });
         document.getElementById('controlHint').textContent = this.touch ? first ? 'Tap the screen and your dog leaps.' : 'Tap the screen to leap.' : first ? 'Press Space or click, and your dog leaps.' : 'Press Space or click to leap.';
     }
     // Little prints of the latest finish on each trail, one at a time so that the title never stutters.
@@ -232,8 +244,7 @@ class GameUI {
         this.elements.stage.classList.toggle('night-theme', track.id === 'ember');
     }
     updateSound() {
-        this.text('soundStatus', this.game.audio.enabled ? 'On' : 'Off');
-        this.elements.soundButton.setAttribute('aria-pressed', this.game.audio.enabled);
+        this.elements.soundButton.checked = this.game.audio.enabled;
     }
     syncState() {
         const state = this.game.state, ended = this.ended(state), waiting = this.comingHome();
@@ -283,7 +294,7 @@ class GameUI {
     }
     startHUD(g) {
         // What this strip has already shown, and what the player has met, for one run.
-        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false };
+        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false, souvenirs: g.souvenirs, rosetteAt: -9 };
         this.hadRosettes = g.course.fitted && g.runContext ? Storage.getRosettes(g.course.track.id, g.runContext.difficulty, g.course.layoutId) : [false, false, false];
         this.lessons = Storage.getLessons();
         const bowl = g.course.bowls?.[0]; this.show('progressBowl', Boolean(bowl));
@@ -312,7 +323,7 @@ class GameUI {
             [...el.hudRosettes.children].forEach((canvas, slot) => {
                 const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 56, 56);
                 GameUI.rosette(ctx, 28, 28, 25, g.course.track.id, found[slot] ? 'found' : this.hadRosettes[slot] ? 'before' : 'missing');
-                if (found[slot] && before[slot] === 'false') this.bounce(canvas, 1.7);
+                if (found[slot] && before[slot] === 'false') { this.bounce(canvas, 1.7); canvas.classList.add('lit'); setTimeout(() => canvas.classList.remove('lit'), 1900); } // for as long as the line names it
             });
             el.hudRosettes.setAttribute('aria-label', `${found.filter(Boolean).length} of 3 rosettes`);
         }
@@ -343,16 +354,28 @@ class GameUI {
     // The line stands where the eye already is: in the open sky just ahead of the dog, above
     // the tallest thing on the trail and the treats over it, and clear of the dog's own leap
     // because the dog never leaves its column. Measured from the ground, so every screen agrees.
+    // On a phone the words are large beside the picture and would stand on the rosettes, so
+    // there the line lies on the ground, right under what it is about, where nothing ever hangs.
     placeHint(g) {
         const view = g.camera, el = this.elements.runHint; if (!view || el.dataset.view === `${view.scale}:${view.groundScreenY}`) return;
-        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead');
-        el.style.setProperty('--hint-x', `${Math.round(view.dogScreenX + 150 * view.scale)}px`); el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY - 430 * view.scale)}px`);
+        const low = view.scale < .6, upright = low && g.portrait;
+        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead'); el.classList.toggle('low', low);
+        el.style.setProperty('--hint-x', `${Math.round(upright ? 14 : view.dogScreenX + 150 * view.scale)}px`);
+        el.style.setProperty('--hint-y', `${Math.round(low ? view.groundScreenY + (upright ? 24 : 6) : view.groundScreenY - 430 * view.scale)}px`); this.fitHint();
+    }
+    // As wide as its longest line: words that wrap would leave the rest of the box empty.
+    fitHint() {
+        const words = this.elements.runHintText; if (!words?.firstChild || !document.createRange) return; words.style.width = '';
+        const range = document.createRange(); range.selectNodeContents(words); const lines = [...range.getClientRects()];
+        if (lines.length > 1) words.style.width = `${Math.ceil(Math.max(...lines.map(line => line.width))) + 1}px`;
     }
     // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment
     // comes), 'now', 'ready' (the same ring, counting down after a pause) or nothing.
     hint(text, state = '', part = 0) {
-        const el = this.elements; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
-        if (el.runHint.dataset.state !== state) { el.runHint.dataset.state = state; if (state === 'now') this.bounce(el.runHint, 1.22); }
+        const el = this.elements, fresh = text && el.runHintText.textContent !== text; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
+        const turned = el.runHint.dataset.state !== state; if (turned) el.runHint.dataset.state = state;
+        if (fresh) this.fitHint();
+        if (turned) { if (state === 'now' || state === 'prize') this.bounce(el.runHint, 1.22); }
         if (state === 'wait' || state === 'ready') el.runHintRing.style.setProperty('--part', part.toFixed(3));
     }
     // Playing, or about to: after a pause the picture stands still for `game.resumeIn` seconds.
@@ -364,21 +387,28 @@ class GameUI {
         const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
         if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
         run.toast = g.toast; run.toastLeft = g.toastTime;
-        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
-            // What has just happened comes before what is next, and a line that has been learned stays away.
-            // Praise makes way after a moment; what to do better next time stays up.
-            const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message;
-            if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip && g.lastBumpFree && !g.forgivingExplorer ? `That one’s free.\n${g.toast}` : g.toast; state = ''; }
+        if (g.souvenirs > run.souvenirs) run.rosetteAt = g.playTime;
+        run.souvenirs = g.souvenirs;
+        const prize = / found$/.test(g.toast); // the line counts rosettes itself, by the one name they have
+        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !prize && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
+            // Praise makes way for the next thing after a moment, and a line that has been learned stays
+            // away. A word on the last bump looks back, so it is short and never stands in front of what is coming.
+            const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message, age = g.playTime - run.toastAt, free = tip && g.lastBumpFree && !g.forgivingExplorer;
+            const shows = tip ? !line && age < (free ? 1.9 : 1.5) : !line || g.toastPriority >= 80 && (!state || age < .9);
+            if (shows && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip ? `${free ? 'That one’s free.\n' : ''}${this.bumpWords().tip}` : g.toast; state = ''; }
         }
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
-        // The word the later modes use, said the first few times it happens.
-        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'What a kick!';
+        const since = g.playTime - run.rosetteAt; if (since < (state ? .9 : 1.7) && state !== 'now') { line = `Rosette ${g.souvenirs} of 3`; state = 'prize'; }
+        // Said the first few times, so that a press at the top of a ramp is known for what it was.
+        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'Perfect timing!';
         this.hint(this.say(line), state, run.cuePart);
     }
     // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
     // 'wait' or press 'now', and in run.cuePart how much of the wait is over.
     lessonLine(g, run) {
-        const known = kind => (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, speed = g.gameSpeed * 60;
+        const known = ({ kind, item }) => !item.needsKick && (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, // a flight that only a timed press makes is called every time
+            launched = o => !o.press && g.course.surfaces.some(s => s.beatId && s.beatId === o.beatId), // flown over, not leapt
+            speed = g.gameSpeed * 60;
         const over = ({ item, x }) => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || x < g.distance - 30;
         run.cue = '';
         if (run.lesson && over(run.lesson)) {
@@ -388,7 +418,7 @@ class GameUI {
         }
         if (!run.lesson) {
             let next = null; const meet = (kind, item, x) => { const ahead = (x - g.distance) / speed; if (ahead > .1 && ahead < 2 && (!next || x < next.x)) next = { kind, item, x, bumps: g.damage, since: g.distance }; };
-            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.smash) {
+            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.smash && !launched(o)) {
                 if (!o.crossing) meet(o.over ? 'bough' : 'leap', o, o.meetX);
                 else if (o.press) meet('step', o, o.meetX + o.width / 2); // the last leap of a crossing, back to dry land
             }
@@ -396,13 +426,13 @@ class GameUI {
             for (const p of g.course.platforms) if (p.front) meet('step', p, p.worldStart);
             if (!g.forgivingExplorer) for (const b of g.course.bowls) if (!b.reached) meet('bowl', b, b.worldX);
             for (const p of g.course.pickups) if (p.type === 'star' && !p.collected && !p.missed) meet('star', p, p.worldX);
-            if (next && !known(next.kind)) run.lesson = next;
+            if (next && !known(next)) run.lesson = next;
         }
         return run.lesson ? this.lessonText(g, run, run.lesson, speed) : '';
     }
     lessonText(g, run, { kind, item, x, since }, speed) {
         const lesson = TRAIL_LESSONS[kind], dog = g.character;
-        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'You can carry on from here';
+        if (kind === 'bowl' && g.hearts >= g.maxHearts) return 'Saved here';
         if (!lesson.wait) return lesson.text;
         // The press has been made: nothing more to say about this one.
         if (dog && (kind === 'ramp' || kind === 'spring' ? g.kickAt != null : (dog.isJumping || dog.planting > 0) && g.lastTakeoff?.distance > since)) return '';
@@ -412,8 +442,9 @@ class GameUI {
         if (g.distance > to) return '';
         if (now >= from) { run.cue = 'now'; return this.lessons.leap >= 1 ? 'Now!' : 'Press now!'; } // the first one says what to do
         run.cue = 'wait'; run.cuePart = Math.max(0, Math.min(1, (now - since) / Math.max(1, from - since)));
-        const thing = TRAIL_THINGS[kind === 'leap' ? item.type : kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind]?.replace('the ', '');
-        return thing ? `${thing[0].toUpperCase()}${thing.slice(1)}. ${lesson.wait}` : lesson.wait;
+        if (item.needsKick) return `${GameUI.label(WIDE_THINGS[item.over] || TRAIL_THINGS[item.over] || 'a big one')}. Press ${kind === 'ramp' ? 'at the top of the ramp' : `just before the ${item.kind === 'vent' ? 'vent' : 'mushroom'}`}…`;
+        const thing = kind === 'leap' ? GameUI.thing(item) : TRAIL_THINGS[kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind];
+        return thing ? `${GameUI.label(thing)}. ${lesson.wait}` : lesson.wait;
     }
     // ---- Older layouts keep their own wording and, on an upright phone, their warning box.
     updateOlderRun(g) {
@@ -494,11 +525,11 @@ class GameUI {
         if (g.carried) add(80, 'carried', `${name} set off again from the water bowl and made it home.`);
         if (ledges.length && crossed >= ledges.length) add(74, 'ledges', `${course.beatById[ledges[0].beatId].name}, end to end, without touching the ground.`);
         const giant = course.obstacles.find(o => o.giant && o.passed && !o.hit); if (giant && course.surfaces.some(s => s.kicked && s.beatId === giant.beatId)) add(72, 'giant', `${name} flew right over ${TRAIL_THINGS[giant.type]}.`);
-        if (kicks > 1) add(70, 'kicks', `${count(kicks)} perfectly timed kicks, high over the trail.`);
+        if (kicks > 1) add(70, 'kicks', `${count(kicks)} perfectly timed launches, high over the trail.`);
         if (g.bestStreak >= 7) add(60 + Math.min(12, g.bestStreak - 7), 'streak', `${count(g.bestStreak)} in a row without a stumble.`);
-        if (whisker && TRAIL_THINGS[whisker.type]) add(58, 'whisker', `${name} cleared ${TRAIL_THINGS[whisker.type]} by a whisker.`);
+        if (whisker && GameUI.thing(whisker)) add(58, 'whisker', `${name} cleared ${GameUI.thing(whisker)} by a whisker.`);
         if (g.smashes >= 3) add(52, 'smash', { texas: 'You sent the tumbleweeds tumbling.', alpine: 'You burst through the powder.', coast: 'You scattered the driftwood.', forest: 'You bounded through the fallen branches.', ember: 'You broke through the crystal glow.' }[course.track.id]);
-        if (kicks === 1) add(50, 'kick', 'One perfectly timed kick, high over the trail.');
+        if (kicks === 1) add(50, 'kick', 'One perfectly timed launch, high over the trail.');
         if (g.souvenirs) add(45, 'some', g.souvenirs === 1 ? 'One rosette came home.' : 'Two rosettes came home.');
         if (g.damage >= 6) add(35, 'bumps', `Bumps and all, ${name} never stopped running.`);
         add(10, 'home', `${name} made it home.`);
@@ -506,12 +537,31 @@ class GameUI {
         const pick = say[0].kind === this.lastStory && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
         return pick.text;
     }
-    // Which thing it was, and what to do about it next time.
-    failureTip() {
-        const g = this.game, tip = g.lastFailure?.message, thing = TRAIL_THINGS[g.lastFailure?.obstacleId], name = g.character.asset.displayName || g.character.asset.assetId;
-        if (!tip) return 'Another go?';
-        return /^(a|the) /.test(thing || '') && /\bit\b|^A touch/.test(tip) ? `${name} met ${thing}. ${tip}` : tip;
+    // The last bump in words, from what the game found out about it: `tip` looks back in a glance
+    // while the dog runs on, `card` says what happened and what to do next time.
+    bumpWords() {
+        const g = this.game, f = g.lastFailure, course = g.course; if (!f) return null;
+        const name = g.character.asset.displayName || g.character.asset.assetId, here = item => item.beatId === f.beatId;
+        const o = course.obstacles.find(item => here(item) && item.type === f.obstacleId && item.hit) || course.obstacles.find(item => here(item) && item.type === f.obstacleId);
+        const say = (tip, card) => ({ tip, card: `${name} ${card}` }), late = f.diagnosis === 'late-takeoff', early = f.diagnosis === 'early-takeoff';
+        const missed = late ? 'Too late that time.' : early ? 'Too early that time.' : 'That one needed a press.';
+        // What only a launch gets over: a giant, or water too wide for a leap.
+        const launch = course.surfaces.find(s => here(s) && (o?.giant || s.over && s.over === f.obstacleId)), wide = o?.gap && WIDE_THINGS[f.obstacleId];
+        if (launch) {
+            const from = launch.climb ? 'the ramp' : launch.kind === 'vent' ? 'the vent' : 'the mushroom', big = wide || TRAIL_THINGS[f.obstacleId] || 'the big one';
+            if (!launch.used) return say(`You needed ${from} there.`, `missed ${from}. Stay down and run ${launch.climb ? 'up' : 'onto'} it.`);
+            if (f.diagnosis === 'needs-kick' || launch.needsKick) return say(launch.climb ? 'That one needed a press at the top.' : `That one needed a press just before ${from}.`, `didn’t quite clear ${big}. Press ${launch.climb ? 'right at the top of the ramp' : `just before ${from}`}.`);
+        }
+        const stone = o?.crossing || course.platforms.some(p => here(p) && p.stone && p.kind === f.obstacleId);
+        if (stone) return say(missed, `missed a stone. ${late ? 'Press a little sooner.' : early ? 'Press a little later.' : 'Press once for each stone.'}`);
+        if (o?.gap) return say(missed, `${f.obstacleId === 'fissure' ? 'stepped on the glowing ground' : `splashed into the ${(TRAIL_THINGS[f.obstacleId] || 'water').replace(/^a /, '')}`}. ${late ? 'Press a little sooner.' : early ? 'Press a little later.' : 'Press just before the edge.'}`);
+        if (f.diagnosis === 'should-stay-low') return say('No leap needed there.', `leapt into ${TRAIL_THINGS[f.obstacleId] || 'a low branch'}. Stay down and run under it.`);
+        if (course.platforms.some(p => here(p) && p.kind === f.obstacleId)) return say(missed, `bumped the step. ${late ? 'Press a little sooner.' : early ? 'Let it come a little closer.' : 'Press once to leap up.'}`);
+        const thing = GameUI.thing(o) || TRAIL_THINGS[f.obstacleId]; if (!thing) return { tip: f.message, card: f.message };
+        const it = MANY_THINGS.has(thing) ? 'them' : 'it';
+        return say(missed, late ? `bumped ${thing}. Press a little sooner.` : early ? `came down on ${thing}. Let ${it} come a little closer.` : `ran into ${thing}. Press once to leap over ${it}.`);
     }
+    failureTip() { return this.bumpWords()?.card || 'Another go?'; }
     // Developed a little ahead of the card, so that it slides up without a hitch.
     prepareResult() {
         const g = this.game; if (!g.finishPhoto || this.developed === g.finishPhoto) return;
@@ -528,7 +578,7 @@ class GameUI {
             const kept = g.persistence?.recordSaved !== false && g.finishPhotoSaved, status = document.getElementById('finishPhotoStatus');
             status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept)); status.classList.remove('sent');
         }
-        for (const id of ['starRow', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
+        for (const id of ['starRow', 'rosetteHead', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
         document.getElementById('carryOnButton').classList.toggle('hidden', !(fitted && !finished && g.checkpoint));
         document.getElementById('retryButton').classList.remove('primary-button');
@@ -546,6 +596,10 @@ class GameUI {
         }
         this.updateSelection();
     }
+    static rosettePlace(course, prize) {
+        const score = TRAIL_SCORES[course.track.id], skin = TRAIL_SKINS[course.track.id], letter = score?.rosettes[prize.slot], places = ROSETTE_PLACES[letter];
+        return (typeof places === 'object' ? places[{ '=': skin.ledge, W: skin.giant, M: skin.spring, P: skin.P }[letter]] || places.any : places) || course.beatById[prize.beatId]?.name || '';
+    }
     showHome(next, retry) {
         const g = this.game, course = g.course, name = g.character.asset.displayName || g.character.asset.assetId, count = GameUI.count;
         document.getElementById('resultTitle').textContent = `Good dog, ${name}.`;
@@ -553,14 +607,14 @@ class GameUI {
         const short = g.treatTarget - g.treats, row = (earned, icon, title, note) => `<li class="${earned ? 'earned' : ''}">${icon}<b>${title}</b><small>${note}</small></li>`;
         const star = earned => `<span class="star" role="img" aria-label="${earned ? 'Star earned' : 'Star not earned yet'}">${earned ? '★' : '☆'}</span>`;
         document.getElementById('starRow').innerHTML = row(true, star(true), 'Home', FinishPhoto.time(FinishPhoto.runTime(g)))
-            + row(short <= 0, star(short <= 0), 'Treats', short <= 0 ? `${g.treats} found` : `${g.treats} found, ${short} more for the star`)
+            + row(short <= 0, star(short <= 0), 'Treats', short <= 0 ? `${g.treats} found` : `${g.treats} found, ${short} to go`)
             + row(!g.damage, star(!g.damage), 'No bumps', g.damage ? `${count(g.damage).toLowerCase()} this time` : 'not one');
         const now = g.rosettesFound, before = g.rosettesBefore || [false, false, false], list = document.getElementById('rosetteRow'); list.replaceChildren();
         const prizes = course.pickups.filter(item => item.type === 'souvenir').sort((a, b) => a.slot - b.slot);
         for (const prize of prizes) {
             const found = now.includes(prize.slot), had = before[prize.slot], item = document.createElement('li'), icon = document.createElement('canvas'), title = document.createElement('b'), note = document.createElement('small');
             icon.width = icon.height = 72; GameUI.rosette(icon.getContext('2d'), 36, 36, 32, course.track.id, found ? 'found' : had ? 'before' : 'missing');
-            title.textContent = course.beatById[prize.beatId]?.name || ''; note.textContent = found ? had ? 'found again' : 'found' : had ? 'home already' : 'still out there';
+            title.textContent = found ? had ? 'Found again' : 'Found' : had ? 'Already home' : 'Not yet'; note.textContent = GameUI.rosettePlace(course, prize);
             item.className = found || had ? 'earned' : ''; item.append(icon, title, note); list.appendChild(item);
         }
         const best = Storage.recordsComparable(g.previousRecord, g.runContext) ? g.previousRecord : null, score = Math.floor(g.score);

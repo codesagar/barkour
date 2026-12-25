@@ -3,7 +3,7 @@
 :root { --ink:#263F3A; --muted:#56665F; --paper:#F5F3ED; --cream:#FBF6E9; --accent:#B96843; --line:#DDD6C4; --gold:#D9982B; --serif:Georgia,'Times New Roman',serif; }
 * {box-sizing:border-box; margin:0; padding:0}
 body {background:var(--paper); color:var(--ink); font-family:'Avenir Next','Segoe UI',system-ui,sans-serif; -webkit-font-smoothing:antialiased}
-button,a {-webkit-tap-highlight-color:transparent}
+button,a,label {-webkit-tap-highlight-color:transparent}
 button {font:inherit; cursor:pointer; touch-action:manipulation; border:0; color:inherit; transition:background .18s, transform .18s, box-shadow .18s}
 button:active {transform:translateY(1px)}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible {outline:3px solid #257575; outline-offset:3px}
@@ -102,6 +102,8 @@ h1 em {color:#886344}
 .progress-paw svg {width:16px; height:16px}
 .hud-rosettes {display:flex; gap:3px; flex-shrink:0}
 .hud-rosettes canvas {width:25px; height:25px}
+.hud-rosettes canvas {border-radius:50%; transition:background .3s, box-shadow .3s}
+.hud-rosettes canvas.lit {background:#FFCB2E; box-shadow:0 0 0 4px #FFCB2E}
 .hud-treats {display:flex; align-items:center; gap:6px; flex-shrink:0; font-variant-numeric:tabular-nums}
 .hud-treats svg {width:22px; height:22px}
 .hud-treats b {min-width:2ch; font-size:17px}
@@ -115,12 +117,15 @@ h1 em {color:#886344}
 .run-hint {bottom:max(16px,env(safe-area-inset-bottom))}
 /* On today's trails it stands in the sky just ahead of the dog (GameUI.placeHint). */
 .run-hint.ahead {left:var(--hint-x); bottom:calc(100% - var(--hint-y)); transform:none; transform-origin:0 100%; max-width:min(440px,calc(100% - var(--hint-x) - max(12px,env(safe-area-inset-right)))); font-size:clamp(17px,1.55vw,24px); text-align:left; text-wrap:balance; white-space:pre-line}
+/* On a phone it lies on the ground under the trail instead. */
+.run-hint.ahead.low {bottom:auto; top:var(--hint-y); transform-origin:0 0; max-width:calc(100% - var(--hint-x) - max(14px,env(safe-area-inset-right)))}
 /* The line of help waits, then turns gold for exactly as long as a press works. */
 .ring {display:none; flex-shrink:0; width:1.2em; height:1.2em; border-radius:50%; background:radial-gradient(closest-side,#FFF8E5 58%,transparent 62%),conic-gradient(#D9982B calc(var(--part,0)*1turn),#DCD0B4 0)}
 .run-hint:is([data-state=wait],[data-state=ready]) {display:flex; align-items:center; gap:10px; padding-left:12px; text-align:left}
 .run-hint:is([data-state=wait],[data-state=ready]) .ring {display:block}
 .run-hint[data-state=ready] {font-size:clamp(24px,2.3vw,34px); font-variant-numeric:tabular-nums; padding:5px 18px 5px 10px}
 .run-hint[data-state=now] {background:#FFCB2E; color:#1F332D; box-shadow:0 0 0 3px #1F332D; font-size:clamp(24px,2.3vw,34px); font-weight:850; padding:.26em .9em}
+.run-hint[data-state=prize] {box-shadow:0 0 0 3px #D9982B}
 .course-toast {top:104px}
 .power-hud {position:absolute; top:64px; left:16px; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
 .power-pill {display:flex; align-items:center; gap:7px; padding:7px 12px; border-radius:30px; background:#FFF9E9; color:#30473F; font-size:12px; font-variant-numeric:tabular-nums}
@@ -158,11 +163,13 @@ h1 em {color:#886344}
 .finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(176px,calc(100dvh - 522px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
 .finish-memory p {margin-top:4px; font-size:12.5px}
 .coming-home h2 {margin-top:8px}
-.coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E}
+.coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E; text-wrap:balance}
 .earned-row {display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #E6DEC9}
+.row-head {margin-top:10px; padding-top:8px; border-top:1px solid #E6DEC9; font-size:14px; font-weight:700; line-height:1.2; color:var(--ink)}
+.result-copy .row-head+.earned-row {margin-top:5px; padding-top:0; border-top:0}
 .earned-row li {display:flex; flex-direction:column; align-items:center; min-width:0; color:#5B675D}
 .earned-row li b {font-size:14px; line-height:1.2}
-.earned-row li small {font-size:12.5px; line-height:1.25; margin-top:1px}
+.earned-row li small {font-size:12.5px; line-height:1.25; margin-top:1px; text-wrap:balance}
 .earned-row li.earned b {color:var(--ink)}
 .earned-row .star {font-size:36px; line-height:1; color:#A89B7E}
 .earned-row .earned .star {color:var(--gold)}
@@ -200,7 +207,10 @@ h1 em {color:#886344}
 .setting-row {display:flex; align-items:center; justify-content:space-between; width:100%; min-height:60px; padding:10px 0; border-top:1px solid #DED8C7; border-radius:0; background:transparent; text-align:left; color:#354B40; cursor:pointer}
 .setting-row span {display:flex; flex-direction:column}
 .setting-row small {margin-top:3px; color:#59675E; font-size:13px}
-.setting-row input {width:22px; height:22px; accent-color:#365C4A}
+.setting-row input {appearance:none; -webkit-appearance:none; position:relative; flex-shrink:0; width:52px; height:30px; margin-left:16px; border-radius:15px; background:#A39B88; cursor:pointer; transition:background .15s}
+.setting-row input::after {content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#FFFDF6; transition:transform .15s}
+.setting-row input:checked {background:#365C4A}
+.setting-row input:checked::after {transform:translateX(22px)}
 
 /* Album and best runs */
 .records-card {width:min(680px,100%); text-align:left; padding-bottom:0}
@@ -263,9 +273,22 @@ h1 em {color:#886344}
  .menu-controls {order:3; margin-top:auto; padding:12px; background:var(--cream); border-radius:20px}
  .destination-caption {display:none}
  .trail-picker {order:4; position:static}
- .coming-home.panel-overlay {align-items:flex-start; justify-content:center; padding:max(10px,env(safe-area-inset-top)) 10px 10px}
- .coming-home .result-card {width:min(560px,100%); padding:16px 18px 8px}
- .finish-memory canvas {height:clamp(130px,calc(70dvh - 396px),300px)}
+ /* Home: the two dogs meet between the news above their ears and the buttons under their paws.
+    The ground lies at 77% of the height, and a dog with its ears up fills 21% of the width
+    (Game.render), so the news ends there and the photo gives way first. */
+ .coming-home.panel-overlay {--top:max(10px,env(safe-area-inset-top)); align-items:stretch; justify-content:center; padding:var(--top) 10px max(8px,env(safe-area-inset-bottom))}
+ .coming-home .result-card {justify-content:space-between; width:min(560px,100%); padding:0; background:none; box-shadow:none; border-radius:0; overflow:visible}
+ .coming-home .result-details {display:flex; flex-direction:column; max-height:calc(77dvh - 21vw - 6px - var(--top)); padding:14px 18px 12px}
+ .coming-home :is(.result-details,.result-actions) {background:var(--cream); border-radius:22px; box-shadow:0 8px 26px #16281D44}
+ .coming-home .result-copy {flex-shrink:0}
+ .coming-home .finish-memory {position:relative; flex:0 1 330px; min-height:84px}
+ .coming-home .finish-memory canvas {position:absolute; inset:0; margin:auto; height:100%; max-width:none}
+ .coming-home .finish-memory p:not(.usual) {position:absolute; inset:auto 0 0; padding:3px 6px; background:var(--cream); text-wrap:balance}
+ .finish-memory p.usual {display:none}
+ .coming-home .result-actions {gap:2px 8px; padding:9px 12px 2px}
+ /* Out of hearts: the card keeps to the sky, over the dog getting its breath back. */
+ .shake-off.panel-overlay {align-items:flex-start; padding-top:calc(max(10px,env(safe-area-inset-top)) + 7dvh)}
+ .shake-off .result-card {padding-block:18px 10px}
 }
 @media(orientation:portrait) and (min-width:601px) {
  .menu-head {align-self:flex-start; padding:18px 28px 20px}
@@ -315,15 +338,26 @@ h1 em {color:#886344}
  .run-hint {font-size:16px; padding:9px 16px; bottom:max(22px,env(safe-area-inset-bottom))}
  .coming-home h2 {font-size:27px; margin-top:4px}
  .coming-home .result-copy>p {font-size:15px}
- .finish-memory p.usual {display:none}
  .earned-row {margin-top:8px; padding-top:8px; gap:6px}
+ .row-head {margin-top:8px; padding-top:7px; font-size:13px}
  .earned-row .star {font-size:30px}
  .earned-row canvas {width:31px; height:31px}
  .earned-row li b {font-size:13px}
  .earned-row li small {font-size:12px}
  .coming-home .result-copy>.result-tally {margin-top:7px; font-size:13.5px}
- .coming-home .result-actions {gap:2px 8px; padding-top:8px}
  .coming-home .text-button {padding:4px 10px}
+}
+@media(max-width:600px) and (max-height:720px) and (orientation:portrait) {
+ .coming-home .result-details {padding:10px 14px 9px}
+ .coming-home h2 {font-size:24px}
+ .coming-home .result-copy>p {margin-top:2px}
+ .coming-home .result-copy>.result-tally {display:none} /* the photo is worth more here */
+ .earned-row {margin-top:6px; padding-top:6px}
+ .row-head {margin-top:5px; padding-top:5px; font-size:13px}
+ .result-copy .row-head+.earned-row {margin-top:3px}
+ .earned-row .star {font-size:26px}
+ .earned-row canvas {width:27px; height:27px; margin-bottom:1px}
+ .earned-row li small {line-height:1.2}
 }
 /* ---- A phone on its side: hardly any height, so the strip hugs the edge, and the title packs
    itself in tight enough that the trails stand on the same screen ---- */
@@ -370,6 +404,9 @@ h1 em {color:#886344}
  .hud-power {height:5px}
  .hud-act {height:32px; font-size:15px; padding:0 14px}
  .run-hint {bottom:max(6px,env(safe-area-inset-bottom)); padding:5px 16px; font-size:14.5px}
+ .run-hint.ahead.low {font-size:15px; padding:4px 14px; white-space:normal}
+ .run-hint.low:is([data-state=wait]) {padding-left:8px; gap:8px}
+ .run-hint.low:is([data-state=now],[data-state=ready]) {font-size:20px; padding:2px 16px}
  .countdown {font-size:64px; top:20%}
  .power-hud {top:42px; left:8px}
  .course-toast {top:auto; bottom:44px; font-size:13px}
@@ -391,6 +428,8 @@ h1 em {color:#886344}
  .coming-home h2 {font-size:24px; margin-top:0}
  .coming-home .result-copy>p {font-size:14.5px; margin-top:2px}
  .earned-row {margin-top:6px; padding-top:6px}
+ .row-head {margin-top:5px; padding-top:5px; font-size:13px}
+ .result-copy .row-head+.earned-row {margin-top:3px}
  .earned-row .star {font-size:26px}
  .earned-row canvas {width:27px; height:27px; margin-bottom:1px}
  .earned-row li b {font-size:12.5px}
@@ -406,16 +445,23 @@ h1 em {color:#886344}
  .shake-off .result-copy>.result-cheer {margin-top:2px; font-size:18px}
  .shake-off .result-copy>#resultMessage {margin-top:6px; font-size:15.5px}
 }
+/* The narrowest sideways phones: the line of the trail gives way, so that three figures of treats fit. */
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape) {
+ .hud-strip {gap:8px; padding:0 11px}
+ .progress-track {min-width:30px; margin:0 8px}
+}
 /* A sideways phone whose browser keeps its bars. */
 @media(max-height:360px) and (orientation:landscape) {
  .coming-home .result-card {padding:8px 14px 2px}
  .coming-home h2 {font-size:22px}
  .coming-home .result-copy>p {font-size:13.5px; margin-top:0}
  .coming-home .earned-row {margin-top:4px; padding-top:4px}
+ .row-head {margin-top:3px; padding-top:3px; font-size:12.5px}
  .coming-home .earned-row .star {font-size:22px}
  .coming-home .earned-row canvas {width:24px; height:24px; margin-bottom:0}
- .coming-home .result-copy>.result-tally {margin-top:3px; font-size:12.5px}
+ .coming-home .result-copy>.result-tally {display:none}
  .coming-home .result-actions {padding-top:4px}
  .coming-home .text-button {min-height:40px}
+ .lost-hearts {display:none} /* the strip above still shows them */
 }
 @media(prefers-reduced-motion:reduce) {*{animation:none!important; transition:none!important}}
