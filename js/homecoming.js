@@ -22,7 +22,7 @@ class WaitingDog {
     }
     constructor(asset) {
         this.asset = asset; this.bowing = false; this.low = this.sinking = this.out = this.reaching = 0; this.wag = true;
-        this.coming = 0; this.come = this.closing = this.led = 0; this.met = false; this.mouth = 0; this.mood = null; // coming over to the winner, see Thanks
+        this.coming = 0; this.come = this.closing = this.led = 0; this.met = this.shut = false; this.mouth = 0; this.mood = null; // coming over to the winner, see Thanks
         if (typeof DogRig === 'undefined' || typeof DogStage === 'undefined' || !DogStage.shellFor(asset)) return; // drawn from sprites instead
         this.shell = DOG_SHELL_DATA[asset.assetId];
         const rig = this.rig = new DogRig(this.shell.material, DogBody.of(asset.assetId)), aims = rig.aims.bind(rig), deg = Math.PI / 180, B = this.bow = WaitingDog.bow(asset.assetId);
@@ -50,8 +50,8 @@ class WaitingDog {
         // Down with a will and up again, easing at both ends: the paws lead on the way down, the chest on the way up.
         const w = 11, v = this.bowing ? 15 : 9.5, to = this.bowing ? 1 : 0; this.sinking += (w * w * (to - this.low) - 2 * w * this.sinking) * dt; this.low += this.sinking * dt;
         // Coming over, he gets up forward: the forepaws stay where they reached out to and the body comes on over them.
-        // The last bit waits until the winner stands still, so that they never run into each other.
-        if (this.coming) { const u = this.gentle ? 3.5 : 7.5; this.closing += (u * u * ((this.met ? 1 : .66) - this.come) - 2 * u * this.closing) * dt; this.come += this.closing * dt; }
+        // With one hind paw brought after he waits until the winner stands, so that they never run into each other.
+        if (this.coming) { const u = this.gentle ? 3 : 7.5; this.closing += (u * u * ((this.met ? 1 : .35) - this.come) - 2 * u * this.closing) * dt; this.come += this.closing * dt; }
         else { this.reaching += (v * v * (to - this.out) - 2 * v * this.reaching) * dt; this.out += this.reaching * dt; }
         this.shape(this.low);
         if (this.wag && this.rig.reactionTime < .1) this.rig.react('finish');
@@ -61,7 +61,7 @@ class WaitingDog {
         // head comes free of the neck's skin and lies over it by the `collar` behind the jaw, where a dog's cheek meets
         // its neck. A push at the throat brings it up beneath the jaw, and the
         // neck painted on the head goes from its end up to the collar (`bare`).
-        const pose = this.rig.pose; pose.mouth = this.mouth; const { x, y } = pose.neckBase, low = this.low, turn = (pose.neckAngle - pose.head.angle) * 180 / Math.PI + 30 * this.led;
+        const pose = this.rig.pose; pose.mouth = this.mouth; if (this.shut) pose.blink = 1; const { x, y } = pose.neckBase, low = this.low, turn = (pose.neckAngle - pose.head.angle) * 180 / Math.PI + 30 * this.led;
         const ease = (from, to) => { const t = Math.max(0, Math.min(1, (turn - from) / (to - from))); return t * t * (3 - 2 * t); }, under = ease(48, 66); pose.open = ease(57, 88); pose.bare = turn > 57 ? 4 * (1 - ease(57, 76)) - .3 * ease(84, 104) - this.bow.shed * this.led : undefined;
         // Breast, throat and ribs as the photos of bowing dogs have them, moulded on as he goes down; forearms and elbows lie flat.
         pose.floor = { y: pose.rootY - 1, flat: .6 * Math.min(1, low * 1.2) };
@@ -74,12 +74,12 @@ class WaitingDog {
             if (tuck) pose.mould.push({ x: pose.head.x + tx * Math.cos(a) - ty * Math.sin(a), y: pose.head.y + tx * Math.sin(a) + ty * Math.cos(a), dx: up * Math.sin(a) * tuck, dy: -up * Math.cos(a) * tuck, r: wide, part: 'head' });
         }
     }
-    // Get up and go to the winner. Gently, he stands most of the way over from the start and only leans in.
-    comeOver(far, gentle) { if (this.coming) return; this.coming = far; this.gentle = gentle; if (gentle) { this.come = .66; this.out = 1; } }
+    // Get up and go to the winner. Gently, he stands part of the way over from the start and only leans in.
+    comeOver(far, gentle) { if (this.coming) return; this.coming = far; this.gentle = gentle; if (gentle) { this.come = .35; this.out = 1; } }
     // How far he has come over, on the skeleton, and one step of each hind paw to follow the body.
     get at() { return this.come * this.coming; }
     followOn(dt, leg, own, ground) {
-        const far = leg.side === 'far', t = Math.max(0, Math.min(1, (this.come - (far ? .05 : .34)) / .31)), gone = t * t * (3 - 2 * t), rig = this.rig, x = own.stand[leg.id] + this.coming * gone - this.at;
+        const far = leg.side === 'far', t = Math.max(0, Math.min(1, (this.come - (far ? .05 : .5)) / .31)), gone = t * t * (3 - 2 * t), rig = this.rig, x = own.stand[leg.id] + this.coming * gone - this.at;
         leg.planted = true; leg.plant = { x: rig.x + x, y: ground(rig.x + x) }; leg.x.set(x); leg.h.set(16 * Math.sin(Math.PI * gone)); leg.swing = 0;
         leg.ankle.follow(own.standAnkle.hind * Math.PI / 180, dt, 24); leg.blade.follow(own.standBlade * Math.PI / 180, dt, 24); leg.curl.follow(0, dt, 24);
     }
@@ -94,26 +94,30 @@ class WaitingDog {
     drawBow(ctx, y, size) { return DogShell.draw(ctx, this.shell, this.rig.pose, 0, y, size); }
 }
 
-// Licks for the winner, staged after photos of dogs who lick another dog's face. The one who waited comes in low, tilts
-// his muzzle up and puts his open mouth to the winner's chin; the tongue lies out over the lower lip, flat and broad, and
-// spreads against the winner's face, and his whole head goes up with it, past the lips to the nose. Then the tongue slips
-// in, the head drops back and he starts again. That sweep of the head is what one sees of it from afar. The winner shuts
-// his eyes and gives his chin. In between they look at each other. It goes on for as long as they stand there, less and
-// less often.
+// Licks for the winner, staged after photos of dogs who lick another dog's cheek. The one who waited comes in low and past
+// the winner's nose, under his muzzle and up beside his face, so that the two never meet nose to nose; he is the one in
+// front. He tilts his muzzle up and opens his mouth; the tongue lies out over the lower lip, flat and broad, presses on
+// the fur of the cheek, and his whole head goes up with it, from the edge of the jaw to just below the eye. Then the
+// tongue slips in, the head drops back and he starts again. That sweep of the head is what one sees of it from afar. The
+// winner shuts his eyes, lifts his nose and leans his cheek into it. In between the other tucks his head under the
+// winner's chin and shuts his. It goes on for as long as they stand there, less and less often.
 class Thanks {
     // How each holds head and shoulders, while licking and in between, against standing: degrees for neck and look,
     // skeleton units for the rest.
-    static get LICKER() { return [{ neck: 18, look: -32, lean: 9, sink: -27 }, { neck: 22, look: -22, lean: -6, sink: -26 }]; }
-    static get WINNER() { return [{ neck: -4, look: -3, lean: 0, sink: 0 }, { neck: -5, look: -2, lean: -5, sink: 0 }]; }
+    static get LICKER() { return [{ neck: 0, look: -32, lean: 26, sink: -12 }, { neck: 40, look: -28, lean: 12, sink: -33 }]; }
+    static get WINNER() { return [{ neck: -4, look: -26, lean: 0, sink: 0 }, { neck: -14, look: -6, lean: 0, sink: 0 }]; }
+    // How far his muzzle points up while he licks, how much of it comes with the stroke, and under the chin, in degrees.
+    static get TILT() { return [35, 11, 22]; }
     // Laps in a row, and the rest after them in seconds. The last pair goes on.
     static get ROUNDS() { return [[3, .75], [3, 1.1], [3, 1.7], [2, 2.6]]; }
     static get LAP() { return .54; }
     // On each head as painted. For the one who licks: where the tongue lies in the mouth and where it leaves it over the
     // lower lip (both on the jaw), half its width there and where it spreads, how far it comes out, and the upper lip and nose that it stays
-    // behind. For the other: the way his mouth takes past the winner's chin, lips and nose, and the way of the tongue's tip.
+    // behind. For the other: the way his mouth takes beside the winner's cheek, the way of the tongue's tip up along it,
+    // well behind the lips and never as far as the eye, and where his mouth is with his head under the winner's chin.
     static mouth(id) {
-        return id === 'buddy' ? { bed: [998, 291], lip: [1033, 279], tongue: [4.6, 6.9], reach: 17, over: [[1036, 276], [1042, 284], [1052, 276], [1066, 246], [1050, 228], [900, 150], [870, 280]], way: [[1036, 316], [1057, 304], [1077, 284], [1081, 260]], face: [[1000, 308], [1012, 296], [1022, 278], [1034, 257], [1039, 240]] }
-            : { bed: [942, 285], lip: [973, 273], tongue: [3.7, 5.8], reach: 15, over: [[976, 272], [981, 277], [990, 264], [997, 242], [985, 228], [850, 150], [840, 270]], way: [[989, 302], [1012, 292], [1014, 277], [1014, 254]], face: [[936, 299], [948, 288], [958, 272], [969, 253], [974, 238]] };
+        return id === 'buddy' ? { bed: [998, 291], lip: [1033, 279], tongue: [4.6, 6.9], reach: 15.5, over: [[1036, 276], [1042, 284], [1052, 276], [1066, 246], [1050, 228], [900, 150], [870, 280]], way: [[912, 298], [924, 279], [936, 263], [947, 250]], face: [[890, 272], [902, 250], [910, 239], [917, 229], [923, 219]], under: [905, 352] }
+            : { bed: [942, 285], lip: [973, 273], tongue: [3.7, 5.8], reach: 14, over: [[976, 272], [981, 277], [990, 264], [997, 242], [985, 228], [850, 150], [840, 270]], way: [[872, 306], [884, 291], [896, 279], [907, 271]], face: [[849, 282], [860, 261], [867, 253], [874, 246], [880, 240]], under: [868, 350] };
     }
 
     static sway(aims, mood) { const deg = Math.PI / 180; aims.neck += mood.neck * deg; aims.look += mood.look * deg; aims.lean += mood.lean; aims.withers += mood.sink; }
@@ -126,14 +130,14 @@ class Thanks {
         rig.aims = stride => { const a = aims.call(rig, stride); if (rig.mode === 'idle') Thanks.sway(a, this.mood); return a; };
         rig.glad = Thanks.TAIL; if (mate.rig) mate.rig.guide = head => this.guide(head, mate.rig);
     }
-    // The next run starts with a dog that has nobody at his chin.
+    // The next run starts with a dog that has nobody at his cheek.
     static over(dog) { if (dog?.runner) { delete dog.runner.rig.aims; delete dog.runner.rig.glad; } }
     // Both tails are up and swing wide, but never so wide that they fold out of sight.
     static get TAIL() { return { amp: .6, lift: .9 }; }
 
     get speed() { return this.quiet ? .45 : 1; }
     // One lap: how far the tongue is out, how far the mouth is open, how far up the stroke has come, how far up the
-    // head is and how far off, all 0 to 1. The head goes down again clear of the winner's nose, before the next one.
+    // head is and how far off, all 0 to 1. The head goes down again clear of the winner's face, before the next one.
     static lick(p) {
         const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, up = ease((p - .12) / .52);
         return { out: ease(p / .17) * (1 - ease((p - .66) / .17)), open: ease(p / .1) * (1 - ease((p - .8) / .16)), up, rise: up * (1 - ease((p - .66) / .34)), off: 1 - ease(p / .14) + ease((p - .66) / .18) };
@@ -144,25 +148,27 @@ class Thanks {
         this.apart = apart; if (still) this.time += dt; const met = still && this.mate.come > .93, [laps, rest] = Thanks.ROUNDS[Math.min(this.round, Thanks.ROUNDS.length - 1)], licking = this.lap >= 0;
         if (licking) { this.lap += dt / Thanks.LAP * this.speed; if (this.lap >= (this.quiet ? 1 : laps)) { this.lap = -1; this.laps++; this.wait = this.quiet ? 2.2 : rest; this.round++; } }
         else if (met && (this.wait -= dt) <= 0) { this.lap = 0; this.first ??= at; }
-        // Heads together a moment before the first lap, a little apart while they look at each other.
+        // Beside his cheek a moment before the first lap, under his chin while they rest.
         const near = this.lap >= 0 || this.wait < .3 || this.quiet ? 1 : 0, w = this.quiet ? 5 : 9; this.closing += (w * w * (near - this.close) - 2 * w * this.closing) * dt; this.close += this.closing * dt;
         const now = Thanks.lick(this.lap >= 0 ? this.lap % 1 : 0), nod = this.quiet ? .4 : 1, [L, idle] = Thanks.LICKER, [W, calm] = Thanks.WINNER, m = this.mate.mood, d = this.mood, c = this.close;
-        const here = Math.min(1, this.time / .15), over = this.quiet ? Math.min(1, this.time / .8) : this.mate.come; // his head is down by the time he is there
+        const here = Math.min(1, this.time / .15), over = this.quiet ? Math.min(1, this.time / .8) : Math.min(1, this.mate.come / .35); // his head stays down all the way
         for (const part of ['neck', 'look', 'lean', 'sink']) { m[part] = over * (idle[part] + (L[part] - idle[part]) * c); d[part] = here * (calm[part] + (W[part] - calm[part]) * c); }
-        // The shoulders go along a little with the head; the winner's chin is lifted by the stroke.
+        if (!this.quiet) { const duck = over * (1 - (this.hold || 0)); m.neck += 14 * duck; m.sink -= 20 * duck; m.lean -= 46 * duck; } // on the way he ducks below the winner's nose
+        // The shoulders go along a little with the head; the winner's face is lifted by the stroke.
         const lift = (now.rise - .4) * c * nod; m.neck -= 8 * lift; m.lean += 3 * lift; m.sink += 6 * lift; d.look -= 6 * now.rise * nod; d.neck -= 3 * now.rise * nod; d.lean -= 3 * now.rise * nod;
-        this.now = this.lap >= 0 ? now : null; this.rise = now.rise; this.off = now.off; this.mate.mouth = this.now ? now.open : 0; this.mate.led = this.hold = Math.max(0, Math.min(1, c * (this.mate.come - .66) / .3)); // as he comes the last bit
+        this.mate.shut = !this.quiet && this.hold === 1 && c < .35 && this.round > 0; this.now = this.lap >= 0 ? now : null; this.rise = now.rise; this.off = now.off; this.mate.mouth = this.now ? now.open : 0; this.mate.led = this.hold = Math.max(0, Math.min(1, (this.mate.come - .6) / .36)); // as he comes the last bit
         // Eyes shut with the first touch, open again when it stops.
         const pose = this.dog.runner.rig.pose; if (pose && (this.lap > .2 || (this.lap < 0 && this.wait > (this.quiet ? 1.6 : rest - .22) && this.round))) pose.blink = 1;
     }
-    // Heads together, his mouth finds the winner's face wherever that is and goes up along it, and his muzzle tilts up on
-    // the way. `head`: where his body would hold it; ears and neck follow from where it goes.
+    // Heads together, his mouth finds the winner's cheek wherever that is and goes up along it, and his muzzle tilts up
+    // on the way; in between it finds the place under the chin. `head`: where his body would hold it; ears and neck
+    // follow from where it goes.
     guide(head, rig) {
         const his = this.dog.runner?.rig.pose; if (!his || !this.hold) return;
-        const hold = this.hold * this.hold * (3 - 2 * this.hold), up = this.quiet ? .3 + .4 * this.rise : this.rise;
-        head.angle += (.5 - up) * 12 * Math.PI / 180 * hold;
-        const to = Thanks.place(this.dog.asset, his, Thanks.along(Thanks.mouth(this.dog.asset.assetId).way, up), 0, 0, 1, 1), was = Thanks.place(this.mate.asset, { head, rootX: rig.x, rootY: rig.y }, Thanks.mouth(this.mate.asset.assetId).lip, 0, 0, 1, 1);
-        const dx = this.apart - this.mate.at - to.x - 6 * this.off - was.x, dy = to.y - was.y, k = hold * Math.min(1, 40 / (Math.hypot(dx, dy) || 1));
+        const hold = this.hold * this.hold * (3 - 2 * this.hold), up = this.quiet ? .3 + .4 * this.rise : this.rise, c = this.close, to = Thanks.mouth(this.dog.asset.assetId), [tilt, more, rest] = Thanks.TILT;
+        head.angle += (-(rest + (tilt + (up - .5) * more - rest) * c) * Math.PI / 180 - head.angle) * hold;
+        const cheek = Thanks.along(to.way, up), at = Thanks.place(this.dog.asset, his, [0, 1].map(n => to.under[n] + (cheek[n] - to.under[n]) * c), 0, 0, 1, 1), was = Thanks.place(this.mate.asset, { head, rootX: rig.x, rootY: rig.y }, Thanks.mouth(this.mate.asset.assetId).lip, 0, 0, 1, 1);
+        const dx = this.apart - this.mate.at - at.x - 2 * this.off * c - was.x, dy = at.y - was.y, k = hold * Math.min(1, 40 / (Math.hypot(dx, dy) || 1));
         head.x += dx * k; head.y += dy * k;
     }
     // A point painted on a dog's head, as it is held now, in the picture. `jaw`: it goes down with the lower jaw.
@@ -171,6 +177,12 @@ class Thanks {
         if (jaw) { const [hx, hy] = shell.mouth.lip[0], t = shell.mouth.open * jaw * Math.PI / 180, a = u - hx, b = v - hy; u = hx + a * Math.cos(t) - b * Math.sin(t); v = hy + a * Math.sin(t) + b * Math.cos(t); }
         const a = pose.head.angle, x = (u - jx) * shell.scale, y = (v - jy) * shell.scale;
         return { x: X + side * (pose.head.x + x * Math.cos(a) - y * Math.sin(a) - pose.rootX) * k, y: Y + (pose.head.y + x * Math.sin(a) + y * Math.cos(a) - pose.rootY) * k };
+    }
+    // His muzzle lies on the winner's fur: a soft shade there, before he is drawn over it.
+    shade(ctx, mateX, mateY, size) {
+        const mate = this.mate, much = this.hold * Math.max(0, this.close); if (!much || !mate.rig?.pose) return;
+        const k = size / 512, nose = Thanks.place(mate.asset, mate.rig.pose, Thanks.mouth(mate.asset.assetId).over[3], mateX - mate.at * k, mateY, -1, k), x = nose.x + 2 * k, y = nose.y + 8 * k, r = 17 * k, g = ctx.createRadialGradient(x, y, r * .4, x, y, r);
+        g.addColorStop(0, `rgba(96,48,22,${(.38 * much).toFixed(3)})`); g.addColorStop(.5, `rgba(96,48,22,${(.17 * much).toFixed(3)})`); g.addColorStop(1, 'rgba(96,48,22,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
     // The tongue, if it is out: from its bed in the mouth over the lower lip to the other's face, and up along it.
     draw(ctx, dogX, dogY, mateX, mateY, size) {
@@ -265,7 +277,7 @@ class Homecoming {
         this.friend = others[0] || null; this.mate = null;
         // Room to run on after the line: a dog slowing evenly comes to a stand in 1.6 seconds.
         this.room = Math.round(60 * game.course.mode.speed[1] * .8);
-        this.gap = 243; this.mateAt = this.room + this.gap; this.thanks = null; Thanks.over(game.character);
+        this.gap = 216; this.mateAt = this.room + this.gap; this.thanks = null; Thanks.over(game.character);
     }
     // Where the picture is taken, once the trail has stopped being the dog's own distance.
     get view() { return this.phase === 'run' ? undefined : this.from + this.slid; }
@@ -402,7 +414,7 @@ class Homecoming {
     drawFront(ctx) {
         if (this.thanks) {
             const g = this.game, size = CONFIG.CHARACTER.DISPLAY_SIZE, x = g.course.screenX(g.course.length, this.view) + this.mateAt;
-            this.mate.draw(ctx, x, g.floorAt(g.course.length + this.mateAt, 600), size, 0); this.thanks.draw(ctx, g.character.x + this.nudge, g.character.y, x, g.floorAt(g.course.length + this.mateAt, 600), size);
+            this.thanks.shade(ctx, x, g.floorAt(g.course.length + this.mateAt, 600), size); this.mate.draw(ctx, x, g.floorAt(g.course.length + this.mateAt, 600), size, 0); this.thanks.draw(ctx, g.character.x + this.nudge, g.character.y, x, g.floorAt(g.course.length + this.mateAt, 600), size);
         }
         // The wish came true: a few hearts rise over the dog who made it.
         if (this.phase === 'home' && this.mate && this.game.wish?.true) {

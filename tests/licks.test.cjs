@@ -1,4 +1,4 @@
-// Coming home, the dog who waited gets up from his bow, comes over and licks the winner (Thanks in js/homecoming.js): the two meet, touch and
+// Coming home, the dog who waited gets up from his bow, comes over and licks the winner's cheek (Thanks in js/homecoming.js): the two meet, touch and
 // answer each other whichever dog ran, the way dogs do in photos of it, and nothing about it belongs to the run.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,35 +29,45 @@ function on(api, asset, pose, [u, v], x, side) {
     const shell = api.DOG_SHELL_DATA[asset.assetId], [jx, jy] = shell.head.joint, a = pose.head.angle, X = (u - jx) * shell.scale, Y = (v - jy) * shell.scale;
     return { x: x + side * (pose.head.x + X * Math.cos(a) - Y * Math.sin(a) - pose.rootX) * K, y: -(pose.head.y + X * Math.sin(a) + Y * Math.cos(a) - pose.rootY) * K };
 }
-const NOSE = { buddy: [1066, 240], neet: [995, 242] };
+const NOSE = { buddy: [1066, 240], neet: [995, 242] }, LIPS = { buddy: [1036, 283], neet: [976, 276] }, EYE = { buddy: [940, 192], neet: [896, 212] };
 function faces(api, { game, home }) {
     const mate = home.mate, winner = game.character, a = winner.runner.rig.pose, b = mate.rig.pose, wx = home.gone, mx = home.mateAt - mate.at * K, id = winner.asset.assetId, other = mate.asset.assetId;
-    const at = (p, jaw) => { const q = api.Thanks.place(mate.asset, b, p, mx, 0, -1, K, jaw); return { x: q.x, y: -q.y }; }, L = api.Thanks.mouth(other), W = api.Thanks.mouth(id);
-    return { nose: on(api, winner.asset, a, NOSE[id], wx, 1), his: on(api, mate.asset, b, NOSE[other], mx, -1), lips: on(api, winner.asset, a, W.face[2], wx, 1), chin: on(api, winner.asset, a, W.face[0], wx, 1), lip: at(L.lip, b.mouth), joint: { x: mx - (b.head.x - b.rootX) * K, y: -(b.head.y - b.rootY) * K }, shut: a.blink === 1, tilt: -b.head.angle * 180 / Math.PI, look: a.head.angle * 180 / Math.PI, turn: (b.neckAngle - b.head.angle) * 180 / Math.PI, mouth: b.mouth };
+    const at = (p, jaw) => { const q = api.Thanks.place(mate.asset, b, p, mx, 0, -1, K, jaw); return { x: q.x, y: -q.y }; }, L = api.Thanks.mouth(other), W = api.Thanks.mouth(id), face = p => on(api, winner.asset, a, p, wx, 1), now = home.thanks?.now;
+    // The tip of the tongue, as `draw` puts it: up along the cheek, but never longer than it is.
+    const lip = at(L.lip, b.mouth), aim = face(api.Thanks.along(W.face, .12 + .66 * (now?.up ?? 0))), away = Math.hypot(aim.x - lip.x, aim.y - lip.y), far = Math.min(1, L.reach * K / away), tip = { x: lip.x + (aim.x - lip.x) * far, y: lip.y + (aim.y - lip.y) * far };
+    return { nose: face(NOSE[id]), lips: face(LIPS[id]), eye: face(EYE[id]), his: at(NOSE[other]), brow: at(EYE[other]), lip, tip, away: away * (1 - far), joint: { x: mx - (b.head.x - b.rootX) * K, y: -(b.head.y - b.rootY) * K }, shut: a.blink === 1, dozing: b.blink === 1, tilt: -b.head.angle * 180 / Math.PI, look: -a.head.angle * 180 / Math.PI, turn: (b.neckAngle - b.head.angle) * 180 / Math.PI, mouth: b.mouth };
 }
 
-test('whoever ran, the other gets up, comes to him and licks him, with his muzzle up and his mouth open, and he shuts his eyes', () => {
-    const api = runtime();
+test('whoever ran, the other gets up, comes past his nose and licks his cheek below the eye, and he shuts his eyes', () => {
+    const api = runtime(), far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
     for (const dog of [0, 1]) for (const mode of [0, 2]) for (const press of [null, 60]) {
         const scene = crossed(api, dog, { mode, press }), { game, home, ctx } = scene, who = `dog ${dog}, mode ${mode}, leap ${press}`; assert.ok(home.mate.low > .8, `${who}: in his bow as the winner comes in`);
-        let shown = null, laps = 0, was = -1, shut = 0, licking = 0, deepest = -99, last = null, jump = 0, sweep = []; const reach = [], swept = [];
+        let shown = null, laps = 0, was = -1, shut = 0, licking = 0, last = null, jump = 0, sweep = [], noses = 99, tucked = 0; const swept = [], seen = { eye: [], lips: [], nose: [], gone: [], tilt: [], look: [], turn: [], beside: [], under: [], rise: [], chin: [], past: [] };
         for (let i = 0; i < 120 * 9; i++) {
             game.update(1000 / 120); if (home.shown && shown === null) shown = home.time; const at = faces(api, scene), thanks = home.thanks;
             if (!thanks || home.time < .3) continue;
-            if (last && home.mate.come > .5) jump = Math.max(jump, Math.hypot(at.joint.x - last.x, at.joint.y - last.y)); last = at.joint;
-            if (Math.abs(at.nose.y - at.his.y) < 3) deepest = Math.max(deepest, at.nose.x - at.his.x);
+            if (last && home.mate.come > .3) jump = Math.max(jump, far(at.joint, last)); last = at.joint;
+            // Nose to nose, that is level with each other: from the bow to the end.
+            if (Math.abs(at.nose.y - at.his.y) < 5) noses = Math.min(noses, Math.abs(at.his.x - at.nose.x));
             if (thanks.lap >= 0) {
                 licking++; if (at.shut) shut++; if (Math.floor(thanks.lap) !== was) { laps++; if (sweep.length) swept.push(Math.max(...sweep) - Math.min(...sweep)); sweep = []; } const p = thanks.lap % 1; sweep.push(at.lip.y);
-                if (p > .2 && p < .62) { reach.push(Math.hypot(at.lips.x - at.lip.x, at.lips.y - at.lip.y)); assert.ok(at.mouth > .95, `${who}: the mouth is open while the tongue is out`); assert.ok(at.tilt > 18 && at.tilt < 42, `${who}: muzzle up by ${at.tilt.toFixed(0)} degrees`); assert.ok(Math.abs(at.look) < 14, `${who}: the winner's head is level, ${at.look.toFixed(0)}`); assert.ok(at.turn < 92, `${who}: his neck comes up behind the head, ${at.turn.toFixed(0)}`); }
-                if (Math.abs(p - .16) < .01) assert.ok(at.lip.y < at.chin.y, `${who}: it begins below the chin`); if (Math.abs(p - .62) < .01) assert.ok(at.lip.y > at.lips.y - 1 && at.lip.y < at.nose.y, `${who}: and ends past the lips, under the nose`);
-            } else assert.equal(at.mouth, 0, `${who}: mouth shut in between`);
+                if (p > .2 && p < .62) {
+                    assert.ok(at.mouth > .95, `${who}: the mouth is open while the tongue is out`);
+                    seen.eye.push(far(at.tip, at.eye)); seen.lips.push(far(at.tip, at.lips)); seen.nose.push(far(at.tip, at.nose)); seen.gone.push(at.away); seen.tilt.push(at.tilt); seen.look.push(at.look); seen.turn.push(at.turn); seen.beside.push(at.nose.x - at.his.x); seen.under.push(at.eye.y - at.tip.y); seen.rise.push(far(at.his, at.eye));
+                }
+            } else { assert.equal(at.mouth, 0, `${who}: mouth shut in between`); if (at.dozing && home.thanks.round) { tucked++; seen.chin.push(at.lips.y - at.his.y); seen.past.push(at.lips.x - at.his.x); } }
             was = Math.floor(thanks.lap);
         }
+        const low = k => Math.min(...seen[k]), high = k => Math.max(...seen[k]);
+        // Two brothers: on the cheek, close below the eye but never on it, and well away from the mouth and the nose.
+        assert.ok(low('eye') > 8 && low('eye') < 12, `${who}: the tongue ends ${low('eye').toFixed(1)} from the eye`); assert.ok(low('under') > 8, `${who}: below it, ${low('under').toFixed(1)}`); assert.ok(low('lips') > 20 && low('nose') > 23, `${who}: ${low('lips').toFixed(1)} from the lips, ${low('nose').toFixed(1)} from the nose`);
+        assert.ok(high('gone') < 6.5, `${who}: the tongue lies on the cheek, ${high('gone').toFixed(1)} short of it at most`); assert.ok(noses > 5, `${who}: the noses never meet, ${noses.toFixed(1)} apart at the least`); assert.ok(low('beside') > 10, `${who}: his nose is past the winner's by ${low('beside').toFixed(1)}`); assert.ok(low('rise') > 5, `${who}: and stays off the eye, ${low('rise').toFixed(1)}`);
+        assert.ok(low('tilt') > 24 && high('tilt') < 44, `${who}: muzzle up by ${low('tilt').toFixed(0)} to ${high('tilt').toFixed(0)}`); assert.ok(low('look') > 18 && high('look') < 38, `${who}: the winner lifts his nose for it, ${low('look').toFixed(0)} to ${high('look').toFixed(0)}`); assert.ok(high('turn') < 90, `${who}: his neck comes up behind the head, ${high('turn').toFixed(0)}`);
+        assert.ok(tucked > 60 && low('chin') > 4 && low('past') > 14, `${who}: in between he rests under the winner's chin`);
+        // The sweep of the head is what one sees of a lick from afar.
+        assert.ok(Math.min(...swept) > 11 && Math.max(...swept) < 20, `${who}: his head goes up by ${Math.min(...swept).toFixed(1)} to ${Math.max(...swept).toFixed(1)}`); assert.ok(jump < 2.2, `${who}: and never jumps, ${jump.toFixed(2)} in a step`);
         const first = home.thanks.first; assert.ok(first > 1.6 && first < 2.5, `${who}: first lick after ${first}`); assert.ok(shown > first + 1.1 && shown < first + 1.4 && shown < api.Homecoming.LATEST + .1, `${who}: the card waits for it, ${shown}`);
         assert.ok(laps >= 8, `${who}: ${laps} laps in nine seconds, most of them beside the card`); assert.ok(shut / licking > .85, `${who}: eyes shut`);
-        // The sweep of the head is what one sees of a lick from afar.
-        assert.ok(Math.min(...swept) > 13 && Math.max(...swept) < 24, `${who}: his head goes up by ${Math.min(...swept).toFixed(1)} to ${Math.max(...swept).toFixed(1)}`); assert.ok(jump < 1.5, `${who}: and never jumps, ${jump.toFixed(2)} in a step`);
-        assert.ok(deepest < 4.5, `${who}: the noses touch and never go through each other, ${deepest.toFixed(1)}`); assert.ok(Math.max(...reach) < 18, `${who}: the tongue has ${Math.min(...reach).toFixed(1)} to ${Math.max(...reach).toFixed(1)} to go`);
         ctx.drawn.fills = 0; home.thanks.now = api.Thanks.lick(.4); home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.ok(ctx.drawn.fills > 0, 'a tongue'); home.thanks.now = null; ctx.drawn.fills = 0; home.thanks.draw(ctx, 0, 600, 100, 600, 224); assert.equal(ctx.drawn.fills, 0, 'and only then');
     }
 });
