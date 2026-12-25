@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Barkour is for casual players and dog lovers taking a short break. iPad and desktop landscape are the primary experience. iPad portrait remains comfortable; small phones are secondary. No account or platform-game experience is required.
+Barkour is for casual players and dog lovers taking a short break. iPad and desktop landscape are the primary experience. iPad portrait remains comfortable; a phone is played on its side, whether its rotation is locked or not. No account or platform-game experience is required.
 
 ## Product Purpose
 

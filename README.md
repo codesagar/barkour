@@ -18,7 +18,7 @@ Web comes first and a mobile app comes later. See [docs/PLATFORM.md](docs/PLATFO
 - **Escape / P / Pause:** pause or resume. Losing focus pauses and clears input.
 - **Options:** Explorer (bumps never end a run), Adventurer (three hearts, water under the ledges), Trailblazer (faster, and the big flights need a kick), sound and fewer effects. **M** toggles sound.
 - Ramps, powder lips, mushrooms and warm vents launch the dog by themselves. A press at the very top, or just before a mushroom, is a kick: it flies higher.
-- Browser fullscreen is optional. Ordinary play already fills the viewport.
+- Browser fullscreen is optional. Ordinary play already fills the viewport. On an Android phone it also holds the screen sideways.
 
 All five trails are open and take roughly a minute. Each has four days: coming home brings the next one, with its own layout, light, rosettes and records, and the title lets you go back to any you have reached. Results offer the next destination, Run again (on the next day), Same day again, Choose a trail and Save photo. Scores, stars and souvenirs live in optional Run details and records. Section practice is available after challenge failures and saves no result or photo.
 
@@ -42,7 +42,7 @@ Both dogs use their original raster expressions and animation frames. Buddy reta
 
 Super Paws lasts as long as the things there are to run through, with an eased 20% speed boost. Contact produces material-specific fragments and harmless aftermath. The dog stays visible and the camera stays steady. Reduced effects retain the essential contact response; the ring, timer and expiry cue also work without sound.
 
-Camera scale, dog position and ground line remain fixed during play. Viewport changes recompute a uniform scale. Harder modes show a little more of what is coming. An upright phone runs at the same speed as every other screen.
+Camera scale, dog position and ground line remain fixed during play. Viewport changes recompute a uniform scale. Harder modes show a little more of what is coming. A phone is played on its side: held upright with rotation locked, the game lies sideways on the screen.
 
 Each photo preserves the exact crossing frame and height. Its still composition fits airborne poses without cropping ears and exports a 1200×1000 PNG.
 
@@ -89,7 +89,8 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 | `js/trail-art.js`, `js/trail-art-wild.js`, `js/trail-effects.js` | Everything that stands on today's trails, what happens when it is bumped, dust and splashes |
 | `js/art.js`, `js/background.js` | Older materials, contact fragments, scenery and the light through a run |
 | `js/game-ui.js`, `css/style.css` | Title, the strip and help lines during a run, cards, records and album |
-| `js/homecoming.js` | The other dog waiting past the gate, the trot home, the tape and paper; also the title's pair |
+| `js/sideways.js` | Lays the game on its side on an upright phone, and tells the stylesheet; `Sideways.box` measures things there |
+| `js/homecoming.js` | The other dog waiting past the gate and the play bow, the trot home, the tape and paper; also the title's pair |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |
 | `js/audio.js`, `js/input.js` | Bounded local sound and input ownership |
 

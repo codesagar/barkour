@@ -254,13 +254,16 @@ test('a bump is looked back on in a glance, and never in front of what is coming
     game.toast = 'First fences'; game.toastTime = 0; const fence = game.course.obstacles[0]; game.distance = fence.meetX - 60; game.bump(fence);
     game.lastBumpFree = true; assert.equal(say(), 'That one’s free.\nPress to leap the next one.');
     game.lastBumpFree = false; assert.equal(say(), 'That one needed a press.');
-    game.lastBumpFree = true; game.forgivingExplorer = true; assert.equal(say(), 'That one needed a press.', 'Explorer has no hearts to spare');
+    game.lastBumpFree = true; game.forgivingExplorer = true; assert.equal(say(), 'That one needed a press.', 'Explorer has no hearts to spare'); game.forgivingExplorer = false; game.lastBumpFree = false;
     game.lastFailure = { ...game.lastFailure, diagnosis: 'late-takeoff' }; assert.equal(say(), 'Too late that time.'); game.lastFailure = { ...game.lastFailure, diagnosis: 'early-takeoff' }; assert.equal(say(), 'Too early that time.');
     // It gets most of a second, unless the next press is due; then the next thing to leap takes the line, even while the game still holds the message.
     const next = game.course.obstacles.find(o => o !== fence && o.press); ui.lessons.leap = 0; game.gameSpeed = game.baseSpeed; game.distance = next.press[0] - 60; assert.equal(say(), 'Too early that time.'); game.playTime += .9; assert.match(say(), /Wait for it…$/); assert.equal(said.at(-1)[1], 'wait');
     game.distance = next.press[0] + 5; assert.match(say(), /^(Press n|N)ow!$/); ui.lessons.leap = 9; seen.lesson = null;
     assert.equal(say(), '', 'and what has made way does not come back');
     game.toastTime = 2.7; seen.toastLeft = 0; seen.toastOver = false; assert.equal(say(), 'Too early that time.'); game.playTime += 1.6; game.toastTime = 1.1; assert.equal(say(), '', 'gone after a second and a half');
+    // In Explorer a bump brings the help back, long after it was learned, until the next thing is cleared.
+    game.forgivingExplorer = true; game.toastTime = 0; seen.lesson = null; game.distance = next.press[0] - 60; assert.match(say(), /Wait for it…$/); game.distance = next.press[0] + 5; assert.equal(say(), 'Now!');
+    seen.lesson = null; game.streak = 1; assert.equal(say(), '');
 });
 
 test('out of hearts, the card says what happened and what to do, for one thing or for many', () => {

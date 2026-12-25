@@ -6,32 +6,51 @@
 
 // The dog who isn't running: stands about, tail going, and now and then bows to play.
 class WaitingDog {
+    // A play bow, against standing: the back sinks, chest and elbows come down to the ground, the forearms lie flat on
+    // it in one line with the paws, well ahead of the chest, and the head comes down over them, looking
+    // up at the other dog. The hind legs stay up. Heights and lengths as in js/dog-rig.js, angles in degrees.
+    // Buddy's arms are thick with hair, so his bones lie a little higher.
+    static bow(id) { return { hip: 197, flex: -.7, lean: -8, reach: 109, blade: 50, look: -16, ...(id === 'buddy' ? { withers: 115, pastern: 66, neck: 123 } : { withers: 102, pastern: 80, neck: 114, breast: '#F1D9BB' }) }; }
     constructor(asset) {
-        this.asset = asset; this.bowing = false; this.low = 0; this.wag = true;
+        this.asset = asset; this.bowing = false; this.low = this.sinking = this.out = this.reaching = 0; this.wag = true;
         if (typeof DogRig === 'undefined' || typeof DogStage === 'undefined' || !DogStage.shellFor(asset)) return; // drawn from sprites instead
         this.shell = DOG_SHELL_DATA[asset.assetId];
-        const rig = this.rig = new DogRig(this.shell.material, DogBody.of(asset.assetId)), aims = rig.aims.bind(rig), deg = Math.PI / 180;
-        rig.skeleton = { ...rig.skeleton, stand: { ...rig.skeleton.stand } };
-        this.paws = { near: rig.skeleton.stand.foreNear, far: rig.skeleton.stand.foreFar };
+        const rig = this.rig = new DogRig(this.shell.material, DogBody.of(asset.assetId)), aims = rig.aims.bind(rig), deg = Math.PI / 180, B = this.bow = WaitingDog.bow(asset.assetId);
+        const own = rig.skeleton, ankle = { ...own.standAnkle }, move = rig.moveLeg.bind(rig); rig.skeleton = { ...own, standAnkle: ankle };
+        this.shape = low => { ankle.fore = own.standAnkle.fore + (B.pastern - own.standAnkle.fore) * low; rig.skeleton.standBlade = own.standBlade + (B.blade - own.standBlade) * low; };
+        // The forepaws step out for it in one low arc, the near one a little behind the other, and back again after.
+        rig.moveLeg = (dt, leg, goal, ground) => {
+            if (rig.mode !== 'idle' || leg.girdle !== 'fore') return move(dt, leg, goal, ground);
+            // The paw keeps carrying the dog all the way, so its leg is worked out like one that stands.
+            const out = Math.max(0, Math.min(1, leg.side === 'far' ? this.out : this.out * (.7 + .3 * this.out))), x = own.stand[leg.id] + B.reach * out, rest = { ankle: ankle.fore * deg, blade: rig.skeleton.standBlade * deg };
+            leg.planted = true; leg.plant = { x: rig.x + x, y: ground(rig.x + x) }; leg.x.set(x); leg.h.set(15 * Math.sin(Math.PI * out)); leg.swing = 0;
+            leg.ankle.follow(rest.ankle, dt, 24); leg.blade.follow(rest.blade, dt, 24); leg.curl.follow(0, dt, 24);
+        };
         rig.aims = stride => {
-            const a = aims(stride), low = this.low;
-            if (low > 0 && rig.mode === 'idle') { a.hip += 4 * low; a.withers -= 74 * low; a.neck += 30 * deg * low; a.look -= 13 * deg * low; }
+            const a = aims(stride), low = this.low, to = (from, bow) => from + (bow - from) * low;
+            if (rig.mode === 'idle' && low) { a.hip = to(a.hip, B.hip); a.withers = to(a.withers, B.withers); a.lean = to(a.lean, B.lean); a.flex = to(a.flex, B.flex); a.neck = to(a.neck, B.neck * deg); a.look = to(a.look, B.look * deg); }
             return a;
         };
         rig.reset(); for (let i = 0; i < 90; i++) rig.step(1 / 120, { x: 0, y: 0 }); // ears and tail settle out of sight
     }
     step(dt) {
         if (!this.rig) return;
-        this.low += ((this.bowing ? 1 : 0) - this.low) * Math.min(1, dt * 9);
-        // The forepaws step out for a bow and back after it.
-        const reach = this.bowing ? 52 : 0, stand = this.rig.skeleton.stand; stand.foreNear = this.paws.near + reach; stand.foreFar = this.paws.far + reach;
+        // Down with a will and up again, easing at both ends: the paws lead on the way down, the chest on the way up.
+        const w = 11, v = this.bowing ? 15 : 9.5, to = this.bowing ? 1 : 0; this.sinking += (w * w * (to - this.low) - 2 * w * this.sinking) * dt; this.low += this.sinking * dt;
+        this.reaching += (v * v * (to - this.out) - 2 * v * this.reaching) * dt; this.out += this.reaching * dt;
+        this.shape(this.low);
         if (this.wag && this.rig.reactionTime < .1) this.rig.react('finish');
         this.rig.step(dt, { x: 0, y: 0 });
     }
     draw(ctx, x, y, size, elapsed = 0) { // always facing the runner, that is to the left
         const long = Character.drawnLength(this.asset);
-        ctx.fillStyle = 'rgba(35,38,25,.2)'; ctx.beginPath(); ctx.ellipse(x - 4, y + 3, 57 * long * size / 224, 7 * size / 224, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(35,38,25,.2)'; ctx.beginPath(); ctx.ellipse(x - (4 + 20 * this.low * size / 224), y + 3, (57 * long + 16 * this.low) * size / 224, 7 * size / 224, 0, 0, Math.PI * 2); ctx.fill(); // it reaches out with the paws
         ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1);
+        // With the chin right down on the arms, a short coat leaves a chink between throat and breast. This is the breast behind it.
+        if (this.rig && this.bow.breast) {
+            const { head, legs } = this.rig.pose, [, shoulder] = legs.find(leg => leg.id === 'foreNear').joints, k = size / 512, shut = Math.max(0, Math.min(1, (head.y - shoulder.y - 5) / 7));
+            if (shut) { ctx.fillStyle = this.bow.breast; ctx.beginPath(); ctx.arc((shoulder.x - 18) * k, y + (shoulder.y + 9) * k, 17 * shut * k, 0, Math.PI * 2); ctx.fill(); }
+        }
         if (!this.rig || !DogShell.draw(ctx, this.shell, this.rig.pose, 0, y, size)) Character.drawIdle(ctx, this.asset, elapsed, 0, y, size);
         ctx.restore();
     }
@@ -111,9 +130,11 @@ class Homecoming {
         const g = this.game, wide = g.viewWidth || 1400;
         this.coast(this.room);
         // The trail slides to a stop so that the two dogs meet where the card will leave them in
-        // view: to its left on a wide screen, below it on an upright one.
+        // view: to its left on a wide screen, below it on an upright one. On a phone the card is
+        // as wide as css/style.css has it there, and they meet in the middle of the rest.
         const meet = CONFIG.CHARACTER.X_POSITION + this.room + this.gap / 2;
-        this.slide = Math.max(110, meet - wide * (g.portrait ? .56 : g.canvas.clientHeight > 550 ? .3 : .5));
+        const across = g.canvas.clientWidth || 844, left = (across - Math.max(300, Math.min(410, across * .49)) - 16) / 2 / across;
+        this.slide = Math.max(110, meet - wide * (g.portrait ? .56 : g.canvas.clientHeight > 550 ? .3 : left + .03));
         this.slideTime = 2 * this.slide / this.speed;
         this.phase = 'home'; this.tape = [-1, 1].map(side => new TapeEnd(side, this.quiet ? 0 : this.speed));
         if (this.quiet) for (const end of this.tape) for (let i = 0; i < 260; i++) end.step(9);
@@ -174,7 +195,7 @@ class Homecoming {
         if (home && this.speed === 0 && dog.reactionTime < .1) dog.react('finish'); // the tail keeps going
         g.background.update(travel, dt); g.updateEffects(dt, travel);
         if (!home) { if (!this.shown && this.time >= .32) this.open(); return; }
-        if (this.mate) { this.mate.bowing = !this.quiet && this.time > .2 && left > 150; this.mate.step(dt); }
+        if (this.mate) { this.mate.bowing = !this.quiet && left > 150; this.mate.step(dt); }
         if (!this.quiet) { for (const end of this.tape) end.step(this.time); this.dropPaper(dt, travel); }
         if (!this.shown && this.time > (this.quiet ? .6 : 1.3)) g.ui?.prepareResult?.();
         if (!this.shown && this.time >= (this.quiet ? 1.3 : Math.max(Homecoming.CARD, Math.min(2.7, (this.arrived ?? 9) + .3)))) this.open();
@@ -211,6 +232,7 @@ class Homecoming {
             if (x < (g.viewWidth || 1600) + 260) {
                 this.mate ||= new WaitingDog(this.friend);
                 if (this.phase === 'run') { // the run steps its own clock; follow that
+                    this.mate.bowing = !this.quiet && g.course.length - g.distance < 54 * g.gameSpeed; // here comes the runner: down for a bow, and up as they meet
                     const now = g.playTime; let gap = Math.min(.05, now - (this.seen ?? now)); this.seen = now;
                     for (; gap > 1e-6; gap -= 1 / 120) this.mate.step(Math.min(gap, 1 / 120));
                 }
@@ -242,7 +264,7 @@ class Homecoming {
     static drawTitle(ctx, game, narrow) {
         const chosen = game.character.asset, friend = game.dogSprites.find(asset => asset.assetId !== chosen.assetId), ground = 600;
         // The pair takes up about twice its size; it stands in the middle of what the choices leave free.
-        const left = narrow ? 0 : 1600 * (game.ui?.titleLeft || 0), free = (narrow ? 1040 : 1600) - left, size = Math.min(430, free * .48), heroX = left + free / 2 - size * .44;
+        const left = narrow ? 0 : 1600 * (game.ui?.titleLeft || 0), free = (narrow ? 1040 : 1600) - left, size = Math.min(430, free * .48, Math.max(250, 1600 * (game.ui?.titleSky ?? 1) * 1.04)), heroX = left + free / 2 - size * .44;
         if (friend) {
             const waiting = Homecoming.title ||= new Map(); let dog = waiting.get(friend.assetId);
             if (!dog) waiting.set(friend.assetId, dog = new WaitingDog(friend));

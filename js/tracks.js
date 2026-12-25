@@ -1097,7 +1097,7 @@ class Course {
     screenX(worldX, distance) { return CONFIG.CHARACTER.X_POSITION + worldX - distance; }
     bounds(obstacle, distance) {
         if (obstacle.over) return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 12, y: obstacle.baseY - obstacle.over - obstacle.height, width: obstacle.width - 24, height: obstacle.height };
-        if (this.fitted) { const top = LeapRoom.grace(obstacle.height), side = LeapRoom.SIDE; return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + side, y: obstacle.baseY - obstacle.height + top, width: obstacle.width - 2 * side, height: obstacle.height - top - 4 }; }
+        if (this.fitted) { const { soft } = this.mode, top = LeapRoom.grace(obstacle.height, soft), side = LeapRoom.side(obstacle.width, soft); return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + side, y: obstacle.baseY - obstacle.height + top, width: obstacle.width - 2 * side, height: obstacle.height - top - 4 }; }
         return { x: this.screenX(obstacle.worldX, distance) - obstacle.width / 2 + 9,
             y: (obstacle.baseY ?? CONFIG.GROUND.Y_POSITION) - obstacle.height + 10,
             width: obstacle.width - 18, height: obstacle.height - 14 };

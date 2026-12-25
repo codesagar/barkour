@@ -69,11 +69,18 @@ test('pressing where the trail says to gets home clean: early, in the middle and
 });
 
 test('the time to press is generous in Explorer and never less than a sixth of a second', () => {
-    const least = [.28, .22, .15];
+    const least = [.35, .22, .15];
     everywhere((track, mode, dog, name) => {
         const course = gameFor(track, mode, dog).course;
         for (const item of pressed(course)) { const [from, to] = item.press, seconds = (to - from) / (60 * course.paceAt(from)); assert.ok(seconds >= least[mode], `${name}: ${item.type || item.kind} leaves ${seconds.toFixed(3)} s`); }
     });
+});
+
+test('Explorer lets a dog brush past what stops one elsewhere, and what stands there is as tall as ever', () => {
+    const { EASY, MEDIUM, HARD } = api.TRAIL_MODES, { LeapRoom } = api; assert.ok(EASY.soft >= 12); assert.equal(MEDIUM.soft, 0); assert.equal(HARD.soft, 0);
+    assert.equal(LeapRoom.paws(160) - LeapRoom.paws(160, EASY.soft), EASY.soft); assert.ok(LeapRoom.side(58, EASY.soft) < 58 / 2, 'something thin is still there to bump');
+    const course = gameFor(0, 0, 0).course, fence = course.obstacles.find(o => o.type === 'fence' && !o.smash), soft = course.bounds(fence, 0); course.mode = { ...course.mode, soft: 0 };
+    const hard = course.bounds(fence, 0); assert.ok(soft.width < hard.width && soft.x > hard.x && soft.y > hard.y); assert.equal(soft.y + soft.height, hard.y + hard.height);
 });
 
 test('a trail gets faster and tighter along the way, and from mode to mode', () => {

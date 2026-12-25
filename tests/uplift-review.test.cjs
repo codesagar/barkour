@@ -10,7 +10,7 @@ function runtime(initial = {}) {
   const saved = new Map(Object.entries(initial));
   const localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)) };
   const context = vm.createContext({ console, window: { addEventListener() {} }, document: {}, localStorage });
-  for (const file of ['config', 'pet-manifest', 'storage', 'character-assets', 'character', 'tracks', 'art', 'background', 'collision', 'finish-photo', 'game', 'game-ui']) {
+  for (const file of ['sideways', 'config', 'pet-manifest', 'storage', 'character-assets', 'character', 'tracks', 'art', 'background', 'collision', 'finish-photo', 'game', 'game-ui']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
   }
   return { ...vm.runInContext('({ CONFIG, Storage, CHARACTER_ASSETS, Character, TRACKS, Course, Background, Game, Collision })', context), saved, localStorage };

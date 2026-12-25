@@ -44,7 +44,7 @@ class GameUI {
             this.elements[id] = document.getElementById(id);
         this.buildChoices();
         const on = (id, callback) => document.getElementById(id).addEventListener('click', () => callback());
-        on('playButton', () => game.startGame());
+        on('playButton', () => { if (Sideways.on) Storage.write('barkour_turned', (Storage.read('barkour_turned', 0) || 0) + 1); game.startGame(); });
         on('pauseButton', () => game.pause());
         on('resumeButton', () => game.resume());
         on('pauseRestartButton', () => game.startGame(game.runContext?.kind === 'practice' ? {practiceId:game.runContext.practiceId} : {day:game.course.day}));
@@ -74,7 +74,7 @@ class GameUI {
         quality.addEventListener('change', () => { game.lowQuality = quality.checked; Storage.write('barkour_low_quality',game.lowQuality); });
         document.getElementById('fullscreenButton').classList.toggle('hidden', !document.fullscreenEnabled); // an iPhone has none to offer
         on('fullscreenButton', async () => {
-            try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.app-shell').requestFullscreen(); }
+            try { await Sideways.fill(); }
             catch (_) { document.querySelector('#fullscreenButton small').textContent = 'Not possible in this browser'; }
         });
         // Words follow the hand: "Tap" on glass, "Press" at a keyboard or mouse, whichever was used last.
@@ -93,6 +93,10 @@ class GameUI {
         });
         this.hushPresses();
         this.updateSound();
+        // An upright phone has the game lying on its side: the first few times a sign says to turn it.
+        document.addEventListener('pointerdown', () => { if (Sideways.on) Sideways.sign(false); }, true);
+        Sideways.turned = on => { this.titleLine = 0; if (on && game.state === 'PLAYING') game.pause(); }; // put upright in the middle of a run, it is being put down
+        if (Sideways.on && (Storage.read('barkour_turned', 0) || 0) < 2) Sideways.sign(true);
         // "Now!" has to come on the frame it is true, so the line has its own clock while running.
         const frame = () => { if (this.running(game) && game.course?.fitted && this.run?.course === game.course) this.coach(game, this.run); requestAnimationFrame(frame); };
         requestAnimationFrame(frame);
@@ -258,9 +262,12 @@ class GameUI {
     // is how much of its width the choices take up beside it.
     titleGround(narrow) {
         const now = performance.now(); if (this.titleLine && now - this.titleLineAt < 400) return this.titleLine;
-        const stage = this.elements.stage.getBoundingClientRect(), box = name => document.querySelector(name).getBoundingClientRect(), below = box(narrow ? '.menu-controls' : '.trail-picker');
+        const stage = Sideways.box(this.elements.stage), box = name => Sideways.box(document.querySelector(name)), below = box(narrow ? '.menu-controls' : '.trail-picker');
         this.titleLeft = narrow || !stage.width ? 0 : (box('.menu-copy').right - stage.left) / stage.width;
-        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow || stage.height < 500 ? 18 : 40)) / stage.height)) : .72;
+        this.titleLineAt = now; this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow || stage.height < 500 ? 18 : 40)) / stage.height)) : .72;
+        // On a phone the sign with the trail's name hangs low: how much sky is left between it and the ground, in widths of the picture.
+        this.titleSky = narrow || !stage.width || stage.height > 500 ? 1 : (this.titleLine * stage.height - (box('.destination-caption').bottom - stage.top)) / stage.width;
+        return this.titleLine;
     }
     updateSelection() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex];
@@ -404,7 +411,7 @@ class GameUI {
     // As wide as its longest line: words that wrap would leave the rest of the box empty.
     fitHint() {
         const words = this.elements.runHintText; if (!words?.firstChild || !document.createRange) return; words.style.width = '';
-        const range = document.createRange(); range.selectNodeContents(words); const lines = [...range.getClientRects()];
+        const range = document.createRange(); range.selectNodeContents(words); const lines = [...range.getClientRects()].map(Sideways.lay);
         if (lines.length > 1) words.style.width = `${Math.ceil(Math.max(...lines.map(line => line.width))) + 1}px`;
     }
     // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment
@@ -446,7 +453,9 @@ class GameUI {
     // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
     // 'wait' or press 'now', and in run.cuePart how much of the wait is over.
     lessonLine(g, run) {
-        const known = ({ kind, item }) => !item.needsKick && (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, // a flight that only a timed press makes is called every time
+        // In Explorer a bump brings the line back for the next thing to leap, until one is cleared.
+        const shaken = kind => g.forgivingExplorer && g.damage > 0 && !g.streak && (kind === 'leap' || kind === 'step'),
+            known = ({ kind, item }) => !item.needsKick && !shaken(kind) && (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, // a flight that only a timed press makes is called every time
             launched = o => !o.press && g.course.surfaces.some(s => s.beatId && s.beatId === o.beatId), // flown over, not leapt
             speed = g.gameSpeed * 60;
         const over = ({ item, x }) => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || x < g.distance - 30;

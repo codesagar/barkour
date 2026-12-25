@@ -34,16 +34,18 @@ const TRAIL_LAYOUT_REVISION = 5;
 //   slot   seconds from leap to leap, first act to last
 //   room   seconds of clean take-off timing left to the dog, first act to last
 //   kick   how long before the top of a ramp a press still counts as a kick
+//   soft   how much further than usual a dog may brush through the edges of things without a bump:
+//          they stand as tall as ever in Explorer, and there is about a tenth of a second more to press
 const TRAIL_MODES = Object.freeze({
-    EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.42, .30], roll: .24, land: 1.00, kick: .6, step: 1, steps: 124, hearts: 3 }),
-    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .26], roll: .28, land: .74, kick: .48, step: 2, steps: 134, hearts: 3 }),
-    HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], roll: .30, land: .56, kick: .38, step: 3, steps: 142, hearts: 3 })
+    EASY:   Object.freeze({ speed: [5.8, 6.6], slot: [2.1, 1.96], room: [.4, .35], soft: 18, roll: .24, land: 1.00, kick: .6, step: 1, steps: 124, hearts: 3 }),
+    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .26], soft: 0, roll: .28, land: .74, kick: .48, step: 2, steps: 134, hearts: 3 }),
+    HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], soft: 0, roll: .30, land: .56, kick: .38, step: 3, steps: 142, hearts: 3 })
 });
 
 // A day may have a gait of its own (js/trail-days.js): `tempo` stretches or shortens the time from leap to
 // leap, `pace` how fast the ground goes by, `room` the time to press in one mode, where a day turns out harder. A leap with its take-off takes 1.42 s, and a late one eats into
 // the next, so no slot gets shorter than this.
-const TRAIL_SLOT_FLOOR = Object.freeze({ EASY: [1.7, 1.62], MEDIUM: [1.58, 1.5], HARD: [1.53, 1.47] });
+const TRAIL_SLOT_FLOOR = Object.freeze({ EASY: [1.84, 1.76], MEDIUM: [1.58, 1.5], HARD: [1.53, 1.47] });
 const trailMode = (key, { tempo = 1, pace = 1, room = {} } = {}) => tempo === 1 && pace === 1 && !room[key] ? TRAIL_MODES[key]
     : Object.freeze({ ...TRAIL_MODES[key], room: TRAIL_MODES[key].room.map(r => r * (room[key] || 1)), speed: TRAIL_MODES[key].speed.map(v => v * pace), slot: TRAIL_MODES[key].slot.map((s, end) => Math.max(TRAIL_SLOT_FLOOR[key][end], s * tempo)) });
 
@@ -172,12 +174,13 @@ const LeapRoom = {
     // What is drawn is a little bigger than what can be bumped, in the player's favour: paws
     // may brush the top of a fence (it rattles) and the very edges never count.
     TOP: 26, SIDE: 16, DRY: 20,
-    grace(h) { return Math.min(LeapRoom.TOP, h * .2); },
-    paws(h) { return h - LeapRoom.grace(h) - 7; }, // paw height that clears a drawn height
+    grace(h, soft = 0) { return Math.min(LeapRoom.TOP, h * .2) + soft; },
+    side(w, soft = 0) { return Math.max(LeapRoom.SIDE, Math.min(LeapRoom.SIDE + soft, w / 2 - 12)); }, // something thin stays something
+    paws(h, soft = 0) { return h - LeapRoom.grace(h, soft) - 7; }, // paw height that clears a drawn height
     // Seconds of take-off timing that clear an obstacle closing at `speed`.
     room(dog, speed, h, w) { return LeapRoom.above(dog.rise, LeapRoom.paws(h)) - (w - 2 * LeapRoom.SIDE + dog.length) / speed; },
     // A dome, as the giants and the piles of crabs are: how high paws have to be this far from its middle.
-    dome(h, w, dx) { const over = 1 - (2 * dx / w) ** 2; return over <= 0 ? 0 : LeapRoom.paws(h) * over; },
+    dome(h, w, dx, soft = 0) { const over = 1 - (2 * dx / (w - 2 * soft)) ** 2; return over <= 0 ? 0 : LeapRoom.paws(h, soft) * over; },
     // From where a dog can leave the ground and clear something closing at `speed`: the nearest
     // and the furthest its paws can be from the middle of it. `high(dx)` is the height to beat.
     clears(dog, speed, half, high, step = 1 / 120) {
@@ -374,7 +377,7 @@ const FittedCourse = {
         const base = this.liftAt(x(t)), jumps = this.score.jumps ?? !['forest', 'ember'].includes(this.track.id); // ramps on three trails, mushrooms and vents on two
         // Only paws get wet, and the water is drawn a little wider than it bites. `quick` is how much faster than written the dog comes.
         const gap = (at, room, quick = 1) => {
-            const pace = speed * quick, bite = Math.max(120, pace * (LeapRoom.above(dog.rise, 12) - room - .01)), from = x(at) - bite / 2, air = pace * LeapRoom.above(dog.rise, 0), push = pace * dog.plant;
+            const pace = speed * quick, bite = Math.max(120, pace * (LeapRoom.above(dog.rise, 12) - room - .01) - 2 * this.mode.soft), from = x(at) - bite / 2, air = pace * LeapRoom.above(dog.rise, 0), push = pace * dog.plant;
             return obstacle(skin.G, { w: Math.round(bite + 2 * LeapRoom.DRY), h: 14 }, { gap: true, meetX: x(at), press: [from + bite - air - push + 10, from - push - 6] });
         };
         switch (letter) {
@@ -499,7 +502,7 @@ const FittedCourse = {
     },
     // Where a press works, as two distances along the trail: for the help line, never for the rules.
     pressFor(dog, speed, meetX, { w, h }, { roll = 0, dome = false } = {}) {
-        const closing = speed * (1 + roll), range = LeapRoom.clears(dog, closing, dome ? w / 2 : w / 2 - LeapRoom.SIDE, dome ? dx => LeapRoom.dome(h, w, dx) : () => LeapRoom.paws(h));
+        const { soft } = this.mode, closing = speed * (1 + roll), range = LeapRoom.clears(dog, closing, w / 2 - (dome ? soft : LeapRoom.side(w, soft)), dome ? dx => LeapRoom.dome(h, w, dx, soft) : () => LeapRoom.paws(h, soft));
         return range ? [meetX - range[1] / (1 + roll) - speed * dog.plant + 6, meetX - range[0] / (1 + roll) - speed * dog.plant - 6] : null;
     },
     // The same for a step up: high enough by the time its face is reached.

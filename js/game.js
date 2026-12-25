@@ -473,7 +473,7 @@ class Game {
             }
             const box = this.course.bounds(o, this.distance);
             if (box.x + box.width < bounds.x) { o.passed = true; if (!o.brushedBy) this.cleared(o); continue; }
-            if (box.x < bounds.x + bounds.width) { const spare = o.over || o.dome ? Infinity : box.y - LeapRoom.grace(o.height) - (bounds.y + bounds.height); o.spare = Math.min(o.spare ?? Infinity, spare); }
+            if (box.x < bounds.x + bounds.width) { const spare = o.over || o.dome ? Infinity : box.y - LeapRoom.grace(o.height, this.course.mode.soft) - (bounds.y + bounds.height); o.spare = Math.min(o.spare ?? Infinity, spare); }
             if ((o.dome ? this.touchesDome(o, x, bounds) : Collision.checkCollision(bounds, box)) && !(o.over && o.brushedBy)) {
                 if (o.over) { o.brushedBy = true; o.brushed = this.playTime; if (dog.velocityY < 60) dog.velocityY = 60; }
                 this.bump(o);
@@ -488,7 +488,7 @@ class Game {
     // A mound is solid only where it is drawn: high in the middle, nothing at the edges.
     touchesDome(o, x, bounds) {
         const lo = bounds.x - x, hi = lo + bounds.width;
-        return hi > -o.width / 2 && lo < o.width / 2 && this.character.y > o.baseY - LeapRoom.dome(o.height, o.width, Math.max(lo, Math.min(hi, 0)));
+        const { soft } = this.course.mode, half = o.width / 2 - soft; return hi > -half && lo < half && this.character.y > o.baseY - LeapRoom.dome(o.height, o.width, Math.max(lo, Math.min(hi, 0)), soft);
     }
     // Something cleared without a touch.
     cleared(o) {
@@ -822,15 +822,15 @@ class Game {
         const ctx = this.ctx, lag = this.behind(), at = this.viewDistance - lag;
         // Composition is a pure function of viewport and menu/run mode. Never follow
         // jump height, velocity, boosts, beats, impacts or recovery with the camera.
-        const rect = this.canvas.getBoundingClientRect();
+        const rect = Sideways.box(this.canvas);
         const aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
         this.portrait = aspect < 1;
         const menu = this.state === 'START';
-        const narrow = menu && window.innerHeight > window.innerWidth; // the stylesheet stacks the title then
+        const narrow = menu && Sideways.upright; // the stylesheet stacks the title then
         // Today's trails show at least a second and a half of what is coming, on every screen
         // and in every mode: faster modes see further, and the dog runs nearer the left edge.
         const fast = !menu && this.course?.fitted ? this.course.mode.step : 0, lean = fast ? this.portrait ? 100 : 60 : 0;
-        const viewWidth = menu ? narrow ? 1040 : 1600 : fast ? this.portrait ? 780 + 105 * fast : Math.max(1180 + 60 * fast, 820 * aspect) : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
+        const viewWidth = menu ? narrow ? 1040 : 1600 : fast ? this.portrait ? Math.max(990, 780 + 105 * fast) : Math.max(1180 + 60 * fast, 820 * aspect) : this.portrait ? 900 : this.course?.recovery ? Math.max(1200, 820 * aspect) : Math.max(1400, 900 * aspect);
         const viewHeight = viewWidth / aspect;
         // As sharp as the screen itself, up to 5K. A smaller picture stretched to fit looks hazy.
         const backingWidth = Math.min(this.lowQuality ? 1000 : 5120,Math.max(640,Math.round(rect.width*(window.devicePixelRatio||1))));

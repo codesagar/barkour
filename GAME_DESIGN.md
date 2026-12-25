@@ -61,12 +61,12 @@ There is still one press and one leap. What changes is what the press means wher
 
 ### How hard, and how it grows
 
-Each trail gets about 18% faster from start to finish, the time to press shrinks and the leaps come closer together. The first thing on a trail is low, with extra room, and its bump costs no heart. A bowl of water in the middle is a rest and the place to carry on from.
+Each trail gets about 18% faster from start to finish (14% in Explorer), the time to press shrinks and the leaps come closer together. The first thing on a trail is low, with extra room, and its bump costs no heart. A bowl of water in the middle is a rest and the place to carry on from.
 
 | | Explorer | Adventurer | Trailblazer |
 |---|---|---|---|
-| Speed, start to finish (px/s) | 360 to 426 | 420 to 498 | 480 to 564 |
-| Time to press, start to finish | .42 to .30 s | .35 to .26 s | .30 to .20 s |
+| Speed, start to finish (px/s) | 348 to 396 | 420 to 498 | 480 to 564 |
+| Time to press, start to finish | .53 to .42 s | .35 to .26 s | .30 to .20 s |
 | Hearts | none lost | three | three |
 | Kick counts within | .60 s of the top | .48 s | .38 s |
 | Lakes and giants | flown over by themselves | flown over by themselves | need a kick |
@@ -74,7 +74,7 @@ Each trail gets about 18% faster from start to finish, the time to press shrinks
 | Only here | | a creek in the middle of Super Paws | rollers in pairs |
 | Things to press for | 16 to 20 | 22 to 26 | 27 to 33 |
 
-So the modes differ in rules and not only in numbers. In Explorer a dog left to itself still gets home, with one star and no rosettes. In Adventurer and Trailblazer ten things in a row without a touch bring a lost heart back, which gives a shaky start something to play for.
+So the modes differ in rules and not only in numbers. In Explorer a dog left to itself still gets home, with one star and no rosettes. It is the mode to relax in: leaps come a little further apart, things stand as tall as ever but give way at the edges (`soft`, 18 px more than usual, so a near miss brushes the top instead of bumping it), and after a bump the help line comes back for the next thing until one is cleared. A player who is new to it, late by a little and off by a seventh of a second, bumps about 1.5 things in a run; it used to be 2.6. In Adventurer and Trailblazer ten things in a row without a touch bring a lost heart back, which gives a shaky start something to play for.
 
 A missed press costs one bump, never two: the leap is cut short, the dog slows, and the next leap is still there at its usual place. Tests hold this for every thing on every trail.
 
@@ -132,7 +132,9 @@ The simulation uses a fixed 120 Hz step, caps stalled frames and interpolates re
 
 ## Framing and expression
 
-The stage fills the browser viewport during play, pause and results. Ground is at 88% of stage height on a wide screen and 77% upright. View width is `max(1180 + 60 × mode, 820 × aspect)` with mode 1 to 3, and 780 + 105 × mode upright, so the harder modes show more of what is coming; an upright phone runs at the same speed as every other screen. Scaling is uniform. Dog x stays 260 world units. Only viewport or orientation changes recompute this; leaps, boosts, bumps and launches do not. Earlier layouts keep their own framing.
+The stage fills the browser viewport during play, pause and results. Ground is at 88% of stage height on a wide screen and 77% upright. View width is `max(1180 + 60 × mode, 820 × aspect)` with mode 1 to 3, and `max(990, 780 + 105 × mode)` upright, so the harder modes show more of what is coming. Sideways a thing comes into view about 3.5 seconds before its press, upright about 1.3, which is why a phone plays on its side. Scaling is uniform. Dog x stays 260 world units. Only viewport or orientation changes recompute this; leaps, boosts, bumps and launches do not. Earlier layouts keep their own framing.
+
+A phone plays on its side. Where its browser turns the page along with it, that is all. Where the page stays upright, because rotation is locked or an app never turns, the whole game lies on its side in it (`js/sideways.js`), so that turning the phone is enough: menus, cards, album and options as well. The first two times a sign says “Turn your phone”, the right way up for a phone held upright. Computers and tablets never see any of this and keep their upright layout.
 
 Instructions are few and always in one place, on the ground just under the dog: a line the first time something new comes, a ring that fills towards the moment to press, and "Now!" when it is there. They stop once the player has shown they know. Rosettes, hearts, treats and the way home share one small strip at the top.
 

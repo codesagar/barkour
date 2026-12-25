@@ -1,6 +1,12 @@
 /* Barkour. One stylesheet, in the order things appear: the page, the title, the run, the cards.
    Nothing pale or see-through lies over the picture: panels are solid, everything else is drawn. */
 :root { --ink:#263F3A; --muted:#56665F; --paper:#F5F3ED; --cream:#FBF6E9; --accent:#B96843; --line:#DDD6C4; --gold:#D9982B; --serif:Georgia,'Times New Roman',serif; }
+/* The window, for everything below: `sideways` (js/sideways.js) lays the game on its side in an upright phone. */
+:root {--vw:1vw; --vh:1vh; --svh:1svh; --dvh:1dvh; --safe-top:env(safe-area-inset-top,0px); --safe-right:env(safe-area-inset-right,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --safe-left:env(safe-area-inset-left,0px)}
+html {-webkit-text-size-adjust:100%; text-size-adjust:100%}
+html.sideways {--vw:1dvh; --vh:1vw; --svh:1vw; --dvh:1vw; --safe-top:env(safe-area-inset-right,0px); --safe-right:env(safe-area-inset-bottom,0px); --safe-bottom:env(safe-area-inset-left,0px); --safe-left:env(safe-area-inset-top,0px); height:100%; overflow:hidden; overscroll-behavior:none}
+html.sideways body {height:100%; overflow:hidden}
+html.sideways .app-shell {position:fixed; top:0; left:100vw; width:100dvh; height:100vw; overflow:hidden auto; transform:rotate(90deg); transform-origin:0 0}
 * {box-sizing:border-box; margin:0; padding:0}
 body {background:var(--paper); color:var(--ink); font-family:'Avenir Next','Segoe UI',system-ui,sans-serif; -webkit-font-smoothing:antialiased}
 button,a,label {-webkit-tap-highlight-color:transparent}
@@ -37,15 +43,20 @@ kbd {font:inherit; border:1px solid #81918577; border-radius:5px; padding:1px 5p
 
 /* The stage: a framed picture on the title, the whole window while running. */
 .game-container {position:relative; overflow:hidden; overflow:clip; isolation:isolate; background:#E0C5A3; width:100%}
-.game-container.menu-open {height:clamp(604px,calc(100svh - 122px),780px); border-radius:24px}
+.game-container.menu-open {height:clamp(604px,calc(100*var(--svh) - 122px),780px); border-radius:24px}
 #gameCanvas {display:block; width:100%; height:100%; touch-action:none}
-.game-container:not(.menu-open) {position:fixed; inset:0; height:100dvh}
+.game-container:not(.menu-open) {position:fixed; inset:0; height:calc(100*var(--dvh))}
 body:has(.game-container:not(.menu-open)) {overflow:hidden}
 .app-shell:has(.game-container:not(.menu-open)) {max-width:none; margin:0; padding:0}
 .app-shell:has(.game-container:not(.menu-open)) :is(.brand,#recordsButton,.app-footer) {display:none}
-.app-shell:has(.game-container:not(.menu-open)) .app-header {position:fixed; top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); height:auto; z-index:4}
+.app-shell:has(.game-container:not(.menu-open)) .app-header {position:fixed; top:max(10px,var(--safe-top)); right:max(12px,var(--safe-right)); height:auto; z-index:4}
 #pauseButton {display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:#FFF8E5}
 #pauseButton svg {width:22px; height:22px; fill:none}
+
+/* For somebody holding a phone upright: it lies across the sideways game, the right way up for them. */
+.turn-sign {position:fixed; z-index:9; left:50%; top:71%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:12px; width:196px; padding:20px 14px 18px; border-radius:24px; background:var(--ink); color:#FFF4DC; font-size:18px; font-weight:700; text-align:center; pointer-events:none}
+.turn-sign svg {width:62px; height:62px; fill:none; stroke:currentColor; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; animation:turn-phone 2.6s ease-in-out infinite}
+@keyframes turn-phone {0%,22% {transform:none} 52%,86% {transform:rotate(-90deg)} 100% {transform:none}}
 
 /* ---- The title ---- */
 .adventure-menu {position:absolute; inset:0}
@@ -100,8 +111,8 @@ h1 em {color:#886344}
 /* On its side the highest kick brings the dog's ears up to the very top of the picture, so the
    strip begins to the right of the dog (390 trail units; Game.render sets the scale) and
    nothing else on a trail reaches as high. Upright there is sky to spare. */
-.game-hud {position:absolute; top:max(12px,env(safe-area-inset-top)); left:min(32.5vw,47.6vh); right:max(72px,calc(env(safe-area-inset-right) + 64px)); display:flex; align-items:center; justify-content:flex-end; gap:10px; pointer-events:none}
-.hud-strip {position:relative; order:2; display:flex; align-items:center; gap:14px; height:40px; width:min(500px,40vw); padding:0 16px; border-radius:20px; background:#FFF8E5; color:#2A433E; overflow:hidden}
+.game-hud {position:absolute; top:max(12px,var(--safe-top)); left:min(32.5*var(--vw),47.6*var(--vh)); right:max(72px,calc(var(--safe-right) + 64px)); display:flex; align-items:center; justify-content:flex-end; gap:10px; pointer-events:none}
+.hud-strip {position:relative; order:2; display:flex; align-items:center; gap:14px; height:40px; width:min(500px,40*var(--vw)); padding:0 16px; border-radius:20px; background:#FFF8E5; color:#2A433E; overflow:hidden}
 .hud-hearts {display:flex; gap:3px; flex-shrink:0}
 .hud-hearts svg {width:20px; height:20px; fill:#D2503F; stroke:#D2503F; stroke-width:2}
 .hud-hearts svg.lost {fill:none; stroke:#B9A88C}
@@ -131,17 +142,17 @@ h1 em {color:#886344}
 .day-title strong {font-family:var(--serif); font-size:27px; font-weight:400; font-style:italic; line-height:1.15}
 .day-title span {font-size:17px; font-weight:650; line-height:1.3; text-wrap:balance}
 .run-hint,.course-toast {position:absolute; left:50%; transform:translateX(-50%); width:max-content; max-width:min(720px,92%); padding:9px 20px; border-radius:22px; background:#FFF8E5; color:#2A433E; font-size:17px; font-weight:650; line-height:1.3; text-align:center; pointer-events:none}
-.run-hint {bottom:max(16px,env(safe-area-inset-bottom))}
+.run-hint {bottom:max(16px,var(--safe-bottom))}
 /* On today's trails it stands in the sky just ahead of the dog (GameUI.placeHint). */
-.run-hint.ahead {left:var(--hint-x); bottom:calc(100% - var(--hint-y)); transform:none; transform-origin:0 100%; max-width:min(440px,calc(100% - var(--hint-x) - max(12px,env(safe-area-inset-right)))); font-size:clamp(17px,1.55vw,24px); text-align:left; text-wrap:balance; white-space:pre-line}
+.run-hint.ahead {left:var(--hint-x); bottom:calc(100% - var(--hint-y)); transform:none; transform-origin:0 100%; max-width:min(440px,calc(100% - var(--hint-x) - max(12px,var(--safe-right)))); font-size:clamp(17px,1.55*var(--vw),24px); text-align:left; text-wrap:balance; white-space:pre-line}
 /* On a phone it lies on the ground under the trail instead. */
-.run-hint.ahead.low {bottom:auto; top:var(--hint-y); transform-origin:0 0; max-width:calc(100% - var(--hint-x) - max(14px,env(safe-area-inset-right)))}
+.run-hint.ahead.low {bottom:auto; top:var(--hint-y); transform-origin:0 0; max-width:calc(100% - var(--hint-x) - max(14px,var(--safe-right)))}
 /* The line of help waits, then turns gold for exactly as long as a press works. */
 .ring {display:none; flex-shrink:0; width:1.2em; height:1.2em; border-radius:50%; background:radial-gradient(closest-side,#FFF8E5 58%,transparent 62%),conic-gradient(#D9982B calc(var(--part,0)*1turn),#DCD0B4 0)}
 .run-hint:is([data-state=wait],[data-state=ready]) {display:flex; align-items:center; gap:10px; padding-left:12px; text-align:left}
 .run-hint:is([data-state=wait],[data-state=ready]) .ring {display:block}
-.run-hint[data-state=ready] {font-size:clamp(24px,2.3vw,34px); font-variant-numeric:tabular-nums; padding:5px 18px 5px 10px}
-.run-hint[data-state=now] {background:#FFCB2E; color:#1F332D; box-shadow:0 0 0 3px #1F332D; font-size:clamp(24px,2.3vw,34px); font-weight:850; padding:.26em .9em}
+.run-hint[data-state=ready] {font-size:clamp(24px,2.3*var(--vw),34px); font-variant-numeric:tabular-nums; padding:5px 18px 5px 10px}
+.run-hint[data-state=now] {background:#FFCB2E; color:#1F332D; box-shadow:0 0 0 3px #1F332D; font-size:clamp(24px,2.3*var(--vw),34px); font-weight:850; padding:.26em .9em}
 .run-hint[data-state=prize] {box-shadow:0 0 0 3px #D9982B}
 .course-toast {top:104px}
 .power-hud {position:absolute; top:64px; left:16px; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
@@ -174,11 +185,11 @@ h1 em {color:#886344}
 @keyframes card-in {from {opacity:0}}
 .quiet .result-card {animation:none!important}
 .quiet .hud-act {transition:none}
-.coming-home.panel-overlay {justify-content:flex-end; padding:14px 3vw 14px 14px}
-.coming-home .result-card {width:min(500px,46vw); padding:18px 26px 12px}
+.coming-home.panel-overlay {justify-content:flex-end; padding:14px calc(3*var(--vw)) 14px 14px}
+.coming-home .result-card {width:min(500px,46*var(--vw)); padding:18px 26px 12px}
 .finish-memory p:not(.usual) {font-weight:650; color:#8A3F2B}
 .finish-memory p.sent {color:var(--ink)}
-.finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(120px,calc(100dvh - 548px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
+.finish-memory canvas {display:block; margin:0 auto; border-radius:8px; aspect-ratio:6/5; height:clamp(120px,calc(100*var(--dvh) - 548px),350px); max-width:100%; box-shadow:0 0 0 1px #DED5BE}
 .finish-memory p {margin-top:4px; font-size:12.5px}
 .coming-home h2 {margin-top:8px}
 .coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E; text-wrap:balance}
@@ -199,7 +210,7 @@ h1 em {color:#886344}
 .coming-home .text-button {min-height:44px; padding:6px 14px}
 .result-wish {display:none}
 .coming-home.still-hoping .result-copy>.result-wish {display:block; font-size:14.5px; color:#7A5A2E}
-@media(orientation:landscape) and (min-height:551px) {.coming-home.still-hoping .finish-memory canvas {height:clamp(120px,calc(100dvh - 572px),350px)}}
+@media(orientation:landscape) and (min-height:551px) {.coming-home.still-hoping .finish-memory canvas {height:clamp(120px,calc(100*var(--dvh) - 572px),350px)}}
 
 /* Out of hearts. */
 .shake-off .result-card {width:min(420px,100%)}
@@ -268,7 +279,7 @@ h1 em {color:#886344}
  .app-header {height:60px}
  .app-shell {padding-bottom:0}
  .app-footer {padding-top:8px}
- .game-container.menu-open {height:clamp(596px,calc(100svh - 66px),700px)}
+ .game-container.menu-open {height:clamp(596px,calc(100*var(--svh) - 66px),700px)}
  .menu-copy {top:14px; padding:16px 22px 18px}
  h1 {font-size:37px}
  .menu-intro {margin:7px 0 11px}
@@ -281,10 +292,10 @@ h1 em {color:#886344}
 @media(orientation:portrait) {
  .app-shell {padding:0 12px 10px}
  .app-header {height:64px}
- .game-container.menu-open {height:clamp(716px,calc(100svh - 74px),1080px)}
+ .game-container.menu-open {height:clamp(716px,calc(100*var(--svh) - 74px),1080px)}
  .adventure-menu {display:flex; flex-direction:column; gap:10px; padding:16px 12px 12px}
  .game-hud {left:14px; justify-content:flex-start}
- .hud-strip {order:0; width:min(520px,66vw)}
+ .hud-strip {order:0; width:min(520px,66*var(--vw))}
  .hud-act {transform:translateX(-10px)}
  .menu-copy {display:contents}
  .menu-head {order:1; padding:14px 18px 15px; border-radius:20px; background:var(--ink)} /* a sign, like the trail's name on a wide screen */
@@ -302,9 +313,9 @@ h1 em {color:#886344}
  /* Home: the two dogs meet between the news above their ears and the buttons under their paws.
     The ground lies at 77% of the height, and a dog with its ears up fills 21% of the width
     (Game.render), so the news ends there and the photo gives way first. */
- .coming-home.panel-overlay {--top:max(10px,env(safe-area-inset-top)); align-items:stretch; justify-content:center; padding:var(--top) 10px max(8px,env(safe-area-inset-bottom))}
+ .coming-home.panel-overlay {--top:max(10px,var(--safe-top)); align-items:stretch; justify-content:center; padding:var(--top) 10px max(8px,var(--safe-bottom))}
  .coming-home .result-card {justify-content:space-between; width:min(560px,100%); padding:0; background:none; box-shadow:none; border-radius:0; overflow:visible}
- .coming-home .result-details {display:flex; flex-direction:column; max-height:calc(77dvh - 21vw - 6px - var(--top)); padding:14px 18px 12px}
+ .coming-home .result-details {display:flex; flex-direction:column; max-height:calc(77*var(--dvh) - 21*var(--vw) - 6px - var(--top)); padding:14px 18px 12px}
  .coming-home :is(.result-details,.result-actions) {background:var(--cream); border-radius:22px; box-shadow:0 8px 26px #16281D44}
  .coming-home .result-copy {flex-shrink:0}
  .coming-home .finish-memory {position:relative; flex:0 1 330px; min-height:84px}
@@ -313,7 +324,7 @@ h1 em {color:#886344}
  .finish-memory p.usual {display:none}
  .coming-home .result-actions {gap:2px 8px; padding:9px 12px 2px}
  /* Out of hearts: the card keeps to the sky, over the dog getting its breath back. */
- .shake-off.panel-overlay {align-items:flex-start; padding-top:calc(max(10px,env(safe-area-inset-top)) + 7dvh)}
+ .shake-off.panel-overlay {align-items:flex-start; padding-top:calc(max(10px,var(--safe-top)) + 7*var(--dvh))}
  .shake-off .result-card {padding-block:18px 10px}
 }
 @media(orientation:portrait) and (min-width:601px) {
@@ -332,7 +343,7 @@ h1 em {color:#886344}
  .app-footer {justify-content:center; text-align:center; flex-wrap:wrap; font-size:11.5px}
 }
 @media(max-width:600px) and (orientation:portrait) {
- h1 {font-size:min(7vw,30px); line-height:1.1; white-space:nowrap}
+ h1 {font-size:min(7*var(--vw),30px); line-height:1.1; white-space:nowrap}
  h1 br {display:none}
  .menu-head {padding:11px 16px 13px}
  .result-card {padding:22px 18px}
@@ -350,7 +361,7 @@ h1 em {color:#886344}
  .track-choice .track-view {height:42px}
  .track-choice .track-photo {width:40px; height:37px; top:4px; right:5px; border-width:2px}
  .trail-picker {padding:9px 10px 8px}
- .game-hud {left:10px; right:62px; top:max(10px,env(safe-area-inset-top)); flex-wrap:wrap; justify-content:flex-start; gap:8px}
+ .game-hud {left:10px; right:62px; top:max(10px,var(--safe-top)); flex-wrap:wrap; justify-content:flex-start; gap:8px}
  .hud-strip {order:0; width:100%; height:44px; gap:8px; padding:0 12px; border-radius:22px}
  .hud-hearts {gap:1px}
  .hud-hearts svg {width:17px; height:17px}
@@ -362,7 +373,7 @@ h1 em {color:#886344}
  .hud-act {height:36px; font-size:17px}
  .countdown {font-size:72px}
  .day-title {top:calc(26% + 84px)}
- .run-hint {font-size:16px; padding:9px 16px; bottom:max(22px,env(safe-area-inset-bottom))}
+ .run-hint {font-size:16px; padding:9px 16px; bottom:max(22px,var(--safe-bottom))}
  .coming-home h2 {font-size:27px; margin-top:4px}
  .coming-home .result-copy>p {font-size:15px}
  .earned-row {margin-top:8px; padding-top:8px; gap:6px}
@@ -396,13 +407,13 @@ h1 em {color:#886344}
 /* ---- A phone on its side: hardly any height, so the strip hugs the edge, and the title packs
    itself in tight enough that the trails stand on the same screen ---- */
 @media(max-height:550px) and (orientation:landscape) {
- .app-shell {padding:0 max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))}
+ .app-shell {padding:0 max(14px,var(--safe-right)) 6px max(14px,var(--safe-left))}
  .app-header {height:48px}
  .quiet-button {padding-block:6px}
  .brand small,.app-footer {display:none}
  .brand {font-size:17px}
  .brand-mark {width:34px; height:34px; font-size:28px; border-radius:11px}
- .game-container.menu-open {height:clamp(322px,calc(100svh - 54px),480px); border-radius:18px}
+ .game-container.menu-open {height:clamp(322px,calc(100*var(--svh) - 54px),480px); border-radius:18px}
  .menu-copy {top:8px; left:8px; width:min(362px,56%); padding:7px 12px 9px; border-radius:16px}
  h1 {font-size:23px; line-height:1.1}
  h1 br {display:none}
@@ -421,23 +432,24 @@ h1 em {color:#886344}
  .destination-caption span {display:none}
  .destination-caption h2 {font-size:20px; margin:0}
  .destination-caption p {font-size:12.5px}
+ .has-days .destination-caption p {display:none} /* the dogs stand right under it */
  .trail-picker {bottom:8px; left:8px; right:8px; padding:5px; border-radius:16px}
  .trail-picker-label {display:none}
  .track-choices {gap:6px}
- .track-choice .track-view {height:clamp(18px,calc(100svh - 362px),52px)}
- .track-choice .track-label {font-size:13px; padding:3px 8px 0}
+ .track-choice .track-view {height:clamp(18px,calc(100*var(--svh) - 362px),52px)}
+ .track-choice .track-label {font-size:min(13px,1.86*var(--vw)); padding:3px 8px 0}
  .track-choice .track-meta {padding:1px 8px 3px 6px}
  .track-choice .track-photo {width:36px; height:34px; top:3px; border-width:2px}
- .app-shell:has(.game-container:not(.menu-open)) .app-header {top:max(2px,env(safe-area-inset-top)); right:max(6px,env(safe-area-inset-right))}
- .game-hud {top:max(5px,env(safe-area-inset-top)); right:max(56px,calc(env(safe-area-inset-right) + 50px)); gap:8px}
- .hud-strip {height:32px; width:min(410px,48vw); padding:0 12px; gap:10px}
+ .app-shell:has(.game-container:not(.menu-open)) .app-header {top:max(2px,var(--safe-top)); right:max(6px,var(--safe-right))}
+ .game-hud {top:max(5px,var(--safe-top)); right:max(56px,calc(var(--safe-right) + 50px)); gap:8px}
+ .hud-strip {height:32px; width:min(410px,48*var(--vw)); padding:0 12px; gap:10px}
  .hud-hearts svg {width:17px; height:17px}
  .hud-rosettes canvas {width:21px; height:21px}
  .hud-treats svg {width:19px; height:19px}
  .hud-treats b {font-size:15px}
  .hud-power {height:5px}
  .hud-act {height:32px; font-size:15px; padding:0 14px}
- .run-hint {bottom:max(6px,env(safe-area-inset-bottom)); padding:5px 16px; font-size:14.5px}
+ .run-hint {bottom:max(6px,var(--safe-bottom)); padding:5px 16px; font-size:14.5px}
  .run-hint.ahead.low {font-size:15px; padding:4px 14px; white-space:normal}
  .run-hint.low:is([data-state=wait]) {padding-left:8px; gap:8px}
  .run-hint.low:is([data-state=now],[data-state=ready]) {font-size:20px; padding:2px 16px}
@@ -457,10 +469,10 @@ h1 em {color:#886344}
  /* Home: the card keeps to the right, the two dogs to the left, and the photo hangs in the sky
     above their heads. It leaves the card by being placed against the whole panel, so nothing
     between the two may be positioned or transformed. */
- .coming-home.panel-overlay {--card:clamp(300px,45vw,410px); padding:8px max(8px,env(safe-area-inset-right)) 8px 8px}
+ .coming-home.panel-overlay {--card:clamp(300px,49*var(--vw),410px); padding:8px max(8px,var(--safe-right)) 8px 8px}
  .coming-home .result-card {width:var(--card); padding:10px 16px 3px; border-radius:20px; animation-name:card-in}
- .coming-home .finish-memory {position:absolute; top:10px; left:calc((100% - var(--card) - max(8px,env(safe-area-inset-right)))/2); transform:translateX(-50%) rotate(-1.5deg)}
- .coming-home .finish-memory canvas {height:min(calc(60vh - 10px),calc((100vw - var(--card) - 40px)*.833)); box-shadow:0 5px 18px #16281D55}
+ .coming-home .finish-memory {position:absolute; top:10px; left:calc((100% - var(--card) - max(8px,var(--safe-right)))/2); transform:translateX(-50%) rotate(-1.5deg)}
+ .coming-home .finish-memory canvas {height:min(calc(60*var(--vh) - 10px),calc((100*var(--vw) - var(--card) - 40px)*.833)); box-shadow:0 5px 18px #16281D55}
  .coming-home .finish-memory p:not(.usual) {position:absolute; inset:75.5% 0 0; display:grid; place-items:center; padding:4px 12px; border-radius:0 0 8px 8px; background:#FAF7EE; text-wrap:balance} /* over the photo's own caption */
  .finish-memory p.usual {display:none}
  .coming-home h2 {font-size:24px; margin-top:0}
@@ -495,12 +507,23 @@ h1 em {color:#886344}
 }
 /* The narrowest sideways phones: the line of the trail gives way, so that three figures of treats fit. */
 @media(max-width:700px) and (max-height:550px) and (orientation:landscape) {
- .hud-strip {gap:8px; padding:0 11px}
+ .game-hud {flex-wrap:wrap; row-gap:6px}
+ .hud-strip {gap:8px; padding:0 11px; width:min(340px,100%)}
+ .hud-act {order:3} /* under the strip: beside it is the dog's own sky */
  .destination-caption .day-button i {display:none}
  .progress-track {min-width:30px; margin:0 8px}
 }
-/* A sideways phone whose browser keeps its bars. */
+/* A sideways phone whose browser keeps its bars. The trails matter more than the motto: all of the
+   title fits from 316 pixels up, with no scrolling. */
 @media(max-height:380px) and (orientation:landscape) {
+ .app-shell {padding-bottom:4px}
+ .app-header {height:46px}
+ .menu-head {display:none}
+ .menu-copy {padding-bottom:7px}
+ .difficulty-choices {padding-bottom:22px}
+ .difficulty-choice[aria-pressed=true] small {bottom:4px}
+ .game-container.menu-open {height:clamp(266px,100*var(--svh) - 50px,480px)}
+ .track-choice .track-view {height:clamp(18px,100*var(--svh) - 316px,52px)}
  .coming-home .result-card {padding:7px 12px 1px}
  .coming-home h2 {font-size:22px}
  .coming-home .result-copy>p {font-size:13.5px; margin-top:0}
@@ -512,5 +535,30 @@ h1 em {color:#886344}
  .coming-home .result-actions {padding-top:4px}
  .coming-home .text-button {min-height:40px}
  .lost-hearts {display:none} /* the strip above still shows them */
+}
+/* Upright pages laid on their side are short of width as well. */
+@media(max-width:700px) and (min-height:381px) and (max-height:550px) and (orientation:landscape) {
+ .coming-home .result-card {padding:8px 13px 2px}
+ .coming-home .result-copy>.result-tally {margin-top:4px}
+ .coming-home h2 {font-size:22px}
+ .coming-home .earned-row .star {font-size:23px}
+ .coming-home .earned-row canvas {width:24px; height:24px; margin-bottom:0}
+ .coming-home .result-actions {padding-top:5px}
+ .coming-home .text-button {min-height:40px}
+}
+@media(max-width:700px) and (max-height:380px) and (orientation:landscape) {.coming-home .earned-row canvas {width:22px; height:22px} .coming-home .earned-row .star {font-size:20px}}
+@media(max-height:345px) and (orientation:landscape) {
+ .row-head {display:none}
+ .result-copy .row-head+.earned-row {margin-top:4px; padding-top:4px; border-top:1px solid #E6DEC9}
+ .coming-home .result-actions>#nextButton,.coming-home .result-actions>#retryButton {min-height:44px}
+}
+@media(max-height:380px) and (min-width:800px) and (orientation:landscape) {
+ .has-days .destination-caption {display:flex; align-items:center; gap:12px; padding-block:7px}
+ .has-days .destination-caption .day-button {margin:0}
+}
+@media(max-width:600px) and (max-height:550px) and (orientation:landscape) {
+ .track-choice .track-label {padding-inline:6px 3px}
+ .track-choice .track-meta {padding-inline:4px 6px}
+ .track-choice .track-rosettes {width:54px; height:17px}
 }
 @media(prefers-reduced-motion:reduce) {*{animation:none!important; transition:none!important}}
