@@ -44,6 +44,13 @@ const Art = {
             this.ellipse(ctx, direction * size * 0.58, side * size * 0.22, size * 0.31, size * 0.31, color);
         ctx.restore();
     },
+    // A treat on the fitted trails. The dark rim keeps it clear of a pale sky, the bright gold of
+    // a dark hill, so it reads the same at every hour.
+    treat(ctx, x, y) {
+        this.ellipse(ctx, x, y, 22.5, 22.5, '#7A3E1C'); this.ellipse(ctx, x, y, 19.4, 19.4, '#FFC93F');
+        ctx.strokeStyle = '#FFE896'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(x, y, 16.6, Math.PI * 1.02, Math.PI * 1.62); ctx.stroke();
+        this.bone(ctx, x + .8, y + 1.4, 15, '#C98720'); this.bone(ctx, x, y, 15, '#FFFBEC');
+    },
     souvenir(ctx, x, y, size = 28, track = 'texas', time = 0, recovery = false) {
         const id = typeof track === 'string' ? track : track.id;
         const tint = { texas: '#B86E42', alpine: '#568DA4', coast: '#378F8E', forest: '#658552', ember: '#977296' }[id] || '#B86E42';
@@ -118,7 +125,8 @@ const Art = {
     },
     // Rolling trail ground above the base line. Benches, banks and dunes share
     // one body; a vertical knot pair renders as a cut face the dog drops from.
-    terrain(ctx, course, distance, viewWidth, trackId) {
+    // `light` (js/background.js) gives raised ground the colours of the hour.
+    terrain(ctx, course, distance, viewWidth, trackId, light = null) {
         if (!course?.terrain) return;
         const x0 = -60, x1 = viewWidth + 60, step = 8, world = x => distance + x - CONFIG.CHARACTER.X_POSITION;
         const points = [];
@@ -130,7 +138,8 @@ const Art = {
             const a = course.terrain[i - 1], b = course.terrain[i];
             if (a.x === b.x && a.h !== b.h) faces.push({ x: course.screenX(a.x, distance), top: a.h, bottom: b.h });
         }
-        const palette = {
+        const bank = light?.bank;
+        const palette = bank ? { body: [bank[0], bank[1]], top: bank[2], line: bank[3], face: bank[4] } : {
             texas: { body: ['#D9A16C', '#B9784F'], top: '#E8BE84', line: '#A8673F55', face: '#9E5F3C' },
             alpine: { body: ['#E9F2F2', '#BCD3DC'], top: '#FFFFFF', line: '#8FB3C433', face: '#9FBBC8' },
             coast: { body: ['#EBD3A2', '#D5B47D'], top: '#F6E6BE', line: '#B8955F44', face: '#C29F69' },
@@ -160,6 +169,8 @@ const Art = {
             }
             ctx.stroke();
         }
+        // The near trail laps up against its foot.
+        if (bank) { ctx.fillStyle = light.ground[0]; Scenery.strip(ctx, Scenery.marks().foot, 1800, distance, viewWidth); }
         for (const face of faces) {
             if (face.x < x0 || face.x > x1) continue;
             const shade = ctx.createLinearGradient(face.x - 26, 0, face.x + 2, 0); shade.addColorStop(0, '#00000000'); shade.addColorStop(1, palette.face + '88');
