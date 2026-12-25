@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Barkour — Small paws. Big adventures.</title>
-    <link rel="stylesheet" href="css/style.css?v=9c4d564a34e9">
+    <link rel="stylesheet" href="css/style.css?v=23f697de5798">
 
     <!-- Adventure is entirely local; legacy account code is preserved but not loaded. -->
 </head>
@@ -16,10 +16,9 @@
         <header class="app-header">
             <a class="brand" href="./" aria-label="Barkour home"><span class="brand-mark">b.</span><span>BARKOUR<small>THE GREAT PAWVENTURE</small></span></a>
             <nav class="header-actions" aria-label="Game options">
-                <button id="pauseButton" class="quiet-button hidden">Pause</button>
-                <button id="fullscreenButton" class="quiet-button">Full screen</button>
+                <button id="pauseButton" class="quiet-button hidden" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
                 <button id="optionsButton" class="quiet-button">Options</button>
-                <button id="recordsButton" class="quiet-button">Trail records</button>
+                <button id="recordsButton" class="quiet-button">Photo album</button>
             </nav>
         </header>
         <section id="stage" class="game-container menu-open" aria-label="Barkour adventure">
@@ -27,39 +26,48 @@
             <div id="loadingScreen" class="loading-screen"><span class="brand-mark">b.</span><p>Getting the trails ready…</p></div>
             <section id="adventureMenu" class="adventure-menu hidden" aria-label="Choose your adventure">
                 <div class="menu-copy">
-                    <h1>Small paws.<br><em>Big adventures.</em></h1>
-                    <p class="menu-intro">Pick your dog and a trail. You’ll be home in about a minute.</p>
-                    <div id="dogChoices" class="dog-choices" role="group" aria-label="Choose your dog"></div>
-                    <button id="playButton" class="primary-button">Go <span aria-hidden="true">→</span></button>
-                    <div id="controlHint" class="menu-hint">Press once to leap</div>
+                    <div class="menu-head">
+                        <h1 id="menuTitle">One press. <br><em>One big leap.</em></h1>
+                        <p id="controlHint" class="menu-intro">Space, tap or click: your dog leaps.</p>
+                    </div>
+                    <div class="menu-controls">
+                        <div id="dogChoices" class="dog-choices" role="group" aria-label="Choose your dog"></div>
+                        <div id="difficultyChoices" class="difficulty-choices" role="group" aria-label="Choose how hard the trails are"></div>
+                        <button id="playButton" class="primary-button">Go <span aria-hidden="true">→</span></button>
+                    </div>
                 </div>
                 <div class="destination-caption"><span id="destinationRegion"></span><h2 id="destinationName"></h2><p id="destinationTag"></p></div>
-                <div class="trail-picker"><div class="trail-picker-label"><span>Choose a trail</span><span>All five are open</span></div><div id="trackChoices" class="track-choices" role="group" aria-label="Choose course"></div></div>
+                <div class="trail-picker"><div class="trail-picker-label"><span>Choose a trail</span><span id="trailTally"></span></div><div id="trackChoices" class="track-choices" role="group" aria-label="Choose course"></div></div>
             </section>
             <section id="gameHUD" class="game-hud hidden" aria-label="Course status">
-                <div class="hud-left"><span id="hudTrack" class="hud-track"></span><strong id="hudHearts"></strong></div>
-                <div class="hud-progress"><div><span id="hudSection">On the trail</span><strong id="hudPercent">0%</strong></div><div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div></div>
-                <div class="hud-right"><span id="hudTreats">0 treats</span></div>
+                <div class="hud-strip">
+                    <strong id="hudHearts" class="hud-hearts" role="img"></strong>
+                    <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span class="progress-line"><span id="progressFill"></span></span><span id="progressBowl" class="progress-bowl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11h17l-2.2 7.2a2 2 0 0 1-1.9 1.3H7.6a2 2 0 0 1-1.9-1.3z" fill="#4F86A8"/><ellipse cx="12" cy="11" rx="8.5" ry="2.8" fill="#BFE4EE" stroke="#4F86A8" stroke-width="1.6"/></svg></span><span id="progressPaw" class="progress-paw"><i><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="15.6" rx="5" ry="4.2"/><ellipse cx="5.8" cy="11" rx="2.1" ry="2.7"/><ellipse cx="9.8" cy="7.2" rx="2.1" ry="2.8"/><ellipse cx="14.2" cy="7.2" rx="2.1" ry="2.8"/><ellipse cx="18.2" cy="11" rx="2.1" ry="2.7"/></g></svg></i></span></div>
+                    <span id="hudRosettes" class="hud-rosettes" role="img" aria-label="0 of 3 rosettes"><canvas width="56" height="56"></canvas><canvas width="56" height="56"></canvas><canvas width="56" height="56"></canvas></span>
+                    <span id="hudTreats" class="hud-treats" role="img" aria-label="0 treats"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E9B957"/><g transform="rotate(-28 12 12)" fill="#FFF6DC"><rect x="7.5" y="10.2" width="9" height="3.6"/><circle cx="7.3" cy="10" r="2.3"/><circle cx="7.3" cy="14" r="2.3"/><circle cx="16.7" cy="10" r="2.3"/><circle cx="16.7" cy="14" r="2.3"/></g></svg><b id="hudTreatCount">0</b></span>
+                    <span id="hudPower" class="hud-power hidden" role="img" aria-label="Super Paws"><i id="hudPowerFill"></i></span>
+                </div>
+                <span id="hudAct" class="hud-act" aria-hidden="true"></span>
             </section>
             <div id="hazardCue" class="hazard-cue hidden"><canvas id="hazardIcon" width="100" height="80" aria-hidden="true"></canvas><span id="hazardLabel"></span></div>
             <div id="powerHUD" class="power-hud hidden" aria-label="Active powers"></div>
             <div id="courseToast" class="course-toast hidden" role="status" aria-live="polite"></div>
             <div id="countdown" class="countdown hidden" aria-live="polite"></div>
             <div id="runHint" class="run-hint hidden" role="status" aria-live="polite">Press once for a full leap · no holding</div>
-            <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Course results">
-                <div class="result-card"><div class="result-details" tabindex="0" aria-label="Run result"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><h2 id="resultTitle"></h2><p id="resultMessage"></p><details id="runDetails"><summary>Run details</summary><div id="resultStars" class="result-stars"></div><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></details></div></div><div class="result-actions"><button id="nextButton" class="primary-button">Next adventure →</button><button id="practiceButton" class="secondary-button hidden">Practice this part</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="retryButton" class="secondary-button">Run again</button><button id="downloadFinishPhoto" class="secondary-button">Save photo</button><button id="menuButton" class="text-button">Choose a trail</button></div></div>
+            <section id="resultPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultMessage">
+                <div class="result-card" id="resultCard" tabindex="-1"><div class="result-details" tabindex="0" aria-label="Run result"><section id="finishMemory" class="finish-memory hidden" aria-label="Your finish photo"><canvas id="finishPhotoCanvas" width="600" height="500" role="img"></canvas><p id="finishPhotoStatus"></p></section><div class="result-copy"><h2 id="resultTitle"></h2><p id="resultMessage"></p><ul id="starRow" class="earned-row star-row hidden" aria-label="Stars"></ul><ul id="rosetteRow" class="earned-row rosette-row hidden" aria-label="Rosettes"></ul><p id="resultTally" class="result-tally hidden"></p><details id="runDetails"><summary>Run details</summary><div id="resultStars" class="result-stars"></div><div id="resultStats" class="result-stats"></div><div id="starGoals" class="star-goals"></div></details></div></div><div class="result-actions"><button id="carryOnButton" class="primary-button hidden">Carry on from the water bowl</button><button id="nextButton" class="primary-button">Next trail</button><button id="practiceButton" class="secondary-button hidden">Practice this part</button><button id="fullTrailButton" class="primary-button hidden">Start full trail</button><button id="retryButton" class="secondary-button">Run again</button><button id="downloadFinishPhoto" class="text-button">Save photo</button><button id="menuButton" class="text-button">Choose a trail</button></div></div>
             </section>
-            <section id="optionsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="result-card options-card"><button id="closeOptionsButton" class="secondary-button">Back</button><h2 id="optionsTitle">Options</h2><fieldset><legend>Adventure style</legend><div id="difficultyChoices" class="difficulty-choices" role="group" aria-label="Choose adventure style"></div><p id="difficultyHelp">Explorer keeps the journey going after bumps.</p></fieldset><label class="setting-row"><span><strong>Fewer effects</strong><small>Quieter motion and celebration</small></span><input id="qualityToggle" type="checkbox"></label><button id="soundButton" class="setting-row setting-button" aria-pressed="true"><span><strong>Sound</strong><small id="soundStatus">On</small></span></button></div></section>
-            <section id="pausePanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused"><div class="result-card"><div class="eyebrow">TAKE A BREATHER</div><h2>Good things<br>are worth a paws.</h2><p>Your adventure will be right here.</p><button id="resumeButton" class="primary-button">Back to the trail →</button><button id="pauseMenuButton" class="text-button">Choose another trail</button></div></section>
-            <section id="recordsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Trail records"><div class="result-card records-card"><button id="closeRecordsButton" class="secondary-button">Back to adventure</button><h2>Trail memories</h2><details id="finishAlbum"><summary id="finishAlbumSummary">Finish photo album</summary><p>Saved on this device. Download favorites to keep them.</p><div id="finishAlbumGrid"></div></details><div id="recordsList"></div><p class="muted">Earlier adventures stay separate because their rules or trails differ.</p></div></section>
+            <section id="optionsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle"><div class="result-card options-card"><button id="closeOptionsButton" class="secondary-button">Back</button><h2 id="optionsTitle">Options</h2><label class="setting-row"><span><strong>Fewer effects</strong><small>Quieter motion and celebration</small></span><input id="qualityToggle" type="checkbox"></label><button id="soundButton" class="setting-row setting-button" aria-pressed="true"><span><strong>Sound</strong><small id="soundStatus">On</small></span></button><button id="fullscreenButton" class="setting-row setting-button"><span><strong>Full screen</strong><small>Fill the whole screen, or go back</small></span></button></div></section>
+            <section id="pausePanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused"><div class="result-card pause-card"><h2>Taking a breather.</h2><p id="pauseMessage">The trail will be right here.</p><button id="resumeButton" class="primary-button">Back to the trail</button><div class="pause-more"><button id="pauseRestartButton" class="text-button">Start over</button><button id="pauseOptionsButton" class="text-button">Options</button><button id="pauseMenuButton" class="text-button">Choose a trail</button></div></div></section>
+            <section id="recordsPanel" class="panel-overlay hidden" role="dialog" aria-modal="true" aria-label="Photo album and best runs"><div class="result-card records-card"><div class="records-head"><button id="closeRecordsButton" class="secondary-button">Back</button><h2>Photo album</h2></div><div class="records-scroll" tabindex="0" aria-label="Photos and best runs"><details id="finishAlbum" open><summary id="finishAlbumSummary">Finish photos</summary><p>Saved on this device. Download favorites to keep them.</p><div id="finishAlbumGrid"></div></details><div id="recordsList"></div><p id="recordsNote" class="muted">Earlier adventures stay separate because their rules or trails differ.</p></div></div></section>
         </section>
-        <footer class="app-footer"><span><b>MADE FOR THE JOY OF THE RUN.</b> A little courage. A lot of treats.</span><span>Jump <kbd>Space</kbd> / <kbd>↑</kbd> &nbsp; Pause <kbd>Esc</kbd></span></footer>
+        <footer class="app-footer"><span><b>MADE FOR THE JOY OF THE RUN.</b> A little courage. A lot of treats.</span><span>Leap <kbd>Space</kbd> / <kbd>↑</kbd> &nbsp; Pause <kbd>Esc</kbd></span></footer>
     </main>
 
     <!-- JavaScript Modules -->
     <script src="js/config.js?v=16c6c4f923d7"></script>
     <script src="js/pet-manifest.js?v=48a627d1e51f"></script>
-    <script src="js/storage.js?v=257856177ae0"></script>
+    <script src="js/storage.js?v=046a094b6f4f"></script>
 
     <script src="js/character-assets.js?v=4eb9d6b1587b"></script>
     <script src="js/dog-motion-data.js?v=4fa1b84e1a55"></script>
@@ -73,16 +81,17 @@
     <script src="js/character.js?v=a894619b25c1"></script>
     <script src="js/tracks.js?v=d8248ab37443"></script>
     <script src="js/trails.js?v=4bb6c051e9d0"></script>
-    <script src="js/art.js?v=242cc80cf301"></script>
+    <script src="js/art.js?v=31a2b55f761c"></script>
     <script src="js/trail-art.js?v=45eacf73576b"></script>
     <script src="js/trail-art-wild.js?v=d2c8d3cf8a44"></script>
-    <script src="js/audio.js?v=c2392a5dd476"></script>
+    <script src="js/audio.js?v=5f129a3fa1fb"></script>
     <script src="js/background.js?v=e1248d8c93a3"></script>
     <script src="js/collision.js?v=aadcec846ae3"></script>
     <script src="js/input.js?v=6894339bc63d"></script>
+    <script src="js/homecoming.js?v=cb24c22b5e57"></script>
     <script src="js/finish-photo.js?v=6d3feb1333f5"></script>
-    <script src="js/game-ui.js?v=5baaf274455d"></script>
+    <script src="js/game-ui.js?v=ac3e9291556b"></script>
     <script src="js/trail-effects.js?v=ed8c72b1e5a4"></script>
-    <script src="js/game.js?v=8efb2440d9f0"></script>
+    <script src="js/game.js?v=d6e94a7a8fed"></script>
 </body>
 </html>

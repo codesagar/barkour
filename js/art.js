@@ -413,10 +413,12 @@ const Art = {
         ctx.font='800 31px system-ui';ctx.fillText('GOOD DOG!',x,bannerTop+61);
         // Break-through tape sits in the action plane and is painted before the
         // dog, so the captured runner always remains the hero.
+        if(options.tape!==false){ // broken, it is drawn by js/homecoming.js
         ctx.strokeStyle='#FFF4D3';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x-poleX+8,tapeY);ctx.quadraticCurveTo(x,tapeY+14,x+poleX-8,tapeY);ctx.stroke();
         ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.setLineDash([12,11]);ctx.beginPath();ctx.moveTo(x-poleX+9,tapeY);ctx.quadraticCurveTo(x,tapeY+14,x+poleX-9,tapeY);ctx.stroke();ctx.setLineDash([]);
         ctx.fillStyle='#6B4A34';ctx.font='800 11px system-ui';
         for(const offset of [-82,0,82])ctx.fillText('FINISH',x+offset,tapeY+5);
+        }
         // Small checked flags make the structure unmistakably a race finish.
         for(const side of [-1,1]){
             const flagX=x+side*(poleX+2),flagY=bannerTop+30,dir=side;

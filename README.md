@@ -82,7 +82,8 @@ Refresh content-hashed JS/CSS URLs after runtime edits. Canvas and deterministic
 | `js/dog-stage.js` | Puts the painted dogs on the trail, in the menus and in finish photos |
 | `js/dog-motion.js` | Motion of the sprite dogs, for browsers without WebGL2 |
 | `js/art.js`, `js/background.js` | Natural materials, contact fragments and scenery |
-| `js/game-ui.js`, `css/style.css` | Menus, overlays, results, records and album |
+| `js/game-ui.js`, `css/style.css` | Title, the strip and help lines during a run, cards, records and album |
+| `js/homecoming.js` | The other dog waiting past the gate, the trot home, the tape and paper; also the title's pair |
 | `js/storage.js`, `js/finish-photo.js` | Provenance, safe local history and exact-pose keepsakes |
 | `js/audio.js`, `js/input.js` | Bounded local sound and input ownership |
 
