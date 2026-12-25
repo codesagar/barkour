@@ -890,20 +890,23 @@
         const ring = (scale, dx, dy, bumps) => { const path = new Path2D(); for (let i = 0; i < bumps; i++) { const a = i * TAU / bumps + seed, r = .3 + some(seed, i) * .1; const cx = x + dx + Math.cos(a) * rx * scale * .66, cy = y + dy + Math.sin(a) * ry * scale * .6; path.moveTo(cx + rx * scale * r * 1.3, cy); path.ellipse(x + dx + Math.cos(a) * rx * scale * .66, y + dy + Math.sin(a) * ry * scale * .6, rx * scale * r * 1.3, ry * scale * r * 1.4, 0, 0, TAU); } path.moveTo(x + dx + rx * scale * .78, y + dy); path.ellipse(x + dx, y + dy, rx * scale * .78, ry * scale * .74, 0, 0, TAU); return path; };
         ink.fill(dark, ring(1, 0, 0, 9)); ink.fill(mid, ring(.8, -rx * .1, -ry * .13, 8)); ink.fill(lit, ring(.42, -rx * .3, -ry * .36, 6));
     };
-    // A great low branch hung with moss.
+    // Two old trees that have grown together overhead, hung with moss. Both stand well behind
+    // the trail, slim and cool like the wood beyond, so there is a doorway and nothing to leap.
     over('bough', ({ body, tips, foot }, w, c) => {
-        const limb = -c - 62, GREEN = [['#486F37', '#668F40', '#8DB24F'], ['#527B3A', '#769F45', '#A6C659']];
-        leaves(body, w * .5, limb - 178, w * .72, 88, 1, GREEN[0]); leaves(body, -w * .04, limb - 122, w * .62, 70, 2, GREEN[0]);
-        leaves(body, w * .62, limb - 118, w * .5, 62, 6, GREEN[0]);
-        // The trunk stands on the far side of the trail.
-        const stem = new Path2D(); stem.moveTo(w * .56, -4); stem.quadraticCurveTo(w * .66, -18, w * .65, -70); stem.quadraticCurveTo(w * .66, -c - 40, w * .52, limb - 92); stem.lineTo(w * .7, limb - 92); stem.quadraticCurveTo(w * .8 + 30, -c - 20, w * .74 + 26, -64);
-        stem.quadraticCurveTo(w * .75 + 28, -16, w * .86 + 34, -4); stem.closePath();
-        body.fill(body.grad(w * .6, 0, w * .8 + 26, 0, '#7F6E55', '#625442', '#473D33'), stem); // quiet colours: it is not on the trail
-        for (let i = 0; i < 4; i++) body.line('#473D33', 2.6, bow(w * .7 + i * 9, -18 - i * 12, w * .72 + i * 9, -c * .5, w * .7 + i * 6, -c * .9));
-        const arm = (d, wide, color) => { const path = new Path2D(); path.moveTo(w * .74, limb - 44 + d); path.quadraticCurveTo(w * .34, limb - 14 + d, -w * .1, limb - 6 + d); path.quadraticCurveTo(-w * .44, limb + 1 + d, -w * .8, limb - 22 + d); body.line(color, wide, path); };
-        arm(0, 44, '#4B3428'); arm(-3, 36, '#7E5A3E'); arm(-10, 14, '#B0835A');
-        body.line('#4B3428', 13, bow(-w * .34, limb - 6, -w * .5, limb - 40, -w * .62, limb - 64)); body.line('#8E6645', 7, bow(-w * .34, limb - 8, -w * .5, limb - 42, -w * .62, limb - 66));
-        leaves(body, -w * .66, limb - 58, w * .42, 46, 3, GREEN[1]); leaves(body, w * .2, limb - 74, w * .46, 50, 4, GREEN[1]); leaves(body, w * .82, limb - 92, w * .36, 50, 5, GREEN[1]);
+        const limb = -c - 62, GREEN = [['#486F37', '#668F40', '#8DB24F'], ['#527B3A', '#769F45', '#A6C659']], far = [['#A9AD84', '#858C66', '#5F694D'], ['#93996F', '#737B59', '#535D45']], foot0 = w / 2 + 66, sill = -15;
+        for (const s of [-1, 1]) {
+            bough(body, s * (foot0 - 21), sill + 1, s * (foot0 - 23), -c * .72, s * (w * .5 - 8), limb - 26, 7, far[1]);
+            bough(body, s * (foot0 + 3), sill, s * (foot0 + 1), -c * .6, s * (foot0 - 24), limb - 34, 13.5, far[0]);
+            for (let i = 0; i < 3; i++) body.line('#5F694D', 2, bow(s * (foot0 + 6 - i * 4), sill - 14 - i * 26, s * (foot0 + 6 - i * 4), -c * .36 - i * 18, s * (foot0 + 2 - i * 5), -c * .52 - i * 18));
+            // Bushes and ferns on the far verge hide where they are rooted.
+            body.fill('#4B7B40', soft([s * (foot0 - 58), -1, s * (foot0 - 46), -17, s * (foot0 - 22), -20, s * (foot0 - 6), -33, s * (foot0 + 16), -24, s * (foot0 + 38), -20, s * (foot0 + 52), -1])); body.fill('#6F9F4E', soft([s * (foot0 - 50), -3, s * (foot0 - 42), -15, s * (foot0 - 21), -17, s * (foot0 - 6), -29, s * (foot0 + 10), -20, s * (foot0 + 24), -10, s * (foot0 + 6), -4]));
+            for (const [dx, size, lean] of [[-40, 22, -1], [32, 25, 1]]) for (let i = 0; i < 4; i++) body.line(i % 2 ? '#93BD5C' : '#6F9F4E', 3, bow(s * (foot0 + dx), -4, s * (foot0 + dx) + (i - 1.5) * 4, -size * .7, s * (foot0 + dx) + (i - 1.5) * 9 + lean * s * 3, -size + Math.abs(i - 1.5) * 4));
+        }
+        leaves(body, w * .22, limb - 158, w * .5 + 34, 78, 1, GREEN[0]); leaves(body, -w * .3, limb - 122, w * .42 + 34, 66, 2, GREEN[0]);
+        leaves(body, w * .52, limb - 96, w * .36 + 24, 58, 6, GREEN[0]);
+        const arm = (d, wide, color) => { const path = new Path2D(); path.moveTo(foot0 - 4, limb - 26 + d); path.bezierCurveTo(w * .36, limb + 1 + d, -w * .3, limb + 2 + d, 4 - foot0, limb - 24 + d); body.line(color, wide, path); };
+        arm(0, 44, '#4B3428'); arm(-3, 36, '#7E5A3E'); arm(-11, 12, '#B0835A');
+        leaves(body, -w * .5 - 26, limb - 50, w * .28 + 34, 47, 3, GREEN[1]); leaves(body, w * .04, limb - 72, w * .36 + 24, 50, 4, GREEN[1]); leaves(body, w * .5 + 28, limb - 53, w * .28 + 34, 47, 5, GREEN[1]);
         for (const [f, s] of [[.02, 34], [-.3, 26], [.42, 28]]) body.fill('#A9C95F', soft([w * f - s, limb - 14, w * f - s * .4, limb - 27, w * f + s * .5, limb - 27, w * f + s, limb - 14, w * f + s * .3, limb - 8, w * f - s * .5, limb - 7]));
         // The curtain: a green hem at just the height a running dog clears.
         const curtain = (ink, from, to, gap, colors, spare) => { const n = Math.round((to - from) / gap), hem = [from - 4, limb + 6]; for (let i = 0; i <= n; i++) hem.push(from + (to - from) * i / n, limb + (i % n ? 0 : 6)); hem.push(to + 4, limb + 6); for (let i = n * 2; i >= 0; i--) hem.push(from + (to - from) * i / n / 2, i % 2 ? -c - 17 - some(9, i) * 24 : -c + 4 - spare - (i % 6 ? some(11, i) * 19 : 0)); ink.fill(ink.grad(0, limb, 0, -c, ...colors), soft(hem)); for (let i = 0; i < n * 2; i++) { const x = from + (to - from) * (i + .5) / n / 2; ink.line(colors[i % 2 ? 0 : 2], 1.8, line(x, limb + 14, x + 1, -c - 16 - some(13, i) * 12)); } };
