@@ -538,7 +538,7 @@ class Game {
         if (this.course.fitted) {
             // Say what to change, in the player's terms: sooner, or closer.
             const thing = obstacle.crossing ? 'stone' : obstacle.gap ? 'water' : obstacle.step ? 'step' : '', since = this.lastTakeoff ? this.playTime - this.lastTakeoff.playTime : 9, leapt = since < 1.6;
-            if (obstacle.gap) { const ranIn = this.distance - (obstacle.worldX - obstacle.width / 2) < 42; diagnosis = ranIn ? since < .4 ? 'late-takeoff' : 'no-jump' : 'early-takeoff'; contact = ranIn ? 'ground' : 'landing'; }
+            if (obstacle.gap) { const edge = obstacle.worldX - obstacle.width / 2, ranIn = this.distance - edge < 42, off = leapt && this.lastTakeoff.distance + this.gameSpeed * 60 * .24 > edge; diagnosis = off || ranIn && since < .4 ? 'late-takeoff' : ranIn ? 'no-jump' : 'early-takeoff'; contact = ranIn ? 'ground' : 'landing'; }
             else if (obstacle.step) { diagnosis = !leapt ? 'no-jump' : since < .7 ? 'late-takeoff' : 'early-takeoff'; contact = 'rising'; }
             message = diagnosis === 'early-takeoff' && thing !== 'stone' ? 'A touch early. Let it come a little closer.' : diagnosis === 'late-takeoff' ? 'A touch late. Press a little sooner.'
                 : thing === 'stone' ? 'Leap from stone to stone.' : thing === 'step' ? 'Leap up onto the step.' : obstacle.type === 'fissure' ? 'Leap over the glow.' : thing === 'water' ? 'Leap over the water.' : 'Press once to leap over it.';
