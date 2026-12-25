@@ -23,10 +23,17 @@ const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High 
     '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
-const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
-    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank' });
+const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a stack of hay', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowdrift', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a pile of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'a mound of cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
+    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank',
+    mesquite: 'a low mesquite branch', snowbough: 'a low snowy branch', driftarch: 'a driftwood arch', bough: 'a low branch', stonearch: 'a low stone arch' });
+// Two rolling as one, and water too wide for a leap, which only a ramp or a mushroom gets a dog across.
+const TWIN_THINGS = Object.freeze({ tumbleweed: 'two tumbleweeds', snowball: 'two snowballs' }), WIDE_THINGS = Object.freeze({ wash: 'a lake', melt: 'an icy lake', tide: 'a lagoon', brook: 'a wide pool', fissure: 'a wide glow' });
+const MANY_THINGS = new Set(['the beach posts', 'the crabs', ...Object.values(TWIN_THINGS)]);
 
 class GameUI {
+    // An obstacle in words, and the start of a sentence made from them: "Beach posts".
+    static thing(o) { return o?.twin && TWIN_THINGS[o.type] || TRAIL_THINGS[o?.type]; }
+    static label(words) { const bare = words.replace(/^the /, ''); return bare[0].toUpperCase() + bare.slice(1); }
     constructor(game) {
         this.game = game;
         this.elements = {};
@@ -419,8 +426,8 @@ class GameUI {
         if (g.distance > to) return '';
         if (now >= from) { run.cue = 'now'; return this.lessons.leap >= 1 ? 'Now!' : 'Press now!'; } // the first one says what to do
         run.cue = 'wait'; run.cuePart = Math.max(0, Math.min(1, (now - since) / Math.max(1, from - since)));
-        const thing = TRAIL_THINGS[kind === 'leap' ? item.type : kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind]?.replace('the ', '');
-        return thing ? `${thing[0].toUpperCase()}${thing.slice(1)}. ${lesson.wait}` : lesson.wait;
+        const thing = kind === 'leap' ? GameUI.thing(item) : TRAIL_THINGS[kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind];
+        return thing ? `${GameUI.label(thing)}. ${lesson.wait}` : lesson.wait;
     }
     // ---- Older layouts keep their own wording and, on an upright phone, their warning box.
     updateOlderRun(g) {
@@ -503,7 +510,7 @@ class GameUI {
         const giant = course.obstacles.find(o => o.giant && o.passed && !o.hit); if (giant && course.surfaces.some(s => s.kicked && s.beatId === giant.beatId)) add(72, 'giant', `${name} flew right over ${TRAIL_THINGS[giant.type]}.`);
         if (kicks > 1) add(70, 'kicks', `${count(kicks)} perfectly timed kicks, high over the trail.`);
         if (g.bestStreak >= 7) add(60 + Math.min(12, g.bestStreak - 7), 'streak', `${count(g.bestStreak)} in a row without a stumble.`);
-        if (whisker && TRAIL_THINGS[whisker.type]) add(58, 'whisker', `${name} cleared ${TRAIL_THINGS[whisker.type]} by a whisker.`);
+        if (whisker && GameUI.thing(whisker)) add(58, 'whisker', `${name} cleared ${GameUI.thing(whisker)} by a whisker.`);
         if (g.smashes >= 3) add(52, 'smash', { texas: 'You sent the tumbleweeds tumbling.', alpine: 'You burst through the powder.', coast: 'You scattered the driftwood.', forest: 'You bounded through the fallen branches.', ember: 'You broke through the crystal glow.' }[course.track.id]);
         if (kicks === 1) add(50, 'kick', 'One perfectly timed kick, high over the trail.');
         if (g.souvenirs) add(45, 'some', g.souvenirs === 1 ? 'One rosette came home.' : 'Two rosettes came home.');
