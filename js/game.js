@@ -151,7 +151,7 @@ class Game {
         // Everything stands as it does where the dog starts, and has made its noises already.
         if (this.course.fitted) { this.course.moveFitted(this.distance); this.course.drainEvents?.(); }
         this.homecoming = typeof Homecoming !== 'undefined' ? Homecoming.for(this) : null;
-        this.accumulator = 0; this.lastTime = null; this.running = false; this.stepped = this.lag = 0; this.cheer = null; this.struck = null; this.waitAtStart(0);
+        this.accumulator = 0; this.lastTime = null; this.running = false; this.stepped = this.lag = 0; this.cheer = null; this.struck = null; this.rosetteAt = -9; this.waitAtStart(0);
         this.ui?.show('recordsPanel', false); this.ui?.syncState();
     }
     // The water bowl keeps a run: a drink gives a heart back, and running out of hearts
@@ -412,7 +412,7 @@ class Game {
             if (encounters.length && encounters.every(item => item.hit || item.passed || item.used || this.distance > item.worldX + item.width / 2 + 90)) this.firstCleared = true;
         }
         if (this.distance >= this.runContext.endX && this.state === 'PLAYING') this.finish();
-        else if (this.distance / this.course.length >= .75 && this.milestone === 0) {
+        else if (!this.course.fitted && this.distance / this.course.length >= .75 && this.milestone === 0) {
             this.milestone = 1; this.notify('The home stretch. You’ve got this!');
         }
     }
@@ -458,7 +458,7 @@ class Game {
     // Ten things in a row without a touch bring a lost heart back.
     heartBack() {
         if (this.forgivingExplorer || this.hearts >= this.maxHearts) return;
-        this.hearts++; this.cheer = { words: 'A heart back!', at: this.playTime };
+        this.hearts++; this.cheer.words = 'A heart back!';
     }
     // Paws leave the ground ('off') or come down ('down', with the speed of the fall): the
     // moment for a thump and a kick of dust. Presentation only.
@@ -469,7 +469,7 @@ class Game {
     }
     praise(kind) {
         this.lastPraise = { kind, at: this.playTime }; if (kind !== 'kick') this.audio.play(kind, this.streak);
-        const words = kind === 'whisker' ? 'Whisker!' : STREAKS[this.streak]; if (words && kind !== 'kick') this.cheer = { words, at: this.playTime };
+        const words = kind === 'whisker' ? 'Whisker!' : STREAKS[this.streak]; if (words && kind !== 'kick') this.cheer = { words, at: Math.max(this.playTime, this.rosetteAt + 1.8) }; // one good word at a time
     }
     // Running into something. Explorer always carries on; the thing gives way, never the run.
     bump(o) {
@@ -549,14 +549,14 @@ class Game {
                 if (this.course.version === 3 && pickup.phrase && this.course.completePhrase(pickup.phrase)) this.addFlow('Treat phrase complete');
             } else if (pickup.type === 'souvenir') {
                 if (this.runContext?.kind === 'practice') { this.notify('Route marker found · practice progress is not saved.'); this.audio.play('power'); continue; }
-                this.souvenirs++; this.score += 150;
+                this.souvenirs++; this.score += 150; this.rosetteAt = this.playTime;
                 this.notify(this.course.recovery ? `${this.course.journey.souvenir} found` : `Rosette ${this.souvenirs}/3 · ${this.course.journey.souvenir}`);
                 this.audio.play('power'); this.burst(x, pickup.y, '#FFD66D', 10, '+150');
             } else {
                 this.powers[pickup.type] = pickup.lasts || CONFIG.POWERS[pickup.type].duration || 1; if (pickup.type === 'star') this.starFor = this.powers.star;
                 const power = CONFIG.POWERS[pickup.type];
                 const powerMoment = this.course.version === 3 && pickup.type === 'star' && pickup.powerMoment;
-                this.notify(this.course.recovery && powerMoment ? 'Super Paws! Run right through.' : powerMoment ? `${pickup.powerCue || power.name} · Protected for 6s. Run through marked obstacles!` : `${power.name} · ${power.description}`, { priority: 80, duration: 2.2 });
+                this.notify(this.course.fitted && this.course.mode.step > 1 ? 'Super Paws! Smash it all, leap the water.' : this.course.recovery && powerMoment ? 'Super Paws! Run right through.' : powerMoment ? `${pickup.powerCue || power.name} · Protected for 6s. Run through marked obstacles!` : `${power.name} · ${power.description}`, { priority: 80, duration: 2.2 });
                 this.audio.play('power'); this.burst(x, pickup.y, power.color, 14);
             }
         }
@@ -930,7 +930,7 @@ class Game {
     // A burst where something was bumped; a word by the dog's head when something went really well.
     drawPraise(ctx, at, dogY, quiet) {
         if (this.struck && this.playTime - this.struck.at < .3) TrailArt.bump?.(ctx, this.course.screenX(this.struck.worldX, at), this.struck.y, this.playTime - this.struck.at, quiet);
-        if (this.state === 'PLAYING' && this.cheer && this.playTime - this.cheer.at < .8) TrailArt.cheer?.(ctx, this.character.x + 74, dogY - this.character.size * .78, this.cheer.words, this.playTime - this.cheer.at, quiet);
+        if (this.state === 'PLAYING' && this.playTime >= this.cheer?.at && this.playTime - this.cheer.at < .8) TrailArt.cheer?.(ctx, this.character.x + 74, dogY - this.character.size * .78, this.cheer.words, this.playTime - this.cheer.at, quiet);
     }
     drawFinish(ctx, at = this.viewDistance) {
         const x = this.course.screenX(this.course.length, at);

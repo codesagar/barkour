@@ -60,6 +60,16 @@ const TRAIL_SKINS = Object.freeze({
 // kicked one clears the third.
 const TRAIL_GIANTS = Object.freeze({ EASY: [236, 380], MEDIUM: [262, 430], HARD: [392, 470] });
 
+// Treats along the ground, where nothing has to be leapt: each trail strews them its own way.
+// Pairs of [seconds from the middle, height].
+const TRAIL_SCATTER = Object.freeze({
+    texas: [[-.17, 62], [-.07, 96], [.06, 96], [.16, 62], [0, 46]], // a paw print
+    alpine: [[-.27, 44], [-.09, 62], [.09, 80], [.27, 98]], // a slope
+    coast: [[-.32, 58], [-.16, 86], [0, 58], [.16, 86], [.32, 58]], // waves
+    forest: [[-.24, 52], [-.08, 92], [.08, 52], [.24, 92]], // hops
+    ember: [[-.3, 60], [-.16, 60], [.1, 60], [.24, 60]] // two and two, on the beat
+});
+
 // The scores. An act is a place on the trail, with one line for each mode. `ledges` says how
 // high each ledge stands, and how the dog gets up there; `rush` is what Super Paws goes
 // through: s small things, S one at full size, X the biggest, on beats that change length
@@ -373,7 +383,7 @@ const FittedCourse = {
         }
         case 'o': arc(t, base, 5, .17, { optional: true, bonus: true }); break;
         case '*': arc(t, base, 4, .2, { optional: true, bonus: true }); break;
-        case '-': line(t - .25, 4); break;
+        case '-': for (const [dt, up] of TRAIL_SCATTER[this.track.id]) treat(t + dt, up, { bonus: true }); break;
         case '/': line(t + .02, 3); break;
         case '\\': line(t - .3, 4); break;
         case '|': {
