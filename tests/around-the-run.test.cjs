@@ -14,7 +14,7 @@ function runtime() {
     for (const file of ['config','pet-manifest','storage','character-assets','dog-body','character','tracks','trails','art','background','collision','homecoming','finish-photo','game-ui','game'])
         vm.runInContext(fs.readFileSync(path.join(root, 'js', `${file}.js`), 'utf8'), context);
     const api = vm.runInContext('({CONFIG,Storage,CHARACTER_ASSETS,Character,TRACKS,Course,Background,Game,GameUI,Homecoming,TREAT_STAR,TRAIL_LESSONS})', context);
-    return Object.assign(api, { saved, clock });
+    return Object.assign(api, { saved, clock, context });
 }
 function gameFor(api, track = 0, mode = 0, dog = 0, options = {}) {
     const game = Object.create(api.Game.prototype);
@@ -173,16 +173,121 @@ test('the sentence on the card is true of the run', () => {
     assert.notEqual(ui.runStory(), ui.runStory());
 });
 
+// A trail with nothing on it but what a test puts there.
+function lessonRun(api) {
+    const ui = Object.create(api.GameUI.prototype), g = { gameSpeed: 6, distance: 0, damage: 0, forgivingExplorer: true, character: { isJumping: false, planting: 0 }, kickAt: null, lastTakeoff: null, course: { obstacles: [], surfaces: [], platforms: [], bowls: [], pickups: [] } };
+    ui.lessons = api.Storage.getLessons(); return { ui, g, seen: { lesson: null } };
+}
+
 test('each line of help is shown until its thing has been met well a few times, then never again', () => {
-    const api = runtime(), ui = Object.create(api.GameUI.prototype), g = { gameSpeed: 6, distance: 0, damage: 0, forgivingExplorer: true, course: { obstacles: [], surfaces: [], platforms: [], bowls: [], pickups: [] } };
-    ui.lessons = api.Storage.getLessons(); const seen = { lesson: null }; let shown = 0;
+    const api = runtime(), { ui, g, seen } = lessonRun(api); let shown = 0;
     for (let i = 0; i < 10; i++) {
-        const o = { meetX: g.distance + 500, worldX: g.distance + 500 }; g.course.obstacles = [o];
-        if (ui.lessonLine(g, seen)) { shown++; assert.equal(ui.lessonLine(g, seen), 'Press once to leap'); }
-        o.passed = true; g.distance += 600; g.course.obstacles = []; assert.equal(ui.lessonLine(g, seen), '');
+        const o = { type: 'fence', meetX: g.distance + 500, worldX: g.distance + 500, press: [g.distance + 200, g.distance + 350] }; g.course.obstacles = [o];
+        if (ui.lessonLine(g, seen)) { shown++; assert.equal(ui.lessonLine(g, seen), 'A fence. Wait for it…'); assert.equal(seen.cue, 'wait'); }
+        o.passed = true; g.distance += 600; g.course.obstacles = []; assert.equal(ui.lessonLine(g, seen), ''); assert.equal(seen.cue, '');
     }
     assert.equal(shown, api.TRAIL_LESSONS.leap.times); assert.equal(api.Storage.getLessons().leap, shown);
     // Bumping into it keeps the line for longer. A bowl gives no heart back in Explorer, so nothing is said of it there.
-    const bough = { meetX: g.distance + 500, worldX: g.distance + 500, over: 170 }; g.course.obstacles = [bough]; assert.equal(ui.lessonLine(g, seen), 'Stay low'); g.damage++; bough.passed = true; ui.lessonLine(g, seen); assert.ok(api.Storage.getLessons().bough < 1);
+    const bough = { meetX: g.distance + 500, worldX: g.distance + 500, over: 170 }; g.course.obstacles = [bough]; assert.equal(ui.lessonLine(g, seen), 'Stay low'); assert.equal(seen.cue, ''); g.damage++; bough.passed = true; ui.lessonLine(g, seen); assert.ok(api.Storage.getLessons().bough < 1);
     g.course.obstacles = []; g.course.bowls = [{ worldX: g.distance + 400 }]; assert.equal(ui.lessonLine(g, seen), ''); g.forgivingExplorer = false; assert.equal(ui.lessonLine(g, seen), 'A drink wins a heart back');
+});
+
+test('the line of help says wait, then now for exactly as long as a press works, then nothing', () => {
+    const api = runtime(), { ui, g, seen } = lessonRun(api), at = distance => { g.distance = distance; return [ui.lessonLine(g, seen), seen.cue]; };
+    const o = { type: 'crabs', meetX: 700, worldX: 700, press: [400, 550] }; g.course.obstacles = [o];
+    assert.deepEqual(at(0), ['Crabs. Wait for it…', 'wait']); assert.ok(seen.cuePart < .1);
+    assert.deepEqual(at(380), ['Crabs. Wait for it…', 'wait']); assert.ok(seen.cuePart > .9);
+    assert.deepEqual(at(400), ['Press now!', 'now'], 'the first one says what to do'); assert.deepEqual(at(549), ['Press now!', 'now']); assert.deepEqual(at(551), ['', '']);
+    // Someone who has done it once is only told when. The press itself ends the line, whether it came early or in time.
+    seen.lesson = null; ui.lessons.leap = 1; assert.deepEqual(at(410), ['Now!', 'now']);
+    g.lastTakeoff = { distance: 420 }; g.character.planting = .2; assert.deepEqual(at(430), ['', '']);
+    g.character.planting = 0; g.character.isJumping = true; assert.deepEqual(at(440), ['', '']);
+    // Still coming down from the leap before this one is no answer to it.
+    seen.lesson = null; g.lastTakeoff = { distance: 100 }; assert.deepEqual(at(450), ['Now!', 'now']); g.character.isJumping = false;
+    // A ramp is answered by a kick, which the dog keeps until the top.
+    g.course.obstacles = []; seen.lesson = null; g.course.surfaces = [{ climb: true, width: 156, worldX: 622, kind: 'log-ramp', press: [500, 690] }];
+    assert.equal(at(300)[0], 'A ramp. Wait for the top…'); assert.deepEqual(at(520), ['Now!', 'now']); g.kickAt = 1; assert.deepEqual(at(530), ['', '']);
+    // Every stone of a crossing is called, and so is the leap back to dry land if the water says when.
+    g.course.surfaces = []; g.kickAt = null; seen.lesson = null; const stone = (i, start) => ({ front: 58, stone: true, segmentIndex: i, worldStart: start, worldEnd: start + 200, y: 542, press: [start - 200, start - 60] });
+    g.course.platforms = [stone(0, 700), stone(1, 1100)]; g.course.obstacles = [{ type: 'tide', gap: true, crossing: true, meetX: 1100, worldX: 1100, width: 900, press: [1250, 1330] }];
+    assert.equal(at(300)[0], 'Stepping stones. Wait for it…'); assert.equal(at(520)[0], 'Now!'); assert.equal(at(735)[0], 'Next stone. Wait for it…'); assert.equal(at(1135)[0], 'Far bank. Wait for it…'); assert.deepEqual(at(1260), ['Now!', 'now']);
+    g.course.platforms = []; g.course.obstacles = [];
+    // Where the trail does not say when a press works, the plain line waits for the last second.
+    g.course.surfaces = []; g.kickAt = null; seen.lesson = null; g.course.obstacles = [{ type: 'fence', meetX: 1700, worldX: 1700 }];
+    assert.deepEqual(at(1200), ['', '']); assert.deepEqual(at(1400), ['Press once to leap', '']);
+});
+
+test('the line of help stands ahead of the dog and above whatever it is about, on every screen', () => {
+    const api = runtime(), kinds = vm.runInContext('TRAIL_KINDS', api.context), tallest = Math.max(...Object.values(kinds).map(kind => (kind.h || kind.round)[1]));
+    // Trail units to pixels at 390x844, 844x390, 1024x768 and 1440x900, as Game.render sets them.
+    for (const [scale, ground, dog, height] of [[.39, 692, 62, 844], [.476, 343, 95, 390], [.826, 676, 165, 768], [1.098, 792, 220, 900]]) {
+        const style = {}, ui = Object.create(api.GameUI.prototype);
+        ui.elements = { runHint: { dataset: {}, classList: { add() {} }, style: { setProperty: (name, value) => { style[name] = parseFloat(value); } } } };
+        ui.placeHint({ camera: { scale, groundScreenY: ground, dogScreenX: dog } });
+        assert.ok(style['--hint-x'] > dog + 110 * scale, 'past the nose'); assert.ok(style['--hint-x'] < dog + 200 * scale, 'and not far from it');
+        assert.ok(style['--hint-y'] < ground - (tallest + 84 + 40) * scale, 'above what stands on raised ground');
+        assert.ok(style['--hint-y'] - 34 > (height > 500 ? 60 : 42), 'below the strip along the top');
+    }
+});
+
+test('a bump says what to do next time, and the first one of a run says that it was free', () => {
+    const api = runtime(), game = gameFor(api, 0, 1, 1), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.game = game; ui.lessons = {}; ui.hint = text => said.push(text); ui.placeHint = () => {};
+    const seen = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, say = () => { ui.coach(game, seen); return said.at(-1); };
+    game.toast = 'First fences'; game.toastTime = 0; const fence = game.course.obstacles[0]; game.distance = fence.meetX - 60; game.bump(fence);
+    game.lastBumpFree = true; assert.equal(say(), `That one’s free.\n${game.lastFailure.message}`);
+    game.lastBumpFree = false; assert.equal(say(), game.lastFailure.message);
+    game.lastBumpFree = true; game.forgivingExplorer = true; assert.equal(say(), game.lastFailure.message, 'Explorer has no hearts to spare');
+    assert.equal(ui.failureTip(), 'Neet met a fence. Press once to leap over it.');
+    game.lastFailure = { obstacleId: 'tide', message: 'Leap over the water.' }; assert.equal(ui.failureTip(), 'Leap over the water.');
+    game.lastFailure = null; assert.equal(ui.failureTip(), 'Another go?');
+});
+
+test('best runs hold only runs on the trails of today, and every earlier run stays readable apart',()=>{
+ const api=runtime(),{Storage,GameUI}=api,put=(key,value)=>api.saved.set(key,JSON.stringify(value));
+ assert.equal(Storage.getEarlierRecords().length,0);
+ const v4=(layout,score,capabilityProfile='dog-bodies-v1')=>({version:4,rulesId:'explorer-recovery-v1',courseVersion:3,courseLayoutId:layout,capabilityProfile,stars:2,score,time:61.2,souvenirs:1,completions:1,sections:[]});
+ const today=Storage.todaysLayout('texas');
+ put('barkour_adventure_records_v4',{'texas:EASY:fixed':v4(today,7001),'coast:EASY:fixed':v4('coast-v3-recovery-4',5005)});
+ put('barkour_adventure_records_v4_archive',[{key:'texas:EASY:fixed',archivedAt:5,record:v4('texas-v3-recovery-4',4004)}]);
+ put('barkour_adventure_records_v3',{'texas:EASY:variable':{version:3,stars:2,score:321,souvenirs:1,time:48}});
+ put('barkour_adventure_records_v2',{'texas:HARD:fixed':{version:2,stars:1,score:80,souvenirs:0,time:66}});
+ put('barkour_adventure_records_v1',{'ember:MEDIUM':{score:55,stars:3},'texas:EASY:nonsense':{score:1},'texas:HARD':null});
+ const before=JSON.stringify([...api.saved]);
+ assert.deepEqual(Object.keys(Storage.getTodaysRecords()),['texas:EASY:fixed']);assert.equal(Storage.getTodaysRecords()['texas:EASY:fixed'].score,7001);
+ assert.deepEqual(Array.from(Storage.getEarlierRecords(),run=>run.score),[5005,4004,321,80,55]);
+ const markup=GameUI.earlierRuns(Storage.getEarlierRecords(),count=>`S${count}`);
+ for(const text of [/5,005/,/4,004/,/holding to leap/,/1:06\.0/,/>55</,/S3/])assert.match(markup,text);
+ assert.doesNotMatch(markup,/7,001|Mosswood/);assert.equal(JSON.stringify([...api.saved]),before,'reading changes nothing');
+});
+
+test('the card, the photo and the record tell one time', () => {
+    const api = runtime(), { FinishPhoto } = vm.runInContext('({FinishPhoto})', api.context), game = gameFor(api, 2, 0, 1); toTheLine(game);
+    game.playTime = 61.94; game.wallTime = 68.8; cross(game); // an upright phone used to run a tenth slower by the wall
+    const shown = FinishPhoto.time(FinishPhoto.runTime(game)), record = api.Storage.getTodaysRecords()['coast:EASY:fixed'];
+    assert.equal(FinishPhoto.time(game.finishPhoto.seconds), shown); assert.equal(FinishPhoto.time(record.time), shown); assert.equal(record.time, game.playTime);
+    assert.equal(FinishPhoto.time(api.Storage.getFittedFinishPhotos()[0].seconds), shown);
+    assert.equal(FinishPhoto.runTime({ course: {}, wallTime: 50, playTime: 45 }), 50, 'earlier trails keep the clock their photos were made with');
+});
+
+test('after a pause the line counts down beside the dog, and only then goes on teaching', () => {
+    const api = runtime(), game = gameFor(api, 0, 0, 0), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.lessons = {}; ui.placeHint = () => {}; ui.hint = (...line) => said.push(line);
+    const run = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, at = left => { game.resumeIn = left; ui.coach(game, run); return said.at(-1); };
+    game.distance = game.course.obstacles[0].meetX - 500; game.course.obstacles[0].press = [0, 1e5];
+    assert.deepEqual(at(1.5), ['2', 'ready', 0]); assert.equal(at(.75)[2], .5); assert.equal(at(.4)[0], '1'); assert.equal(at(0)[0], 'Press now!');
+    assert.equal(ui.running({ state: 'PLAYING', resumeIn: undefined }), true); assert.equal(ui.running({ state: 'PAUSED', resumeIn: 1 }), false); assert.equal(ui.running({ state: 'COUNTDOWN' }), false);
+    delete game.resumeIn; ui.coach(game, run); assert.equal(said.at(-1)[1], 'now', 'nothing at all where the game does not offer it');
+});
+
+test('someone on glass is told to tap, someone at a keyboard to press', () => {
+    const api = runtime(), game = gameFor(api, 0, 1, 0), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.game = game; ui.lessons = { leap: 0 }; ui.placeHint = () => {}; ui.hint = text => said.push(text);
+    const run = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, fence = game.course.obstacles[0]; fence.press = [fence.meetX - 400, fence.meetX - 200]; game.distance = fence.meetX - 300;
+    game.toastTime = 0; ui.touch = true; ui.coach(game, run); assert.equal(said.at(-1), 'Tap now!');
+    ui.touch = false; ui.coach(game, run); assert.equal(said.at(-1), 'Press now!');
+    ui.touch = true; assert.equal(ui.say('A touch late. Press a little sooner.'), 'A touch late. Tap a little sooner.');
+    // The word for a timed launch is taught by doing it, a few times.
+    fence.passed = true; run.lesson = null; game.lastPraise = { kind: 'kick', at: game.playTime }; game.distance = 0; ui.coach(game, run); assert.equal(said.at(-1), 'What a kick!');
+    ui.lessons.ramp = 4; ui.coach(game, run); assert.equal(said.at(-1), '');
 });

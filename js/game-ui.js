@@ -2,26 +2,33 @@
 // the top, the one line of help at the bottom, and the cards for pausing, stopping and coming home.
 
 // How the three modes differ, in one plain line each.
-const MODE_LINES = Object.freeze({ EASY: 'Wide timing. Never stops you.', MEDIUM: 'More leaps in a row. Three hearts.', HARD: 'Long runs of leaps, tight timing.' });
+const MODE_LINES = Object.freeze({ EASY: 'Easy timing. You can’t lose.', MEDIUM: 'Three hearts. More leaps in a row.', HARD: 'Tight timing. One leap needs a kick.' });
 
 // One short line the first few times something is met, then never again. `times` is how many
 // good meetings it takes; a bump counts for less, so whoever needs the line keeps it longer.
+// What has to be leapt is named first and the press waited for (`wait`); the trail says when a
+// press works. Without that, `text` alone shows for the last second.
 const TRAIL_LESSONS = Object.freeze({
-    leap: { text: 'Press once to leap', times: 4 },
-    ramp: { text: 'Press at the top to fly higher', times: 3 },
-    spring: { text: 'Press just before it to bounce higher', times: 3 },
-    step: { text: 'Land on top', times: 2 },
+    leap: { text: 'Press once to leap', wait: 'Wait for it…', times: 4 },
+    ramp: { text: 'Press at the top to fly higher', wait: 'Wait for the top…', times: 3 },
+    spring: { text: 'Press just before it to bounce higher', wait: 'Wait for it…', times: 3 },
+    step: { text: 'Press to leap up', wait: 'Wait for it…', times: 3 },
     bough: { text: 'Stay low', times: 3 },
     bowl: { text: 'A drink wins a heart back', times: 2 },
-    star: { text: 'Run right through', times: 2 }
+    star: { text: 'A star. Run right into it', times: 2 }
 });
+
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
+// What stands on the trails, in words.
+const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
+    wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank' });
 
 class GameUI {
     constructor(game) {
         this.game = game;
         this.elements = {};
         for (const id of ['stage','adventureMenu','loadingScreen','gameHUD','powerHUD','courseToast','countdown','runHint',
-            'hazardCue','resultPanel','resultCard','pausePanel','recordsPanel','optionsPanel','playButton','pauseButton','soundButton','hudHearts','hudAct','hudRosettes','hudTreats','hudTreatCount',
+            'runHintText','runHintRing','hazardCue','resultPanel','resultCard','pausePanel','recordsPanel','optionsPanel','playButton','pauseButton','soundButton','hudHearts','hudAct','hudRosettes','hudTreats','hudTreatCount',
             'hudPower','hudPowerFill','progressFill','progressBar','progressPaw','progressBowl','soundStatus','destinationRegion','destinationName','destinationTag','trailTally'])
             this.elements[id] = document.getElementById(id);
         this.buildChoices();
@@ -50,10 +57,16 @@ class GameUI {
         if (savedIndex >= 0) game.selectedSpeedIndex = savedIndex;
         const quality = document.getElementById('qualityToggle'); quality.checked = game.lowQuality;
         quality.addEventListener('change', () => { game.lowQuality = quality.checked; Storage.write('barkour_low_quality',game.lowQuality); });
+        document.getElementById('fullscreenButton').classList.toggle('hidden', !document.fullscreenEnabled); // an iPhone has none to offer
         on('fullscreenButton', async () => {
             try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.app-shell').requestFullscreen(); }
-            catch (_) { game.notify('Full screen is unavailable here. Landscape also gives more room.'); }
+            catch (_) { document.querySelector('#fullscreenButton small').textContent = 'Not possible in this browser'; }
         });
+        // Words follow the hand: "Tap" on glass, "Press" at a keyboard or mouse, whichever was used last.
+        this.touch = window.matchMedia('(pointer: coarse)').matches;
+        const hand = touch => { if (this.touch !== touch) { this.touch = touch; this.sayControls(); } };
+        document.addEventListener('pointerdown', event => hand(event.pointerType === 'touch'), true);
+        document.addEventListener('keydown', () => hand(false), true);
         document.addEventListener('keydown', event => {
             const modal = document.querySelector('.panel-overlay:not(.hidden)');
             if (!modal || event.key !== 'Tab') return;
@@ -65,6 +78,9 @@ class GameUI {
         });
         this.hushPresses();
         this.updateSound();
+        // "Now!" has to come on the frame it is true, so the line has its own clock while running.
+        const frame = () => { if (this.running(game) && game.course?.fitted && this.run?.course === game.course) this.coach(game, this.run); requestAnimationFrame(frame); };
+        requestAnimationFrame(frame);
     }
     // Presses that belong to the run. While the dog trots home they can only call the card up,
     // and a card that has just appeared under a busy thumb takes no answer for a moment.
@@ -75,7 +91,7 @@ class GameUI {
             if (!this.comingHome()) return;
             event.preventDefault(); event.stopPropagation(); if (!event.repeat) game.homecoming.press();
         }, true);
-        this.elements.stage.addEventListener('pointerdown', event => { if (event.isPrimary && this.comingHome()) game.homecoming.press(); });
+        this.elements.stage.addEventListener('pointerdown', event => { if (this.comingHome()) game.homecoming.press(); });
         this.cardOpensAt = 0; this.strayKeys = new Set(); this.strayPointer = false;
         const stop = event => { event.preventDefault(); event.stopPropagation(); }, locked = () => performance.now() < this.cardOpensAt;
         // Someone still drumming keeps the card shut a little longer, though never for long.
@@ -134,6 +150,7 @@ class GameUI {
         game.speedOptions.forEach((key, index) => {
             const button = document.createElement('button'); button.className = 'difficulty-choice';
             button.innerHTML = `<b>${CONFIG.DIFFICULTY[key].LABEL}</b><small>${MODE_LINES[key]}</small>`;
+            button.setAttribute('aria-label', `${CONFIG.DIFFICULTY[key].LABEL}. ${MODE_LINES[key]}`);
             button.addEventListener('click', () => { game.selectedSpeedIndex = index; Storage.write('barkour_difficulty', key); this.updateSelection(); });
             document.getElementById('difficultyChoices').appendChild(button);
         });
@@ -148,12 +165,11 @@ class GameUI {
         });
     }
     // What has been done on a trail in a mode: the best record that still counts, and rosettes ever brought home.
-    trailProgress(track, difficulty, records = Storage.getV4Records()) {
-        const layout = typeof TRAIL_LAYOUT_REVISION === 'number' ? `${track.id}-v3-recovery-${TRAIL_LAYOUT_REVISION}` : null, record = records[Storage.recordKey(track.id, difficulty)];
-        return { record: record && record.courseLayoutId === layout ? record : null, rosettes: Storage.getRosettes(track.id, difficulty, layout) };
+    trailProgress(track, difficulty, records = Storage.getTodaysRecords()) {
+        return { record: records[Storage.recordKey(track.id, difficulty)] || null, rosettes: Storage.getRosettes(track.id, difficulty, Storage.todaysLayout(track.id)) };
     }
     updateTrails() {
-        const difficulty = this.game.speedOptions[this.game.selectedSpeedIndex], mode = CONFIG.DIFFICULTY[difficulty].LABEL, records = Storage.getV4Records(), photos = Storage.getFittedFinishPhotos();
+        const difficulty = this.game.speedOptions[this.game.selectedSpeedIndex], mode = CONFIG.DIFFICULTY[difficulty].LABEL, records = Storage.getTodaysRecords(), photos = Storage.getFittedFinishPhotos();
         let home = 0, finished = 0;
         this.freshPhotos = [];
         document.querySelectorAll('.track-choice').forEach((button, i) => {
@@ -170,10 +186,15 @@ class GameUI {
         });
         this.text('trailTally', finished ? `${home} of ${TRACKS.length * 3} rosettes home in ${mode}` : 'Any order. About a minute each.');
         this.developPhotos();
-        const known = Object.keys(records).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
+        const known = Object.keys(Storage.getV4Records()).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
         const title = known ? 'Small paws. <br><em>Big adventures.</em>' : 'One press. <br><em>One big leap.</em>', h1 = document.getElementById('menuTitle');
         if (h1.dataset.known !== String(known)) { h1.dataset.known = String(known); h1.innerHTML = title; }
-        document.getElementById('controlHint').textContent = known ? 'Press once to leap: Space, tap or click.' : 'Space, tap or click: your dog leaps.';
+        this.known = known; this.sayControls();
+    }
+    say(line) { return this.touch ? line.replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap') : line; }
+    sayControls() {
+        const first = !this.known; document.querySelector('.app-footer .keys').classList.toggle('hidden', this.touch);
+        document.getElementById('controlHint').textContent = this.touch ? first ? 'Tap the screen and your dog leaps.' : 'Tap the screen to leap.' : first ? 'Press Space or click, and your dog leaps.' : 'Press Space or click to leap.';
     }
     // Little prints of the latest finish on each trail, one at a time so that the title never stutters.
     developPhotos() {
@@ -183,8 +204,8 @@ class GameUI {
             try {
                 FinishPhoto.draw(sheet, photo, this.game.dogSprites);
                 // Close up on the dog: the postcard (1200 by 1000, see FinishPhoto.draw) scales its picture by how high the dog is.
-                const high = FinishPhoto.height(photo), zoom = Math.min(1136 / 700, 684 / (high + 190)), half = 150 * zoom, unit = sheet.width / 1200;
-                const x = Math.max(32 + half, Math.min(1168 - half, 600)), y = Math.max(32 + half * .91, Math.min(752 - half * .91, 716 - (high + 88) * zoom));
+                const { lift: high, scale: zoom } = FinishPhoto.view(photo), half = 135 * zoom, unit = sheet.width / 1200;
+                const x = Math.max(32 + half, Math.min(1168 - half, 600)), y = Math.max(32 + half * .91, Math.min(752 - half * .91, 716 - (high + 74) * zoom));
                 view.getContext('2d').drawImage(sheet, (x - half) * unit, (y - half * .91) * unit, 2 * half * unit, 1.82 * half * unit, 0, 0, 132, 120); view.dataset.photo = String(photo.created); view.classList.remove('hidden');
             } catch (_) { /* the trail's own picture will do */ }
             this.developPhotos();
@@ -196,13 +217,15 @@ class GameUI {
         const now = performance.now(); if (this.titleLine && now - this.titleLineAt < 400) return this.titleLine;
         const stage = this.elements.stage.getBoundingClientRect(), box = name => document.querySelector(name).getBoundingClientRect(), below = box(narrow ? '.menu-controls' : '.trail-picker');
         this.titleLeft = narrow || !stage.width ? 0 : (box('.menu-copy').right - stage.left) / stage.width;
-        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow ? 18 : 40)) / stage.height)) : .72;
+        this.titleLineAt = now; return this.titleLine = stage.height && below.height ? Math.max(.3, Math.min(.86, (below.top - stage.top - (narrow || stage.height < 500 ? 18 : 40)) / stage.height)) : .72;
     }
     updateSelection() {
         const game = this.game, track = TRACKS[game.selectedTrackIndex];
         document.querySelectorAll('.dog-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedCharacterIndex));
         document.querySelectorAll('.difficulty-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedSpeedIndex));
         document.querySelectorAll('.track-choice').forEach((button, i) => button.setAttribute('aria-pressed', i === game.selectedTrackIndex));
+        const row = document.getElementById('trackChoices'), card = row.children[game.selectedTrackIndex]; // upright on a phone the row is wider than the screen
+        if (card && row.scrollWidth > row.clientWidth) row.scrollLeft = card.offsetLeft - row.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
         this.text('destinationRegion', track.region); this.text('destinationName', track.name); this.text('destinationTag', track.tag);
         if (game.state === 'START' || game.state === 'LOADING') this.updateTrails();
         this.elements.stage.style.setProperty('--accent', track.accent);
@@ -217,7 +240,9 @@ class GameUI {
         this.show('adventureMenu', state === 'START');
         this.elements.stage.classList.toggle('menu-open', state === 'START');
         this.elements.stage.classList.toggle('quiet', Boolean(this.game.lowQuality || this.game.reducedMotion));
-        this.show('gameHUD', ['PLAYING','COUNTDOWN','PAUSED'].includes(state));
+        // Out of hearts, the strip stays: it shows the last heart going and how far the dog came.
+        const spent = state === 'GAME_OVER' && Boolean(this.game.course?.fitted);
+        this.show('gameHUD', spent || ['PLAYING','COUNTDOWN','PAUSED'].includes(state));
         this.show('powerHUD', state === 'PLAYING' && !this.game.course?.fitted);
         this.show('pauseButton', ['PLAYING','COUNTDOWN'].includes(state));
         document.getElementById('optionsButton').classList.toggle('hidden', state !== 'START');
@@ -225,7 +250,7 @@ class GameUI {
         if (state === 'START') this.show('optionsPanel', false);
         this.show('resultPanel', ended && !waiting);
         this.show('countdown', state === 'COUNTDOWN');
-        this.show('courseToast', false); this.show('runHint', false); this.show('hazardCue',false);
+        this.show('courseToast', false); this.hint(''); this.show('hazardCue',false);
         if (state === 'START') { this.show('recordsPanel', false); this.titleLine = 0; this.updateSelection(); }
         if (ended && !waiting) this.showResult();
         this.updateHUD();
@@ -258,7 +283,7 @@ class GameUI {
     }
     startHUD(g) {
         // What this strip has already shown, and what the player has met, for one run.
-        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false };
+        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false };
         this.hadRosettes = g.course.fitted && g.runContext ? Storage.getRosettes(g.course.track.id, g.runContext.difficulty, g.course.layoutId) : [false, false, false];
         this.lessons = Storage.getLessons();
         const bowl = g.course.bowls?.[0]; this.show('progressBowl', Boolean(bowl));
@@ -300,7 +325,7 @@ class GameUI {
         const el = this.elements.hudHearts, count = g.forgivingExplorer ? 0 : Math.max(0, g.hearts);
         this.show('hudHearts', !g.forgivingExplorer);
         if (run.hearts === count && el.childElementCount === g.maxHearts) return;
-        if (el.childElementCount !== g.maxHearts) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>'.repeat(g.maxHearts);
+        if (el.childElementCount !== g.maxHearts) el.innerHTML = HEART.repeat(g.maxHearts);
         [...el.children].forEach((heart, i) => { heart.classList.toggle('lost', i >= count); if (run.hearts >= 0 && (i >= Math.min(count, run.hearts) && i < Math.max(count, run.hearts))) this.bounce(heart, count > run.hearts ? 1.6 : 1.45, 2); });
         el.setAttribute('aria-label', `${count} of ${g.maxHearts} hearts`); run.hearts = count;
     }
@@ -312,34 +337,82 @@ class GameUI {
         if (playing && act !== run.act) { run.act = act; run.actUntil = g.playTime + 2.2; this.text('hudAct', sections[act].name); }
         this.elements.hudAct.classList.toggle('on', playing && g.playTime < run.actUntil);
         const ledge = playing && !g.character.isJumping && g.course.supportAt(g.distance, g.character.y); if (ledge && !ledge.front) run.ledges.add(ledge);
-        let line = playing ? this.lessonLine(g, run) : '';
-        if (playing && g.toastTime > 0 && !sections.some(section => section.name === g.toast)) { // the act's name has its own place
-            // What has just happened comes before what is next, and a line that has been learned stays away.
-            const starred = g.toast.startsWith('Super Paws!');
-            if ((g.toastPriority >= 80 || !line) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) line = g.toast;
-        }
-        if (line) this.text('runHint', line);
-        this.show('runHint', Boolean(line)); this.show('courseToast', false); this.show('hazardCue', false);
+        if (this.running(g)) this.coach(g, run); else this.hint('');
+        this.show('courseToast', false); this.show('hazardCue', false);
     }
-    // The nearest thing ahead that still has something to teach.
+    // The line stands where the eye already is: in the open sky just ahead of the dog, above
+    // the tallest thing on the trail and the treats over it, and clear of the dog's own leap
+    // because the dog never leaves its column. Measured from the ground, so every screen agrees.
+    placeHint(g) {
+        const view = g.camera, el = this.elements.runHint; if (!view || el.dataset.view === `${view.scale}:${view.groundScreenY}`) return;
+        el.dataset.view = `${view.scale}:${view.groundScreenY}`; el.classList.add('ahead');
+        el.style.setProperty('--hint-x', `${Math.round(view.dogScreenX + 150 * view.scale)}px`); el.style.setProperty('--hint-y', `${Math.round(view.groundScreenY - 430 * view.scale)}px`);
+    }
+    // The one line of help. `state` is 'wait' (calm, with a ring that closes as the moment
+    // comes), 'now', 'ready' (the same ring, counting down after a pause) or nothing.
+    hint(text, state = '', part = 0) {
+        const el = this.elements; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
+        if (el.runHint.dataset.state !== state) { el.runHint.dataset.state = state; if (state === 'now') this.bounce(el.runHint, 1.22); }
+        if (state === 'wait' || state === 'ready') el.runHintRing.style.setProperty('--part', part.toFixed(3));
+    }
+    // Playing, or about to: after a pause the picture stands still for `game.resumeIn` seconds.
+    running(g) { return g.state === 'PLAYING' || g.resumeIn > 0 && g.state !== 'PAUSED'; }
+    coach(g, run) {
+        this.placeHint(g);
+        if (g.resumeIn > 0) { run.resume = Math.max(run.resume || 0, g.resumeIn); return this.hint(String(Math.ceil(g.resumeIn)), 'ready', 1 - g.resumeIn / run.resume); }
+        run.resume = 0;
+        const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
+        if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
+        run.toast = g.toast; run.toastLeft = g.toastTime;
+        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
+            // What has just happened comes before what is next, and a line that has been learned stays away.
+            // Praise makes way after a moment; what to do better next time stays up.
+            const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message;
+            if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip && g.lastBumpFree && !g.forgivingExplorer ? `That one’s free.\n${g.toast}` : g.toast; state = ''; }
+        }
+        run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
+        // The word the later modes use, said the first few times it happens.
+        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'What a kick!';
+        this.hint(this.say(line), state, run.cuePart);
+    }
+    // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
+    // 'wait' or press 'now', and in run.cuePart how much of the wait is over.
     lessonLine(g, run) {
         const known = kind => (this.lessons[kind] || 0) >= TRAIL_LESSONS[kind].times, speed = g.gameSpeed * 60;
-        const over = item => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || (item.worldEnd ?? item.worldX + (item.climb ? item.width / 2 : 0)) < g.distance - 30;
-        if (run.lesson && over(run.lesson.item)) {
+        const over = ({ item, x }) => item.hit || item.passed || item.used || item.reached || item.collected || item.missed || x < g.distance - 30;
+        run.cue = '';
+        if (run.lesson && over(run.lesson)) {
             const { kind, item, bumps } = run.lesson; run.lesson = null;
             this.lessons[kind] = Math.min(99, (this.lessons[kind] || 0) + (item.missed || g.damage > bumps ? .34 : 1)); Storage.saveLessons(this.lessons);
             if (kind === 'star' && item.collected) run.starred = true;
         }
         if (!run.lesson) {
-            let next = null; const meet = (kind, item, x) => { const ahead = (x - g.distance) / speed; if (ahead > .1 && ahead < 2 && (!next || x < next.x)) next = { kind, item, x, bumps: g.damage }; };
-            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.crossing && !o.smash) meet(o.over ? 'bough' : 'leap', o, o.meetX);
+            let next = null; const meet = (kind, item, x) => { const ahead = (x - g.distance) / speed; if (ahead > .1 && ahead < 2 && (!next || x < next.x)) next = { kind, item, x, bumps: g.damage, since: g.distance }; };
+            for (const o of g.course.obstacles) if (!o.hit && !o.passed && !o.smash) {
+                if (!o.crossing) meet(o.over ? 'bough' : 'leap', o, o.meetX);
+                else if (o.press) meet('step', o, o.meetX + o.width / 2); // the last leap of a crossing, back to dry land
+            }
             for (const s of g.course.surfaces) if (!s.used) meet(s.climb ? 'ramp' : 'spring', s, s.worldX + (s.climb ? s.width / 2 : 0));
-            for (const p of g.course.platforms) if (p.front && !p.segmentIndex) meet('step', p, p.worldStart);
+            for (const p of g.course.platforms) if (p.front) meet('step', p, p.worldStart);
             if (!g.forgivingExplorer) for (const b of g.course.bowls) if (!b.reached) meet('bowl', b, b.worldX);
             for (const p of g.course.pickups) if (p.type === 'star' && !p.collected && !p.missed) meet('star', p, p.worldX);
             if (next && !known(next.kind)) run.lesson = next;
         }
-        return run.lesson ? TRAIL_LESSONS[run.lesson.kind].text : '';
+        return run.lesson ? this.lessonText(g, run, run.lesson, speed) : '';
+    }
+    lessonText(g, run, { kind, item, x, since }, speed) {
+        const lesson = TRAIL_LESSONS[kind], dog = g.character;
+        if (!lesson.wait) return lesson.text;
+        // The press has been made: nothing more to say about this one.
+        if (dog && (kind === 'ramp' || kind === 'spring' ? g.kickAt != null : (dog.isJumping || dog.planting > 0) && g.lastTakeoff?.distance > since)) return '';
+        if (!item.press) return x - g.distance < speed ? lesson.text : '';
+        // The picture and the touch take their time, so the line turns a twentieth of a second early.
+        const [from, to] = item.press, now = g.distance + speed * .05;
+        if (g.distance > to) return '';
+        if (now >= from) { run.cue = 'now'; return this.lessons.leap >= 1 ? 'Now!' : 'Press now!'; } // the first one says what to do
+        run.cue = 'wait'; run.cuePart = Math.max(0, Math.min(1, (now - since) / Math.max(1, from - since)));
+        const thing = TRAIL_THINGS[kind === 'leap' ? item.type : kind === 'step' ? item.crossing ? 'bank' : (item.stone ? 'stone' : 'step') + (item.segmentIndex ? 2 : '') : kind === 'ramp' ? 'ramp' : item.kind]?.replace('the ', '');
+        return thing ? `${thing[0].toUpperCase()}${thing.slice(1)}. ${lesson.wait}` : lesson.wait;
     }
     // ---- Older layouts keep their own wording and, on an upright phone, their warning box.
     updateOlderRun(g) {
@@ -380,9 +453,8 @@ class GameUI {
             hint = guidance.message || '';
         }
         const visibleHint = hint;
-        this.text('runHint', visibleHint);
         const showToast = g.state === 'PLAYING' && g.toastTime > 0 && !g.portrait && !guidance.message;
-        this.show('runHint', g.state === 'PLAYING' && Boolean(visibleHint) && !showToast);
+        this.hint(g.state === 'PLAYING' && !showToast ? visibleHint : '');
         this.show('courseToast', showToast);
         if (g.toastTime > 0) this.text('courseToast', g.toast);
     }
@@ -399,8 +471,9 @@ class GameUI {
         const status = document.getElementById('finishPhotoStatus'); status.classList.remove('usual');
         try {
             const result = await FinishPhoto.download(photo, this.game.dogSprites);
+            if (photo === this.game.finishPhoto) status.classList.toggle('sent', Boolean(result?.requested));
             if (photo === this.game.finishPhoto) status.textContent = result?.requested
-                ? 'Photo download requested. Check your browser’s downloads.'
+                ? 'Your photo is on its way. Look in your downloads.'
                 : 'The photo could not download. Try Save photo again.';
         } catch (_) {
             if (photo === this.game.finishPhoto) status.textContent = 'The photo could not download. Try Save photo again.';
@@ -412,7 +485,6 @@ class GameUI {
     // One true sentence about this run, the best that can be said of it. The same thing isn't said twice running.
     runStory() {
         const g = this.game, name = g.character.asset.displayName || g.character.asset.assetId, course = g.course, say = [], add = (weight, kind, text) => say.push({ weight, kind, text }), count = GameUI.count;
-        const things = { fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', tumbleweed: 'a tumbleweed', snowball: 'a snowball' };
         const kicks = course.surfaces.filter(s => s.kicked).length, ledges = course.platforms.filter(p => !p.front), crossed = this.run?.course === course ? this.run.ledges.size : 0;
         const whisker = course.obstacles.find(o => o.passed && !o.hit && !o.gap && !o.over && o.spare < 6);
         if (!g.damage && g.souvenirs === 3) add(100, 'perfect', 'Every rosette and not one bump. What a run.');
@@ -422,7 +494,7 @@ class GameUI {
         if (ledges.length && crossed >= ledges.length) add(74, 'ledges', `${course.beatById[ledges[0].beatId].name}, end to end, without touching the ground.`);
         if (kicks > 1) add(70, 'kicks', `${count(kicks)} perfectly timed kicks, high over the trail.`);
         if (g.bestStreak >= 7) add(60 + Math.min(12, g.bestStreak - 7), 'streak', `${count(g.bestStreak)} in a row without a stumble.`);
-        if (whisker && things[whisker.type]) add(58, 'whisker', `${name} cleared ${things[whisker.type]} by a whisker.`);
+        if (whisker && TRAIL_THINGS[whisker.type]) add(58, 'whisker', `${name} cleared ${TRAIL_THINGS[whisker.type]} by a whisker.`);
         if (g.smashes >= 3) add(52, 'smash', { texas: 'You sent the tumbleweeds tumbling.', alpine: 'You burst through the powder.', coast: 'You scattered the driftwood.', forest: 'You bounded through the fallen branches.', ember: 'You broke through the crystal glow.' }[course.track.id]);
         if (kicks === 1) add(50, 'kick', 'One perfectly timed kick, high over the trail.');
         if (g.souvenirs) add(45, 'some', g.souvenirs === 1 ? 'One rosette came home.' : 'Two rosettes came home.');
@@ -431,6 +503,12 @@ class GameUI {
         say.sort((a, b) => b.weight - a.weight);
         const pick = say[0].kind === this.lastStory && say[1]?.weight >= 45 ? say[1] : say[0]; this.lastStory = pick.kind;
         return pick.text;
+    }
+    // Which thing it was, and what to do about it next time.
+    failureTip() {
+        const g = this.game, tip = g.lastFailure?.message, thing = TRAIL_THINGS[g.lastFailure?.obstacleId], name = g.character.asset.displayName || g.character.asset.assetId;
+        if (!tip) return 'Another go?';
+        return /^(a|the) /.test(thing || '') && /\bit\b|^A touch/.test(tip) ? `${name} met ${thing}. ${tip}` : tip;
     }
     // Developed a little ahead of the card, so that it slides up without a hitch.
     prepareResult() {
@@ -446,20 +524,22 @@ class GameUI {
             this.prepareResult();
             document.getElementById('finishPhotoCanvas').setAttribute('aria-label', FinishPhoto.description(g.finishPhoto));
             const kept = g.persistence?.recordSaved !== false && g.finishPhotoSaved, status = document.getElementById('finishPhotoStatus');
-            status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept));
+            status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept)); status.classList.remove('sent');
         }
         for (const id of ['starRow', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
         document.getElementById('carryOnButton').classList.toggle('hidden', !(fitted && !finished && g.checkpoint));
         document.getElementById('retryButton').classList.remove('primary-button');
+        for (const id of ['lostHearts', 'resultCheer']) document.getElementById(id).classList.toggle('hidden', !(fitted && !finished));
         if (!fitted) return this.showOlderResult();
         const next = document.getElementById('nextButton'), retry = document.getElementById('retryButton');
         next.classList.toggle('hidden', !finished);
         for (const id of ['practiceButton', 'fullTrailButton']) document.getElementById(id).classList.add('hidden');
         if (finished) this.showHome(next, retry);
         else {
-            document.getElementById('resultTitle').textContent = 'Shake it off.';
-            document.getElementById('resultMessage').textContent = g.lastFailure?.message || 'Another go?';
+            document.getElementById('resultTitle').textContent = 'Out of hearts.';
+            document.getElementById('resultMessage').textContent = this.say(this.failureTip());
+            document.getElementById('lostHearts').innerHTML = HEART.repeat(g.maxHearts);
             retry.innerHTML = g.checkpoint ? 'Start over' : 'Try again'; retry.removeAttribute('aria-label'); retry.className = g.checkpoint ? 'secondary-button' : 'primary-button';
         }
         this.updateSelection();
@@ -470,7 +550,7 @@ class GameUI {
         document.getElementById('resultMessage').textContent = this.runStory();
         const short = g.treatTarget - g.treats, row = (earned, icon, title, note) => `<li class="${earned ? 'earned' : ''}">${icon}<b>${title}</b><small>${note}</small></li>`;
         const star = earned => `<span class="star" role="img" aria-label="${earned ? 'Star earned' : 'Star not earned yet'}">${earned ? '★' : '☆'}</span>`;
-        document.getElementById('starRow').innerHTML = row(true, star(true), 'Home', FinishPhoto.time(g.wallTime || g.playTime))
+        document.getElementById('starRow').innerHTML = row(true, star(true), 'Home', FinishPhoto.time(FinishPhoto.runTime(g)))
             + row(short <= 0, star(short <= 0), 'Treats', short <= 0 ? `${g.treats} found` : `${g.treats} found, ${short} more for the star`)
             + row(!g.damage, star(!g.damage), 'No bumps', g.damage ? `${count(g.damage).toLowerCase()} this time` : 'not one');
         const now = g.rosettesFound, before = g.rosettesBefore || [false, false, false], list = document.getElementById('rosetteRow'); list.replaceChildren();
@@ -496,7 +576,7 @@ class GameUI {
         document.getElementById('resultTitle').textContent = practicing ? (g.state === 'PRACTICE_COMPLETE' ? `${g.practice?.title || 'Section'} practiced.` : 'Give it another go.') : finished ? `Good dog, ${g.character.asset.displayName || g.character.asset.assetId}.` : 'Shake it off.';
         const dogName = g.character.asset.displayName || g.character.asset.assetId;
         document.getElementById('resultMessage').textContent = practicing ? 'Practice progress is not saved. Start the full trail when you are ready.' : finished ? g.course.recovery ? g.result.proudMoment : `${dogName} finished ${g.course.track.name}!` : g.lastFailure?.message || `You made it ${Math.floor(g.distance / g.course.length * 100)}% of the way. Watch the next obstacle and choose your takeoff.`;
-        document.getElementById('resultStats').innerHTML = practicing ? `<div><strong>${(g.wallTime || g.playTime).toFixed(1)}s</strong><span>PRACTICE TIME</span></div>` : `<div><strong>${Math.floor(g.score).toLocaleString()}</strong><span>TRAIL SCORE</span></div><div><strong>${g.treats} / ${g.course.totalTreats}</strong><span>TREATS FOUND</span></div><div><strong>${g.souvenirs} / 3</strong><span>ROSETTES</span></div><div><strong>${(g.wallTime || g.playTime).toFixed(1)}s</strong><span>ON THE TRAIL</span></div><div><strong>${g.damage || 0}</strong><span>BUMPS</span></div>`;
+        document.getElementById('resultStats').innerHTML = practicing ? `<div><strong>${FinishPhoto.runTime(g).toFixed(1)}s</strong><span>PRACTICE TIME</span></div>` : `<div><strong>${Math.floor(g.score).toLocaleString()}</strong><span>TRAIL SCORE</span></div><div><strong>${g.treats} / ${g.course.totalTreats}</strong><span>TREATS FOUND</span></div><div><strong>${g.souvenirs} / 3</strong><span>ROSETTES</span></div><div><strong>${FinishPhoto.runTime(g).toFixed(1)}s</strong><span>ON THE TRAIL</span></div><div><strong>${g.damage || 0}</strong><span>BUMPS</span></div>`;
         const goals = [[finished, 'Cross the finish line'], [finished && g.treats >= g.treatTarget, `Find at least ${g.treatTarget} treats (60%)`], [finished && g.damage === 0, 'Finish without a damaging bump']];
         document.getElementById('starGoals').innerHTML = practicing ? '<div>Practice stays separate from trail stars, records, rosettes, and finish photos.</div>' : goals.map(([earned, text]) => `<div class="${earned ? 'earned' : ''}">${earned ? '★' : '☆'} &nbsp; ${text}</div>`).join('');
         const mastery = document.createElement('div'); mastery.className = g.souvenirs === 3 && finished ? 'earned' : '';
@@ -518,85 +598,36 @@ class GameUI {
         const retry = document.getElementById('retryButton'); retry.className = 'secondary-button'; retry.removeAttribute('aria-label'); next.removeAttribute('aria-label'); retry.textContent = practicing ? 'Practice again' : finished ? 'Run again' : 'Try again';
         this.updateSelection();
     }
-    static recordGroups(track, activeVersion, activeRecords, v2Records = {}) {
-        const rowsFor = records => ['EASY','MEDIUM','HARD'].map(level => ({ level, modes: (activeVersion === 4 ? ['fixed'] : ['variable','fixed']).map(mode => ({ mode, record: records[Storage.recordKey(track.id,level,mode)] || null })) }));
-        const archive = activeVersion === 3 && Object.keys(v2Records).some(key => key.startsWith(track.id + ':')) ? rowsFor(v2Records) : null;
-        return { current: rowsFor(activeRecords), archive };
-    }
-    static renderRecordRows(rows, stars, includeTime = false) {
-        return rows.map(({ level, modes }) => {
-            const lines = modes.map(({ mode, record }) => {
-                const label = mode === 'fixed' ? 'Fixed leap' : 'Tap / hold';
-                if (!record) return `${label}: No run yet`;
-                const time = includeTime && Number.isFinite(record.time) ? ` · ${record.time.toFixed(1)}s` : '';
-                return `${label}: ${stars(record.stars)} · ${Math.floor(record.score).toLocaleString()} · ◈ ${record.souvenirs}/3${time}`;
-            });
-            return `<small><b>${CONFIG.DIFFICULTY[level].LABEL}</b><br>${lines.join('<br>')}</small>`;
+    // Runs on trails as they used to be, trail by trail.
+    static earlierRuns(records, stars) {
+        return TRACKS.map(track => {
+            const runs = records.filter(run => run.track === track.id).map(run => `<li><span>${CONFIG.DIFFICULTY[run.difficulty].LABEL}${run.control === 'variable' ? ', holding to leap' : ''}</span><span role="img" aria-label="${run.stars} of 3 stars">${stars(run.stars)}</span><span>${run.score.toLocaleString()}</span><span>${run.time ? FinishPhoto.time(run.time) : ''}</span></li>`);
+            return runs.length ? `<section class="record-row"><strong>${track.name}</strong><ul>${runs.join('')}</ul></section>` : '';
         }).join('');
     }
     showRecords() {
         this.game.pause(); this.show('pausePanel', false);
         const buckets=Storage.getFinishPhotoBuckets();
         const photoCount = Object.values(buckets).reduce((sum, photos) => sum + (Array.isArray(photos) ? photos.length : 0), 0);
-        document.getElementById('finishAlbumSummary').textContent=`Finish photos (${photoCount})`;
-        document.getElementById('finishAlbum').open = true;
+        document.getElementById('finishAlbumSummary').textContent=photoCount ? `Finish photos (${photoCount})` : 'Finish photos';
+        document.getElementById('finishAlbum').open = true; document.getElementById('finishAlbumNote').classList.toggle('hidden', !photoCount);
         document.getElementById('finishAlbumGrid').replaceChildren();
         if(document.getElementById('finishAlbum').open) this.drawFinishAlbum();
-        const current = Storage.getV4Records(), modes = this.game.speedOptions, cell = record => record
+        const current = Storage.getTodaysRecords(), earlier = Storage.getEarlierRecords(), modes = this.game.speedOptions, cell = record => record
             ? `<span role="img" aria-label="${record.stars} of 3 stars">${this.stars(record.stars)}</span>${Math.floor(record.score).toLocaleString()}<small>${FinishPhoto.time(record.time)}</small>` : '–';
         document.getElementById('recordsList').innerHTML = `<details open><summary>Best runs</summary><table class="best-runs"><thead><tr><th><span class="sr-only">Trail</span></th>${modes.map(mode => `<th scope="col">${CONFIG.DIFFICULTY[mode].LABEL}</th>`).join('')}</tr></thead><tbody>${TRACKS.map(track => `<tr><th scope="row">${track.name}</th>${modes.map(mode => `<td>${cell(current[Storage.recordKey(track.id, mode)])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`
-            + [{version:3,label:'Original adventure'},{version:2,label:'Earlier adventure'}].map(set => {
-                const records = Storage.getRecords(set.version); if (!Object.keys(records).length) return '';
-                return `<details><summary>${set.label}</summary>${TRACKS.map(track => `<section class="record-row"><strong>${track.name}</strong>${GameUI.renderRecordRows(GameUI.recordGroups(track,set.version,records).current,count=>this.stars(count),true)}</section>`).join('')}</details>`;
-            }).join('');
-        const earlierV4 = Storage.getArchivedV4Records();
-        if (earlierV4.length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent = 'Earlier v4 records · not comparable'; archive.appendChild(summary);
-            for (const entry of earlierV4) {
-                const [trackId, difficulty, control] = entry.key.split(':'), track = TRACKS.find(item => item.id === trackId);
-                const line = document.createElement('p');
-                line.textContent = `${track?.name || trackId} · ${CONFIG.DIFFICULTY[difficulty]?.LABEL || difficulty} · ${control === 'fixed' ? 'Fixed leap' : 'Tap / hold'}: ${this.stars(entry.record.stars)} · ${Storage.number(entry.record.score).toLocaleString()} · preserved, not comparable`;
-                archive.appendChild(line);
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        const earlierV3 = Storage.getArchivedV3Records();
-        if (earlierV3.length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent = 'Earlier Barkour Next records · not comparable'; archive.appendChild(summary);
-            for (const entry of earlierV3) {
-                const [trackId, difficulty, control] = entry.key.split(':'), track = TRACKS.find(item => item.id === trackId), line = document.createElement('small');
-                line.textContent = `${track?.name || trackId} · ${CONFIG.DIFFICULTY[difficulty]?.LABEL || difficulty} · ${control === 'fixed' ? 'Fixed leap' : 'Tap / hold'}: ${this.stars(entry.record.stars)} · ${Math.floor(entry.record.score).toLocaleString()} · archived, not comparable`;
-                archive.appendChild(line); archive.appendChild(document.createElement('br'));
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        const legacy = Storage.getLegacyRecords();
-        if (legacy && typeof legacy === 'object' && Object.keys(legacy).length) {
-            const archive = document.createElement('details'), summary = document.createElement('summary');
-            summary.textContent='Previous adventure records (v1)'; archive.appendChild(summary);
-            for (const track of TRACKS) for (const level of ['EASY','MEDIUM','HARD']) {
-                const r=legacy[`${track.id}:${level}`]; if (!r || typeof r!=='object') continue;
-                const line=document.createElement('p'), score=Number.isFinite(r.score)?Math.floor(r.score):0;
-                line.textContent=`${track.name} · ${CONFIG.DIFFICULTY[level].LABEL}: ${score.toLocaleString()} · ${Math.max(0,Math.min(3,Number(r.stars)||0))} stars`;
-                archive.appendChild(line);
-            }
-            document.getElementById('recordsList').appendChild(archive);
-        }
-        document.getElementById('recordsNote').classList.toggle('hidden', document.getElementById('recordsList').childElementCount < 2);
+            + (earlier.length ? `<details><summary>Earlier trails</summary><p class="muted">The trails have changed since these runs, so they are kept apart.</p>${GameUI.earlierRuns(earlier, count => this.stars(count))}</details>` : '');
         this.show('recordsPanel', true); document.querySelector('.header-actions').inert = true; this.elements.adventureMenu.inert = true; this.focus('closeRecordsButton');
     }
     drawFinishAlbum() {
         const grid=document.getElementById('finishAlbumGrid');grid.replaceChildren();
         const buckets=Storage.getFinishPhotoBuckets();
-        // The trails were laid out afresh for the fitted leap, so photos from the layouts before it share one group.
-        const earlier = [...(buckets.terrain || []), ...(buckets.traversal || []), ...(buckets.refined || [])].sort((a,b)=>b.created-a.created);
-        const groups=[['Trail memories',buckets.fitted || []],['Earlier trail memories',earlier],['Previous trail memories',buckets.recovery || []],['Earlier dynamic trail memories',buckets.dynamic || []],['Earlier adventure memories (v4)',buckets.next || []],['Original adventure memories (v3)',buckets.current || []],['Previous finish memories (v2)',buckets.previous || []],['Classic finish memories (v1)',buckets.classic || []]];
+        const earlier = Object.entries(buckets).filter(([name]) => name !== 'fitted').flatMap(([, photos]) => photos).sort((a,b)=>b.created-a.created);
+        const groups=[[earlier.length ? 'Today’s trails' : '',buckets.fitted || []],['Earlier trails',earlier]];
         if(!groups.some(([,photos])=>photos.length)){const p=document.createElement('p');p.textContent='Finish a trail and your first photo lands here.';grid.appendChild(p);}
         for(const [label, photos] of groups) {
             if (!photos.length) continue;
-            const heading=document.createElement('h3');heading.className='album-version-heading';heading.textContent=label;grid.appendChild(heading);
+            if (label) { const heading=document.createElement('h3');heading.className='album-version-heading';heading.textContent=label;grid.appendChild(heading); }
             for(const photo of photos){
             const card=document.createElement('figure'),canvas=document.createElement('canvas'),button=document.createElement('button');
             canvas.width=360;canvas.height=300;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',FinishPhoto.description(photo));
@@ -605,7 +636,7 @@ class GameUI {
             button.className='secondary-button';button.textContent=`Download ${name} · ${FinishPhoto.time(photo.seconds)} ↓`;
             button.setAttribute('aria-label',`Download photo: ${FinishPhoto.description(photo)}`);
             button.addEventListener('click',()=>this.downloadHomecomingPhoto(photo));
-            if (photo.assetAvailable === false) { const note=document.createElement('figcaption');note.textContent='Archived photo · original companion art unavailable';card.append(note); }
+            if (photo.assetAvailable === false) { const note=document.createElement('figcaption');note.textContent='An older photo. This dog’s own picture is no longer here.';card.append(note); }
             card.append(canvas,button);grid.appendChild(card);
             }
         }

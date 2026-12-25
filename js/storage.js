@@ -100,6 +100,23 @@ const Storage = {
         }
         return result;
     },
+    // Records on the trails as they are laid out today, and everything run on earlier ones.
+    todaysLayout(trackId) { return typeof TRAIL_LAYOUT_REVISION === 'number' ? `${trackId}-v3-recovery-${TRAIL_LAYOUT_REVISION}` : null; },
+    getTodaysRecords() { return Object.fromEntries(Object.entries(this.getV4Records()).filter(([key, record]) => record.courseLayoutId === this.todaysLayout(key.split(':')[0]))); },
+    // One plain list, newest rules first: a run stays readable however often the trails have changed since.
+    getEarlierRecords() {
+        const list = [], add = (key, record) => {
+            const [track, difficulty, control = 'fixed'] = key.split(':');
+            if (/^(texas|alpine|coast|forest|ember):(EASY|MEDIUM|HARD)(:(fixed|variable))?$/.test(key) && record && typeof record === 'object') list.push({ track, difficulty, control, stars: Math.floor(this.number(record.stars, 3)), score: Math.floor(this.number(record.score)), time: this.number(record.time), souvenirs: Math.floor(this.number(record.souvenirs, 3)) });
+        };
+        for (const [key, record] of Object.entries(this.getV4Records())) if (record.courseLayoutId !== this.todaysLayout(key.split(':')[0])) add(key, record);
+        for (const { key, record } of [...this.getArchivedV4Records()].sort((a, b) => b.archivedAt - a.archivedAt)) add(key, record);
+        for (const [key, record] of Object.entries(this.getRecords(3))) add(key, record);
+        for (const { key, record } of this.getArchivedV3Records()) add(key, record);
+        for (const [key, record] of Object.entries(this.getRecords(2))) add(key, record);
+        const legacy = this.getLegacyRecords(); if (legacy && typeof legacy === 'object') for (const [key, record] of Object.entries(legacy)) add(key, record);
+        return list;
+    },
     saveCourse(trackId, difficulty, result) {
         if (result?.version === 4) return this.saveV4Course(trackId, difficulty, result);
         const version = this.recordVersion(result?.version);
