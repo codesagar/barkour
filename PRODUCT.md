@@ -16,26 +16,27 @@ Barkour — The Great Pawventure is a welcoming, one-button dog adventure with n
 
 ## Positioning
 
-Five authored, deterministic trails each have a distinct dynamic identity. Texas rolls through wind and brush; Alpine launches across snow shelves and brings one snowball down a mountain shoulder; the Coast pairs crabs and driftwood; Mosswood rebounds onto supported branches; Ember alternates quiet crystals and solid rock. These change encounters and player timing. They do not require more controls, currency, grind, unlocks, or accounts.
+Five authored, deterministic trails each have a distinct dynamic identity. Texas gallops over fences and tumbleweeds; Alpine flies off powder lips; the Coast waits for crabs, then goes; Mosswood bounces from mushroom to mushroom and ducks under boughs; Ember keeps a beat with rising crystals. Each ends with a flight over something huge. Everything to leap is sized from the real leap of the dog that is running, so a leap always fits what it is for. They do not require more controls, currency, grind, unlocks, or accounts.
 
 ## Operating Context
 
 - Go works immediately. Options contains difficulty, sound and fewer effects.
 - Space, Up, pointer or touch makes one full leap. Holding neither repeats nor changes its arc. A deliberate press within 160 ms before landing can buffer a leap; concurrent sources retain one-gesture ownership.
 - All five destinations remain open. Runs take about a minute, with quiet intervals before and after demanding sequences.
-- Explorer records bumps and grants recovery immunity but never ends through damage. Adventurer has three hearts; Trailblazer has two.
+- Explorer records bumps and grants recovery immunity but never ends through damage. Adventurer and Trailblazer have three hearts; ten things in a row without a touch bring one back, and a run can carry on from the water bowl halfway. The modes differ in rules as well as speed: Adventurer has water under the ledges, and Trailblazer's lakes and giants need a kick.
+- A press at the very top of a ramp, or just before a mushroom, is a kick: the dog flies higher. It is the same one button and never needed in Explorer.
 - Gameplay fills the available browser viewport. HUD, Pause and Options are restrained overlays. Browser fullscreen is optional.
 - Normal gameplay never changes camera scale or ground position. Resizing/orientation may recompute composition; jumps, launches, boosts and impacts cannot.
-- Timber ramps, powder lips and mushrooms launch grounded paws roughly 67% higher than an ordinary leap; a deliberate leap can bypass them. Elevated routes have a continuous safe ground fallback.
-- Super Paws gives six seconds of protection and an eased speed boost. Contact visibly breaks material into harmless, short-lived fragments. Missing the pickup always leaves ordinary-leap solutions.
+- Ramps, powder lips, mushrooms and warm vents launch grounded paws about a quarter higher than an ordinary leap, and two thirds higher with a kick. Elevated routes always have a way through below, wet in the harder modes.
+- Super Paws gives protection and an eased speed boost for as long as there are things to run through. Contact visibly breaks material into harmless, short-lived fragments. Missing the pickup always leaves ordinary-leap solutions.
 
 ## Capabilities and Constraints
 
 - Static HTML5 Canvas, CSS, vanilla JavaScript. Deterministic fixed 120 Hz simulation. No engine migration or third-party runtime requests.
 - Shared gravity 1650 px/s². The ordinary leap is −960 px/s for an average dog, adjusted by each dog's build and momentum (owner decision, December 2026). Differences stay subtle, 10 to 20%, and every trail must be fair for every dog. The numbers are in `js/dog-body.js`; the rules are in GAME_DESIGN.md.
-- All five trails use `<track>-v3-recovery-4`: rolling terrain, drop-offs and ramps the dog climbs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2, recovery-1, recovery-2 and recovery-3 manifests and fixture inputs remain available unchanged.
+- All five trails use `<track>-v3-recovery-5`, written as scores in `js/trails.js` and fitted to the leap of the dog that runs; compiler version remains 3 and records use version 4 with explicit Explorer/challenge rules. Historical elevation-1, dynamic-2 and recovery-1 to recovery-4 manifests and fixture inputs remain available unchanged.
 - Comparisons require matching layout, course, rules, capability, difficulty and input category. Incompatible record replacement must archive successfully first. Historical awards are never recomputed.
-- Current finish photos have an independent recovery-4 bucket. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
+- Current finish photos have an independent recovery-5 bucket. Original v1–v4 buckets and readers remain available. Blocked storage cannot prevent play or downloading the current finish photo.
 
 ## Brand Commitments
 
@@ -57,7 +58,7 @@ The long-term vision is that players photograph their own dog and play as that d
 1. One deliberate action; physical response supplies depth.
 2. Anticipation before consequence, then recovery space.
 3. Dynamic behavior must have a visible physical cause, continuous motion and a readable consequence.
-4. Local impacts supply force while the camera stays steady.
+4. Local impacts supply force while the camera stays steady. A missed press costs one bump, never two: the next leap is still there at its usual place.
 5. Completing a trail is an accomplishment; replay belongs to the player.
 6. Local-first history, open destinations, no progression economy.
 
