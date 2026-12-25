@@ -148,6 +148,7 @@ h1 em {color:#886344}
 .coming-home.panel-overlay,.shake-off.panel-overlay {background:none}
 .coming-home .result-card,.shake-off .result-card {animation:card-up .34s cubic-bezier(.2,.8,.3,1)}
 @keyframes card-up {from {transform:translateY(60px); opacity:0}}
+@keyframes card-in {from {opacity:0}}
 .quiet .result-card {animation:none!important}
 .quiet .hud-act {transition:none}
 .coming-home.panel-overlay {justify-content:flex-end; padding:14px 3vw 14px 14px}
@@ -371,15 +372,20 @@ h1 em {color:#886344}
  .countdown {font-size:64px; top:20%}
  .power-hud {top:42px; left:8px}
  .course-toast {top:auto; bottom:44px; font-size:13px}
- .panel-overlay,.coming-home.panel-overlay {padding:8px; justify-content:center}
+ .panel-overlay {padding:8px}
  .result-card {padding:16px 22px}
  .records-card {padding-bottom:0}
  .options-card {display:grid; grid-template-columns:auto 1fr; column-gap:16px; align-items:center}
  .options-card>:is(h2,button:first-child) {margin-bottom:6px}
  .options-card>.setting-row {grid-column:1/-1; min-height:52px; padding:6px 0}
- .coming-home .result-card {width:min(720px,100%); padding:12px 18px 6px}
- .coming-home .result-details {display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center}
- .finish-memory canvas {height:clamp(150px,calc(100dvh - 142px),270px)}
+ /* Home: the card keeps to the right, the two dogs to the left, and the photo hangs in the sky
+    above their heads. It leaves the card by being placed against the whole panel, so nothing
+    between the two may be positioned or transformed. */
+ .coming-home.panel-overlay {--card:clamp(300px,45vw,410px); padding:8px max(8px,env(safe-area-inset-right)) 8px 8px}
+ .coming-home .result-card {width:var(--card); padding:12px 16px 5px; border-radius:20px; animation-name:card-in}
+ .coming-home .finish-memory {position:absolute; top:10px; left:calc((100% - var(--card) - max(8px,env(safe-area-inset-right)))/2); transform:translateX(-50%) rotate(-1.5deg)}
+ .coming-home .finish-memory canvas {height:min(calc(60vh - 10px),calc((100vw - var(--card) - 40px)*.833)); box-shadow:0 5px 18px #16281D55}
+ .coming-home .finish-memory p {position:absolute; left:5%; right:5%; bottom:7px; padding:3px 6px; border-radius:8px; background:var(--cream)}
  .finish-memory p.usual {display:none}
  .coming-home h2 {font-size:24px; margin-top:0}
  .coming-home .result-copy>p {font-size:14.5px; margin-top:2px}
@@ -389,14 +395,26 @@ h1 em {color:#886344}
  .earned-row li b {font-size:12.5px}
  .earned-row li small {font-size:12px; line-height:1.15}
  .coming-home .result-copy>.result-tally {font-size:13px; margin-top:6px}
- .coming-home .result-actions {flex-wrap:nowrap; padding-top:8px}
- .coming-home .result-actions>#nextButton,.coming-home .result-actions>#retryButton {flex:1 1 30%; min-height:46px; font-size:15px}
- .coming-home .result-actions small {font-size:11.5px}
- .coming-home .text-button {padding:4px 8px; font-size:13px}
+ .coming-home .result-actions {gap:0 8px; padding-top:7px}
+ .coming-home .result-actions>#nextButton,.coming-home .result-actions>#retryButton {min-height:48px; padding:4px 8px; font-size:15px}
+ .coming-home .result-actions small {font-size:12px}
+ .coming-home .text-button {padding:4px 10px; font-size:13px}
  .shake-off .result-actions>.primary-button {min-height:50px}
  .lost-hearts {margin-bottom:6px}
  .lost-hearts svg {width:24px; height:24px}
  .shake-off .result-copy>.result-cheer {margin-top:2px; font-size:18px}
  .shake-off .result-copy>#resultMessage {margin-top:6px; font-size:15.5px}
+}
+/* A sideways phone whose browser keeps its bars. */
+@media(max-height:360px) and (orientation:landscape) {
+ .coming-home .result-card {padding:8px 14px 2px}
+ .coming-home h2 {font-size:22px}
+ .coming-home .result-copy>p {font-size:13.5px; margin-top:0}
+ .coming-home .earned-row {margin-top:4px; padding-top:4px}
+ .coming-home .earned-row .star {font-size:22px}
+ .coming-home .earned-row canvas {width:24px; height:24px; margin-bottom:0}
+ .coming-home .result-copy>.result-tally {margin-top:3px; font-size:12.5px}
+ .coming-home .result-actions {padding-top:4px}
+ .coming-home .text-button {min-height:40px}
 }
 @media(prefers-reduced-motion:reduce) {*{animation:none!important; transition:none!important}}
