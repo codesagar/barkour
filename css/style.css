@@ -102,6 +102,8 @@ h1 em {color:#886344}
 .progress-paw svg {width:16px; height:16px}
 .hud-rosettes {display:flex; gap:3px; flex-shrink:0}
 .hud-rosettes canvas {width:25px; height:25px}
+.hud-rosettes canvas {border-radius:50%; transition:background .3s, box-shadow .3s}
+.hud-rosettes canvas.lit {background:#FFCB2E; box-shadow:0 0 0 4px #FFCB2E}
 .hud-treats {display:flex; align-items:center; gap:6px; flex-shrink:0; font-variant-numeric:tabular-nums}
 .hud-treats svg {width:22px; height:22px}
 .hud-treats b {min-width:2ch; font-size:17px}
@@ -121,6 +123,7 @@ h1 em {color:#886344}
 .run-hint:is([data-state=wait],[data-state=ready]) .ring {display:block}
 .run-hint[data-state=ready] {font-size:clamp(24px,2.3vw,34px); font-variant-numeric:tabular-nums; padding:5px 18px 5px 10px}
 .run-hint[data-state=now] {background:#FFCB2E; color:#1F332D; box-shadow:0 0 0 3px #1F332D; font-size:clamp(24px,2.3vw,34px); font-weight:850; padding:.26em .9em}
+.run-hint[data-state=prize] {box-shadow:0 0 0 3px #D9982B}
 .course-toast {top:104px}
 .power-hud {position:absolute; top:64px; left:16px; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
 .power-pill {display:flex; align-items:center; gap:7px; padding:7px 12px; border-radius:30px; background:#FFF9E9; color:#30473F; font-size:12px; font-variant-numeric:tabular-nums}
@@ -160,6 +163,8 @@ h1 em {color:#886344}
 .coming-home h2 {margin-top:8px}
 .coming-home .result-copy>p {margin-top:4px; font-size:16.5px; color:#33483E}
 .earned-row {display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #E6DEC9}
+.row-head {margin-top:10px; padding-top:8px; border-top:1px solid #E6DEC9; font-size:14px; font-weight:700; line-height:1.2; color:var(--ink)}
+.result-copy .row-head+.earned-row {margin-top:5px; padding-top:0; border-top:0}
 .earned-row li {display:flex; flex-direction:column; align-items:center; min-width:0; color:#5B675D}
 .earned-row li b {font-size:14px; line-height:1.2}
 .earned-row li small {font-size:12.5px; line-height:1.25; margin-top:1px}
@@ -326,6 +331,7 @@ h1 em {color:#886344}
  .coming-home h2 {font-size:27px; margin-top:4px}
  .coming-home .result-copy>p {font-size:15px}
  .earned-row {margin-top:8px; padding-top:8px; gap:6px}
+ .row-head {margin-top:8px; padding-top:7px; font-size:13px}
  .earned-row .star {font-size:30px}
  .earned-row canvas {width:31px; height:31px}
  .earned-row li b {font-size:13px}
@@ -339,6 +345,8 @@ h1 em {color:#886344}
  .coming-home .result-copy>p {margin-top:2px}
  .coming-home .result-copy>.result-tally {display:none} /* the photo is worth more here */
  .earned-row {margin-top:6px; padding-top:6px}
+ .row-head {margin-top:5px; padding-top:5px; font-size:13px}
+ .result-copy .row-head+.earned-row {margin-top:3px}
  .earned-row .star {font-size:26px}
  .earned-row canvas {width:27px; height:27px; margin-bottom:1px}
  .earned-row li small {line-height:1.2}
@@ -409,6 +417,8 @@ h1 em {color:#886344}
  .coming-home h2 {font-size:24px; margin-top:0}
  .coming-home .result-copy>p {font-size:14.5px; margin-top:2px}
  .earned-row {margin-top:6px; padding-top:6px}
+ .row-head {margin-top:5px; padding-top:5px; font-size:13px}
+ .result-copy .row-head+.earned-row {margin-top:3px}
  .earned-row .star {font-size:26px}
  .earned-row canvas {width:27px; height:27px; margin-bottom:1px}
  .earned-row li b {font-size:12.5px}
@@ -430,9 +440,10 @@ h1 em {color:#886344}
  .coming-home h2 {font-size:22px}
  .coming-home .result-copy>p {font-size:13.5px; margin-top:0}
  .coming-home .earned-row {margin-top:4px; padding-top:4px}
+ .row-head {margin-top:3px; padding-top:3px; font-size:12.5px}
  .coming-home .earned-row .star {font-size:22px}
  .coming-home .earned-row canvas {width:24px; height:24px; margin-bottom:0}
- .coming-home .result-copy>.result-tally {margin-top:3px; font-size:12.5px}
+ .coming-home .result-copy>.result-tally {display:none}
  .coming-home .result-actions {padding-top:4px}
  .coming-home .text-button {min-height:40px}
 }

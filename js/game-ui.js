@@ -18,6 +18,9 @@ const TRAIL_LESSONS = Object.freeze({
     star: { text: 'A star. Run right into it', times: 2 }
 });
 
+// Where each rosette hangs, by its letter in the trail's score (TRAIL_SCORES) and what stands there.
+const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High over the ramp', S: 'Off the top stair', P: { searock: 'Over the tide rocks', any: 'Over the stones' }, M: { vent: 'High over the vents', any: 'High over the mushrooms' },
+    '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
 const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a hay bale', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowbank', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a stack of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'the cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
@@ -283,7 +286,7 @@ class GameUI {
     }
     startHUD(g) {
         // What this strip has already shown, and what the player has met, for one run.
-        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false };
+        this.run = { course: g.course, treats: g.treats, hearts: -1, rosettes: '', act: -1, actUntil: 0, ledges: new Set(), lesson: null, starred: false, cue: '', cuePart: 0, toast: '', toastLeft: 0, toastAt: 0, toastOver: false, souvenirs: g.souvenirs, rosetteAt: -9 };
         this.hadRosettes = g.course.fitted && g.runContext ? Storage.getRosettes(g.course.track.id, g.runContext.difficulty, g.course.layoutId) : [false, false, false];
         this.lessons = Storage.getLessons();
         const bowl = g.course.bowls?.[0]; this.show('progressBowl', Boolean(bowl));
@@ -312,7 +315,7 @@ class GameUI {
             [...el.hudRosettes.children].forEach((canvas, slot) => {
                 const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, 56, 56);
                 GameUI.rosette(ctx, 28, 28, 25, g.course.track.id, found[slot] ? 'found' : this.hadRosettes[slot] ? 'before' : 'missing');
-                if (found[slot] && before[slot] === 'false') this.bounce(canvas, 1.7);
+                if (found[slot] && before[slot] === 'false') { this.bounce(canvas, 1.7); canvas.classList.add('lit'); setTimeout(() => canvas.classList.remove('lit'), 1900); } // for as long as the line names it
             });
             el.hudRosettes.setAttribute('aria-label', `${found.filter(Boolean).length} of 3 rosettes`);
         }
@@ -352,7 +355,7 @@ class GameUI {
     // comes), 'now', 'ready' (the same ring, counting down after a pause) or nothing.
     hint(text, state = '', part = 0) {
         const el = this.elements; if (text) this.text('runHintText', text); this.show('runHint', Boolean(text)); if (!text) state = '';
-        if (el.runHint.dataset.state !== state) { el.runHint.dataset.state = state; if (state === 'now') this.bounce(el.runHint, 1.22); }
+        if (el.runHint.dataset.state !== state) { el.runHint.dataset.state = state; if (state === 'now' || state === 'prize') this.bounce(el.runHint, 1.22); }
         if (state === 'wait' || state === 'ready') el.runHintRing.style.setProperty('--part', part.toFixed(3));
     }
     // Playing, or about to: after a pause the picture stands still for `game.resumeIn` seconds.
@@ -364,13 +367,17 @@ class GameUI {
         const cue = this.lessonLine(g, run); let line = cue, state = line ? run.cue : '';
         if (g.toast !== run.toast || g.toastTime > run.toastLeft) { run.toastAt = g.playTime; run.toastOver = false; }
         run.toast = g.toast; run.toastLeft = g.toastTime;
-        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
+        if (g.souvenirs > run.souvenirs) run.rosetteAt = g.playTime;
+        run.souvenirs = g.souvenirs;
+        const prize = / found$/.test(g.toast); // the line counts rosettes itself, by the one name they have
+        if (state !== 'now' && g.toastTime > 0 && !run.toastOver && !prize && !g.course.sections.some(section => section.name === g.toast)) { // the act's name has its own place
             // What has just happened comes before what is next, and a line that has been learned stays away.
             // Praise makes way after a moment; what to do better next time stays up.
             const starred = g.toast.startsWith('Super Paws!'), tip = g.toast === g.lastFailure?.message;
             if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip && g.lastBumpFree && !g.forgivingExplorer ? `That one’s free.\n${g.toast}` : g.toast; state = ''; }
         }
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
+        const since = g.playTime - run.rosetteAt; if (since < (state ? .9 : 1.7) && state !== 'now') { line = `Rosette ${g.souvenirs} of 3`; state = 'prize'; }
         // The word the later modes use, said the first few times it happens.
         if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'What a kick!';
         this.hint(this.say(line), state, run.cuePart);
@@ -528,7 +535,7 @@ class GameUI {
             const kept = g.persistence?.recordSaved !== false && g.finishPhotoSaved, status = document.getElementById('finishPhotoStatus');
             status.textContent = kept ? 'Saved in your photo album.' : 'This finish could not be saved here. Save photo to keep it.'; status.classList.toggle('usual', Boolean(kept)); status.classList.remove('sent');
         }
-        for (const id of ['starRow', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
+        for (const id of ['starRow', 'rosetteHead', 'rosetteRow', 'resultTally']) document.getElementById(id).classList.toggle('hidden', !(fitted && finished));
         document.getElementById('runDetails').classList.toggle('hidden', fitted);
         document.getElementById('carryOnButton').classList.toggle('hidden', !(fitted && !finished && g.checkpoint));
         document.getElementById('retryButton').classList.remove('primary-button');
@@ -546,6 +553,10 @@ class GameUI {
         }
         this.updateSelection();
     }
+    static rosettePlace(course, prize) {
+        const score = TRAIL_SCORES[course.track.id], skin = TRAIL_SKINS[course.track.id], letter = score?.rosettes[prize.slot], places = ROSETTE_PLACES[letter];
+        return (typeof places === 'object' ? places[{ '=': skin.ledge, W: skin.giant, M: skin.spring, P: skin.P }[letter]] || places.any : places) || course.beatById[prize.beatId]?.name || '';
+    }
     showHome(next, retry) {
         const g = this.game, course = g.course, name = g.character.asset.displayName || g.character.asset.assetId, count = GameUI.count;
         document.getElementById('resultTitle').textContent = `Good dog, ${name}.`;
@@ -553,14 +564,14 @@ class GameUI {
         const short = g.treatTarget - g.treats, row = (earned, icon, title, note) => `<li class="${earned ? 'earned' : ''}">${icon}<b>${title}</b><small>${note}</small></li>`;
         const star = earned => `<span class="star" role="img" aria-label="${earned ? 'Star earned' : 'Star not earned yet'}">${earned ? '★' : '☆'}</span>`;
         document.getElementById('starRow').innerHTML = row(true, star(true), 'Home', FinishPhoto.time(FinishPhoto.runTime(g)))
-            + row(short <= 0, star(short <= 0), 'Treats', short <= 0 ? `${g.treats} found` : `${g.treats} found, ${short} more for the star`)
+            + row(short <= 0, star(short <= 0), 'Treats', short <= 0 ? `${g.treats} found` : `${g.treats} found, ${short} to go`)
             + row(!g.damage, star(!g.damage), 'No bumps', g.damage ? `${count(g.damage).toLowerCase()} this time` : 'not one');
         const now = g.rosettesFound, before = g.rosettesBefore || [false, false, false], list = document.getElementById('rosetteRow'); list.replaceChildren();
         const prizes = course.pickups.filter(item => item.type === 'souvenir').sort((a, b) => a.slot - b.slot);
         for (const prize of prizes) {
             const found = now.includes(prize.slot), had = before[prize.slot], item = document.createElement('li'), icon = document.createElement('canvas'), title = document.createElement('b'), note = document.createElement('small');
             icon.width = icon.height = 72; GameUI.rosette(icon.getContext('2d'), 36, 36, 32, course.track.id, found ? 'found' : had ? 'before' : 'missing');
-            title.textContent = course.beatById[prize.beatId]?.name || ''; note.textContent = found ? had ? 'found again' : 'found' : had ? 'home already' : 'still out there';
+            title.textContent = found ? had ? 'Found again' : 'Found' : had ? 'Already home' : 'Not yet'; note.textContent = GameUI.rosettePlace(course, prize);
             item.className = found || had ? 'earned' : ''; item.append(icon, title, note); list.appendChild(item);
         }
         const best = Storage.recordsComparable(g.previousRecord, g.runContext) ? g.previousRecord : null, score = Math.floor(g.score);
