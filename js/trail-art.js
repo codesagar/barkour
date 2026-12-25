@@ -965,6 +965,29 @@ TrailArt.starring = (ctx, x, y, rx, ry, left, time, quiet) => {
     }
     ctx.restore();
 };
+// Something is rolling this way, though it is not in view yet: at the edge of the screen (x) the
+// ground begins to jump. `near` goes 0 to 1 as it comes. `track` picks the colour of the dust.
+TrailArt.coming = (ctx, x, ground, kind, near, time, quiet, track) => {
+    if (near <= 0) return;
+    const snow = kind === 'snowball', [edge, body, light, stone] = snow ? ['#7DBBDB', '#DDF0F9', '#FFFFFF', '#FFFFFF'] : track === 'coast' ? ['#C99858', '#F3CF8E', '#FFF0C4', '#B98A55'] : track === 'forest' ? ['#7C7A45', '#B9AE68', '#DDD494', '#7A5A41'] : track === 'ember' ? ['#5B4470', '#9A7AA6', '#C7A6C0', '#4B3B58'] : ['#B86F3A', '#EDB674', '#FFDFA6', '#8E5637'];
+    const p = Math.min(1, near), t = quiet ? 0 : time, grow = .3 + .7 * p, dusk = snow ? TrailArt.dusk() : 0;
+    ctx.save(); ctx.translate(x, ground);
+    // Dust boils up low along the ground and leans in from the edge.
+    for (const [color, inset, dx, dy] of [[edge, 0, 0, 0], [body, 4, -1, -3], [light, 13, -6, -9]]) {
+        ctx.fillStyle = color; ctx.beginPath();
+        for (let i = 0; i < 7; i++) { const boil = quiet ? 0 : Math.sin(t * 9 + i * 2.2), px = (8 - i * 21) * grow + dx, r = (40 - i * 4.4 + (i % 2) * 9 + boil * 3) * grow - inset * (.5 + .5 * grow), py = -r * .72 - (6 - i) * (i % 2 ? 7 : 3.4) * grow + dy; if (r < 1) continue; ctx.moveTo(px + r, py); ctx.ellipse(px, py, r, r * .92, 0, 0, 7); }
+        ctx.fill();
+    }
+    // Pebbles or crumbs of snow hop ahead of it, higher the nearer it is.
+    const n = quiet ? 4 : 7;
+    for (let i = 0; i < n; i++) {
+        const q = quiet ? .3 + i * .1 : (t * (1.7 + .25 * (i % 3)) + i * .37) % 1, reach = (54 + i * 25) * grow, hop = Math.sin(q * Math.PI) * (12 + 20 * (i % 3)) * (.35 + .9 * p), r = (4 + (i * 5) % 4 * 1.5) * (.6 + .5 * p), px = -reach - q * 26, py = -r * .7 - hop;
+        Art.ellipse(ctx, px, 3, r * 1.1, 2, 'rgba(35,31,34,0.16)'); Art.ellipse(ctx, px + 1, py + 1.4, r * 1.06, r * .96, edge); Art.ellipse(ctx, px, py, r * .95, r * .82, stone); Art.ellipse(ctx, px - r * .28, py - r * .3, r * .4, r * .28, light);
+    }
+    // A tumbleweed sends its loose twigs on in front.
+    if (!snow) for (let i = 0; i < (quiet ? 1 : 3); i++) { const q = quiet ? .4 : (t * .9 + i / 3) % 1; TrailArt.bit(ctx, i % 2 ? 'straw' : 'twig', (-70 - q * 120) * grow, -26 - Math.abs(Math.sin(q * 7 + i)) * 46 * grow, quiet ? 0 : -t * 6 + i, .42 * grow * Math.min(1, (1 - q) * 4, q * 6), dusk); }
+    ctx.restore();
+};
 // Snow goes up in lumps and comes down soft: each lump starts where it was packed and
 // squashes flat where it lands.
 TrailArt.burst = (ctx, k, count, big) => {
