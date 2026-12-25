@@ -179,22 +179,21 @@ Object.assign(TrailArt.kinds, {
         const shake = TrailArt.rattle(o), W = TrailArt.WOOD, look = Math.floor(TrailArt.pick(o.seed, 40) * 2.99), past = Math.max(10, 24 - (w - 58) * .1), hop = Math.abs(shake) * 9;
         if (!o.knocked) TrailArt.shadow(ctx, x, ground, w + 60);
         ctx.translate(x, ground); if (shake) ctx.rotate(shake * .012);
-        TrailArt.stamp(ctx, `fence${w}x${h}s${look}`, -w / 2 - 78, -h - 4, w + 156, h + 26, c => {
+        TrailArt.stamp(ctx, `fence${w}x${h}s${look}`, -w / 2 - 84, -h - 4, w + 168, h + 26, c => {
             const thick = w < 80 ? 15 : 18, a = -w / 2 + thick / 2, b = w / 2 - thick / 2, top = 25 - h, r = i => TrailArt.pick(look * 9, i) - .5;
-            // Wings, painted the turquoise of a ranch gate.
-            const high = Math.min(h * .56, 112), low = Math.min(h * .25, 44), PAINT = [['#1F7F86', '#35B0AE', '#8FE3D6'], ['#2B6FA6', '#4AA0DA', '#A9DCF8'], ['#B84A3A', '#EC7355', '#FFC0A0']][look];
+            // The ranch fence it is part of runs off low to both sides: two plain rails to a post.
+            const PAINT = [['#1F7F86', '#35B0AE', '#8FE3D6'], ['#2B6FA6', '#4AA0DA', '#A9DCF8'], ['#B84A3A', '#EC7355', '#FFC0A0']][look], low = Math.min(h * .44, 82);
             for (const s of [-1, 1]) {
-                const x0 = s * (w / 2 - 4), x1 = s * (w / 2 + 58), at = t => x0 + (x1 - x0) * t, up = t => -(high + (low - high) * t ** .8);
-                TrailArt.pole(c, at(0), -high * .28, at(1), -low * .34, 7, W.rail, 'butt');
-                for (const t of [.26, .62, 1]) { const px = at(t), y = up(t); TrailArt.pole(c, px, 5, px, y, 11, PAINT); }
-                TrailArt.pole(c, at(0), up(0) + 11, at(1.06), up(1) + 11, 9, PAINT);
+                const x0 = s * (w / 2 - 6), x1 = s * (w / 2 + 62);
+                for (const [at, lean] of [[.4, 2], [.84, -2]]) TrailArt.pole(c, x0, -low * at + lean, x1 + s * 11, -low * at - lean, 12, W.rail, 'butt');
+                TrailArt.pole(c, x1, 6, x1, -low - 7, 14, W.post); Art.ellipse(c, x1, -low - 12, 5.6, 3, '#F0CC9C');
             }
             // The far edge of each post, then the rails in front, none of them quite level.
             for (const px of [a, b]) { TrailArt.pole(c, px, 7, px + r(px > 0 ? 2 : 3) * 2, top + 5, thick, W.post); Art.ellipse(c, px + r(px > 0 ? 2 : 3) * 2 - .6, top - 1, thick * .42, 3.6, '#F0CC9C'); }
             if (w > 150) { TrailArt.pole(c, 0, 5, 0, top + 16, thick - 3, W.post); }
-            const span = top + 24 + 20, rows = Math.max(2, Math.round(-span / 44) + 1);
-            // Two braces cross behind the lower rails of a broad one.
-            if (w > 84) for (const [x0, x1] of w > 150 ? [[a, 0], [0, b]] : [[a, b]]) for (const [p, q] of [[x0, x1], [x1, x0]]) TrailArt.pole(c, p + (p < q ? 8 : -8), -12, q + (p < q ? -8 : 8), top + 32, 9, ['#7E4B32', '#B97F50', '#DDB07C'], 'butt');
+            const span = top + 24 + 20, rows = Math.max(2, Math.round(-span / 62) + 1);
+            // Braces cross behind the rails, as on a farm gate.
+            for (const [x0, x1] of w > 150 ? [[a, 0], [0, b]] : [[a, b]]) for (const [p, q] of [[x0, x1], [x1, x0]]) TrailArt.pole(c, p + (p < q ? 8 : -8), -12, q + (p < q ? -8 : 8), top + 32, 9, ['#7E4B32', '#B97F50', '#DDB07C'], 'butt');
             for (let i = 0; i < rows; i++) {
                 const y = -22 + (top + 42) * i / (rows - 1), tilt = r(i + 5) * 5, l = a - past - r(i + 9) * 5, q = b + past + r(i + 14) * 5;
                 c.strokeStyle = 'rgba(70,36,20,.32)'; c.lineWidth = 6; c.beginPath(); c.moveTo(a - thick / 2 + 1, y + 11 + tilt); c.lineTo(a + thick / 2, y + 11 + tilt * .8); c.moveTo(b - thick / 2 + 1, y + 11 - tilt * .8); c.lineTo(b + thick / 2, y + 11 - tilt); c.stroke();
@@ -204,7 +203,7 @@ Object.assign(TrailArt.kinds, {
             // A board with a paw on it, where there is room for one.
             if (h > 128) { const y = top * .52, k = Math.min(1, (w + 6) / 74); c.save(); c.translate(0, y); c.rotate(-.05 + r(20) * .06); c.scale(k, k); c.fillStyle = PAINT[0]; c.beginPath(); c.roundRect(-30, -20, 61, 45, 8); c.fill(); c.fillStyle = PAINT[1]; c.beginPath(); c.roundRect(-30, -23, 60, 43, 8); c.fill(); c.fillStyle = PAINT[2]; c.beginPath(); c.roundRect(-27, -21.6, 54, 5.4, 3); c.fill(); TrailArt.paw(c, 0, 1, 16.5, '#FFF6E0', .08); for (const dx of [-24, 24]) Art.ellipse(c, dx, 13, 2.2, 2.2, '#FFF6E0'); c.restore(); }
             // Something growing at the foot of every fence ties it to the ground.
-            TrailArt.tuft(c, a - 4, 11, 26, TrailArt.GRASS, 6, look); TrailArt.tuft(c, b + 6, 10, 21, TrailArt.GRASS, 5, look + 1); TrailArt.tuft(c, -w / 2 - 54, 8, 17, TrailArt.GRASS, 4, 2);
+            TrailArt.tuft(c, a - 4, 11, 26, TrailArt.GRASS, 6, look); TrailArt.tuft(c, b + 6, 10, 21, TrailArt.GRASS, 5, look + 1); TrailArt.tuft(c, -w / 2 - 60, 8, 17, TrailArt.GRASS, 4, 2);
             TrailArt.bluebonnet(c, a + 10, 11, 29, -.12); TrailArt.bluebonnet(c, a - 14, 10, 22, .2); TrailArt.bluebonnet(c, b + 18, 10, 25, .1);
             // Two crooks on the posts hold the loose pole.
             c.strokeStyle = '#6B412E'; c.lineWidth = 4; for (const px of [a, b]) { c.beginPath(); c.moveTo(px - 6, 6 - h); c.quadraticCurveTo(px - 5, 17 - h, px, 17 - h); c.quadraticCurveTo(px + 6, 17 - h, px + 7, 5 - h); c.moveTo(px, 17 - h); c.lineTo(px, top + 2); c.stroke(); }
@@ -470,6 +469,24 @@ Object.assign(TrailArt.kinds, {
             TrailArt.tuft(c, W * -.86, 9, 20, ['#B59A62', '#D3BD84', '#8D7A50'], 5, look + 3); TrailArt.tuft(c, W * .5, 10, 17, ['#B59A62', '#D3BD84', '#8D7A50'], 5, look + 6);
         });
         if (o.ago < .6) TrailArt.flakes(ctx, 0, -h + 14, w * .5, o.ago, o.quiet);
+    },
+    // A big striped beach ball that has got away from someone. The stripes turn, the shine stays.
+    beachball(ctx, x, ground, w, h, o) {
+        const r = w / 2, R = 90, zoom = r / R, lift = o.floor === undefined ? 0 : Math.max(0, o.floor - ground);
+        if (!o.knocked) TrailArt.shadow(ctx, x, ground + lift, w, 1 - Math.min(.5, lift / 90));
+        ctx.translate(x, ground - h / 2 + 1 + TrailArt.rattle(o) * 2); ctx.scale(zoom, zoom); ctx.save(); ctx.rotate(o.rotation + (o.seed % 7) * .4);
+        TrailArt.stamp(ctx, 'beachball', -R - 3, -R - 3, R * 2 + 6, R * 2 + 6, c => {
+            Art.ellipse(c, 0, 0, R, R, '#FFF3DC'); c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip();
+            // Six gores that meet at the valve, a little to one side, so that the ball is seen to roll.
+            const hub = [R * .24, -R * .2], colors = ['#E8503F', '#FFF3DC', '#2FA7B5', '#FFF3DC', '#FFC63A', '#FFF3DC'], dark = ['#A92E3A', '#D9BE8E', '#1F7F8E', '#D9BE8E', '#C98A2E', '#D9BE8E'];
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .2, b = a + Math.PI / 3, rim = t => [Math.cos(t) * R * 1.25, Math.sin(t) * R * 1.25], [ax, ay] = rim(a), [bx, by] = rim(b), bend = (px, py, t) => [(px + hub[0]) / 2 - Math.sin(t) * R * .2, (py + hub[1]) / 2 + Math.cos(t) * R * .2]; c.fillStyle = colors[i]; c.strokeStyle = dark[i]; c.lineWidth = 2.4; c.beginPath(); c.moveTo(...hub); c.quadraticCurveTo(...bend(ax, ay, a), ax, ay); c.arc(0, 0, R * 1.25, a, b); c.quadraticCurveTo(...bend(bx, by, b), ...hub); c.fill(); if (i % 2 === 0) c.stroke(); }
+            c.restore(); Art.ellipse(c, ...hub, 15, 15, '#D9BE8E'); Art.ellipse(c, hub[0] - 1, hub[1] - 1.4, 13, 13, '#FFFBEF'); Art.ellipse(c, ...hub, 4, 4, '#C98A2E');
+        }, zoom);
+        ctx.restore();
+        TrailArt.stamp(ctx, 'beachball-shine', -R - 3, -R - 3, R * 2 + 6, R * 2 + 6, c => {
+            c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip(); const shade = c.createRadialGradient(-R * .3, -R * .36, R * .5, -R * .1, -R * .1, R * 1.16); shade.addColorStop(0, 'rgba(60,30,60,0)'); shade.addColorStop(.62, 'rgba(60,30,60,.05)'); shade.addColorStop(1, 'rgba(60,30,60,.42)'); c.fillStyle = shade; c.fillRect(-R, -R, R * 2, R * 2);
+            c.strokeStyle = '#FFFFFF'; c.lineWidth = 11; c.beginPath(); c.arc(0, 0, R * .74, 3.5, 4.3); c.stroke(); c.beginPath(); c.arc(0, 0, R * .74, 4.52, 4.6); c.stroke();
+        }, zoom);
     },
     // The light stays put while the crust, with twigs and needles caught in it, turns.
     snowball(ctx, x, ground, w, h, o) {
@@ -894,6 +911,7 @@ Object.assign(TrailArt, {
         snowball: { many: ['lump', 'chunk', 'crumb', 'lump', 'chunk'], once: ['twigs'], size: 1.25 },
         snowbank: { many: ['lump', 'chunk', 'lump', 'crumb'], once: ['hare', 'twigs'], size: 1.3 },
         snowpile: { many: ['lump', 'crumb'], once: [], size: .9 },
+        beachball: { many: ['gore0', 'gore1', 'gore2'], once: [], size: 1.1 },
         sapling: { many: ['lump', 'needles', 'crumb', 'needles'], once: ['scarf'], size: 1.05 },
         snowdog: { many: ['lump', 'chunk', 'lump', 'crumb', 'lump', 'block'], once: ['scarf', 'coal', 'twigs', 'coal'], size: 2.05 }
     },
@@ -913,6 +931,7 @@ Object.assign(TrailArt, {
         },
         bale(c) { TrailArt.bale(c, 0, 0, 27, 0, 3); },
         brick(c) { TrailArt.brick(c, -27, -16, 54, 32, 4); },
+        ...Object.fromEntries(['#E8503F', '#FFF3DC', '#2FA7B5'].map((color, i) => ['gore' + i, c => { c.fillStyle = ['#A92E3A', '#D9BE8E', '#1F7F8E'][i]; c.beginPath(); c.moveTo(-26, 9); c.quadraticCurveTo(0, -26, 26, 3); c.quadraticCurveTo(4, 22, -26, 9); c.fill(); c.fillStyle = color; c.beginPath(); c.moveTo(-25, 6); c.quadraticCurveTo(0, -26, 25, 1); c.quadraticCurveTo(2, 13, -25, 6); c.fill(); }])),
         hare(c) { c.translate(0, 16); TrailArt.hare(c, 0, 0); },
         sunflower(c) { TrailArt.sunflower(c, 27); },
         flags(c) { c.strokeStyle = '#9A5A2A'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-27, -8); c.quadraticCurveTo(0, 0, 27, -9); c.stroke(); for (const [x, k] of [[-18, '#F0604D'], [0, '#4FA3DC'], [18, '#FFF8E6']]) { c.fillStyle = k; c.beginPath(); c.moveTo(x - 8, -6); c.lineTo(x + 8, -5); c.lineTo(x, 13); c.fill(); } },
@@ -1057,7 +1076,7 @@ TrailArt.coming = (ctx, x, ground, kind, near, time, quiet, track) => {
         Art.ellipse(ctx, px, 3, r * 1.1, 2, 'rgba(35,31,34,0.16)'); Art.ellipse(ctx, px + 1, py + 1.4, r * 1.06, r * .96, edge); Art.ellipse(ctx, px, py, r * .95, r * .82, stone); Art.ellipse(ctx, px - r * .28, py - r * .3, r * .4, r * .28, light);
     }
     // A tumbleweed sends its loose twigs on in front.
-    if (!snow) for (let i = 0; i < (quiet ? 1 : 3); i++) { const q = quiet ? .4 : (t * .9 + i / 3) % 1; TrailArt.bit(ctx, i % 2 ? 'straw' : 'twig', (-70 - q * 120) * grow, -26 - Math.abs(Math.sin(q * 7 + i)) * 46 * grow, quiet ? 0 : -t * 6 + i, .42 * grow * Math.min(1, (1 - q) * 4, q * 6), dusk); }
+    if (kind === 'tumbleweed') for (let i = 0; i < (quiet ? 1 : 3); i++) { const q = quiet ? .4 : (t * .9 + i / 3) % 1; TrailArt.bit(ctx, i % 2 ? 'straw' : 'twig', (-70 - q * 120) * grow, -26 - Math.abs(Math.sin(q * 7 + i)) * 46 * grow, quiet ? 0 : -t * 6 + i, .42 * grow * Math.min(1, (1 - q) * 4, q * 6), dusk); }
     ctx.restore();
 };
 // --- The high way: ramps up and ledges along ----------------------------------------------

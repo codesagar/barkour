@@ -35,9 +35,9 @@ const TRAIL_LAYOUT_REVISION = 5;
 //   room   seconds of clean take-off timing left to the dog, first act to last
 //   kick   how long before the top of a ramp a press still counts as a kick
 const TRAIL_MODES = Object.freeze({
-    EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.42, .30], roll: .24, land: 1.00, kick: .6, step: 1, steps: 74, hearts: 3 }),
-    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .25], roll: .28, land: .74, kick: .48, step: 2, steps: 82, hearts: 3 }),
-    HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], roll: .30, land: .56, kick: .38, step: 3, steps: 88, hearts: 3 })
+    EASY:   Object.freeze({ speed: [6, 7.1], slot: [1.98, 1.76], room: [.42, .30], roll: .24, land: 1.00, kick: .6, step: 1, steps: 124, hearts: 3 }),
+    MEDIUM: Object.freeze({ speed: [7, 8.3], slot: [1.78, 1.62], room: [.35, .25], roll: .28, land: .74, kick: .48, step: 2, steps: 134, hearts: 3 }),
+    HARD:   Object.freeze({ speed: [8, 9.4], slot: [1.56, 1.46], room: [.30, .20], roll: .30, land: .56, kick: .38, step: 3, steps: 142, hearts: 3 })
 });
 
 // What stands on each trail. `h` and `w` are the smallest and largest that still look right.
@@ -47,14 +47,14 @@ const TRAIL_KINDS = Object.freeze({
     groyne: { h: [84, 200], w: [60, 210] }, driftpile: { h: [90, 200], w: [76, 210] }, crabs: { h: [118, 184], w: [150, 340], dome: true },
     stump: { h: [84, 196], w: [72, 210] }, rootwall: { h: [94, 206], w: [70, 200] }, logpile: { h: [118, 186], w: [150, 340], dome: true },
     crystal: { h: [90, 214], w: [66, 200] }, basalt: { h: [88, 202], w: [74, 200] }, cinders: { h: [118, 180], w: [150, 340], dome: true },
-    tumbleweed: { round: [84, 200] }, snowball: { round: [88, 206] }
+    tumbleweed: { round: [84, 200] }, snowball: { round: [88, 206] }, beachball: { round: [84, 200] }, lavarock: { round: [84, 200] }
 });
 const TRAIL_SKINS = Object.freeze({
     texas:  { T: 'fence', t: 'saguaro', B: 'hay', C: 'hay', G: 'wash', R: 'tumbleweed', U: 'mesquite', S: 'mesa', P: 'sandstone', ramp: 'log-ramp', ledge: 'log-ledge', spring: 'spring', smash: 'tumbleweed', giant: 'haymound' },
     alpine: { T: 'snowwall', t: 'sapling', B: 'snowbank', C: 'snowbank', G: 'melt', R: 'snowball', U: 'snowbough', S: 'snowblock', P: 'icestone', ramp: 'snow-ramp', ledge: 'snow-shelf', spring: 'spring', smash: 'snowpile', giant: 'snowdog' },
-    coast:  { T: 'groyne', t: 'driftpile', B: 'crabs', C: 'crabs', G: 'tide', R: 'tumbleweed', U: 'driftarch', S: 'searock', P: 'searock', ramp: 'sand-ramp', ledge: 'pier', spring: 'spring', smash: 'driftwood', giant: 'sandcastle' },
+    coast:  { T: 'groyne', t: 'driftpile', B: 'crabs', C: 'crabs', G: 'tide', R: 'beachball', U: 'driftarch', S: 'searock', P: 'searock', ramp: 'sand-ramp', ledge: 'pier', spring: 'spring', smash: 'driftwood', giant: 'sandcastle' },
     forest: { T: 'stump', t: 'rootwall', B: 'logpile', C: 'logpile', G: 'brook', R: 'tumbleweed', U: 'bough', S: 'mosslog', P: 'mosslog', ramp: 'log-ramp', ledge: 'canopy', spring: 'spring', smash: 'log', giant: 'oldoak' },
-    ember:  { T: 'crystal', t: 'basalt', B: 'cinders', C: 'cinders', G: 'fissure', R: 'tumbleweed', U: 'stonearch', S: 'column', P: 'column', ramp: 'log-ramp', ledge: 'log-ledge', spring: 'vent', smash: 'crystal', giant: 'geode' }
+    ember:  { T: 'crystal', t: 'basalt', B: 'cinders', C: 'cinders', G: 'fissure', R: 'lavarock', U: 'stonearch', S: 'column', P: 'column', ramp: 'log-ramp', ledge: 'log-ledge', spring: 'vent', smash: 'crystal', giant: 'geode' }
 });
 // The giants, as [height, width]: the launch flies over the first two by itself, and only a
 // kicked one clears the third.
@@ -87,7 +87,7 @@ const TRAIL_SCORES = Object.freeze({
         act('bowl', 'Shady rest',           '@',         '@',         '@'),
         act('hay', 'Hay meadow',            'B-SS',      'BT-SS',     'BTB-SS'),
         act('stampede', 'Tailwind',         '+',         '+',         '+'),
-        act('home', 'Golden-hour home run', 'T-tW*',     'TtT-W*',    'TtTG.DW*') ] },
+        act('home', 'Golden-hour home run', 'T-tW.T*',   'TtT-W.T*',  'TtG.DW.Tt*') ] },
     // Alpine flies: powder lips, a rush through the snow, an icy lake, and two lips over the snow dog.
     alpine: { signature: 'Powder flight', souvenir: 'Summit snowflake', rosettes: ['^', '=', 'W'],
         ledges: { up: 'ramp', tops: [236, 192, 148], more: [240, 206, 172, 138] },
@@ -104,10 +104,10 @@ const TRAIL_SCORES = Object.freeze({
     coast: { signature: 'Tide line', souvenir: 'Pearl shell', rosettes: ['P', '=', 'W'],
         ledges: { up: 'ramp', tops: [150, 150, 150], more: [150, 176, 150, 176], dive: true },
         rush: { EASY: 'sss.S.X', MEDIUM: 'sss.SGssX', HARD: 'sss.SGss.SSX', beat: [.6, .56] }, acts: [
-        act('crabs', 'Crab beach',          'C-C-',      'C-CT-',     'CT-C-'),
+        act('rocks', 'Tide rocks',          'PP-C-',     'PPP-C-',    'PPPP-CT-'),
         act('dunes', 'The dunes',           '/T\\G-',    '/Tt\\G-',   '/TtT\\G-'),
         act('scatter', 'Driftwood scatter', '+',         '+',         '+'),
-        act('rocks', 'Tide rocks',          'PPt-',      'PPPt-',     'PPPPt-'),
+        act('crabs', 'Crab beach',          'C-t-',      'C-Ct-',     'CT-Ct-'),
         act('bowl', 'Beach hut',            '@',         '@',         '@'),
         act('race', 'Tide race',            'tG-UC',     'CGUT-',     'GCUT-L'),
         act('pier', 'The old pier',         '=',         '=',         '='),
@@ -125,16 +125,16 @@ const TRAIL_SCORES = Object.freeze({
         act('oak', 'Fallen logs',           '+',         '+',         '+'),
         act('clearing', 'Into the clearing','BUTMW*',    'BUt-MMW*',  'BTUt.MMW*') ] },
     // Ember keeps a beat: crystals rise in time, columns to climb, vents that lift.
-    ember: { signature: 'Crystal beat', souvenir: 'Ember prism', rosettes: ['S', 'M', 'W'],
+    ember: { signature: 'Crystal beat', souvenir: 'Ember prism', rosettes: ['P', 'M', 'W'], stones: { top: 64, climb: 50 }, // columns that climb
         rush: { EASY: 'sSsSsX', MEDIUM: 'sSsSGsSX', HARD: 'sSsSGsSSX', beat: [.74, .56] }, acts: [
-        act('beat', 'First crystals',       'T-T-',      'T-TT-',     'TT-TT-'),
-        act('stairs', 'Basalt stairs',      'SS',        'SSS',       'SSS'),
-        act('fissure', 'Glowing ground',    'G-tL',      'Gt-LT-',    'GtG-LT-'),
+        act('beat', 'First crystals',       'LT-T-',     'LT-TT-',    'LT-TTT-'),
+        act('stairs', 'Basalt columns',     'PP',        'PPP',       'PPPP'),
+        act('fissure', 'Glowing ground',    'G-tG-',     'GtG-T-',    'GtG-LT-'),
         act('vents', 'Warm vents',          'MMT',       'MMTB-',     'MMMtB-'),
         act('bowl', 'Quiet ledge',          '@',         '@',         '@'),
         act('pulse', 'Crystal beat',        'TTT-Gt-',   'TTT-tG-',   'TTTT-DG-'),
         act('glow', 'Crystal glow',         '+',         '+',         '+'),
-        act('ridge', 'Over the ridge',      'UT-tW*',    'UTT-W*',    'UTTG.tW*') ] }
+        act('ridge', 'Over the ridge',      'UT-W.t*',   'UTT-W.t*',  'UTG.tW.Tt*') ] }
 });
 
 // What a leap can do, from the same numbers the dogs run on.
@@ -243,6 +243,9 @@ const FittedCourse = {
         const items = [], acts = [], ground = [[0, 0]], mix = ([a, b], p) => a + (b - a) * p;
         const total = score.acts.reduce((sum, item) => sum + item[key].length, 0);
         const own = LeapRoom.of(this.body), air = LeapRoom.above(own.rise, 0); let landed = -9;
+        // A dog that runs off an edge in the middle of pushing off still leaps from there, which adds a
+        // quarter of a second to every ledge and stone. The harder modes take most of that back.
+        const wider = [0, .06, .12][mode.step - 1], stones = score.stones || { top: 58, climb: 0 };
         let t = 3.3, level = 0, done = 0, tall = 0;
         for (const part of score.acts) {
             const letters = part[key], from = t;
@@ -273,29 +276,31 @@ const FittedCourse = {
                     const { tops, more, dive } = score.ledges, high = mode.step === 3 ? more : tops, hop = Math.max(slot, 1.62) + .06;
                     item.tops = high; item.segments = [[item.lip + Math.max(.26, this.rising(1080, high[0]) + .05), item.lip + this.falling(1240, high[0]) + .05 + .5 + mode.land * .55]];
                     for (let k = 1; k < high.length; k++) {
-                        const flight = this.flightBack(high[k] - high[k - 1]), start = item.segments.at(-1)[1] + flight - room - .02, last = k === high.length - 1;
+                        const flight = this.flightBack(high[k] - high[k - 1]), start = item.segments.at(-1)[1] + flight - room - .02 + wider, last = k === high.length - 1;
                         item.segments.push([start, start + hop - flight + room + (last ? dive ? .62 : .25 : 0)]);
                     }
-                    item.end = item.segments.at(-1)[1]; item.dive = Boolean(dive);
+                    item.wider = wider; item.end = item.segments.at(-1)[1]; item.dive = Boolean(dive);
                     t = item.end + (dive ? this.falling(1060, -high.at(-1) - 40) + .12 : this.falling(960, -high.at(-1))) + .84 + mode.land * .25;
                 } else if (letter === 'S') {
-                    item.times = []; const pace = Math.max(slot, 1.6);
+                    item.times = []; const pace = Math.max(slot, 1.6) - .06 * (mode.step - 1);
                     for (let k = 0; k < run; k++) item.times.push(t + k * pace);
-                    item.end = item.times.at(-1) + pace * .94; item.rise = run === 1 ? 118 : run === 2 ? mode.steps + 14 : mode.steps; item.level = level; items.push(item);
+                    item.end = item.times.at(-1) + pace * .94; item.rise = run === 1 ? 150 : run === 2 ? mode.steps : 92; item.level = level; items.push(item);
                     t = item.end + 1.38 + .84 + mode.land * .25; i += run - 1; done += run - 1;
                 } else if (letter === 'P') {
-                    const pace = Math.max(slot, 1.66), flight = this.flightBack(); item.times = [];
+                    const pace = Math.max(slot, 1.66), flight = this.flightBack(stones.climb); item.times = []; item.tops = Array.from({ length: run }, (_, k) => stones.top + stones.climb * k);
                     for (let k = 0; k < run; k++) item.times.push(t + k * pace + (k ? .22 : 0)); // the first stone is longer: a late leap from the bank still leaves time for the next
-                    item.long = k => item.stone + (k ? 0 : .22); item.stone = pace - flight + room; item.gap = flight - room; item.level = level; items.push(item);
-                    t = item.times.at(-1) + pace + slot; i += run - 1; done += run - 1;
+                    item.long = k => item.stone + (k ? 0 : .22); item.stone = pace - flight + room - wider; item.gap = flight - room + wider; item.out = this.flightBack(-item.tops.at(-1)) - room - .05 + wider; item.level = level; items.push(item);
+                    t = item.times.at(-1) + pace + slot + item.out - item.gap; i += run - 1; done += run - 1;
                 } else if (letter === '+') {
+                    item.t = t -= .75; // the star waits where the last leap comes down
                     const { [key]: line, beat } = score.rush, count = [...line].length; item.hits = []; let at = t + .95;
                     // Water is not something to run through: it gets room to press before it and to land after it.
                     [...line].forEach((size, n) => { const pace = beat[0] + (beat[1] - beat[0]) * n / (count - 1); if (size === 'G') at += .72; if (size !== '.') item.hits.push([size, at]); at += size === 'G' ? .98 : pace * (size === '.' ? .6 : 1); });
                     item.until = item.hits.at(-1)[1]; items.push(item); t = item.until + 1.5;
                 } else {
                     // One tall, one wide: the same leap, asked two ways.
-                    item.grown = tall++ % 2 ? .6 + .35 * p : .86 + .14 * p;
+                    if (item.first) { item.room += .1; item.grown = .5; tall++; } // the first of all is low, with time to find the button
+                    else item.grown = tall++ % 2 ? .6 + .35 * p : .86 + .14 * p;
                     // How far the dog has got its breath back since the last leap decides how high this one goes.
                     item.breath = this.body ? DogBody.momentum(this.body, Math.max(DogBody.LEAP.plantTired, t - air / 2 - landed)) : 1; landed = t + air / 2;
                     items.push(item); t += slot * (letter === 'U' && /[TtGBC]/.test(letters[i + 1] || '') ? [1, .92, .82][mode.step - 1] : 1); // out from under a bough, and up
@@ -373,9 +378,11 @@ const FittedCourse = {
         case 'G': gap(t, item.room); arc(t, base); break;
         case 'D': {
             // Two rolling along together, close enough for one leap.
-            const kind = skin.R, roll = this.mode.roll, size = LeapRoom.fit(kind, dog, speed * (1 + roll), item.room, grown, 1.86), apart = size.h * .86 / (1 + roll);
-            const press = this.pressFor(dog, speed, x(t), { w: size.h * 1.86, h: size.h }, { roll });
-            for (const side of [-1, 1]) obstacle(kind, { w: size.h, h: size.h }, { move: 'roll', roll, meetX: x(t) + side * apart / 2, seed: Math.round(t * 10) + side, ...(side < 0 ? { press, twin: true } : { second: true }) });
+            // A big one with a small one bowling after it, catching up as they come.
+            const kind = skin.R, roll = this.mode.roll, wide = 1.7, big = LeapRoom.fit(kind, dog, speed * (1 + roll), item.room, grown, wide).h, small = Math.round(big * .74);
+            const press = this.pressFor(dog, speed, x(t), { w: big * wide, h: big }, { roll }), from = -big * wide / 2, after = roll * 1.5;
+            obstacle(kind, { w: big, h: big }, { move: 'roll', roll, meetX: x(t) + (from + big / 2) / (1 + roll), press, twin: true });
+            obstacle(kind, { w: small, h: small }, { move: 'roll', roll: after, meetX: x(t) - (from + small / 2) / (1 + after), seed: Math.round(t * 10) + 1, second: true });
             arc(t, base); break;
         }
         case 'U': {
@@ -427,7 +434,7 @@ const FittedCourse = {
                 const leave = item.segments[k - 1][1], prize = last && item.rosette, low = item.tops[k - 1], mid = leave - item.room / 2 + this.flightBack() / 2;
                 arc(mid, base + low, 3, .22, { optional: true, around: prize });
                 // Past the first mode there is water under the gap. A dog down there can leap it too.
-                if (this.mode.step > 1) { const from = x(leave) + 22, to = x(a) - 22, push = speed * dog.plant; obstacle(skin.G, { w: Math.round(to - from), h: 14 }, { gap: true, below: true, meetX: (from + to) / 2, press: [x(leave) - speed * item.room - push + 6, x(leave) - push - 6] }); }
+                if (this.mode.step > 1) { const from = x(leave) + 22, to = x(a) - 22, push = speed * dog.plant; obstacle(skin.G, { w: Math.round(to - from), h: 14 }, { gap: true, below: true, meetX: (from + to) / 2, press: [x(leave) - speed * (item.room - item.wider) - push + 6, x(leave) - 14], pressLow: [x(leave) - speed * (item.room - item.wider) - push + 6, x(leave) - push - 6] }); }
                 if (prize) rosette(mid, 600 - base - low - tall - 58);
                 else for (const at of [.45, .6]) treat(a + (b - a) * at, 60, { base: base + h, optional: true, bonus: true });
             });
@@ -448,17 +455,17 @@ const FittedCourse = {
             break;
         }
         case 'P': {
-            const top = 58, end = item.times.at(-1) + item.long(item.times.length - 1), push = speed * dog.plant, slow = speed * .29, hop = speed * this.flightBack(); // a dog out of breath takes longer to push off
-            const from = x(item.times[0]) - speed * .34 - 22, to = x(end + item.gap) + 14;
+            const { tops } = item, last = tops.at(-1), end = item.times.at(-1) + item.long(item.times.length - 1), push = speed * dog.plant, hop = speed * this.flightBack(tops[1] - tops[0] || 0);
+            const from = x(item.times[0]) - speed * .34 - 22, to = x(end + item.out) + 14;
             for (const [i, at] of item.times.entries()) {
-                const start = x(at), press = i ? [start - hop - push + 10, x(at - item.gap) - slow - 6] : this.pressUp(dog, speed, start, top, from);
-                this.platforms.push({ beatId, worldStart: start, worldEnd: x(at + item.long(i)), y: 600 - base - top, base: 600 - base, style: 'step', kind: skin.P, front: top, segmentIndex: i, count: item.times.length, stone: true, press });
-                arc(i ? (item.times[i - 1] + item.long(i - 1) + at) / 2 : at - .2, base + (i ? top : 0), 3, .22);
+                const start = x(at), top = tops[i], press = i ? [start - hop - push + 10, x(at - item.gap) - 16] : this.pressUp(dog, speed, start, top, from);
+                this.platforms.push({ beatId, worldStart: start, worldEnd: x(at + item.long(i)), y: 600 - base - top, base: 600 - base, style: 'step', kind: skin.P, front: top, segmentIndex: i, count: item.times.length, stone: true, press, tutorial: item.first });
+                arc(i ? (item.times[i - 1] + item.long(i - 1) + at) / 2 : at - .2, base + (i ? tops[i - 1] : 0), 3, .22);
             }
-            arc(end + item.gap / 2, base + top, 3, .22, { around: item.rosette });
-            if (item.rosette) rosette(end + item.gap / 2, 600 - base - top - tall - 58);
-            this.obstacles.push({ type: skin.G, meetX: (from + to) / 2, width: to - from + 2 * LeapRoom.DRY, height: 14, gap: true, crossing: true, hit: false, passed: false, beatId, room: item.room, seed: 3,
-                press: [to - speed * this.flightBack(-top) - push + 10, x(end) - slow - 6] });
+            arc(end + item.out / 2, base + last, 3, .22, { around: item.rosette });
+            if (item.rosette) rosette(end + item.out / 2, 600 - base - last - tall - 58);
+            this.obstacles.push({ type: skin.G, meetX: (from + to) / 2, width: to - from + 2 * LeapRoom.DRY, height: 14, gap: true, crossing: true, hit: false, passed: false, beatId, room: item.room, seed: 3, tutorial: item.first,
+                press: [to - speed * this.flightBack(-last) - push + 10, x(end) - 16] });
             break;
         }
         case '+': {
@@ -505,7 +512,7 @@ const FittedCourse = {
                 o.worldX = o.meetX + o.roll * ahead;
                 if (o.type === 'snowball') { const size = .55 + .45 * clamp(1 - (ahead - 420) / 700); o.width = o.baseWidth * size; o.height = o.baseHeight * size; }
                 o.rotation = (o.roll * ahead) / Math.max(20, o.width / 2);
-                const hop = o.type === 'tumbleweed' ? Math.abs(Math.sin(ahead / 150)) * 34 * clamp((ahead - 380) / 260) : 0;
+                const hop = o.type === 'tumbleweed' || o.type === 'beachball' ? Math.abs(Math.sin(ahead / 150)) * 34 * clamp((ahead - 380) / 260) : 0;
                 o.baseY = this.groundAt(o.worldX) - hop;
             } else if (o.move === 'scuttle') {
                 // Crabs run to and fro while there is time to watch, then settle.

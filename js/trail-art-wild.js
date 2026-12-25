@@ -905,6 +905,24 @@
             glint(ctx, made.points[i], -h * made.points[i + 1] + (small ? 5 : 9), r);
         }
     };
+    // A ball of cooling lava on the roll: dark crust, bright cracks, sparks left behind it.
+    TrailArt.kinds.lavarock = (ctx, x, ground, w, h, o) => {
+        const r = w / 2, R = 90, zoom = r / R, edge = (seed, k) => { const p = []; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, d = R * k * (.93 + .07 * some(seed, i)); p.push(Math.cos(a) * d, Math.sin(a) * d); } return poly(...p); };
+        if (!o.knocked) TrailArt.shadow(ctx, x, ground, w);
+        ctx.translate(x, ground - h / 2 + 1); ctx.scale(zoom, zoom);
+        if (!o.quiet && !o.knocked) for (let i = 0; i < 6; i++) { const p = (o.time * 1.5 + i * .29) % 1; Art.ellipse(ctx, R * (.55 + p * .9), -R * .5 + R * 1.3 * some(4, i) - p * 44, 6 * (1 - p) + 1, 6 * (1 - p) + 1, i % 2 ? '#FFC277' : '#FF8A4C'); }
+        ctx.rotate(o.rotation + (o.seed % 5));
+        TrailArt.stamp(ctx, 'lavarock', -R - 4, -R - 4, R * 2 + 8, R * 2 + 8, c => {
+            const p = paint(c), crust = edge(3, 1); p.fill('#FF8A4C', crust); p.within(crust);
+            // Plates of crust with light showing between them.
+            for (const [cx, cy, a, b, turn] of [[-46, -44, 44, 34, .5], [22, -62, 40, 26, -.2], [66, -14, 28, 40, .1], [44, 46, 40, 32, .7], [-18, 60, 38, 26, .2], [-68, 20, 26, 34, -.3], [-4, 2, 42, 34, .3]]) {
+                const plate = (k, dx, dy) => { const q = []; for (let i = 0; i < 8; i++) { const t = i / 8 * TAU + turn, d = .82 + .24 * some(cx + 90, i); q.push(cx + dx + Math.cos(t) * a * k * d, cy + dy + Math.sin(t) * b * k * d); } return poly(...q); };
+                p.fill('#D8553A', plate(1.1, 0, 0)); p.fill('#3A2B3C', plate(1, 0, 0)); p.fill('#5E4A5E', plate(.8, -3, -4)); p.fill('#85707F', plate(.42, -6, -8));
+            }
+            for (const [px, py, k] of [[16, -30, 6], [-32, 34, 5], [48, 14, 5], [-36, -8, 4]]) p.fill('#FFE2A6', oval(px, py, k, k * .8));
+            p.out(); p.line('#FFC277', 3, edge(3, .985));
+        }, zoom);
+    };
     // A stone as big as a barn, cracked open, and the whole inside is crystal and light.
     TrailArt.kinds.geode = (ctx, x, ground, w, h, o) => TrailArt.giant(ctx, 'geode', x, ground, w, h, o, (c, even) => {
         const p = paint(c), { fill, line: rule, grad } = p, N = 17, CX = 6, CY = -96;
@@ -1002,8 +1020,8 @@
 
     // One puff of warm air: a soft cloud bent like a bow, coral below and golden where it is lit.
     const puff = c => {
-        const cloud = (color, lobes, dx, dy, k) => { c.fillStyle = color; c.beginPath(); for (const [x, y, r] of lobes) { c.moveTo(x + dx + r * k, y + dy); c.arc(x + dx, y + dy, r * k, 0, TAU); } c.fill(); }, whole = [[-37, 15, 12], [37, 15, 12], [-29, 8, 13], [29, 8, 13], [-17, 0, 18], [17, 0, 18], [0, -9, 22]];
-        cloud('#E06A50', whole, 0, 3.4, 1); cloud('#FF9E62', whole, 0, 0, .96); cloud('#FFC07A', whole.slice(2), -1, -4, .82); cloud('#FFE2A6', whole.slice(4), -3, -8, .56);
+        const cloud = (color, lobes, dx, dy, k) => { c.fillStyle = color; c.beginPath(); for (const [x, y, r] of lobes) { c.moveTo(x + dx + r * k, y + dy); c.arc(x + dx, y + dy, r * k, 0, TAU); } c.fill(); }, whole = [[-31, 11, 13], [31, 11, 13], [-16, 13, 13], [16, 13, 13], [-19, -1, 18], [19, -1, 18], [0, 8, 17], [0, -10, 23]];
+        cloud('#E06A50', whole, 0, 3.4, 1); cloud('#FF9E62', whole, 0, 0, .96); cloud('#FFC07A', whole.slice(4), -1, -4, .84); cloud('#FFE2A6', whole.slice(7), -4, -4, .7);
     };
     // A round stone mouth that breathes warm air and lifts the dog.
     TrailArt.vent = (ctx, x, ground, w, o) => {
@@ -1115,7 +1133,7 @@
         rootwall: { many: ['clod', 'root', 'clod', 'leaf', 'clod'], once: [], size: 1.2 },
         crystal: { many: ['shard0', 'shard1', 'shard2', 'rock'], once: [], size: 1.2 },
         basalt: { many: ['column', 'rock', 'column', 'heather'], once: ['heather'], size: 1.25 },
-        cinders: { many: ['ember', 'rock', 'ember'], once: [], size: 1.3 },
+        cinders: { many: ['ember', 'rock', 'ember'], once: [], size: 1.3 }, lavarock: { many: ['ember', 'rock', 'ember', 'ember'], once: [], size: 1.25 },
         crabs: { many: ['sand'], once: [], size: .8, more: (ctx, k, quiet, drive) => heap(Math.round(k.width), Math.round(k.height)).forEach(([px, up, size], i) => { if (i < 9) tumble(ctx, k.x + px + drive * .9, k.floor, size, k.age, i, quiet); }) },
         sandcastle: { many: ['sand', 'turret', 'sand', 'scallop', 'sand', 'turret'], once: ['bucket', 'gull', 'star', 'banner'], size: 2, more: (ctx, k, quiet, drive) => tumble(ctx, k.x - 20 + drive, k.floor, k.height / 300, k.age, 6, quiet, true) },
         oldoak: { many: ['bark', 'moss', 'bark', 'spike', 'leaf', 'bark'], once: ['toadstool', 'round', 'toadstool'], size: 2, more: (ctx, k, quiet, drive) => flown(ctx, k.x + drive * 1.05 + 30 * k.age, k.floor - k.height * .62 - 330 * k.age, k.height / 300, k.age, quiet) },

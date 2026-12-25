@@ -2,7 +2,7 @@
 // the top, the one line of help at the bottom, and the cards for pausing, stopping and coming home.
 
 // How the three modes differ, in one plain line each.
-const MODE_LINES = Object.freeze({ EASY: 'You can’t lose. The ramps do the big flights.', MEDIUM: 'Three hearts. Water under the high ledges.', HARD: 'Fast. Big flights need a perfectly timed press.' });
+const MODE_LINES = Object.freeze({ EASY: 'You can’t lose. The ramps do the big flights.', MEDIUM: 'Three hearts. Mind the gaps between the ledges.', HARD: 'Fast. Big flights need a perfectly timed press.' });
 
 // One short line the first few times something is met, then never again. `times` is how many
 // good meetings it takes; a bump counts for less, so whoever needs the line keeps it longer.
@@ -23,11 +23,11 @@ const ROSETTE_PLACES = Object.freeze({ '|': 'Where the trail drops', '^': 'High 
     '=': { 'snow-shelf': 'Up on the snow shelf', pier: 'Up on the pier', canopy: 'Up on the canopy', any: 'Up on the ledges' }, W: { haymound: 'High over the hay', snowdog: 'High over the snow dog', sandcastle: 'High over the sandcastle', oldoak: 'High over the old oak', geode: 'High over the geode', any: 'High over the big one' } });
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 15.8 2.5 12.4 2.5 8.6 2.5 5.7 4.7 3.7 7.3 3.7c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.8 2 4.8 4.9 0 3.8-3 7.2-9.5 11.9z"/></svg>';
 // What stands on the trails, in words.
-const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a stack of hay', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowdrift', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a pile of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'a mound of cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball',
+const TRAIL_THINGS = Object.freeze({ fence: 'a fence', saguaro: 'a tall saguaro', hay: 'a stack of hay', snowwall: 'a wall of snow', sapling: 'a snowy sapling', snowbank: 'a snowdrift', groyne: 'the beach posts', driftpile: 'a pile of driftwood', crabs: 'the crabs', stump: 'a stump', rootwall: 'a wall of roots', logpile: 'a pile of logs', crystal: 'a crystal', basalt: 'a block of basalt', cinders: 'a mound of cinders', haymound: 'a mountain of hay', snowdog: 'a giant snow dog', sandcastle: 'a whole sandcastle', oldoak: 'the old oak', geode: 'a giant geode', tumbleweed: 'a tumbleweed', snowball: 'a snowball', beachball: 'a beach ball', lavarock: 'a rolling lava rock',
     wash: 'water', melt: 'icy water', tide: 'water', brook: 'a brook', fissure: 'glowing ground', ramp: 'a ramp', spring: 'a mushroom', vent: 'a warm vent', step: 'a step up', step2: 'another step', stone: 'stepping stones', stone2: 'the next stone', bank: 'the far bank',
     mesquite: 'a low mesquite branch', snowbough: 'a low snowy branch', driftarch: 'a driftwood arch', bough: 'a low branch', stonearch: 'a low stone arch' });
 // Two rolling as one, and water too wide for a leap, which only a ramp or a mushroom gets a dog across.
-const TWIN_THINGS = Object.freeze({ tumbleweed: 'two tumbleweeds', snowball: 'two snowballs' }), WIDE_THINGS = Object.freeze({ wash: 'a lake', melt: 'an icy lake', tide: 'a lagoon', brook: 'a wide pool', fissure: 'a wide glow' });
+const TWIN_THINGS = Object.freeze({ tumbleweed: 'two tumbleweeds', snowball: 'two snowballs', beachball: 'two beach balls', lavarock: 'two lava rocks' }), WIDE_THINGS = Object.freeze({ wash: 'a lake', melt: 'an icy lake', tide: 'a lagoon', brook: 'a wide pool', fissure: 'a glowing lake' });
 const MANY_THINGS = new Set(['the beach posts', 'the crabs', ...Object.values(TWIN_THINGS)]);
 
 class GameUI {

@@ -9,6 +9,7 @@ const Art = {
         if (['log', 'stump', 'spring', 'mushroom', 'logpile', 'rootwall', 'groyne', 'driftpile', 'driftwood', 'fence'].includes(type)) return '#B69470';
         if (['cactus', 'saguaro'].includes(type)) return '#86A77D';
         if (['tumbleweed', 'hay'].includes(type)) return '#C6A271';
+        if (type === 'beachball') return '#FFC63A'; if (type === 'lavarock') return '#FF8A4C';
         if (['crab', 'crabs'].includes(type)) return '#D49479';
         return { texas: '#D3A579', alpine: '#E4F0F1', coast: '#DCC79F', forest: '#A9B383', ember: '#A493A4' }[id] || '#BBA285';
     },

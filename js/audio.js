@@ -72,8 +72,8 @@ const SOUND_OVERTONES = Object.freeze({
 const SOUND_GROUNDS = Object.freeze({ dust: [1300, .14, .2, 290], snow: [3000, .24, .17, 190], sand: [750, .26, .3, 170], leaves: [2100, .18, .15, 240], stone: [3600, .05, .16, 430] });
 // What things are made of, for being bumped or burst through.
 const SOUND_MATTER = Object.freeze(Object.fromEntries(Object.entries({
-    snow: 'snowwall snowbank snowball snowpile snowblock pine', dry: 'saguaro cactus tumbleweed hay', glass: 'crystal phaseCrystal',
-    stone: 'basalt cinders emberstone rock column searock sandstone mesa icestone', shell: 'crabs', water: 'wave', metal: 'piston'
+    snow: 'snowwall snowbank snowball snowpile snowblock pine', dry: 'saguaro cactus tumbleweed hay beachball', glass: 'crystal phaseCrystal',
+    stone: 'basalt cinders lavarock emberstone rock column searock sandstone mesa icestone', shell: 'crabs', water: 'wave', metal: 'piston'
 }).flatMap(([matter, types]) => types.split(' ').map(type => [type, matter]))));
 
 const SOUND_VOICES = 24, SOUND_MUSIC_VOICES = 15; // the tune never takes the last few: those are for what the dog does
