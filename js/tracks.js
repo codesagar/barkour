@@ -763,13 +763,13 @@ function validateCourseManifest(manifest) {
 }
 
 class Course {
-    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4 } = {}) {
+    constructor(track, difficulty, { dynamic = false, recovery = false, recoveryRevision = 4, body = null } = {}) {
         if (recovery && ![1,2,3,4,5].includes(recoveryRevision)) throw new Error(`Unsupported recovery revision: ${recoveryRevision}`);
         this.recovery = recovery;
         this.recoveryRevision = recovery ? recoveryRevision : null;
         this.dynamic = dynamic || recovery;
         // Revision 5 is written as scores and fitted to the leap (js/trails.js).
-        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty); return; }
+        if (recovery && recoveryRevision === 5) { this.buildFitted(track, difficulty, body); return; }
         this.track = track; this.version = courseVersionForTrack(track); this.layoutId = `${track.id}-v${this.version}-elevation-1`;
         const manifests = recovery ? (recoveryRevision === 1 ? RECOVERY_1_MANIFESTS : recoveryRevision === 2 ? RECOVERY_2_MANIFESTS : recoveryRevision === 3 ? RECOVERY_MANIFESTS : TERRAIN_MANIFESTS) : this.dynamic ? DYNAMIC_MANIFESTS : V3_MANIFESTS;
         const manifest = this.version === 3 ? manifests[track.id] : null;
@@ -944,9 +944,9 @@ class Course {
     // Rise per unit run (positive uphill) of the terrain alone.
     slopeAt(worldX) { return (this.liftAt(worldX + 4) - this.liftAt(worldX - 4)) / 8; }
     // A climbable ramp carries grounded paws up its face until they leave its lip.
-    rampAt(distance) {
+    rampAt(distance, deck = false) {
         for (const surface of this.surfaces || []) {
-            if (!surface.climb || surface.used) continue;
+            if (!surface.climb || surface.used || Boolean(surface.deck) !== Boolean(deck)) continue;
             const start = surface.worldX - surface.width / 2, t = (distance - start) / surface.width;
             // A short flat table at the lip guarantees the launch on any frame partition.
             if (t > 1 && distance < start + surface.width + 40) return { surface, height: surface.lip, slope: 0, t: 1 };

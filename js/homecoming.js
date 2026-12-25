@@ -140,7 +140,7 @@ class Homecoming {
 
     update(elapsed) {
         const step = CONFIG.PHYSICS.FIXED_STEP, g = this.game;
-        this.clock += elapsed * (g.portrait ? CONFIG.CAMERA.PORTRAIT_PACE : 1);
+        this.clock += elapsed;
         while (this.clock + 1e-10 >= step) { this.clock = Math.max(0, this.clock - step); this.step(step); }
     }
     step(dt) {

@@ -317,7 +317,7 @@ class GameUI {
             el.hudRosettes.setAttribute('aria-label', `${found.filter(Boolean).length} of 3 rosettes`);
         }
         const star = g.powers.star; this.show('hudPower', star > 0);
-        if (star > 0) { el.hudPowerFill.style.transform = `scaleX(${Math.min(1, star / CONFIG.POWERS.star.duration).toFixed(3)})`; el.hudPower.classList.toggle('expiring', star <= 1.5); }
+        if (star > 0) { el.hudPowerFill.style.transform = `scaleX(${Math.min(1, star / (g.starFor || CONFIG.POWERS.star.duration)).toFixed(3)})`; el.hudPower.classList.toggle('expiring', star <= 1.5); }
         if (g.course.fitted) this.updateFittedRun(g, run); else this.updateOlderRun(g);
         if (g.state === 'COUNTDOWN') this.text('countdown', g.countdown > .7 ? Math.ceil(g.countdown) : 'Let’s go!');
     }
