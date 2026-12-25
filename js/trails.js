@@ -268,7 +268,7 @@ const FittedCourse = {
                 } else if (letter === 'M') {
                     item.index = 0; while (letters[i - item.index - 1] === 'M') item.index++;
                     item.last = run === 1 && !'LW'.includes(letters[i + 1] || '-'); items.push(item);
-                    t += item.last ? 1.5 + .84 + mode.land * .8 : 1.405;
+                    t += item.last ? 1.5 + .84 + mode.land * .8 : 1.5; // a kicked flight comes down on the near edge of the next one
                 } else if (letter === '=') {
                     // Up onto the first ledge, then from one to the next. Each gap is the leap from
                     // this height to that one, less the time the player has to choose it in.
@@ -414,8 +414,7 @@ const FittedCourse = {
             // Up a ramp, off a mushroom or a vent, and over the biggest thing on the trail.
             const lip = jumps ? item.lip : item.lip - 84 / speed, [h, w] = TRAIL_GIANTS[this.modeKey];
             const from = jumps ? ramp(item.lip, skin.ramp, null, skin.giant) : spring(item.lip, skin.giant);
-            // At the end of a chain of mushrooms the dog may come a little later: each kick lands further on.
-            obstacle(skin.giant, { w: item.index ? Math.round(w * .86) : w, h }, { dome: true, giant: true, launcher: from, meetX: x(lip + (this.mode.step === 3 ? .75 : .7) + .022 * item.index) });
+            obstacle(skin.giant, { w, h }, { dome: true, giant: true, launcher: from, meetX: x(lip + (this.mode.step === 3 ? .75 : .7)) });
             flight(lip, base + (jumps ? 40 : 0), { prize: item.rosette, tops: [0, .22, .42] }); break;
         }
         case 'M': {

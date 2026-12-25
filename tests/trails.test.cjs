@@ -60,7 +60,8 @@ test('tall things take up most of a leap, and each dog gets its own size', () =>
 });
 
 test('pressing where the trail says to gets home clean: early, in the middle and late', () => {
-    for (const share of [.12, .5, .88]) everywhere((track, mode, dog, name) => {
+    for (const share of [.12, .3, .5, .7, .88]) everywhere((track, mode, dog, name) => {
+        if (mode < 2 && [.3, .7].includes(share)) return; // the hardest mode covers the shares between
         const game = play(gameFor(track, mode, dog), share);
         assert.equal(game.state, 'COMPLETE', `${name} at ${share}`); assert.equal(game.damage, 0, `${name} at ${share}: ${game.lastFailure?.obstacleId} in ${game.lastFailure?.beatId}`);
     });
@@ -97,6 +98,21 @@ test('a kick is worth it, and Trailblazer cannot be finished clean without one',
         assert.equal(without.damage, flights.length, `${name}: flying at a giant or a lake without a kick`);
         if (mode === 2) assert.match(without.lastFailure.message, /needs a kick/);
     });
+});
+
+test('a missed press never costs two hearts: the next leap is still there at the usual place', () => {
+    for (const track of TRACKS) for (const mode of [1, 2]) for (let first = 0; first < 4; first++) {
+        const dog = first % 2, game = gameFor(track, mode, dog), plan = pressed(game.course), missed = plan.filter((_, i) => i % 4 === first).length; game.hearts = game.maxHearts = 99; let next = 0;
+        for (let i = 0; i < 120 * 130 && game.state === 'PLAYING'; i++) {
+            const item = plan[next];
+            if (item) { // down in the water below the ledges, the leap over the next water starts from the bank
+                const low = item.pressLow && game.character.y > game.course.groundAt(game.distance) - 60, [from, to] = low ? item.pressLow : item.press;
+                if (game.distance >= (from + to) / 2) { if (next % 4 !== first) game.jump(); next++; }
+            }
+            game.updatePlaying(STEP);
+        }
+        assert.equal(game.state, 'COMPLETE'); assert.ok(game.damage <= missed, `${api.TRACKS[track].id}/${MODES[mode]}/${dog}: ${missed} missed, ${game.damage} bumps`);
+    }
 });
 
 test('one late press costs one bump, and the next leap can still be made', () => {
