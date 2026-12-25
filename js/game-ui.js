@@ -2,7 +2,7 @@
 // the top, the one line of help at the bottom, and the cards for pausing, stopping and coming home.
 
 // How the three modes differ, in one plain line each.
-const MODE_LINES = Object.freeze({ EASY: 'Wide timing. Never stops you.', MEDIUM: 'More leaps in a row. Three hearts.', HARD: 'Long runs of leaps, tight timing.' });
+const MODE_LINES = Object.freeze({ EASY: 'Easy timing. You can’t lose.', MEDIUM: 'Three hearts. More leaps in a row.', HARD: 'Tight timing. The big leap needs a kick.' });
 
 // One short line the first few times something is met, then never again. `times` is how many
 // good meetings it takes; a bump counts for less, so whoever needs the line keeps it longer.
@@ -57,10 +57,16 @@ class GameUI {
         if (savedIndex >= 0) game.selectedSpeedIndex = savedIndex;
         const quality = document.getElementById('qualityToggle'); quality.checked = game.lowQuality;
         quality.addEventListener('change', () => { game.lowQuality = quality.checked; Storage.write('barkour_low_quality',game.lowQuality); });
+        document.getElementById('fullscreenButton').classList.toggle('hidden', !document.fullscreenEnabled); // an iPhone has none to offer
         on('fullscreenButton', async () => {
             try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.app-shell').requestFullscreen(); }
-            catch (_) { game.notify('Full screen is unavailable here. Landscape also gives more room.'); }
+            catch (_) { document.querySelector('#fullscreenButton small').textContent = 'Not possible in this browser'; }
         });
+        // Words follow the hand: "Tap" on glass, "Press" at a keyboard or mouse, whichever was used last.
+        this.touch = window.matchMedia('(pointer: coarse)').matches;
+        const hand = touch => { if (this.touch !== touch) { this.touch = touch; this.sayControls(); } };
+        document.addEventListener('pointerdown', event => hand(event.pointerType === 'touch'), true);
+        document.addEventListener('keydown', () => hand(false), true);
         document.addEventListener('keydown', event => {
             const modal = document.querySelector('.panel-overlay:not(.hidden)');
             if (!modal || event.key !== 'Tab') return;
@@ -183,7 +189,12 @@ class GameUI {
         const known = Object.keys(Storage.getV4Records()).length > 0 || (Storage.getLessons().leap || 0) >= TRAIL_LESSONS.leap.times;
         const title = known ? 'Small paws. <br><em>Big adventures.</em>' : 'One press. <br><em>One big leap.</em>', h1 = document.getElementById('menuTitle');
         if (h1.dataset.known !== String(known)) { h1.dataset.known = String(known); h1.innerHTML = title; }
-        document.getElementById('controlHint').textContent = known ? 'Press once to leap: Space, tap or click.' : 'Space, tap or click: your dog leaps.';
+        this.known = known; this.sayControls();
+    }
+    say(line) { return this.touch ? line.replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap') : line; }
+    sayControls() {
+        const first = !this.known; document.querySelector('.app-footer .keys').classList.toggle('hidden', this.touch);
+        document.getElementById('controlHint').textContent = this.touch ? first ? 'Tap the screen and your dog leaps.' : 'Tap the screen to leap.' : first ? 'Press Space or click, and your dog leaps.' : 'Press Space or click to leap.';
     }
     // Little prints of the latest finish on each trail, one at a time so that the title never stutters.
     developPhotos() {
@@ -360,7 +371,9 @@ class GameUI {
             if ((!line || g.toastPriority >= 80 && (tip || !state || g.playTime - run.toastAt < .9)) && !(starred && (this.lessons.star || 0) >= TRAIL_LESSONS.star.times && !run.starred)) { line = tip && g.lastBumpFree && !g.forgivingExplorer ? `That one’s free.\n${g.toast}` : g.toast; state = ''; }
         }
         run.toastOver ||= Boolean(state) && g.toastTime > 0; // what has made way does not come back
-        this.hint(line, state, run.cuePart);
+        // The word the later modes use, said the first few times it happens.
+        if (!line && g.lastPraise?.kind === 'kick' && g.playTime - g.lastPraise.at < 1.3 && (this.lessons.ramp || 0) + (this.lessons.spring || 0) < 4) line = 'What a kick!';
+        this.hint(this.say(line), state, run.cuePart);
     }
     // The nearest thing ahead that still has something to teach. Leaves in run.cue whether to
     // 'wait' or press 'now', and in run.cuePart how much of the wait is over.
@@ -456,7 +469,7 @@ class GameUI {
         try {
             const result = await FinishPhoto.download(photo, this.game.dogSprites);
             if (photo === this.game.finishPhoto) status.textContent = result?.requested
-                ? 'Photo download requested. Check your browser’s downloads.'
+                ? 'Your photo is on its way. Look in your downloads.'
                 : 'The photo could not download. Try Save photo again.';
         } catch (_) {
             if (photo === this.game.finishPhoto) status.textContent = 'The photo could not download. Try Save photo again.';
@@ -521,7 +534,7 @@ class GameUI {
         if (finished) this.showHome(next, retry);
         else {
             document.getElementById('resultTitle').textContent = 'Out of hearts.';
-            document.getElementById('resultMessage').textContent = this.failureTip();
+            document.getElementById('resultMessage').textContent = this.say(this.failureTip());
             document.getElementById('lostHearts').innerHTML = HEART.repeat(g.maxHearts);
             retry.innerHTML = g.checkpoint ? 'Start over' : 'Try again'; retry.removeAttribute('aria-label'); retry.className = g.checkpoint ? 'secondary-button' : 'primary-button';
         }
@@ -592,8 +605,8 @@ class GameUI {
         this.game.pause(); this.show('pausePanel', false);
         const buckets=Storage.getFinishPhotoBuckets();
         const photoCount = Object.values(buckets).reduce((sum, photos) => sum + (Array.isArray(photos) ? photos.length : 0), 0);
-        document.getElementById('finishAlbumSummary').textContent=`Finish photos (${photoCount})`;
-        document.getElementById('finishAlbum').open = true;
+        document.getElementById('finishAlbumSummary').textContent=photoCount ? `Finish photos (${photoCount})` : 'Finish photos';
+        document.getElementById('finishAlbum').open = true; document.getElementById('finishAlbumNote').classList.toggle('hidden', !photoCount);
         document.getElementById('finishAlbumGrid').replaceChildren();
         if(document.getElementById('finishAlbum').open) this.drawFinishAlbum();
         const current = Storage.getTodaysRecords(), earlier = Storage.getEarlierRecords(), modes = this.game.speedOptions, cell = record => record
@@ -605,13 +618,12 @@ class GameUI {
     drawFinishAlbum() {
         const grid=document.getElementById('finishAlbumGrid');grid.replaceChildren();
         const buckets=Storage.getFinishPhotoBuckets();
-        // The trails were laid out afresh for the fitted leap, so photos from the layouts before it share one group.
-        const earlier = [...(buckets.terrain || []), ...(buckets.traversal || []), ...(buckets.refined || [])].sort((a,b)=>b.created-a.created);
-        const groups=[['Trail memories',buckets.fitted || []],['Earlier trail memories',earlier],['Previous trail memories',buckets.recovery || []],['Earlier dynamic trail memories',buckets.dynamic || []],['Earlier adventure memories (v4)',buckets.next || []],['Original adventure memories (v3)',buckets.current || []],['Previous finish memories (v2)',buckets.previous || []],['Classic finish memories (v1)',buckets.classic || []]];
+        const earlier = Object.entries(buckets).filter(([name]) => name !== 'fitted').flatMap(([, photos]) => photos).sort((a,b)=>b.created-a.created);
+        const groups=[[earlier.length ? 'Today’s trails' : '',buckets.fitted || []],['Earlier trails',earlier]];
         if(!groups.some(([,photos])=>photos.length)){const p=document.createElement('p');p.textContent='Finish a trail and your first photo lands here.';grid.appendChild(p);}
         for(const [label, photos] of groups) {
             if (!photos.length) continue;
-            const heading=document.createElement('h3');heading.className='album-version-heading';heading.textContent=label;grid.appendChild(heading);
+            if (label) { const heading=document.createElement('h3');heading.className='album-version-heading';heading.textContent=label;grid.appendChild(heading); }
             for(const photo of photos){
             const card=document.createElement('figure'),canvas=document.createElement('canvas'),button=document.createElement('button');
             canvas.width=360;canvas.height=300;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',FinishPhoto.description(photo));
@@ -620,7 +632,7 @@ class GameUI {
             button.className='secondary-button';button.textContent=`Download ${name} · ${FinishPhoto.time(photo.seconds)} ↓`;
             button.setAttribute('aria-label',`Download photo: ${FinishPhoto.description(photo)}`);
             button.addEventListener('click',()=>this.downloadHomecomingPhoto(photo));
-            if (photo.assetAvailable === false) { const note=document.createElement('figcaption');note.textContent='Archived photo · original companion art unavailable';card.append(note); }
+            if (photo.assetAvailable === false) { const note=document.createElement('figcaption');note.textContent='An older photo. This dog’s own picture is no longer here.';card.append(note); }
             card.append(canvas,button);grid.appendChild(card);
             }
         }

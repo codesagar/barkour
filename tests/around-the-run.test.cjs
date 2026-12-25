@@ -274,3 +274,15 @@ test('after a pause the line counts down beside the dog, and only then goes on t
     assert.equal(ui.running({ state: 'PLAYING', resumeIn: undefined }), true); assert.equal(ui.running({ state: 'PAUSED', resumeIn: 1 }), false); assert.equal(ui.running({ state: 'COUNTDOWN' }), false);
     delete game.resumeIn; ui.coach(game, run); assert.equal(said.at(-1)[1], 'now', 'nothing at all where the game does not offer it');
 });
+
+test('someone on glass is told to tap, someone at a keyboard to press', () => {
+    const api = runtime(), game = gameFor(api, 0, 1, 0), ui = Object.create(api.GameUI.prototype), said = [];
+    ui.game = game; ui.lessons = { leap: 0 }; ui.placeHint = () => {}; ui.hint = text => said.push(text);
+    const run = { lesson: null, toast: '', toastLeft: 0, toastAt: 0 }, fence = game.course.obstacles[0]; fence.press = [fence.meetX - 400, fence.meetX - 200]; game.distance = fence.meetX - 300;
+    game.toastTime = 0; ui.touch = true; ui.coach(game, run); assert.equal(said.at(-1), 'Tap now!');
+    ui.touch = false; ui.coach(game, run); assert.equal(said.at(-1), 'Press now!');
+    ui.touch = true; assert.equal(ui.say('A touch late. Press a little sooner.'), 'A touch late. Tap a little sooner.');
+    // The word for a timed launch is taught by doing it, a few times.
+    fence.passed = true; run.lesson = null; game.lastPraise = { kind: 'kick', at: game.playTime }; game.distance = 0; ui.coach(game, run); assert.equal(said.at(-1), 'What a kick!');
+    ui.lessons.ramp = 4; ui.coach(game, run); assert.equal(said.at(-1), '');
+});

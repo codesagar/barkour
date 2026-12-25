@@ -60,7 +60,7 @@ h1 em {color:#886344}
 .difficulty-choices {display:grid; gap:6px; margin:10px 0 14px}
 .difficulty-choice {display:grid; grid-template-columns:94px 1fr; align-items:center; gap:8px; min-height:44px; padding:6px 12px; text-align:left; background:#F3ECDA; border:2px solid transparent; border-radius:12px}
 .difficulty-choice b {font-size:14px}
-.difficulty-choice small {font-size:12.5px; line-height:1.25; color:#4F6056}
+.difficulty-choice small {font-size:12.5px; line-height:1.25; color:#4F6056; text-wrap:balance}
 .dog-choice:hover,.difficulty-choice:hover {background:#EDE4CD}
 .dog-choice[aria-pressed=true]:hover,.difficulty-choice[aria-pressed=true]:hover {background:#FFF}
 #playButton {width:100%; font-size:18px}

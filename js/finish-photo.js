@@ -38,7 +38,7 @@ class FinishPhoto {
     static description(photo) {
         const track = TRACKS.find(t=>t.id===photo.track);
         const name = photo.petLabel || photo.dog || (typeof PetManifest !== 'undefined' && PetManifest.presentationFor({assetId:photo.assetId}).displayName) || photo.assetId;
-        return `${name} finished ${track?.name || 'a trail'} in ${this.time(photo.seconds)}${this.height(photo)>1?' — caught mid-air!':'.'}${photo.assetAvailable === false ? ' Archived photo; original companion art is unavailable.' : ''}`;
+        return `${name} finished ${track?.name || 'a trail'} in ${this.time(photo.seconds)}${this.height(photo)>1?', caught in mid-air.':'.'}${photo.assetAvailable === false ? ' Archived photo; original companion art is unavailable.' : ''}`;
     }
     static draw(canvas, photo, assets) {
         const ctx=canvas.getContext('2d'),track=TRACKS.find(t=>t.id===photo.track),requested=assets.find(a=>a.assetId===photo.assetId)||assets.find(a=>a.name===photo.dog),asset=requested||assets[0],pose=this.pose(photo),height=this.height(photo),presentation=PetManifest.presentationFor(asset);
